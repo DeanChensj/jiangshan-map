@@ -58,7 +58,7 @@ function senderOrigin(request) {
 function corsHeaders(origin, allowedOrigin) {
   const headers = {
     Vary: 'Origin',
-    'Access-Control-Allow-Methods': 'GET, POST, PATCH, OPTIONS',
+    'Access-Control-Allow-Methods': 'GET, POST, PATCH, DELETE, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type, Authorization',
   };
   if (allowedOrigin && origin === allowedOrigin) {
@@ -511,6 +511,29 @@ async function handleAdminPatch(request, env, idRaw, cors) {
   );
 }
 
+async function handleAdminDelete(request, env, idRaw, cors) {
+  const auth = isAuthorized(request, env);
+  if (!auth.ok) return jsonResponse({ ok: false, error: auth.error }, auth.status, cors);
+
+  const id = parsePositiveInt(idRaw, null);
+  if (id === null) return jsonResponse({ ok: false, error: 'invalid_id' }, 400, cors);
+
+  const res = await env.DB.prepare('DELETE FROM messages WHERE id = ?').bind(id).run();
+  const changes = Number((res && res.meta && res.meta.changes) || 0);
+  if (changes < 1) {
+    return jsonResponse({ ok: false, error: 'not_found' }, 404, cors);
+  }
+
+  return jsonResponse(
+    { ok: true, deletedId: id },
+    200,
+    {
+      ...cors,
+      'Cache-Control': 'no-store',
+    }
+  );
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -555,8 +578,9 @@ export default {
 
     if (url.pathname.startsWith('/admin/messages/')) {
       const idPart = url.pathname.slice('/admin/messages/'.length);
-      if (request.method === 'PATCH' && idPart && !idPart.includes('/')) {
-        return handleAdminPatch(request, env, idPart, cors);
+      if (idPart && !idPart.includes('/')) {
+        if (request.method === 'PATCH') return handleAdminPatch(request, env, idPart, cors);
+        if (request.method === 'DELETE') return handleAdminDelete(request, env, idPart, cors);
       }
       return jsonResponse({ ok: false, error: 'method_not_allowed' }, 405, cors);
     }

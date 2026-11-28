@@ -9,6 +9,7 @@
  *   FEEDBACK_ADMIN_TOKEN=... node workers/feedback/admin.js resolve <id>
  *   FEEDBACK_ADMIN_TOKEN=... node workers/feedback/admin.js reject <id>
  *   FEEDBACK_ADMIN_TOKEN=... node workers/feedback/admin.js reply <id> "<text>"
+ *   FEEDBACK_ADMIN_TOKEN=... node workers/feedback/admin.js delete <id>
  */
 import process from 'node:process';
 
@@ -22,7 +23,8 @@ function usage() {
   FEEDBACK_ADMIN_TOKEN=<token> node workers/feedback/admin.js approve <id>
   FEEDBACK_ADMIN_TOKEN=<token> node workers/feedback/admin.js resolve <id>
   FEEDBACK_ADMIN_TOKEN=<token> node workers/feedback/admin.js reject <id>
-  FEEDBACK_ADMIN_TOKEN=<token> node workers/feedback/admin.js reply <id> "<text>"`);
+  FEEDBACK_ADMIN_TOKEN=<token> node workers/feedback/admin.js reply <id> "<text>"
+  FEEDBACK_ADMIN_TOKEN=<token> node workers/feedback/admin.js delete <id>`);
 }
 
 async function request(path, opts = {}) {
@@ -122,6 +124,19 @@ async function main() {
       body: JSON.stringify({ reply: replyText }),
     });
     console.log(`OK #${data.item.id} reply saved`);
+    return;
+  }
+
+  if (cmd === 'delete') {
+    const id = args[1];
+    if (!id) {
+      usage();
+      process.exit(1);
+    }
+    const data = await request(`/admin/messages/${id}`, {
+      method: 'DELETE',
+    });
+    console.log(`OK #${data.deletedId} deleted`);
     return;
   }
 

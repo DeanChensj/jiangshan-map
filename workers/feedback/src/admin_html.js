@@ -390,6 +390,15 @@ export const ADMIN_HTML = `<!DOCTYPE html>
         showNotice(okMsg, false);
       }
 
+      async function deleteMessage(id) {
+        await api('/admin/messages/' + id, {
+          method: 'DELETE'
+        });
+        state.editingId = null;
+        await loadMessages();
+        showNotice('#' + id + ' 已永久删除', false);
+      }
+
       function renderTabs() {
         var defs = [
           { key: 'pending', label: '待审核', count: state.counts.pending },
@@ -488,6 +497,16 @@ export const ADMIN_HTML = `<!DOCTYPE html>
               });
             });
             actions.appendChild(btnReject);
+          } else {
+            var btnDelete = el('button', 'danger', '永久删除');
+            btnDelete.type = 'button';
+            btnDelete.addEventListener('click', function () {
+              if (!window.confirm('确认永久删除 #' + item.id + '？此操作不可恢复。')) return;
+              deleteMessage(item.id).catch(function (err) {
+                showNotice(err.message, true);
+              });
+            });
+            actions.appendChild(btnDelete);
           }
           card.appendChild(actions);
 

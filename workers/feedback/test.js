@@ -154,6 +154,15 @@ function createMockD1() {
             }
             return { meta: { changes: row ? 1 : 0 } };
           }
+          if (normalized === 'DELETE FROM messages WHERE id = ?') {
+            const [id] = bindings;
+            const idx = rows.findIndex((r) => r.id === id);
+            if (idx >= 0) {
+              rows.splice(idx, 1);
+              return { meta: { changes: 1 } };
+            }
+            return { meta: { changes: 0 } };
+          }
           throw new Error('Unhandled run() SQL: ' + normalized);
         },
       };
@@ -488,4 +497,48 @@ function call(path, { method = 'GET', headers = {}, body } = {}, customEnv = env
   }
 }
 
-console.log('✓ feedback Worker: public/private separation, moderation, pagination, rate limit, and notifications OK');
+// 9. Admin permanent deletion (DELETE /admin/messages/:id)
+{
+  const unauthDel = await call('/admin/messages/4', { method: 'DELETE' });
+  assert.strictEqual(unauthDel.status, 401);
+
+  const badIdDel = await call('/admin/messages/abc', {
+    method: 'DELETE',
+    headers: { Authorization: 'Bearer secret-admin-token' },
+  });
+  assert.strictEqual(badIdDel.status, 400);
+
+  const missingDel = await call('/admin/messages/999', {
+    method: 'DELETE',
+    headers: { Authorization: 'Bearer secret-admin-token' },
+  });
+  assert.strictEqual(missingDel.status, 404);
+
+  // Reject #4 then permanently delete it
+  const reject4 = await call('/admin/messages/4', {
+    method: 'PATCH',
+    headers: {
+      Authorization: 'Bearer secret-admin-token',
+      'Content-Type': 'application/json',
+    },
+    body: { status: 'rejected' },
+  });
+  assert.strictEqual(reject4.status, 200);
+
+  const del4 = await call('/admin/messages/4', {
+    method: 'DELETE',
+    headers: { Authorization: 'Bearer secret-admin-token' },
+  });
+  assert.strictEqual(del4.status, 200);
+  assert.deepStrictEqual(await del4.json(), { ok: true, deletedId: 4 });
+
+  const afterDel = await call('/admin/messages', {
+    headers: { Authorization: 'Bearer secret-admin-token' },
+  });
+  const afterData = await afterDel.json();
+  assert.strictEqual(afterData.counts.total, 4);
+  assert.strictEqual(afterData.counts.rejected, 0);
+  assert.strictEqual(afterData.items.some((r) => r.id === 4), false);
+}
+
+console.log('✓ feedback Worker: public/private separation, moderation, pagination, rate limit, deletion, and notifications OK');

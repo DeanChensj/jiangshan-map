@@ -11,8 +11,8 @@ A zero-dependency Cloudflare Worker + D1 (SQLite) backend for public guestbook c
   - Requires `Origin` (or fallback `Referer` origin) in `deanchen.me` allowlist. Enforces 4 KB body cap, field length bounds, and 60 s per-IP cooldown (salted SHA-256 hash). Always writes with `status = 'pending'`.
 - `GET /admin`
   - Self-contained parchment moderation page (contains no data; prompts for `ADMIN_TOKEN`).
-- `GET /admin/messages` and `PATCH /admin/messages/:id`
-  - Protected by `Authorization: Bearer <ADMIN_TOKEN>`. Private `feedback` items are prevented from transitioning to `approved`.
+- `GET /admin/messages`, `PATCH /admin/messages/:id`, and `DELETE /admin/messages/:id`
+  - Protected by `Authorization: Bearer <ADMIN_TOKEN>`. Private `feedback` items are prevented from transitioning to `approved`. `DELETE` permanently removes a row by id.
 
 ## Setup & Deploy
 
@@ -46,6 +46,7 @@ npx wrangler deploy
    node workers/feedback/admin.js reply 12 "已修正"
    node workers/feedback/admin.js resolve 13
    node workers/feedback/admin.js reject 14
+   node workers/feedback/admin.js delete 14
    ```
 
 ## Test
