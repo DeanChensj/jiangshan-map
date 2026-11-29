@@ -13,13 +13,27 @@
 
   const ENDPOINT = 'https://stats.deanchen.me/e';
   const HOSTS = ['deanchen.me', 'www.deanchen.me'];
-  const FLUSH_INTERVAL_MS = 60000;
+  const FLUSH_INTERVAL_MS = 600000;
   const MAX_EVENTS_PER_BEACON = 60;
   const NAME_RE = /^[a-z0-9_.:-]{1,48}$/i;
   const CLICK_SELECTOR =
     'button, a[id], input[id], [role="button"], [data-track], #milestone-list li, #genealogy-timeline li';
+  const APP_ROOT_SELECTOR = '#atlas-shell, #quiz-poster-modal, #feedback-modal';
   // These buttons reopen the chronicle the reader just came from; that is not a new open.
   const RETURN_BUTTONS = ['act-return-person', 'act-return-story'];
+  // Close/clear noise and buttons already captured by a corresponding `feat` hook.
+  const IGNORED_BTNS = new Set([
+    'c.ep-close',
+    'act-close-genealogy',
+    'act-close-challenge',
+    'act-clear-search',
+    'act-poster-close',
+    'act-feedback-close',
+    'c.sg-close',
+    'c.band-cell',
+    'act-challenge',
+    'c.tt-trace-btn',
+  ]);
 
   function slug(s) {
     return String(s || '')
@@ -84,6 +98,7 @@
       name: (app) => slug('dyn:' + dynastyState(app)),
       skip: (app) => Boolean(app.playing || app.isScrubbing || app._scrubberPointerDown || app.challenge),
       seedInitial: true,
+      oncePerSession: true,
     },
     {
       method: '_finishChallenge',
@@ -154,15 +169,16 @@
       'click',
       (e) => {
         const el = e.target && e.target.closest ? e.target.closest(CLICK_SELECTOR) : null;
-        if (!el) return;
+        if (!el || typeof el.closest !== 'function' || !el.closest(APP_ROOT_SELECTOR)) return;
         const name = controlName(el);
-        bump('btn', name);
         if (RETURN_BUTTONS.indexOf(name) >= 0) {
           returning = true;
           setTimeout(() => {
             returning = false;
           }, 0);
         }
+        if (IGNORED_BTNS.has(name)) return;
+        bump('btn', name);
       },
       true
     );
@@ -184,6 +200,10 @@
             const after = hook.state(app);
             if (after && after !== hook.last) {
               hook.last = after;
+              if (hook.oncePerSession) {
+                if (hook.seen.has(after)) return result;
+                hook.seen.add(after);
+              }
               if (!(hook.skipOnReturn && returning)) bump('feat', hook.name(app, args));
             }
           }
@@ -200,6 +220,7 @@
       for (const hook of FEATURE_HOOKS) {
         try {
           const { method } = hook;
+          if (hook.oncePerSession) hook.seen = new Set();
           if (hook.seedInitial && hook.state) {
             try {
               hook.last = hook.state(app) || '';
