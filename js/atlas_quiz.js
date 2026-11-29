@@ -453,7 +453,7 @@
           if (shareMobBtn) {
             shareMobBtn.textContent = this._quizPosterLoading
               ? this.uiStr('quiz_poster_loading', '绘图中…')
-              : this.uiStr('quiz_share_btn', '分享战绩图');
+              : this.uiStr('quiz_share_btn', '生成战绩藏书票');
           }
           if (this.locale === 'zh-tw') this._applyZhHantDom(dock);
         }
@@ -879,6 +879,52 @@
       this._frameChallengeReveal(svgX, svgY, ax, ay);
     }
 
+    _formatChallengeFinishSummary() {
+      const q = this.challenge;
+      const hist =
+        q && Array.isArray(q.history)
+          ? q.history.filter((e) => e && e.settlement)
+          : [];
+      if (!hist.length) {
+        return this.uiStr('quiz_again_msg', '可再战一局，或关闭回到自由浏览。');
+      }
+      const avgKm = Math.round(
+        hist.reduce((acc, e) => acc + (Number(e.km) || 0), 0) / hist.length
+      );
+      const best = hist.reduce(
+        (a, b) => ((Number(b.km) || 0) < (Number(a.km) || 0) ? b : a),
+        hist[0]
+      );
+      const bestKm = Math.round(Number(best.km) || 0);
+      const d = best.dynasty || {};
+      const s = best.settlement || {};
+      if (this.locale === 'en') {
+        const enDyn =
+          this.enLocale && this.enLocale.dynasties && this.enLocale.dynasties[d.key];
+        const dynLbl = (enDyn && (enDyn.short || enDyn.name)) || d.title || '';
+        const rawAnc = s.ancientEn
+          ? s.ancientEn
+          : d.key === 'roc' || d.key === 'prc'
+            ? this.trModernCity(s.ancient)
+            : this.trTerm(s.ancient);
+        const ancLbl =
+          typeof this._stripPromptParenthetical === 'function'
+            ? this._stripPromptParenthetical(rawAnc)
+            : String(rawAnc || '').replace(/\s*\([^)]*\)/g, '').trim();
+        const tag = bestKm <= 50 ? 'Pinpoint' : 'Best';
+        return `Mean error ${avgKm} km · ${tag} ${dynLbl} · ${ancLbl} ${bestKm} km — Scorecard poster ready.`;
+      }
+      const dynZh = d.badge || d.title || '';
+      const ancZh =
+        typeof this._stripPromptParenthetical === 'function'
+          ? this._stripPromptParenthetical(s.ancient || '')
+          : String(s.ancient || '').replace(/（[^）]*）|\([^)]*\)/g, '').trim();
+      const tagZh = bestKm <= 50 ? '一针定城' : '最佳';
+      return this._zh(
+        `均差 ${avgKm} km · ${tagZh} ${dynZh}·${ancZh} ${bestKm} km —— 已备好你的落针轨迹藏书票`
+      );
+    }
+
     _finishChallenge() {
       const q = this.challenge;
       q.finished = true;
@@ -900,9 +946,7 @@
         this.locale === 'en'
           ? `Challenge complete! Total score <b>${q.score} / ${total}</b> — Rank: <b>${escHtml(rank)}</b>`
           : `挑战结束！总分 <b>${q.score} / ${total}</b> —— 封号：<b>「${escHtml(rank)}」</b>`;
-      const againMsg = escHtml(
-        this.uiStr('quiz_again_msg', '可再战一局，或关闭回到自由浏览。')
-      );
+      const againMsg = escHtml(this._formatChallengeFinishSummary());
       const starCta = escHtml(
         this.uiStr('quiz_star_cta', '喜欢这个小挑战？去 GitHub 点颗 ★ Star')
       );
@@ -911,7 +955,7 @@
         `<a class="challenge-star-link" href="https://github.com/DeanChensj/jiangshan-map" target="_blank" rel="noopener noreferrer">${starCta}</a></span>`;
       const shareBtn = this._id('act-share-quiz');
       if (shareBtn) {
-        shareBtn.textContent = this.uiStr('quiz_share_btn', '分享战绩图');
+        shareBtn.textContent = this.uiStr('quiz_share_btn', '生成战绩藏书票');
         shareBtn.onclick = () => this._openQuizPoster();
       }
       const nextBtn = this._id('act-next-round');
@@ -941,7 +985,7 @@
       const setShareLabel = () => {
         const label = this._quizPosterLoading
           ? this.uiStr('quiz_poster_loading', '绘图中…')
-          : this.uiStr('quiz_share_btn', '分享战绩图');
+          : this.uiStr('quiz_share_btn', '生成战绩藏书票');
         if (shareBtn) shareBtn.textContent = label;
         if (shareMobBtn) shareMobBtn.textContent = label;
       };

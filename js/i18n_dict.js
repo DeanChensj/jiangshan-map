@@ -48,7 +48,7 @@ window.EN_LOCALE = {
     "quiz_again_msg": "Play another round, or close to return to free exploration.",
     "quiz_star_cta": "Enjoyed the quiz? Star us on GitHub ★",
     "quiz_again": "Play Again",
-    "quiz_share_btn": "Share Poster",
+    "quiz_share_btn": "Scorecard Poster",
     "quiz_poster_loading": "Rendering…",
     "quiz_poster_kicker": "Locate Quiz",
     "quiz_poster_title": "Quiz Scorecard Poster",
