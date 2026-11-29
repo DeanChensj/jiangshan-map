@@ -1359,6 +1359,24 @@ window.ATLAS_EVENT_PINYIN = {
     ["ningwangzhuchenhaoshunjiangdongxiaweigonganqingbuke","wangshourenchengxuqunanchangbingqinchenhao","ningwangzhuchenhaoshunjiangdongxiaweigonganqingbukewangshourenchengxuqunanchangbingqinchenhao","anqingfu"],
     ["anhuibuzhengshizijiangningyizhuanqing","anqingziciweianhuishenghui","anhuibuzhengshizijiangningyizhuanqinganqingziciweianhuishenghui","anqing"],
     ["yaonaicisikuguannangui","cihouzhujiangshuyuansishinian","bian","guwencileizuan","tongchengpaidasheng","yaonaicisikuguannanguicihouzhujiangshuyuansishinianbianguwencileizuantongchengpaidasheng","tongcheng"],
-    ["yanfengying","wangshaofangzhuyanhuangmeixidianying","tianxianpei","fuqishuangshuangbajiahai","chuanchangquanguo","yanfengyingwangshaofangzhuyanhuangmeixidianyingtianxianpeifuqishuangshuangbajiahaichuanchangquanguo","anqing","huangmeixizhixiang"]
+    ["yanfengying","wangshaofangzhuyanhuangmeixidianying","tianxianpei","fuqishuangshuangbajiahai","chuanchangquanguo","yanfengyingwangshaofangzhuyanhuangmeixidianyingtianxianpeifuqishuangshuangbajiahaichuanchangquanguo","anqing","huangmeixizhixiang"],
+    ["shixierenjiaozhitaishoujianlingjiaozhouzhujun","hanmozhongyuandaluanerlingnanduan","mingshiduowangguifu","shixierenjiaozhitaishoujianlingjiaozhouzhujunhanmozhongyuandaluanerlingnanduanmingshiduowangguifu","longbian","jiaozhi"],
+    ["zhanglujuhanzhonghangwudoumidaozhengjiaoheyi","zhijijiuzhimin","liyisheshimirou","zhanglujuhanzhonghangwudoumidaozhengjiaoheyizhijijiuzhiminliyisheshimirou","hanzhong","nanzheng"],
+    ["hantingbaizhangluweizhenminzhonglangjianglinghanningtaishou","zhanglujubahanjinsanshinian","hantingbaizhangluweizhenminzhonglangjianglinghanningtaishouzhanglujubahanjinsanshinian","hanzhong"],
+    ["sunquanqianbuzhichurenjiaozhoucishi","shixielvxiongdifengchengjieduguifudongwu","sunquanqianbuzhichurenjiaozhoucishishixielvxiongdifengchengjieduguifudongwu","longbian","jiaozhou"],
+    ["shixiezu","zishihuijumingzishujiaozhitaishou","wujianglvdaizhouyejianchengpingdingjiaozhou","shixiezuzishihuijumingzishujiaozhitaishouwujianglvdaizhouyejianchengpingdingjiaozhou","longbian","jiaozhou"],
+    ["lihaoyudunhuangchenglianggongjianyuangengzi","jianlixiliangzhengquan","nianqiandujiuquan","lihaoyudunhuangchenglianggongjianyuangengzijianlixiliangzhengquan","dunhuang"],
+    ["lihaozidunhuangqiandujiuquan","tonghaodongjinbingtuntianxingxueyiguxilianggenben","lihaozidunhuangqiandujiuquantonghaodongjinbingtuntianxingxueyiguxilianggenben","jiuquan"],
+    ["beiliangjuqumengxungongxianjiuquanyudunhuang","xilianglixinzhansi","lixunzisha","xiliangwang","beiliangjuqumengxungongxianjiuquanyudunhuangxilianglixinzhansilixunzishaxiliangwang","dunhuang","jiuquan"],
+    ["tangxiandongduhufuyuliaodongxincheng","weigaocangweiliaodongzhoududuzhenfugujing","tangxiandongduhufuyuliaodongxinchengweigaocangweiliaodongzhoududuzhenfugujing","liaodongxincheng","fushun"],
+    ["xiqianhuihuyubudingjuhexizoulang","jianliyizhangyeweizhongxindeganzhouhuihukehanguo","xiqianhuihuyubudingjuhexizoulangjianliyizhangyeweizhongxindeganzhouhuihukehanguo","ganzhou","zhangye"],
+    ["nantangshengquanzhouweiqingyuanjun","yiliucongxiaoweijiedushi","shikongquan","zhangerzhou","nantangshengquanzhouweiqingyuanjunyiliucongxiaoweijiedushishikongquanzhangerzhou","quanzhou","qingyuanjun"],
+    ["chenhongjinqudaizhanghansilingqingyuanjun","songtinggaishoupinghaijunjiedushi","baojingtongshang","chenhongjinqudaizhanghansilingqingyuanjunsongtinggaishoupinghaijunjiedushibaojingtongshang","quanzhou","pinghaijun"],
+    ["pinghaijunjiedushichenhongjinfengbiaonatuguisong","xianzhang","quanerzhoushisixian","pinghaijunjiedushichenhongjinfengbiaonatuguisongxianzhangquanerzhoushisixian","quanzhou"],
+    ["ganzhouhuihukehanyeluoheqianshigongsong","lvbaidangxianglidemingbingfengyuhexi","ganzhouhuihukehanyeluoheqianshigongsonglvbaidangxianglidemingbingfengyuhexi","ganzhou"],
+    ["mingtaizuqianhanlindaizhiwangyishiyunnanzhaoyuyuanliangwangbazalawaermi","wangyibuquyuhai","mingtaizuqianhanlindaizhiwangyishiyunnanzhaoyuyuanliangwangbazalawaermiwangyibuquyuhai","kunming","zhongqing"],
+    ["mingjiangfuyoude","lanyu","muyingshuaijunrudian","baishijiangdapoyuanliangwangsitudalima","jinkezhongqing","mingjiangfuyoudelanyumuyingshuaijunrudianbaishijiangdapoyuanliangwangsitudalimajinkezhongqing","qujingbaishijiang"],
+    ["mingchengzufengtuotuoweizhongshunwangbingzhihamiwei","kongexiyuchaogongyusiluyanhou","mingchengzufengtuotuoweizhongshunwangbingzhihamiweikongexiyuchaogongyusiluyanhou","hamiwei"],
+    ["tulufansutanaligongxianhamiwei","mingtingqianzhongshunwangyubuyukuyu","kaiqishushinianxingfuzhizheng","tulufansutanaligongxianhamiweimingtingqianzhongshunwangyubuyukuyukaiqishushinianxingfuzhizheng","hami"]
   ]
 };
