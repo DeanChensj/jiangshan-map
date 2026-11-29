@@ -1168,7 +1168,15 @@ async function runSearchRuntimeSuite(ctx) {
             assert.strictEqual(pData.total, 20);
             assert.strictEqual(pData.maxTotal, 100);
             assert.strictEqual(pData.items.length, 1);
-            assert(pData.best && pData.rankTitle, `Poster metadata missing for ${loc}`);
+            assert(pData.best && pData.rankTitle && pData.sealText, `Poster metadata missing for ${loc}`);
+            assert.strictEqual(pData.worst, null, `Single-round worst should be null for ${loc}`);
+            const finishSummary = qCtrl._formatChallengeFinishSummary();
+            assert(
+              loc === 'en'
+                ? finishSummary.includes('Pinpoint') && finishSummary.includes('Scorecard poster ready.')
+                : finishSummary.includes('0 km'),
+              `Finish summary missing best pin hook for ${loc}: ${finishSummary}`
+            );
             assert(
               loc === 'en'
                 ? pData.items[0].dynEn && !/[\u4e00-\u9fff]/.test(pData.items[0].dynEn + pData.items[0].ancEn)
@@ -1207,12 +1215,21 @@ async function runSearchRuntimeSuite(ctx) {
             `Expected smooth intermediate score 17..19 near 140 km, got ${qCtrl.challenge.lastKm} km / ${qCtrl.challenge.lastPts} pts`
           );
           qCtrl.challenge.answered = false;
+          qCtrl.challenge.index = 1;
           const [farX, farY] = qCtrl.projector.toScreen(c0[0] + 10, c0[1] + 6);
           qCtrl._evaluateLocateClick(farX, farY);
           assert.strictEqual(
             qCtrl.challenge.lastPts,
             0,
             `Expected distant miss (>750 km) to score 0, got ${qCtrl.challenge.lastKm} km / ${qCtrl.challenge.lastPts} pts`
+          );
+          const multiData = sandbox.window.JiangshanQuizPoster.buildPosterData(qCtrl);
+          assert(
+            multiData.best &&
+              multiData.worst &&
+              multiData.worst.km > multiData.best.km &&
+              multiData.sealText === '江湖行客',
+            `Expected multi-round poster data to track best/worst/sealText, got ${JSON.stringify(multiData)}`
           );
           // A round must open on a year in which its place is still on the map
           // (the map hides a settlement once year >= vanish).

@@ -52,27 +52,65 @@
     '11111110110011011110100110011',
   ];
 
-  // Fallback outer ring used only if s_roc_d is unavailable in offline/minimal harnesses.
+  // 46-point RDP-simplified outer ring of 蒙古人民共和国 from s_roc_d so the poster
+  // renders the exact northern Halaha silhouette immediately without downloading roc.js (227 KB).
   const FALLBACK_MONGOLIA_RING = [
-    [87.8, 49.2],
+    [89.2, 49.6],
+    [90.0, 50.3],
+    [91.1, 50.5],
     [92.2, 50.8],
-    [99.0, 52.1],
-    [104.5, 50.3],
-    [111.5, 49.6],
-    [119.9, 46.8],
-    [116.2, 45.4],
-    [111.5, 44.0],
-    [106.0, 42.0],
-    [98.8, 42.6],
-    [91.0, 45.2],
-    [87.8, 49.2],
+    [97.4, 49.8],
+    [97.9, 50.0],
+    [98.2, 50.2],
+    [97.9, 51.2],
+    [98.3, 51.6],
+    [98.9, 52.0],
+    [102.1, 51.4],
+    [102.5, 50.6],
+    [102.6, 50.5],
+    [103.4, 50.2],
+    [106.3, 50.4],
+    [109.4, 49.3],
+    [112.5, 49.5],
+    [114.1, 50.3],
+    [116.6, 50.0],
+    [115.7, 47.7],
+    [118.1, 48.0],
+    [119.8, 47.0],
+    [119.4, 46.7],
+    [116.7, 46.4],
+    [115.9, 45.6],
+    [113.8, 44.9],
+    [112.0, 45.1],
+    [111.4, 44.6],
+    [111.9, 43.8],
+    [110.3, 42.8],
+    [104.8, 41.6],
+    [101.7, 42.6],
+    [96.4, 42.8],
+    [95.3, 44.3],
+    [93.1, 45.1],
+    [91.6, 45.1],
+    [90.0, 45.4],
+    [90.0, 46.0],
+    [91.1, 46.3],
+    [91.2, 46.6],
+    [90.0, 46.9],
+    [90.0, 47.9],
+    [88.1, 48.8],
+    [87.9, 49.2],
+    [88.6, 49.5],
+    [89.2, 49.6],
   ];
 
   const DEG = Math.PI / 180;
   const RAD_TO_DEG = 180 / Math.PI;
-  const SERIF = '"Noto Serif SC", "Songti SC", "STSong", Georgia, serif';
-  const CALLI = '"Ma Shan Zheng", "STKaiti", "KaiTi", ' + SERIF;
-  const SANS = '"Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif';
+  const SERIF =
+    '"Noto Serif SC", "Songti SC", "STSong", "SimSun", "NSimSun", "Noto Serif CJK SC", Georgia, serif';
+  const CALLI = '"Ma Shan Zheng", "Kaiti SC", "STKaiti", "KaiTi", "BiauKai", ' + SERIF;
+  const CALLI_HANT = '"Kaiti SC", "STKaiti", "KaiTi", "BiauKai", ' + SERIF;
+  const SANS =
+    '"Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif';
   const MONO = 'ui-monospace, SFMono-Regular, Menlo, monospace';
 
   let terrainCache = null;
@@ -114,12 +152,8 @@
     return terrainLoadPromise;
   }
 
-  function ensurePosterAssets(ctrl) {
-    const snapPromise =
-      ctrl && typeof ctrl._ensureDynastySnapshots === 'function'
-        ? ctrl._ensureDynastySnapshots('roc', 's_roc_d').catch(() => null)
-        : Promise.resolve(null);
-    return Promise.all([snapPromise, loadTerrainImage()]);
+  function ensurePosterAssets() {
+    return loadTerrainImage();
   }
 
   function zhText(ctrl, text) {
@@ -187,6 +221,13 @@
     };
   }
 
+  function sealCharsForScore(ctrl, score) {
+    if (score >= 85) return zhText(ctrl, '太史令印');
+    if (score >= 65) return zhText(ctrl, '职方郎中');
+    if (score >= 40) return zhText(ctrl, '州郡从事');
+    return zhText(ctrl, '江湖行客');
+  }
+
   function buildPosterData(ctrl) {
     const q = (ctrl && ctrl.challenge) || {};
     const deck = Array.isArray(q.deck) ? q.deck : [];
@@ -224,6 +265,10 @@
     const best = items.length
       ? items.reduce((a, b) => (b.km < a.km ? b : a), items[0])
       : null;
+    const worst =
+      items.length > 1
+        ? items.reduce((a, b) => (b.km > a.km ? b : a), items[0])
+        : null;
     const rank = rankMetaForScore(ctrl, total);
 
     return {
@@ -235,6 +280,8 @@
       roundCount,
       avgKm,
       best,
+      worst,
+      sealText: sealCharsForScore(ctrl, total),
       rankTitle: rank.rankTitle,
       rankSub: rank.rankSub,
     };
@@ -273,10 +320,11 @@
 
   function drawHeader(ctx, ctrl, data, yDiv) {
     const en = data.en;
+    const calliFont = data.locale === 'zh-tw' ? CALLI_HANT : CALLI;
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'left';
     ctx.fillStyle = '#b5452f';
-    ctx.font = en ? `700 24px ${SERIF}` : `400 30px ${CALLI}`;
+    ctx.font = en ? `700 24px ${SERIF}` : `400 30px ${calliFont}`;
     const brand = en ? uiLabel(ctrl, 'brand_seal', 'Jiangshan Atlas') : zhText(ctrl, '江山时序');
     const brandTitle = en && brand === '江山时序' ? 'Jiangshan Atlas' : brand;
     ctx.fillText(brandTitle, 48, 70);
@@ -406,6 +454,55 @@
     return { fitScale, svgToLocal, projLocal, projBox };
   }
 
+  function drawSealStamp(ctx, cx, cy, size, text) {
+    const chars = Array.from(String(text || '').slice(0, 4));
+    while (chars.length < 4) chars.push('印');
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(-0.045);
+
+    const half = size * 0.5;
+    roundRectPath(ctx, -half, -half, size, size, 4);
+    ctx.fillStyle = 'rgba(176, 46, 36, 0.90)';
+    ctx.fill();
+
+    ctx.strokeStyle = 'rgba(247, 242, 231, 0.86)';
+    ctx.lineWidth = 1.4;
+    roundRectPath(ctx, -half + 2.8, -half + 2.8, size - 5.6, size - 5.6, 2.2);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(0, -half + 4);
+    ctx.lineTo(0, half - 4);
+    ctx.moveTo(-half + 4, 0);
+    ctx.lineTo(half - 4, 0);
+    ctx.strokeStyle = 'rgba(247, 242, 231, 0.34)';
+    ctx.lineWidth = 0.85;
+    ctx.stroke();
+
+    ctx.fillStyle = '#f8f3e8';
+    ctx.font = `700 ${Math.round(size * 0.34)}px ${SERIF}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const q = size * 0.225;
+    // Traditional seal order: top-right, bottom-right, top-left, bottom-left
+    ctx.fillText(chars[0], q, -q + 0.5);
+    ctx.fillText(chars[1], q, q + 0.5);
+    ctx.fillText(chars[2], -q, -q + 0.5);
+    ctx.fillText(chars[3], -q, q + 0.5);
+    ctx.restore();
+  }
+
+  function boxesOverlap(a, b, pad) {
+    const p = pad || 0;
+    return (
+      a.x < b.x + b.w + p &&
+      a.x + a.w + p > b.x &&
+      a.y < b.y + b.h + p &&
+      a.y + a.h + p > b.y
+    );
+  }
+
   function drawHero(ctx, ctrl, data) {
     const en = data.en;
     ctx.textAlign = 'left';
@@ -413,33 +510,70 @@
     ctx.fillStyle = '#2b2622';
     ctx.font = en ? `700 34px ${SERIF}` : `700 46px ${SERIF}`;
     const mainTitle = data.rankTitle;
-    if (en) ctx.fillText(mainTitle, 48, 170, 460);
+    if (en) ctx.fillText(mainTitle, 48, 170, 430);
     else ctx.fillText(mainTitle, 48, 170);
 
-    const titleW = en ? Math.min(ctx.measureText(mainTitle).width, 460) : ctx.measureText(mainTitle).width;
+    const titleW = en
+      ? Math.min(ctx.measureText(mainTitle).width, 430)
+      : ctx.measureText(mainTitle).width;
     if (data.rankSub) {
       ctx.fillStyle = '#5d554c';
       ctx.font = en ? `500 16px ${SERIF}` : `500 20px ${SERIF}`;
-      if (en) ctx.fillText(data.rankSub, 48, 194, 460);
-      else ctx.fillText(`·  ${data.rankSub}`, 48 + titleW + 12, 167, Math.max(120, 505 - titleW));
+      if (en) ctx.fillText(data.rankSub, 48, 194, 430);
+      else ctx.fillText(`·  ${data.rankSub}`, 48 + titleW + 12, 167, Math.max(110, 445 - titleW));
     }
 
+    drawSealStamp(ctx, 520, 152, 48, data.sealText);
+
+    const ySum = en ? 218 : 208;
+    const roundZh =
+      data.roundCount === 5 ? '五' : data.roundCount === 10 ? '十' : String(data.roundCount);
+    ctx.font = `500 14px ${SANS}`;
+    const baseText = en
+      ? `Mean Error ${data.avgKm} km`
+      : zhText(ctrl, `${roundZh}题均差 ${data.avgKm} km`);
     ctx.fillStyle = '#7a7066';
-    ctx.font = `500 14.5px ${SANS}`;
-    let summaryText;
+    ctx.fillText(baseText, 48, ySum);
+    let curX = 48 + ctx.measureText(baseText).width;
+
     if (data.best) {
-      const bestLabel = en
-        ? `${data.best.dynEn} · ${data.best.ancEn} ${data.best.km} km`
-        : `${data.best.dynZh}·${data.best.ancZh} ${data.best.km} km`;
-      summaryText = en
-        ? `Mean Error ${data.avgKm} km  ·  Best ${bestLabel}`
-        : zhText(ctrl, `平均误差 ${data.avgKm} km  ·  最佳一针 ${bestLabel}`);
-    } else {
-      summaryText = en
-        ? `Mean Error ${data.avgKm} km`
-        : zhText(ctrl, `平均误差 ${data.avgKm} km`);
+      const sep1 = '  ·  ';
+      ctx.fillStyle = '#9a8f82';
+      ctx.fillText(sep1, curX, ySum);
+      curX += ctx.measureText(sep1).width;
+
+      const isPinpoint = data.best.km <= 50;
+      const bestText = en
+        ? `${isPinpoint ? 'Pinpoint' : 'Best'} ${data.best.dynEn}·${data.best.ancEn} ${data.best.km} km`
+        : zhText(
+            ctrl,
+            `${isPinpoint ? '一针定城' : '最佳'} ${data.best.dynZh}·${data.best.ancZh} ${data.best.km} km`
+          );
+      ctx.font = isPinpoint ? `600 14px ${SANS}` : `500 14px ${SANS}`;
+      ctx.fillStyle = isPinpoint ? '#b5452f' : '#5d554c';
+      ctx.fillText(bestText, curX, ySum);
+      curX += ctx.measureText(bestText).width;
     }
-    ctx.fillText(summaryText, 48, en ? 218 : 208, 495);
+
+    if (
+      data.worst &&
+      data.best &&
+      data.worst !== data.best &&
+      data.worst.km >= 180 &&
+      curX < 540
+    ) {
+      const sep2 = '  ·  ';
+      ctx.font = `500 14px ${SANS}`;
+      ctx.fillStyle = '#9a8f82';
+      ctx.fillText(sep2, curX, ySum);
+      curX += ctx.measureText(sep2).width;
+
+      const worstText = en
+        ? `Farthest ${data.worst.dynEn}·${data.worst.ancEn} ${data.worst.km} km`
+        : zhText(ctrl, `最偏 ${data.worst.dynZh}·${data.worst.ancZh} ${data.worst.km} km`);
+      ctx.fillStyle = '#7a7066';
+      ctx.fillText(worstText, curX, ySum, Math.max(80, 695 - curX));
+    }
 
     ctx.textAlign = 'right';
     ctx.fillStyle = '#8d847a';
@@ -565,25 +699,39 @@
       ctx.stroke();
     }
 
+    const legW = en ? 222 : 186;
+    const legBox = { x: mx + 12, y: my + mh - 34, w: legW, h: 22 };
+    let bestBox = null;
+
     // Best pin highlight + callout pill with dynasty
     if (data.best) {
       const [bx, by] = projBox(data.best.ans);
-      ctx.strokeStyle = 'rgba(184, 50, 42, 0.45)';
+      ctx.strokeStyle = 'rgba(184, 50, 42, 0.48)';
       ctx.lineWidth = 1.6;
       ctx.beginPath();
       ctx.arc(bx, by, 12, 0, Math.PI * 2);
       ctx.stroke();
 
+      const bestPrefix =
+        data.best.km <= 50
+          ? en
+            ? 'Pinpoint · '
+            : zhText(ctrl, '一针定城 · ')
+          : en
+            ? 'Best · '
+            : zhText(ctrl, '最佳 · ');
       const bestText = en
-        ? `Best · ${data.best.dynEn} · ${data.best.ancEn} ${data.best.km} km`
-        : zhText(ctrl, `最佳 · ${data.best.dynZh}·${data.best.ancZh} ${data.best.km} km`);
+        ? `${bestPrefix}${data.best.dynEn} · ${data.best.ancEn} ${data.best.km} km`
+        : `${bestPrefix}${data.best.dynZh}·${data.best.ancZh} ${data.best.km} km`;
       ctx.font = `600 12.5px ${SERIF}`;
-      const bw = Math.min(260, ctx.measureText(bestText).width + 18);
+      const bw = Math.min(264, ctx.measureText(bestText).width + 18);
       const bh = 24;
-      let lx = bx + 16;
-      if (lx + bw > mx + mw - 10) lx = bx - bw - 16;
-      lx = Math.max(mx + 10, lx);
-      const ly = Math.max(my + 10, Math.min(my + mh - bh - 36, by - bh / 2));
+      const ly = Math.max(my + 10, Math.min(my + mh - bh - 38, by - bh / 2));
+      const rightX = bx + 15;
+      const leftX = bx - bw - 15;
+      let lx = rightX + bw <= mx + mw - 10 ? rightX : leftX;
+      lx = Math.max(mx + 10, Math.min(mx + mw - bw - 10, lx));
+      bestBox = { x: lx, y: ly, w: bw, h: bh };
 
       ctx.fillStyle = 'rgba(250, 246, 237, 0.94)';
       roundRectPath(ctx, lx, ly, bw, bh, 12);
@@ -597,8 +745,54 @@
       ctx.fillText(bestText, lx + 9, ly + bh / 2, bw - 18);
     }
 
+    // Contrast callout for the farthest error pin when error >= 180 km
+    if (
+      data.worst &&
+      data.best &&
+      data.worst !== data.best &&
+      data.worst.km >= 180
+    ) {
+      const [wx, wy] = projBox(data.worst.guess);
+      ctx.strokeStyle = 'rgba(43, 38, 34, 0.28)';
+      ctx.lineWidth = 1.25;
+      ctx.beginPath();
+      ctx.arc(wx, wy, 9.5, 0, Math.PI * 2);
+      ctx.stroke();
+
+      const worstText = en
+        ? `Farthest · ${data.worst.dynEn} · ${data.worst.ancEn} ${data.worst.km} km`
+        : zhText(ctrl, `最远一偏 · ${data.worst.dynZh}·${data.worst.ancZh} ${data.worst.km} km`);
+      ctx.font = `500 12px ${SERIF}`;
+      const ww = Math.min(264, ctx.measureText(worstText).width + 18);
+      const wh = 23;
+      const wy0 = Math.max(my + 10, Math.min(my + mh - wh - 38, wy - wh / 2));
+      const cands = [
+        { x: wx + 13, y: wy0, w: ww, h: wh },
+        { x: wx - ww - 13, y: wy0, w: ww, h: wh },
+      ];
+      let chosen = null;
+      for (const c of cands) {
+        if (c.x < mx + 10 || c.x + c.w > mx + mw - 10) continue;
+        if (bestBox && boxesOverlap(c, bestBox, 6)) continue;
+        if (boxesOverlap(c, legBox, 6)) continue;
+        chosen = c;
+        break;
+      }
+      if (chosen) {
+        ctx.fillStyle = 'rgba(245, 239, 228, 0.92)';
+        roundRectPath(ctx, chosen.x, chosen.y, chosen.w, chosen.h, 11.5);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(43, 38, 34, 0.22)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.fillStyle = '#4e463e';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(worstText, chosen.x + 9, chosen.y + chosen.h / 2, chosen.w - 18);
+      }
+    }
+
     // Map Legend Pill
-    const legW = en ? 222 : 186;
     const legY = my + mh - 23;
     ctx.fillStyle = 'rgba(250, 246, 237, 0.92)';
     roundRectPath(ctx, mx + 12, my + mh - 34, legW, 22, 11);
