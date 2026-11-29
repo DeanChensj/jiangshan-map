@@ -1743,12 +1743,23 @@ async function runSearchRuntimeSuite(ctx) {
           ctrl._polityRulers(ctrl._resolvePolity('宋', 450)).startsWith('武帝 → 少帝 → 文帝'),
           `Liu Song rulers must derive from monarchPrefix era spans, got ${ctrl._polityRulers(ctrl._resolvePolity('宋', 450))}`
         );
-        const ccDesc = ctrl._resolvePolity('曹操', 205);
+        for (const [title, yr, expKey] of [
+          ['曹操', 205, 'caowei'],
+          ['孙策', 198, 'sunwu'],
+          ['沙州归义军', 920, 'guiyijun'],
+          ['党项（定难军）', 900, 'xixia'],
+          ['西凉', 405, 'xiliang_li'],
+          ['清源军', 965, 'qingyuanjun'],
+        ]) {
+          const r = ctrl._resolvePolity(title, yr);
+          assert(r.curated && r.key === expKey, `Title "${title}" at ${yr} must resolve to ${expKey}, got ${r.key}`);
+        }
+        const dzDesc = ctrl._resolvePolity('董卓', 191);
         assert(
-          !ccDesc.curated && ccDesc.from === 189 && ccDesc.to === 219 && ccDesc.keywords.includes('曹操'),
-          `Uncurated warlord must derive its on-map span 189–219 and name keyword, got ${JSON.stringify(ccDesc)}`
+          !dzDesc.curated && dzDesc.from === 189 && dzDesc.to === 195 && dzDesc.keywords.includes('董卓'),
+          `Uncurated warlord must derive its on-map span 189–195 and name keyword, got ${JSON.stringify(dzDesc)}`
         );
-        assert(ctrl._polityEvents(ccDesc).length >= 5, 'Uncurated warlord must still surface related events');
+        assert(ctrl._polityEvents(dzDesc).length >= 3, 'Uncurated warlord must still surface related events');
         assert(
           ctrl._polityEvents(ctrl._resolvePolity('吐蕃', 750)).some((e) => e.year === 822),
           'Tubo polity events must include the 822 Changqing Treaty'
