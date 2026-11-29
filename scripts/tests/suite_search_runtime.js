@@ -4098,10 +4098,10 @@ async function runSearchRuntimeSuite(ctx) {
         FakeApp,
         beacons,
         runTimers: () => timers.splice(0).forEach((fn) => fn()),
-        click: (props) =>
-          fire(listeners.document, 'click', {
-            target: { dataset: {}, classList: [], tagName: 'BUTTON', parentElement: null, closest() { return this; }, ...props },
-          }),
+        click: (props) => {
+          const el = { dataset: {}, classList: [], tagName: 'BUTTON', parentElement: null, closest() { return el; }, ...props };
+          return fire(listeners.document, 'click', { target: el });
+        },
         flush: () => {
           beacons.length = 0;
           fire(listeners.window, 'pagehide');
@@ -4221,9 +4221,37 @@ async function runSearchRuntimeSuite(ctx) {
     app._revealScrubberYear();
     app.challenge = null;
 
+    // Revisiting a dynasty already seen in this session must not recount, while
+    // deliberately returning to the initial landing dynasty counts once.
+    app.dynastyIdx = 1;
+    app._revealScrubberYear();
+    app.dynastyIdx = 0;
+    app._revealScrubberYear();
+    app.dynastyIdx = 3;
+    app._revealScrubberYear();
+    app.dynastyIdx = 0;
+    app._revealScrubberYear();
+
     t.click({ id: 'act-step-next' });
     t.click({ id: 'act-step-next' });
-    t.click({ tagName: 'DIV', classList: ['is-active', 'band-cell'] });
+    t.click({ tagName: 'DIV', classList: ['is-active', 'key-entry'] });
+    // Ignored close/clear/duplicate buttons and clicks outside app containers must be dropped.
+    for (const ignoredId of ['act-close-genealogy', 'act-challenge', 'act-clear-search']) {
+      t.click({ id: ignoredId });
+    }
+    for (const ignoredCls of ['band-cell', 'ep-close', 'tt-trace-btn']) {
+      t.click({ tagName: 'DIV', classList: ['is-active', ignoredCls] });
+    }
+    const extEl = {
+      id: 'ext-injected-btn',
+      dataset: {},
+      classList: [],
+      tagName: 'BUTTON',
+      closest: (sel) => (sel.includes('#atlas-shell') ? null : extEl),
+    };
+    t.click({
+      closest: (sel) => (sel.includes('#atlas-shell') ? null : extEl),
+    });
     t.click({ tagName: 'LI', parentElement: { closest: () => ({ id: 'milestone-list' }) } });
     t.click({ tagName: 'A', dataset: { track: 'lnk-story-topic' } });
     t.click({ tagName: 'A', dataset: { track: 'lnk-person-topic' } });
@@ -4239,11 +4267,12 @@ async function runSearchRuntimeSuite(ctx) {
         'feat/person:sushi': 1,
         'feat/multi:dufu.libai': 1,
         'feat/story:anshi': 1,
+        'feat/dyn:zhanguo': 1,
         'feat/dyn:tang': 1,
         'feat/dyn:ming': 1,
         'btn/act-return-person': 1,
         'btn/act-step-next': 2,
-        'btn/c.band-cell': 1,
+        'btn/c.key-entry': 1,
         'btn/li.milestone-list': 1,
         'btn/lnk-story-topic': 1,
         'btn/lnk-person-topic': 1,
