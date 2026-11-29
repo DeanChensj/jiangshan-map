@@ -10252,6 +10252,7 @@
       let activeSearchIdx = -1;
       let currentResults = [];
       let showcaseIdx = -1;
+      let storyShowcaseIdx = -1;
       let isComposingSearch = false;
       let searchInputTimer = null;
 
@@ -10276,49 +10277,40 @@
         };
         if (!q) {
           const showcasePool = this._getSearchShowcasePool();
-          if (showcasePool.length) {
-            if (showcaseIdx < 0) {
-              showcaseIdx = Math.floor(Math.random() * showcasePool.length);
+          const storyPool = showcasePool.filter((item) => item.kind === 'story');
+          const personPool = showcasePool.filter((item) => item.kind === 'person');
+          if (storyPool.length) {
+            if (storyShowcaseIdx < 0) {
+              storyShowcaseIdx = Math.floor(Math.random() * storyPool.length);
             } else if (opts && opts.advanceShowcase) {
-              showcaseIdx = (showcaseIdx + 1) % showcasePool.length;
+              storyShowcaseIdx = (storyShowcaseIdx + 1) % storyPool.length;
             }
           }
-          const sampleItem = showcasePool.length
-            ? showcasePool[showcaseIdx % showcasePool.length]
-            : null;
-          currentResults = sampleItem ? [sampleItem] : [];
+          if (personPool.length) {
+            if (showcaseIdx < 0) {
+              showcaseIdx = Math.floor(Math.random() * personPool.length);
+            } else if (opts && opts.advanceShowcase) {
+              showcaseIdx = (showcaseIdx + 1) % personPool.length;
+            }
+          }
+          const sampleItems = [];
+          if (storyPool.length) sampleItems.push(storyPool[storyShowcaseIdx % storyPool.length]);
+          if (personPool.length) sampleItems.push(personPool[showcaseIdx % personPool.length]);
+          currentResults = sampleItems;
           activeSearchIdx = -1;
           searchList.innerHTML = '';
 
-          if (sampleItem) {
+          for (const sampleItem of sampleItems) {
             const li = document.createElement('li');
             li.className = 'sr-showcase-row';
-            const mainText = this.locale === 'en' ? sampleItem.titleEn : sampleItem.titleZh;
-            const subText = this.locale === 'en' ? sampleItem.subEn : sampleItem.subZh;
-            const egLabel = this.locale === 'en' ? 'e.g.' : '示例';
-            const cycleTitle =
-              this.locale === 'en'
-                ? 'Cycle figure / storyline examples'
-                : '切换人物 / 史事始末示例';
+            const mainText = this.locale === 'en' ? sampleItem.titleEn : this._zh(sampleItem.titleZh);
+            const subText = this.locale === 'en' ? sampleItem.subEn : this._zh(sampleItem.subZh);
             const tagKind = kindLabel[sampleItem.kind] || kindLabel.person;
-            const tagText = `${this.dynastyBadge(sampleItem.dynasty)} · ${tagKind}`;
+            const tagText = `${this.dynastyBadge(sampleItem.dynasty)} · ${this._zh(tagKind)}`;
+            const bucket = sampleItem.kind === 'story' ? 'regime' : 'person_era';
             li.innerHTML =
-              `<div><span class="sr-eg-pill">${egLabel}</span><span class="sr-main">${escHtml(mainText)}</span>${subText ? `<span class="sr-sub">${escHtml(subText)}</span>` : ''}</div>` +
-              `<span class="sr-right-meta"><span class="sr-tag">${escHtml(tagText)}</span><button type="button" class="sr-cycle-btn" title="${cycleTitle}" aria-label="${cycleTitle}">${SVG_ICONS.refresh}</button></span>`;
-            const cycleBtn = li.querySelector('.sr-cycle-btn');
-            if (cycleBtn) {
-              cycleBtn.addEventListener('mousedown', (e) => {
-                e.preventDefault();
-                e.stopPropagation();
-              });
-              cycleBtn.addEventListener('click', (e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                showcaseIdx = (showcaseIdx + 1) % showcasePool.length;
-                renderSearchDropdown();
-                if (!this._isMobileViewport()) searchInp.focus();
-              });
-            }
+              `<div><span class="sr-main">${escHtml(mainText)}</span>${subText ? `<span class="sr-sub">${escHtml(subText)}</span>` : ''}</div>` +
+              `<span class="sr-right-meta"><span class="sr-tag" data-bucket="${bucket}">${escHtml(tagText)}</span></span>`;
             let samplePicked = false;
             const pickSample = (e) => {
               e.preventDefault();
@@ -10368,6 +10360,30 @@
             chipsWrap.appendChild(btn);
           }
           guideLi.appendChild(chipsWrap);
+
+          if (storyPool.length > 1 || personPool.length > 1) {
+            const cycleTitle =
+              this.locale === 'en' ? 'Shuffle examples' : this._zh('换一批示例');
+            const cycleBtn = document.createElement('button');
+            cycleBtn.type = 'button';
+            cycleBtn.className = 'sr-cycle-btn';
+            cycleBtn.title = cycleTitle;
+            cycleBtn.setAttribute('aria-label', cycleTitle);
+            cycleBtn.innerHTML = SVG_ICONS.refresh;
+            cycleBtn.addEventListener('mousedown', (e) => {
+              e.preventDefault();
+              e.stopPropagation();
+            });
+            cycleBtn.addEventListener('click', (e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              if (storyPool.length) storyShowcaseIdx = (storyShowcaseIdx + 1) % storyPool.length;
+              if (personPool.length) showcaseIdx = (showcaseIdx + 1) % personPool.length;
+              renderSearchDropdown();
+              if (!this._isMobileViewport()) searchInp.focus();
+            });
+            guideLi.appendChild(cycleBtn);
+          }
 
           searchList.appendChild(guideLi);
           searchList.classList.remove('is-hidden');

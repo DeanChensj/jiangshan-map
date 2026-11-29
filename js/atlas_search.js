@@ -39,8 +39,8 @@
 
     _getSearchSampleQueries() {
       return this.locale === 'en'
-        ? ["Chang'an", 'Huo Qubing', 'An-Shi Rebellion', 'Li Bai, Du Fu']
-        : ['长安', '霍去病', '安史之乱', '李白 杜甫'].map((s) => this._zh(s));
+        ? ["Chang'an", 'Hangu Pass', 'Zhenguan', 'Jiankang']
+        : ['长安', '函谷关', '贞观', '建康'].map((s) => this._zh(s));
     }
 
     _personSearchAliases(p) {

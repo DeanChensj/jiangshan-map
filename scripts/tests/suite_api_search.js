@@ -448,7 +448,7 @@ async function runApiSearchSuite(ctx) {
       appCode.includes('sr-search-guide') &&
       appCode.includes('sr-chip-btn') &&
       !appCode.includes("head.className = 'sr-section-head'"),
-    'Empty quick-search dropdown must render a single rotatable showcase row + search guide chips without bulky .sr-section-head banners'
+    'Empty quick-search dropdown must render rotatable showcase rows + search guide chips without bulky .sr-section-head banners'
   );
 
   // CUJ 9j: 7 Historical Journeys Full Stop & Bilingual Completeness Verification
