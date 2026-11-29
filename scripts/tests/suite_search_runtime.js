@@ -1595,10 +1595,22 @@ async function runSearchRuntimeSuite(ctx) {
           );
         }
         const zhChips = Array.from(ctrl._getSearchSampleQueries());
-        assert.deepStrictEqual(zhChips, ['长安', '霍去病', '安史之乱', '李白 杜甫']);
+        assert.deepStrictEqual(zhChips, ['长安', '函谷关', '贞观', '建康']);
+        assert.strictEqual(ctrl._queryQuickSearch('长安')[0].kind, 'city');
+        assert.strictEqual(ctrl._queryQuickSearch('函谷关')[0].kind, 'pass');
+        assert.strictEqual(ctrl._queryQuickSearch('贞观')[0].kind, 'era');
+        assert.strictEqual(ctrl._queryQuickSearch('建康')[0].kind, 'city');
         assert.strictEqual(ctrl._queryQuickSearch('霍去病')[0].kind, 'person');
         assert.strictEqual(ctrl._queryQuickSearch('安史之乱')[0].kind, 'story');
         assert.strictEqual(ctrl._queryQuickSearch('李白 杜甫')[0].kind, 'multi_person');
+        assert(
+          appCode.includes('let storyShowcaseIdx = -1;') &&
+            appCode.includes("showcasePool.filter((item) => item.kind === 'story')") &&
+            appCode.includes("showcasePool.filter((item) => item.kind === 'person')") &&
+            appCode.includes('guideLi.appendChild(cycleBtn)') &&
+            !appCode.includes('sr-eg-pill'),
+          'Empty search showcase must partition into fixed storyline + person rows (no multi_person or .sr-eg-pill) with unified .sr-cycle-btn in guideLi'
+        );
         assert(
           ctrl._searchPlaceholder(false).length <= 22 &&
             ctrl._searchPlaceholder(false).includes('史事') &&
@@ -1608,8 +1620,12 @@ async function runSearchRuntimeSuite(ctx) {
 
         ctrl.locale = 'en';
         const enChips = Array.from(ctrl._getSearchSampleQueries());
-        // English chips are short enough not to ellipsize next to the "Quiz ›" link.
-        assert.deepStrictEqual(enChips, ["Chang'an", 'Huo Qubing', 'An-Shi Rebellion', 'Li Bai, Du Fu']);
+        // English chips are short enough not to ellipsize next to the shuffle button.
+        assert.deepStrictEqual(enChips, ["Chang'an", 'Hangu Pass', 'Zhenguan', 'Jiankang']);
+        assert.strictEqual(ctrl._queryQuickSearch("Chang'an")[0].kind, 'city');
+        assert.strictEqual(ctrl._queryQuickSearch('Hangu Pass')[0].kind, 'pass');
+        assert.strictEqual(ctrl._queryQuickSearch('Zhenguan')[0].kind, 'era');
+        assert.strictEqual(ctrl._queryQuickSearch('Jiankang')[0].kind, 'city');
         assert.strictEqual(ctrl._queryQuickSearch('Huo Qubing')[0].kind, 'person');
         assert.strictEqual(ctrl._queryQuickSearch('An-Shi Rebellion')[0].kind, 'story');
         assert.strictEqual(ctrl._queryQuickSearch('Li Bai, Du Fu')[0].kind, 'multi_person');
