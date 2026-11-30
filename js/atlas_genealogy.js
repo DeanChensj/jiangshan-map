@@ -357,12 +357,21 @@
 
       // Two seats can lie within one radius (Yangzhou and Zhenjiang are 21 km apart across the
       // Yangtze). An event pinned on another known city, and at least twice as far from here,
-      // is that city's. Successive sites of one city (范阳, 大都, 北平) are not "another", nor
-      // are the posts and camps around it (陈桥驿), which are not settlements of any period.
+      // is that city's. Successive sites of one city (范阳, 大都, 北平), subordinate counties of
+      // the same prefecture-level city (e.g. 怀化·芷江 for 怀化), and posts/camps around a city
+      // (陈桥驿) are not treated as "another" city.
       this._everySettlement = this._everySettlement || this.dynasties.flatMap((dy) => dy.settlements || []);
+      if (!this._prcSettlements) {
+        const prcDyn = this.dynasties.find((dy) => dy.key === 'prc');
+        this._prcSettlements = (prcDyn && prcDyn.settlements) || [];
+      }
+      const modernPrefOf = (s) => (s && s.modern ? String(s.modern).split(/[·/、]/)[0].trim() : '');
+      const queriedPrc = this._findNearestSettlement(this._prcSettlements, lng, lat, 15);
+      const queriedPref = queriedPrc ? modernPrefOf(queriedPrc.s) : '';
       const onAnotherCity = (c) => {
         const other = this._findNearestSettlement(this._everySettlement, c[0], c[1], 12);
         if (!other) return false;
+        if (queriedPref && modernPrefOf(other.s) === queriedPref) return false;
         const km = (p) => this.projector.greatCircleKm(p, other.s.coord);
         if (km([lng, lat]) <= 15 || (nearCity && km(nearCity.coord) <= 15)) return false;
         return other.km * 2 < this.projector.greatCircleKm([lng, lat], c);
