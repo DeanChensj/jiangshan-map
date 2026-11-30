@@ -2217,6 +2217,141 @@ async function runApiSearchSuite(ctx) {
     ctrl.activeMilestone = null;
   }
 
+  // Inline person links inside #milestone-balloon (ZH / ZH-TW / EN + nearest-stop resolution)
+  {
+    const prevLocale = ctrl.locale;
+    const prevEn = ctrl.enLocale;
+    ctrl.locale = 'zh';
+    const dh = dynasties.find((d) => d.key === 'donghan');
+    const m200 = dh.milestones.find((m) => m.year === 200);
+    ctrl.openMilestoneBalloon(dh, m200);
+    const guanduLinks = Array.from(
+      ctrl.milestoneBalloon.innerHTML.matchAll(/class="ep-person" data-person-key="([^"]+)"[^>]*>([^<]+)<\/button>/g)
+    ).map((x) => `${x[1]}:${x[2]}`);
+    assert.deepStrictEqual(
+      guanduLinks,
+      ['caocao:曹操', 'yuanshao:袁绍', 'sunce:孙策', 'sunquan:孙权'],
+      `Expected 4 inline person links on donghan:200 Guandu balloon, got ${JSON.stringify(guanduLinks)}`
+    );
+
+    // Adjacent title + name merges cleanly into one button (e.g. 汉高祖刘邦)
+    const xh = dynasties.find((d) => d.key === 'xihan');
+    const mn202 = xh.milestones.find((m) => m.year === -202);
+    ctrl.openMilestoneBalloon(xh, mn202);
+    assert(
+      ctrl.milestoneBalloon.innerHTML.includes('data-person-key="liubang"') &&
+        ctrl.milestoneBalloon.innerHTML.includes('>汉高祖刘邦</button>') &&
+        ctrl.milestoneBalloon.innerHTML.includes('data-person-key="hanxin"') &&
+        ctrl.milestoneBalloon.innerHTML.includes('data-person-key="xiangyu"'),
+      `Expected merged 汉高祖刘邦 + 韩信 + 项羽 links on xihan:-202, got ${ctrl.milestoneBalloon.innerHTML}`
+    );
+
+    // Denied non-person aliases never trigger false positives
+    const m17 = xh.milestones.find((m) => m.year === 17);
+    ctrl.openMilestoneBalloon(xh, m17);
+    assert(
+      !ctrl.milestoneBalloon.innerHTML.includes('ep-person'),
+      `xihan:17 ("新莽末年") must not falsely link 王莽, got ${ctrl.milestoneBalloon.innerHTML}`
+    );
+    const tangD = dynasties.find((d) => d.key === 'tang');
+    const m763 = tangD.milestones.find((m) => m.year === 763);
+    ctrl.openMilestoneBalloon(tangD, m763);
+    assert(
+      !ctrl.milestoneBalloon.innerHTML.includes('ep-person'),
+      `tang:763 ("安史之乱平定") must not falsely link 安禄山, got ${ctrl.milestoneBalloon.innerHTML}`
+    );
+    const qinD = dynasties.find((d) => d.key === 'qin');
+    const mn209 = qinD.milestones.find((m) => m.year === -209);
+    ctrl.openMilestoneBalloon(qinD, mn209);
+    assert(
+      ctrl.milestoneBalloon.innerHTML.includes('>陈胜</button>吴广'),
+      `qin:-209 must link only 陈胜 without swallowing 吴广, got ${ctrl.milestoneBalloon.innerHTML}`
+    );
+
+    // Clicking an inline person link opens that figure at the stop nearest the milestone year
+    const prevOpenPerson = ctrl._openPerson;
+    let openedArgs = null;
+    ctrl._openPerson = (who, idx) => {
+      openedArgs = { who, idx };
+      return true;
+    };
+    const m208 = dh.milestones.find((m) => m.year === 208);
+    ctrl.openMilestoneBalloon(dh, m208);
+    assert(
+      ctrl.milestoneBalloon.innerHTML.includes('class="ep-person" data-person-key="liubei"'),
+      `Expected clickable .ep-person button for liubei on donghan:208, got ${ctrl.milestoneBalloon.innerHTML}`
+    );
+    let clickHandler = null;
+    const mockBtn = {
+      dataset: { personKey: 'liubei' },
+      addEventListener(ev, fn) {
+        if (ev === 'click') clickHandler = fn;
+      },
+    };
+    ctrl._bindMilestonePills(
+      {
+        querySelector: () => null,
+        querySelectorAll: (sel) => (sel === '.ep-person' ? [mockBtn] : []),
+      },
+      dh,
+      m208,
+      [],
+      null,
+      null
+    );
+    assert(typeof clickHandler === 'function', 'Expected _bindMilestonePills to bind click listener on .ep-person');
+    clickHandler({ stopPropagation() {} });
+    assert(
+      openedArgs && openedArgs.who === 'liubei' && openedArgs.idx && openedArgs.idx.nearYear === 208,
+      `Clicking liubei on donghan:208 must invoke _openPerson with nearYear=208, got ${JSON.stringify(openedArgs)}`
+    );
+    ctrl._openPerson = prevOpenPerson;
+
+    // Verify openPersonChronicle({ nearYear }) selects the nearest stop
+    assert(ctrl.openPersonChronicle('liubei', { nearYear: 208 }), 'openPersonChronicle must accept { nearYear }');
+    assert(
+      ctrl.activePerson &&
+        ctrl.activePersonEventIdx >= 0 &&
+        Math.abs(ctrl.activePerson.events[ctrl.activePersonEventIdx].year - 208) <= 2,
+      `Expected liubei { nearYear: 208 } to land on 208 stop, got idx=${ctrl.activePersonEventIdx} year=${ctrl.activePerson && ctrl.activePerson.events[ctrl.activePersonEventIdx] && ctrl.activePerson.events[ctrl.activePersonEventIdx].year}`
+    );
+    ctrl.closeGenealogyCard();
+
+    // English locale inline person links (including Emperor short titles & possessives)
+    ctrl.locale = 'en';
+    ctrl.enLocale = enLocale;
+    ctrl.openMilestoneBalloon(dh, m200);
+    const enGuanduLinks = Array.from(
+      ctrl.milestoneBalloon.innerHTML.matchAll(/class="ep-person" data-person-key="([^"]+)"[^>]*>([^<]+)<\/button>/g)
+    ).map((x) => `${x[1]}:${x[2]}`);
+    assert.deepStrictEqual(
+      enGuanduLinks,
+      ['caocao:Cao Cao', 'yuanshao:Yuan Shao', 'sunquan:Sun Quan', 'sunce:Sun Ce'],
+      `Expected 4 EN inline person links on donghan:200, got ${JSON.stringify(enGuanduLinks)}`
+    );
+    const qingD = dynasties.find((d) => d.key === 'qing');
+    const m1696 = qingD.milestones.find((m) => m.year === 1696);
+    ctrl.openMilestoneBalloon(qingD, m1696);
+    assert(
+      ctrl.milestoneBalloon.innerHTML.includes('data-person-key="kangxi"') &&
+        ctrl.milestoneBalloon.innerHTML.includes('>Emperor Kangxi</button>'),
+      `Expected EN Emperor Kangxi link on qing:1696, got ${ctrl.milestoneBalloon.innerHTML}`
+    );
+
+    // Traditional Chinese (zh-tw) matches simplified source cleanly and renders Traditional text
+    ctrl.locale = 'zh-tw';
+    ctrl.openMilestoneBalloon(dh, m200);
+    assert(
+      ctrl.milestoneBalloon.innerHTML.includes('data-person-key="sunquan"') &&
+        ctrl.milestoneBalloon.innerHTML.includes('data-person-key="yuanshao"'),
+      `Expected zh-tw inline person links on donghan:200, got ${ctrl.milestoneBalloon.innerHTML}`
+    );
+
+    ctrl.locale = prevLocale;
+    ctrl.enLocale = prevEn;
+    ctrl.closeMilestoneBalloon();
+  }
+
   ctx.stats.sweptYears = sweptYears;
   ctx.stats.totalJourneyStops = totalJourneyStops;
 }

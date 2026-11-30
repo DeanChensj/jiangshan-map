@@ -822,6 +822,29 @@
       };
     }
 
+    _resolvePersonInitialIdx(events, initialIdx) {
+      if (!Array.isArray(events) || !events.length) return -1;
+      if (typeof initialIdx === 'number') {
+        return initialIdx >= 0 && initialIdx < events.length ? initialIdx : -1;
+      }
+      if (initialIdx && typeof initialIdx === 'object' && Number.isFinite(initialIdx.nearYear)) {
+        const targetYear = initialIdx.nearYear;
+        let bestIdx = -1;
+        let bestDiff = Infinity;
+        for (let i = 0; i < events.length; i++) {
+          const ev = events[i];
+          if (!ev || !Number.isFinite(ev.year)) continue;
+          const diff = Math.abs(ev.year - targetYear);
+          if (diff < bestDiff) {
+            bestDiff = diff;
+            bestIdx = i;
+          }
+        }
+        return bestDiff <= 30 ? bestIdx : -1;
+      }
+      return -1;
+    }
+
     openPersonChronicle(personOrQuery, initialIdx = -1) {
       const profiles = this._resolvePersonProfiles(personOrQuery);
       if (!profiles.length) return false;
@@ -857,8 +880,15 @@
             const rebuilt = this._buildPersonTracksAndEvents(profiles);
             if (rebuilt && rebuilt.events.length) {
               this.activePerson = rebuilt;
-              if (initialIdx >= 0 && initialIdx < rebuilt.events.length) {
-                this.activePersonEventIdx = initialIdx;
+              const resolvedIdx = this._resolvePersonInitialIdx(rebuilt.events, initialIdx);
+              if (resolvedIdx >= 0) {
+                this.activePersonEventIdx = resolvedIdx;
+                const targetEv = rebuilt.events[resolvedIdx];
+                if (targetEv && targetEv.dynasty) {
+                  this._inPersonSync = true;
+                  this.jumpToYear(this._clampYearToDynasty(targetEv.dynasty, targetEv.year));
+                  this._inPersonSync = false;
+                }
               }
             }
             this._renderPersonPinsOverlay();
@@ -907,8 +937,7 @@
       if (state.profile && state.profile.isStory) {
         this._returnStoryState = null;
       }
-      this.activePersonEventIdx =
-        initialIdx >= 0 && initialIdx < events.length ? initialIdx : -1;
+      this.activePersonEventIdx = this._resolvePersonInitialIdx(events, initialIdx);
       this._scheduleUrlSync();
 
       const cardEl = this._id('genealogy-card');

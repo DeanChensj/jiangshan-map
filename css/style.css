@@ -1590,6 +1590,42 @@ html.deeplink-boot #inp-year {
   overflow-wrap: break-word;
 }
 
+#milestone-balloon .ep-person {
+  display: inline;
+  padding: 0 1px 0.5px;
+  margin: 0 0.5px;
+  border: none;
+  border-bottom: 1.25px dashed rgba(181, 69, 47, 0.52);
+  border-radius: 2px 2px 0 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  line-height: inherit;
+  cursor: pointer;
+  transition: background 0.14s, color 0.14s, border-color 0.14s;
+}
+
+#milestone-balloon .ep-person:active {
+  background: rgba(181, 69, 47, 0.14);
+  color: var(--vermilion);
+}
+
+#milestone-balloon .ep-person:focus-visible {
+  outline: 1.5px solid var(--vermilion);
+  outline-offset: 1px;
+  border-radius: 3px;
+}
+
+@media (hover: hover) {
+  #milestone-balloon .ep-person:hover {
+    color: var(--vermilion);
+    background: rgba(181, 69, 47, 0.10);
+    border-bottom-style: solid;
+    border-bottom-color: var(--vermilion);
+  }
+}
+
 /* Trace Place / Genealogy Card */
 #genealogy-card {
   position: absolute;
