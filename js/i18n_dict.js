@@ -2377,11 +2377,11 @@ window.EN_LOCALE = {
   "corridors": {
     "wall_qin": [
       "Qin Great Wall",
-      "Linked by Meng Tian from previous Qin, Zhao, and Yan walls, stretching from Lintao in the west to Liaodong."
+      "After driving the Xiongnu from Hetao, Meng Tian linked the Qin, Zhao, and Yan walls along the Yin Mountains north of the Ordos Loop, stretching from Lintao to Liaodong."
     ],
     "wall_han": [
       "Han Great Wall",
-      "Extended westward under Emperor Wu through the Hexi Corridor to Yumenguan and Lop Nur."
+      "Restored along the Yin Mountains north of the Hetao Loop after Wei Qing's campaign and extended westward under Emperor Wu through the Hexi Corridor to Yumenguan and Lop Nur."
     ],
     "wall_han_hexi": [
       "Han Great Wall (Hexi)",
