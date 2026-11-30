@@ -285,9 +285,9 @@
         }
       }
       const multiShowcaseFallback = {
-        'libai,dufu': { events: 21, sameTime: 3, dynastyKey: 'tang' },
-        'libai,dufu,gaoshi': { events: 23, sameTime: 5, dynastyKey: 'tang' },
-        'caocao,liubei,sunquan': { events: 34, sameTime: 8, dynastyKey: 'donghan' },
+        'libai,dufu': { events: 22, sameTime: 3, dynastyKey: 'tang' },
+        'libai,dufu,gaoshi': { events: 24, sameTime: 5, dynastyKey: 'tang' },
+        'caocao,liubei,sunquan': { events: 37, sameTime: 8, dynastyKey: 'donghan' },
         'yanghu,duyu': { events: 10, sameTime: 2, dynastyKey: 'sanguo' },
         'zhugeliang,simayi': { events: 16, sameTime: 3, dynastyKey: 'donghan' },
         'zuti,liukun': { events: 9, sameTime: 1, dynastyKey: 'xijin' },
@@ -1564,10 +1564,14 @@
         if (this._materializeDeferredPrefectures()) {
           this._rescaleSvgTypography();
         }
+        const isDesktop = typeof window === 'undefined' || window.innerWidth > 900 || Boolean(this.embed);
         const [tx, ty] = this.projector.toScreen(item.coord[0], item.coord[1]);
         const w = Math.min(this.camera.w, 1000 / 1.95);
         const h = w * this._getViewportAspect();
-        this._animateCameraTo({ x: tx - w * 0.5, y: ty - h * 0.48, w, h });
+        const xFrac = isDesktop ? 0.38 : 0.5;
+        const yFrac = isDesktop ? 0.45 : 0.24;
+        this._animateCameraTo({ x: tx - w * xFrac, y: ty - h * yFrac, w, h });
+        this._openGenealogy(item.coord[0], item.coord[1], item.titleZh);
         if (item.prefTitle) {
           setTimeout(() => {
             const el = this.grpPrefectures.querySelector(

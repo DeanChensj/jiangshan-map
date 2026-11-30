@@ -1,6 +1,8 @@
 {
   "event:nanbei:421b": [{ "w": "zztj", "loc": "卷119 宋纪一 永初二年九月", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷119" }, { "w": "songshu", "loc": "卷3 本纪第三 武帝下 永初二年九月", "url": "https://zh.wikisource.org/wiki/宋書/卷03" }],
   "event:nanbei:421c": [{ "w": "jinshu", "loc": "卷87 列传第五十七 凉武昭王李玄盛传附李士业传", "url": "https://zh.wikisource.org/wiki/晉書/卷087" }, { "w": "zztj", "loc": "卷119 宋纪一 永初元年七月、永初二年三月 沮渠蒙逊克酒泉、敦煌，西凉亡", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷119" }],
+  "event:nanbei:495b": [{ "w": "nanqishu", "loc": "卷47 列传二十八 谢朓传 出为宣城太守" }],
+  "event:nanbei:504": [{ "w": "zztj", "loc": "卷145 梁纪一 天监三年八月魏元英克义阳及三关" }],
   "milestone:nanbei:523": [{ "w": "zztj", "loc": "卷149 梁纪五 普通四年四月", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷149" }],
   "milestone:nanbei:534": [{ "w": "zztj", "loc": "卷156 梁纪十二 中大通六年二月、七月、十月", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷156" }],
   "milestone:nanbei:547": [{ "w": "zztj", "loc": "卷160 梁纪十六 太清元年正月、二月、十一月", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷160" }],

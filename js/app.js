@@ -2397,6 +2397,7 @@
         );
       }
       this._syncScrubberNavigator();
+      this._syncMobileYearEditorLocale();
       const chroniclePane = this._id('chronicle-pane');
       if (chroniclePane) {
         chroniclePane.setAttribute(
@@ -6970,41 +6971,56 @@
       return Math.round(lo + local * (hi - lo));
     }
 
-    // Coalesce pointermove into one jumpToYear per animation frame and skip unchanged years.
     _bindScrubberDrag(track) {
-      let scrubbing = false;
-      let trackRect = null;
-      let pendingX = null;
-      let rafId = null;
-      const cancelRaf = () => {
-        if (rafId !== null) {
-          cancelAnimationFrame(rafId);
-          rafId = null;
-        }
-        pendingX = null;
-      };
-      const scrubAt = (clientX, skipSameYear = true) => {
-        const r = trackRect && trackRect.width ? trackRect : track.getBoundingClientRect();
-        let y = Math.max(
-          this.minYear,
-          Math.min(this.maxYear, this._progressToYear((clientX - r.left) / r.width))
-        );
+      let scrubbing = false, rect = null, pendingX = null, rafId = null, pinch = null, cool = 0;
+      const pts = new Map();
+      const cancelRaf = () => { if (rafId !== null) { cancelAnimationFrame(rafId); rafId = null; } pendingX = null; };
+      const reset = () => { cancelRaf(); scrubbing = this._scrubberPointerDown = this.isScrubbing = false; rect = null; if (this.svg && this.svg.classList) this.svg.classList.remove('is-scrubbing'); };
+      const touch = (e) => e && e.pointerType === 'touch' && e.pointerId !== undefined;
+      const cap = (e) => { try { track.setPointerCapture && track.setPointerCapture(e.pointerId); } catch (_) {} };
+      const frac = (xs, r) => Math.max(0, Math.min(1, ((xs[0] + xs[1]) * 0.5 - r.left) / Math.max(1, r.width)));
+      const scrubAt = (cx, skip = true) => {
+        const r = rect && rect.width ? rect : track.getBoundingClientRect();
+        let y = Math.max(this.minYear, Math.min(this.maxYear, this._progressToYear((cx - r.left) / r.width)));
         if (y === 0) y = this.year < 0 ? 1 : -1;
-        if (!skipSameYear || y !== this.year) this.jumpToYear(y);
+        if (!skip || y !== this.year) this.jumpToYear(y);
       };
+      track.addEventListener('touchstart', (e) => { if (e.touches && e.touches.length >= 2) e.preventDefault(); }, { passive: false });
       track.addEventListener('pointerdown', (e) => {
         if (this.challenge) return;
+        if (touch(e)) pts.set(e.pointerId, e.clientX);
+        if (!this.embed && touch(e) && pts.size === 2 && this._setScrubberView) {
+          reset();
+          this._recordGestureClick();
+          this.stopAutoplay();
+          this._clearQuickSearchInput();
+          const xs = [...pts.values()], vp = this._id('scrubber-viewport');
+          const r = (vp && vp.getBoundingClientRect && vp.getBoundingClientRect()) || (track.getBoundingClientRect ? track.getBoundingClientRect() : { left: 0, width: 320 });
+          const v = this._scrubberView || { start: 0, end: 1 }, s0 = Math.max(1 / 16, v.end - v.start);
+          pinch = { d0: Math.max(18, Math.abs(xs[1] - xs[0])), s0, a: v.start + frac(xs, r) * s0, r };
+          cap(e);
+          return;
+        }
+        if (pinch || Date.now() < cool) return;
         this._recordGestureClick();
         this.stopAutoplay();
         this._clearQuickSearchInput();
         cancelRaf();
-        scrubbing = true;
-        this._scrubberPointerDown = true;
-        trackRect = track.getBoundingClientRect();
-        track.setPointerCapture(e.pointerId);
+        scrubbing = this._scrubberPointerDown = true;
+        rect = track.getBoundingClientRect();
+        cap(e);
         scrubAt(e.clientX, false);
       });
       track.addEventListener('pointermove', (e) => {
+        if (touch(e) && pts.has(e.pointerId)) pts.set(e.pointerId, e.clientX);
+        if (pinch && pts.size >= 2) {
+          const xs = [...pts.values()], sc = Math.max(14, Math.abs(xs[1] - xs[0])) / pinch.d0;
+          let sp = Math.max(1 / 16, Math.min(1, pinch.s0 / sc));
+          if (sp > 0.96 && sc < 0.92) sp = 1;
+          const st = sp >= 1 ? 0 : Math.max(0, Math.min(1 - sp, pinch.a - frac(xs, pinch.r) * sp));
+          this._setScrubberView(st, st + sp);
+          return;
+        }
         if (!scrubbing) return;
         if (!this.isScrubbing) {
           this.isScrubbing = true;
@@ -7012,44 +7028,20 @@
           if (this.grpGhostDiff) this.grpGhostDiff.innerHTML = '';
         }
         pendingX = e.clientX;
-        if (rafId === null) {
-          rafId = requestAnimationFrame(() => {
-            rafId = null;
-            if (!scrubbing || pendingX === null) return;
-            const x = pendingX;
-            pendingX = null;
-            scrubAt(x);
-          });
-        }
+        if (rafId === null) rafId = requestAnimationFrame(() => { rafId = null; if (scrubbing && pendingX !== null) { const x = pendingX; pendingX = null; scrubAt(x); } });
       });
-      track.addEventListener('pointerup', () => {
-        if (!scrubbing) return;
-        const x = pendingX;
-        const wasDragging = Boolean(this.isScrubbing);
-        cancelRaf();
-        scrubbing = false;
-        trackRect = null;
+      const end = (e, cancel) => {
+        if (touch(e)) pts.delete(e.pointerId);
+        if (pinch) { if (pts.size < 2) { pinch = null; cool = Date.now() + 140; this._syncScrubberUi(); } return; }
+        if (!cancel && !scrubbing) return;
+        const x = cancel ? null : pendingX, dragged = Boolean(this.isScrubbing);
+        reset();
         if (x !== null) scrubAt(x);
-        this._scrubberPointerDown = false;
-        this.isScrubbing = false;
-        if (this.svg && this.svg.classList) this.svg.classList.remove('is-scrubbing');
-        this._revealScrubberYear();
-        if (wasDragging && !this.activePerson && this.dynasties && this.dynasties[this.dynastyIdx]) {
-          this._syncAutoMilestoneBalloon(this.dynasties[this.dynastyIdx]);
-        }
-      });
-      track.addEventListener('pointercancel', () => {
-        const wasDragging = Boolean(this.isScrubbing);
-        cancelRaf();
-        scrubbing = false;
-        this._scrubberPointerDown = false;
-        this.isScrubbing = false;
-        if (this.svg && this.svg.classList) this.svg.classList.remove('is-scrubbing');
-        trackRect = null;
-        if (wasDragging && !this.activePerson && this.dynasties && this.dynasties[this.dynastyIdx]) {
-          this._syncAutoMilestoneBalloon(this.dynasties[this.dynastyIdx]);
-        }
-      });
+        if (!cancel) this._revealScrubberYear();
+        if (dragged && !this.activePerson && this.dynasties && this.dynasties[this.dynastyIdx]) this._syncAutoMilestoneBalloon(this.dynasties[this.dynastyIdx]);
+      };
+      track.addEventListener('pointerup', (e) => end(e, false));
+      track.addEventListener('pointercancel', (e) => end(e, true));
     }
 
     _bindScrubberNavigator() {
@@ -7102,60 +7094,37 @@
 
       const moveDrag = (e) => {
         if (!drag || e.pointerId !== drag.pointerId) return;
+        const isStart = drag.part === 'start';
         const span = drag.end - drag.start;
         const fracDelta = (e.clientX - drag.x) / drag.width;
-        const progressDelta = fracDelta * span;
-        const bubbleText = this._id('bubble-text');
-        const en = this.locale === 'en';
-        if (drag.part === 'start') {
-          if (fracDelta >= 0) {
-            const nextStart = Math.max(drag.start, Math.min(drag.end - minSpan, drag.start + progressDelta));
-            drag.nextStart = nextStart;
-            drag.nextEnd = drag.end;
-            const px = ((nextStart - drag.start) / span) * drag.width;
-            startEl.style.transform = `translateX(${px.toFixed(1)}px)`;
-            if (maskLeft) maskLeft.style.width = `${Math.max(0, px).toFixed(1)}px`;
-          } else {
-            // Pulling the left handle outward expands the visible window left in real time
-            const nextStart = Math.max(0, drag.start + progressDelta);
-            drag.nextStart = nextStart;
-            drag.nextEnd = drag.end;
-            startEl.style.transform = '';
-            if (maskLeft) maskLeft.style.width = '0px';
-            this._setScrubberView(nextStart, drag.end);
-          }
-          const y = this._progressToYear(drag.nextStart);
-          if (bubbleText) {
-            bubbleText.textContent = en
-              ? `Trim start: ${this.formatYear(y)} (release to zoom)`
-              : `${this._zh('裁切起点：')}${this.formatYear(y)}${this._zh('（松手自动放大）')}`;
-          }
-          this._positionScrubberBubble(drag.nextStart);
+        const delta = fracDelta * span;
+        const inward = isStart ? fracDelta >= 0 : fracDelta <= 0;
+        const handle = isStart ? startEl : endEl;
+        const mask = isStart ? maskLeft : maskRight;
+        const nextEdge = isStart
+          ? Math.max(inward ? drag.start : 0, Math.min(drag.end - minSpan, drag.start + delta))
+          : Math.max(drag.start + minSpan, Math.min(inward ? drag.end : 1, drag.end + delta));
+        drag.nextStart = isStart ? nextEdge : drag.start;
+        drag.nextEnd = isStart ? drag.end : nextEdge;
+        if (inward) {
+          const px = ((isStart ? nextEdge - drag.start : drag.end - nextEdge) / span) * drag.width;
+          handle.style.transform = `translateX(${(isStart ? px : -px).toFixed(1)}px)`;
+          if (mask) mask.style.width = `${Math.max(0, px).toFixed(1)}px`;
         } else {
-          if (fracDelta <= 0) {
-            const nextEnd = Math.max(drag.start + minSpan, Math.min(drag.end, drag.end + progressDelta));
-            drag.nextStart = drag.start;
-            drag.nextEnd = nextEnd;
-            const px = ((drag.end - nextEnd) / span) * drag.width;
-            endEl.style.transform = `translateX(${-px.toFixed(1)}px)`;
-            if (maskRight) maskRight.style.width = `${Math.max(0, px).toFixed(1)}px`;
-          } else {
-            // Pulling the right handle outward expands the visible window right in real time
-            const nextEnd = Math.min(1, drag.end + progressDelta);
-            drag.nextStart = drag.start;
-            drag.nextEnd = nextEnd;
-            endEl.style.transform = '';
-            if (maskRight) maskRight.style.width = '0px';
-            this._setScrubberView(drag.start, nextEnd);
-          }
-          const y = drag.nextEnd >= 1 ? this.maxYear : this._progressToYear(drag.nextEnd);
-          if (bubbleText) {
-            bubbleText.textContent = en
-              ? `Trim end: ${this.formatYear(y)} (release to zoom)`
-              : `${this._zh('裁切终点：')}${this.formatYear(y)}${this._zh('（松手自动放大）')}`;
-          }
-          this._positionScrubberBubble(drag.nextEnd);
+          handle.style.transform = '';
+          if (mask) mask.style.width = '0px';
+          this._setScrubberView(drag.nextStart, drag.nextEnd);
         }
+        const bubbleText = this._id('bubble-text');
+        const y = !isStart && nextEdge >= 1 ? this.maxYear : this._progressToYear(nextEdge);
+        if (bubbleText) {
+          const yStr = this.formatYear(y);
+          bubbleText.textContent =
+            this.locale === 'en'
+              ? `Trim ${isStart ? 'start' : 'end'}: ${yStr} (release to zoom)`
+              : `${this._zh(isStart ? '裁切起点：' : '裁切终点：')}${yStr}${this._zh('（松手自动放大）')}`;
+        }
+        this._positionScrubberBubble(nextEdge);
       };
 
       const finishDrag = (e, commit = false) => {
@@ -7163,23 +7132,26 @@
         const activeDrag = drag;
         drag = null;
         resetCropVisuals();
-        if (commit && activeDrag) {
+        const rangeChanged = activeDrag && (
+          activeDrag.nextStart !== activeDrag.start || activeDrag.nextEnd !== activeDrag.end
+        );
+        if (commit && rangeChanged) {
           const curProg = this._yearToProgress(this.year);
+          const clampJump = (y) => {
+            this._suppressScrubberReveal = true;
+            this.jumpToYear(y);
+            this._suppressScrubberReveal = false;
+          };
           if (curProg < activeDrag.nextStart) {
-            const minY = this._progressToYear(activeDrag.nextStart);
-            this._suppressScrubberReveal = true;
-            this.jumpToYear(minY);
-            this._suppressScrubberReveal = false;
+            clampJump(this._progressToYear(activeDrag.nextStart));
           } else if (curProg > activeDrag.nextEnd) {
-            const maxY = activeDrag.nextEnd >= 1 ? this.maxYear : this._progressToYear(activeDrag.nextEnd);
-            this._suppressScrubberReveal = true;
-            this.jumpToYear(maxY);
-            this._suppressScrubberReveal = false;
+            clampJump(activeDrag.nextEnd >= 1 ? this.maxYear : this._progressToYear(activeDrag.nextEnd));
           }
           const clampedProg = this._yearToProgress(this.year);
-          const finalStart = Math.min(activeDrag.nextStart, clampedProg);
-          const finalEnd = Math.max(activeDrag.nextEnd, clampedProg);
-          this._setScrubberView(finalStart, finalEnd);
+          this._setScrubberView(
+            Math.min(activeDrag.nextStart, clampedProg),
+            Math.max(activeDrag.nextEnd, clampedProg)
+          );
         }
         this._syncScrubberUi();
       };
@@ -7262,15 +7234,71 @@
         const span = this._scrubberView.end - this._scrubberView.start;
         const start = Math.max(0, Math.min(1 - span, viewport.scrollLeft / content.clientWidth));
         this._scrubberView = { start, end: start + span };
+        this._syncZoomTicks();
         this._syncScrubberNavigator();
         this._positionScrubberBubble(this._yearToProgress(this.year));
       });
-      viewport.addEventListener('wheel', (e) => {
-        if (!viewport.classList.contains('is-zoomed') || !e.shiftKey || !e.deltaY || e.deltaX) return;
+      railWrap.addEventListener('wheel', (e) => {
+        if (this.challenge || drag || this._scrubberPointerDown || e.ctrlKey || e.metaKey) return;
+        const deltaMode = e.deltaMode;
+        if (!Number.isFinite(e.deltaY) || !e.deltaY || Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return;
+        if (e.shiftKey) {
+          if (!viewport.classList.contains('is-zoomed') || e.deltaX) return;
+          e.preventDefault();
+          const unit = deltaMode === 1 ? 16 : deltaMode === 2 ? viewport.clientWidth : 1;
+          viewport.scrollLeft += e.deltaY * unit;
+          return;
+        }
+
+        const rect = viewport.getBoundingClientRect();
+        if (!rect.width) return;
         e.preventDefault();
-        const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? viewport.clientWidth : 1;
-        viewport.scrollLeft += e.deltaY * unit;
+        const delta = e.deltaY * (deltaMode === 1 ? 18 : deltaMode === 2 ? 240 : 1);
+        const { start, end } = this._scrubberView;
+        const span = end - start;
+        const factor = Math.exp(Math.max(-220, Math.min(220, delta)) * 0.002);
+        const nextSpan = Math.max(minSpan, Math.min(1, span * factor));
+        if (Math.abs(nextSpan - span) < 0.000001) return;
+
+        // Anchor in the same weighted progress scale as the dynasty bands.
+        const pointer = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+        const anchor = start + pointer * span;
+        const nextStart = anchor - pointer * nextSpan;
+        if (this.playing || this.personTimer) this.stopAutoplay();
+        this._setScrubberView(nextStart, nextStart + nextSpan);
       }, { passive: false });
+    }
+
+    _syncZoomTicks() {
+      const t = this._id('scrubber-ticks');
+      if (!t || !t.appendChild) return;
+      if (t.querySelectorAll) t.querySelectorAll('.is-zoom-tick').forEach((n) => n.remove());
+      else if (Array.isArray(t.children)) t.children = t.children.filter((c) => !String(c.className || '').includes('is-zoom-tick') && !(c.classList && c.classList.contains('is-zoom-tick')));
+      const v = this._scrubberView;
+      if (!v || v.end - v.start >= 0.75 || typeof document === 'undefined' || !document.createElement) return;
+      const y0 = this._progressToYear(v.start), y1 = v.end >= 1 ? this.maxYear : this._progressToYear(v.end), dy = Math.max(1, y1 - y0);
+      const step = dy <= 45 ? 5 : dy <= 95 ? 10 : dy <= 210 ? 20 : dy <= 450 ? 50 : 100;
+      const bds = [...this.dynasties.map((d) => this._bandYearSpan(d)[0]), this.maxYear], gapY = Math.max(2, step * 0.28), rects = [];
+      const rect = (el) => el.getBoundingClientRect && el.getBoundingClientRect();
+      for (const c of t.children || []) {
+        if (!(c.classList && c.classList.contains('is-hidden-tick'))) {
+          const r = rect(c);
+          if (r && r.width > 0) rects.push([r.left, r.right]);
+        }
+      }
+      for (let y = Math.ceil(y0 / step) * step; y <= y1; y += step) {
+        if (!y || y < this.minYear || y > this.maxYear || bds.some((b) => Math.abs(y - b) < gapY)) continue;
+        const s = document.createElement('span');
+        s.className = 'is-zoom-tick';
+        s.style.left = `${(this._yearToProgress(y) * 100).toFixed(3)}%`;
+        s.textContent = y <= 0 ? (this.locale === 'en' ? `${-y} BCE` : `前${-y}`) : `${y}`;
+        t.appendChild(s);
+        const r = rect(s);
+        if (r && r.width > 0) {
+          if (rects.some(([l, ri]) => r.left < ri + 6 && r.right + 6 > l)) s.classList.add('is-hidden-tick');
+          else rects.push([r.left, r.right]);
+        }
+      }
     }
 
     _setScrubberView(start, end) {
@@ -7286,6 +7314,7 @@
       content.style.width = span < 1 ? `${100 / span}%` : '';
       viewport.scrollLeft = start * content.clientWidth;
       if (Math.abs(span - oldSpan) > 0.000001) this._fitBandLabels();
+      this._syncZoomTicks();
       this._syncScrubberNavigator();
       this._positionScrubberBubble(this._yearToProgress(this.year));
     }
@@ -7464,6 +7493,7 @@
               : `${end}`;
       }
       this._fitBandLabels();
+      this._syncZoomTicks();
     }
 
     _fitBandLabels() {
@@ -7601,6 +7631,63 @@
           this._lastActiveBandIdx = this.dynastyIdx;
         }
       }
+    }
+
+    _mobYearDom() {
+      return [this._id('scrubber-dock'), this._id('mobile-year-editor'), this._id('inp-mobile-year')];
+    }
+
+    _syncMobileYearEditorLocale() {
+      const en = this.locale === 'en', era = this._id('act-mobile-era'), u = this._id('txt-mobile-year-suffix'), go = this._id('act-mobile-year-go');
+      if (era) era.textContent = en ? (this._mobileYearBce ? 'BCE' : 'CE') : this._mobileYearBce ? '公元前' : '公元';
+      if (u) u.style.display = en ? 'none' : '';
+      if (go) go.textContent = en ? 'Go' : this._zh('跳转');
+    }
+
+    _openMobileYearEditor() {
+      const [dock, form, inp] = this._mobYearDom();
+      if (this.challenge || this.embed || !dock || !form || !inp) return false;
+      if (!this._mobYBound) {
+        this._mobYBound = true;
+        form.addEventListener('click', (e) => {
+          const id = e.target && e.target.id;
+          if (id === 'act-mobile-era') { this._mobileYearBce = !this._mobileYearBce; this._syncMobileYearEditorLocale(); }
+          else if (id === 'act-mobile-year-close') this._closeMobileYearEditor();
+        });
+        form.addEventListener('submit', (e) => { e.preventDefault(); this._commitMobileYearEditor(); });
+        if (typeof document !== 'undefined' && document.addEventListener) {
+          document.addEventListener('pointerdown', (e) => {
+            if (dock.classList.contains('is-mobile-year-editing') && !(e.target && e.target.closest && e.target.closest('#mobile-year-editor, #scrubber-Bubble'))) this._closeMobileYearEditor();
+          });
+        }
+      }
+      this.stopAutoplay();
+      const y = this.year || 1;
+      this._mobileYearBce = y < 0;
+      this._syncMobileYearEditorLocale();
+      inp.value = String(Math.abs(y));
+      dock.classList.add('is-mobile-year-editing');
+      form.classList.remove('is-hidden');
+      inp.focus && inp.focus();
+      inp.select && inp.select();
+      return true;
+    }
+
+    _closeMobileYearEditor() {
+      const [dock, form, inp] = this._mobYearDom();
+      const open = Boolean(dock && dock.classList.contains('is-mobile-year-editing'));
+      if (dock) dock.classList.remove('is-mobile-year-editing');
+      if (form) form.classList.add('is-hidden');
+      if (inp && inp.blur) inp.blur();
+      return open;
+    }
+
+    _commitMobileYearEditor() {
+      const inp = this._id('inp-mobile-year');
+      if (!inp) return false;
+      const raw = String(inp.value || '').trim(), n = Number(raw.replace(/[^0-9]/g, ''));
+      if (n > 0 && !this.challenge) { this.stopAutoplay(); this.jumpToYear(raw.startsWith('-') || this._mobileYearBce ? -n : n); }
+      return this._closeMobileYearEditor() || true;
     }
 
     _clearQuickSearchInput() {
@@ -10361,6 +10448,7 @@
     // Dismiss the topmost active popover, sheet, or mode one layer at a time.
     _dismissTopOverlay() {
       if (this._closeFeedbackModal && this._closeFeedbackModal()) return true;
+      if (this._closeMobileYearEditor && this._closeMobileYearEditor()) return true;
       if (this._closeLocalePopover && this._closeLocalePopover()) return true;
       if (this._closeMorePopover && this._closeMorePopover()) return true;
       if (this._closeLayersPopover()) return true;
@@ -11111,6 +11199,9 @@
         stepNextBtn.addEventListener('click', () => this.stepTimelineNode(1));
       }
 
+      const bubble = this._id('scrubber-Bubble');
+      if (bubble) bubble.addEventListener('click', (e) => { if (!this.challenge && !this.embed && this._isMobileViewport()) { e.stopPropagation(); this._openMobileYearEditor(); } });
+
       // Scrubber dragging (smooth continuous scrubbing anywhere on the bar)
       const track = this._id('scrubber-track');
       this._bindScrubberDrag(track);
@@ -11205,6 +11296,10 @@
             searchInp.select();
             return;
           }
+        }
+        if (e.target && e.target.id === 'inp-mobile-year') {
+          if (e.key === 'Escape') { e.preventDefault(); this._closeMobileYearEditor(); }
+          return;
         }
         if (e.target && e.target.id === 'inp-year') {
           if (e.key === 'Enter') {
