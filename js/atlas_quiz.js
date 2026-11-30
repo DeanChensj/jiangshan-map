@@ -224,6 +224,7 @@
     startChallenge(opts = {}) {
       this._recordGestureClick();
       this.stopAutoplay();
+      if (typeof this._closeMobileYearEditor === 'function') this._closeMobileYearEditor();
       if (typeof this.stopNarrator === 'function') this.stopNarrator();
       this.clearCustomRoute();
       this.closeMilestoneBalloon();

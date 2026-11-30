@@ -29,6 +29,7 @@
     'act-clear-search',
     'act-poster-close',
     'act-feedback-close',
+    'act-mobile-year-close',
     'c.sg-close',
     'c.band-cell',
     'act-challenge',
