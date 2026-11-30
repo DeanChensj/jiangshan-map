@@ -2014,12 +2014,16 @@ async function runCartographyUiSuite(ctx) {
       };
     };
     const nodes = Object.fromEntries([
-      'scrubber-rail-wrap', 'timeline-start', 'timeline-end',
+      'scrubber-dock', 'scrubber-rail-wrap', 'timeline-start', 'timeline-end',
       'timeline-crop-mask-left', 'timeline-crop-mask-right',
       'scrubber-viewport', 'scrubber-content',
       'scrubber-Bubble', 'bubble-text', 'scrubber-motion', 'scrubber-track',
-      'inp-year', 'dynasty-bands',
+      'scrubber-ticks', 'inp-year', 'dynasty-bands',
+      'mobile-year-editor', 'act-mobile-era', 'inp-mobile-year',
+      'txt-mobile-year-suffix', 'act-mobile-year-go', 'act-mobile-year-close',
     ].map((id) => [id, makeNode()]));
+    nodes['scrubber-ticks'].children = [];
+    nodes['scrubber-ticks'].appendChild = (el) => nodes['scrubber-ticks'].children.push(el);
     for (const part of ['start', 'end']) {
       const node = nodes[`timeline-${part}`];
       node.dataset = { timelinePart: part };
@@ -2048,6 +2052,7 @@ async function runCartographyUiSuite(ctx) {
     });
     navCtrl.dynastyIdx = navCtrl._findDynastyIndex(755);
     navCtrl._initTimelineBands();
+    navCtrl._bindScrubberDrag(nodes['scrubber-track']);
     navCtrl._bindScrubberNavigator();
     navCtrl._syncScrubberUi();
 
@@ -2128,7 +2133,83 @@ async function runCartographyUiSuite(ctx) {
     const embedCtrl = Object.assign(Object.create(ControllerClass.prototype), { embed: true });
     embedCtrl._bindScrubberNavigator();
     assert.strictEqual(embedCtrl._scrubberView, undefined, 'Embeds do not bind timeline edge zoom');
-    console.log('  [timeline edge zoom] iPhone Photos style crop-to-zoom, playhead boundary clamp, double-tap/dblclick reset, keyboard & scroll verified');
+
+    // 7. Track two-finger pinch-to-zoom + intermediate zoom ticks + mobile inline year editor
+    const prevDoc = sandbox.document;
+    sandbox.document = { createElement: () => makeNode() };
+    try {
+      navCtrl._setScrubberView(0, 1);
+      assert.strictEqual(
+        nodes['scrubber-ticks'].children.some((c) => c.className === 'is-zoom-tick'),
+        false,
+        'Overview mode must not emit intermediate zoom ticks'
+      );
+      const trackEl = nodes['scrubber-track'];
+      const touchEv = (id, x) => ({
+        pointerType: 'touch',
+        pointerId: id,
+        clientX: x,
+        target: trackEl,
+        preventDefault() {},
+      });
+      trackEl.handlers.pointerdown(touchEv(11, 350));
+      trackEl.handlers.pointerdown(touchEv(12, 410)); // dist = 60px around 380px (Three Kingdoms)
+      trackEl.handlers.pointermove(touchEv(11, 200));
+      trackEl.handlers.pointermove(touchEv(12, 560)); // dist = 360px -> 6x zoom around ~380px
+      assert(
+        navCtrl._scrubberView.end - navCtrl._scrubberView.start < 0.25,
+        `Pinch-out on track must zoom timeline, got span=${navCtrl._scrubberView.end - navCtrl._scrubberView.start}`
+      );
+      assert(
+        nodes['scrubber-ticks'].children.some((c) => c.className === 'is-zoom-tick'),
+        'Zoomed timeline must emit intermediate year ticks'
+      );
+      trackEl.handlers.pointermove(touchEv(11, 370));
+      trackEl.handlers.pointermove(touchEv(12, 390)); // pinch back in -> restore overview
+      assert(
+        Math.abs(navCtrl._scrubberView.start) < 1e-4 && Math.abs(navCtrl._scrubberView.end - 1) < 1e-4,
+        'Pinch-in on track must restore full overview'
+      );
+      trackEl.handlers.pointerup(touchEv(11, 370));
+      trackEl.handlers.pointerup(touchEv(12, 390));
+      assert.strictEqual(
+        nodes['scrubber-ticks'].children.some((c) => c.className === 'is-zoom-tick'),
+        false,
+        'Restoring overview must clear intermediate zoom ticks'
+      );
+    } finally {
+      sandbox.document = prevDoc;
+    }
+
+    navCtrl.jumpToYear(755);
+    assert.strictEqual(navCtrl._openMobileYearEditor(), true, 'Mobile year editor must open');
+    assert.strictEqual(
+      nodes['scrubber-dock'].classList.contains('is-mobile-year-editing'),
+      true,
+      'Dock must gain editing state class'
+    );
+    assert.strictEqual(
+      nodes['mobile-year-editor'].classList.contains('is-hidden'),
+      false,
+      'Mobile year editor must become visible'
+    );
+    assert.strictEqual(nodes['inp-mobile-year'].value, '755', 'Editor must prefill current year');
+    nodes['inp-mobile-year'].value = '208';
+    navCtrl._commitMobileYearEditor();
+    assert.strictEqual(navCtrl.year, 208, 'Committing inline mobile year editor must jump to 208');
+    assert.strictEqual(
+      nodes['mobile-year-editor'].classList.contains('is-hidden'),
+      true,
+      'Committing must close inline editor'
+    );
+
+    assert.strictEqual(navCtrl._openMobileYearEditor(), true);
+    navCtrl._mobileYearBce = true;
+    nodes['inp-mobile-year'].value = '221';
+    navCtrl._commitMobileYearEditor();
+    assert.strictEqual(navCtrl.year, -221, 'BCE toggle in mobile year editor must jump to -221');
+
+    console.log('  [timeline edge zoom] iPhone Photos style crop-to-zoom, playhead boundary clamp, double-tap/dblclick reset, pinch zoom, zoom ticks, inline editor, keyboard & scroll verified');
   }
 
   // CUJ 30: Layered top-down overlay dismissal (_dismissTopOverlay) & custom-route + stop-genealogy teardown.

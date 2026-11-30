@@ -5,6 +5,7 @@
   "event:sui:589b": [{ "w": "zztj", "loc": "卷177 隋纪一 开皇九年二月；开皇十年十一月", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷177", "note": "开皇九年册为宋康郡夫人；开皇十年平王仲宣后始册谯国夫人" }, { "w": "suishu", "loc": "卷80 列传第四十五 列女 谯国夫人传", "url": "https://zh.wikisource.org/wiki/隋書/卷80" }],
   "event:sui:605": [{ "w": "zztj", "loc": "卷180 隋纪四 大业元年三月", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷180" }, { "w": "zztj", "loc": "卷181 隋纪五 大业四年正月", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷181" }],
   "event:sui:605b": [{ "w": "zztj", "loc": "卷180 隋纪四 大业元年三月", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷180" }],
+  "event:sui:605c": [{ "w": "quantangwen", "loc": "卷321 张嘉贞《赵州大石桥铭》 隋匠李春之迹也，制造奇特，人不知其所以为", "url": "https://zh.wikisource.org/wiki/全唐文/卷0321", "note": "唐开元中张嘉贞撰铭记赵州安济桥为隋匠李春所造；建造年代通说系于隋开皇末至大业初（约605年）。" }],
   "event:sui:610": [{ "w": "zztj", "loc": "卷181 隋纪五 大业六年十二月", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷181" }],
   "event:sui:617": [{ "w": "zztj", "loc": "卷183 隋纪七 义宁元年", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷183" }, { "w": "zztj", "loc": "卷184 隋纪八 义宁元年七月、十一月", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷184" }],
   "event:sui:617b": [{ "w": "zztj", "loc": "卷183 隋纪七 义宁元年二月、四月", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷183" }],

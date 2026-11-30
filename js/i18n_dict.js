@@ -2377,11 +2377,11 @@ window.EN_LOCALE = {
   "corridors": {
     "wall_qin": [
       "Qin Great Wall",
-      "Linked by Meng Tian from previous Qin, Zhao, and Yan walls, stretching from Lintao in the west to Liaodong."
+      "After driving the Xiongnu from Hetao, Meng Tian linked the Qin, Zhao, and Yan walls along the Yin Mountains north of the Ordos Loop, stretching from Lintao to Liaodong."
     ],
     "wall_han": [
       "Han Great Wall",
-      "Extended westward under Emperor Wu through the Hexi Corridor to Yumenguan and Lop Nur."
+      "Restored along the Yin Mountains north of the Hetao Loop after Wei Qing's campaign and extended westward under Emperor Wu through the Hexi Corridor to Yumenguan and Lop Nur."
     ],
     "wall_han_hexi": [
       "Han Great Wall (Hexi)",
@@ -4482,6 +4482,14 @@ window.EN_LOCALE = {
     "安庆": "Anqing",
     "桐城": "Tongcheng",
     "安徽桐城": "Tongcheng, Anhui",
+    "山西朔州·应县": "Yingxian, Shuozhou, Shanxi",
+    "朔州·应县": "Shuozhou (Yingxian)",
+    "应县": "Yingxian",
+    "河北石家庄·赵县": "Zhaoxian, Shijiazhuang, Hebei",
+    "石家庄·赵县": "Shijiazhuang (Zhaoxian)",
+    "赵县": "Zhaoxian",
+    "重庆大足": "Dazu, Chongqing",
+    "大足": "Dazu",
     "桐城派故里；张英、张廷玉父子相继官至大学士，六尺巷所在；康熙六年改隶安徽省安庆府": "Hometown of the Tongcheng School; Zhang Ying and his son Zhang Tingyu both rose to Grand Secretary; home of the Six-Foot Alley; under Anqing, Anhui from 1667",
     "安阳·临漳": "Anyang (Linzhang)",
     "张家口·宣化": "Zhangjiakou (Xuanhua)",
