@@ -2410,7 +2410,6 @@
           this.locale === 'en' ? 'Year slider' : '年份滑块'
         );
       }
-      this._syncScrubberNavigator();
       this._syncMobileYearEditorLocale();
       const chroniclePane = this._id('chronicle-pane');
       if (chroniclePane) {
@@ -4732,6 +4731,134 @@
       return map[`${dynasty.key}:${m.year}`] || null;
     }
 
+    _getMilestonePersonTokens(isEn) {
+      const cacheKey = isEn ? '_milestonePersonTokensEn' : '_milestonePersonTokensZh';
+      if (this[cacheKey]) return this[cacheKey];
+      const profiles = (HistoricalAtlasController.PERSON_PROFILES || []).filter(
+        (p) => p && !p.isStory && !p.isRelic
+      );
+      const deniedZh = new Set(['新莽', '安史', '天可汗', '陈胜吴广']);
+      const roleWordRe =
+        /\b(Emperor|Empress|King|Prince|Duke|Lord|Marquis|General|Marshal|Minister|Chancellor|Poet|Master|Founder|First|Last|Great|Northern|Southern|Western|Eastern|Dynasty|Empire|Heavenly|Khan|Grand|Imperial|Regent|Philosopher|Strategist|Historian|Statesman|Reformer|Rebel|Usurper|Monk|Traveler|Navigator|Hero|Sage|Saint|Consort)\b/;
+      const tokens = [];
+      for (const p of profiles) {
+        const sp = Array.isArray(p.span) && p.span.length >= 2 ? p.span : [-9999, 9999];
+        const minY = sp[0] - 10;
+        const maxY = sp[1] + 20;
+        const seen = new Set();
+        const add = (token) => {
+          if (!token || seen.has(token)) return;
+          seen.add(token);
+          tokens.push({ token, key: p.key, zh: p.zh, en: p.en, minY, maxY });
+        };
+        if (!isEn) {
+          add(p.zh);
+          for (const a of p.aliases || []) {
+            if (/^[\u4e00-\u9fff]{2,}$/.test(a) && !deniedZh.has(a)) add(a);
+          }
+        } else {
+          if (p.en) {
+            add(p.en);
+            const empOf = p.en.match(/^(Emperor\s+[A-Z][a-z]+)\s+of\s+/);
+            if (empOf) add(empOf[1]);
+            const empSuf = p.en.match(/^([A-Z][a-z]+)\s+Emperor$/);
+            if (empSuf && empSuf[1].length >= 5) {
+              add(`Emperor ${empSuf[1]}`);
+              add(empSuf[1]);
+            }
+          }
+          for (const a of p.aliases || []) {
+            if (/^[A-Z][A-Za-z'\- ]{3,}$/.test(a)) add(a);
+          }
+          if (p.courtesyEn) {
+            for (const seg of p.courtesyEn.split(/[,·/()]+/)) {
+              const clean = seg.trim();
+              if (/^[A-Z][a-z]+(?:\s+[A-Z][a-z]+){1,2}$/.test(clean) && !roleWordRe.test(clean)) {
+                add(clean);
+              }
+            }
+          }
+        }
+      }
+      tokens.sort((a, b) => b.token.length - a.token.length);
+      this[cacheKey] = tokens;
+      return tokens;
+    }
+
+    _matchMilestonePersons(rawText, year, isEn) {
+      if (!rawText || !Number.isFinite(year)) return [];
+      const tokens = this._getMilestonePersonTokens(isEn);
+      const used = new Uint8Array(rawText.length);
+      const hits = [];
+      for (const t of tokens) {
+        if (year < t.minY || year > t.maxY) continue;
+        let from = 0;
+        while (from < rawText.length) {
+          const idx = rawText.indexOf(t.token, from);
+          if (idx === -1) break;
+          const end = idx + t.token.length;
+          from = idx + 1;
+          if (isEn) {
+            const prev = idx > 0 ? rawText[idx - 1] : '';
+            const next = end < rawText.length ? rawText[end] : '';
+            if (/[A-Za-z]/.test(prev) || /[A-Za-z]/.test(next)) continue;
+          }
+          let overlap = false;
+          for (let i = idx; i < end; i++) {
+            if (used[i]) {
+              overlap = true;
+              break;
+            }
+          }
+          if (overlap) continue;
+          for (let i = idx; i < end; i++) used[i] = 1;
+          hits.push({ start: idx, end, key: t.key, zh: t.zh, en: t.en });
+        }
+      }
+      if (!hits.length) return [];
+      hits.sort((a, b) => a.start - b.start);
+      // Merge adjacent tokens for the same figure (e.g. 汉高祖 + 刘邦 -> 汉高祖刘邦)
+      const merged = [];
+      for (const h of hits) {
+        const prev = merged[merged.length - 1];
+        if (prev && prev.key === h.key) {
+          const gap = rawText.slice(prev.end, h.start);
+          if (gap === '' || (isEn && gap === ' ')) {
+            prev.end = h.end;
+            continue;
+          }
+        }
+        merged.push({ ...h });
+      }
+      const seenKeys = new Set();
+      return merged.filter((h) => {
+        if (seenKeys.has(h.key)) return false;
+        seenKeys.add(h.key);
+        return true;
+      });
+    }
+
+    _formatMilestoneBalloonHeadline(dynasty, m, headlineText) {
+      const isEn = this.locale === 'en';
+      const sourceText = isEn ? headlineText : (m && m.headline) || headlineText || '';
+      const hits = this._matchMilestonePersons(sourceText, m && m.year, isEn);
+      if (!hits.length) return escHtml(headlineText);
+      const renderSeg = (seg) => escHtml(isEn ? seg : this._zh(seg));
+      let html = '';
+      let cursor = 0;
+      for (const h of hits) {
+        if (h.start > cursor) html += renderSeg(sourceText.slice(cursor, h.start));
+        const label = renderSeg(sourceText.slice(h.start, h.end));
+        const tip = isEn
+          ? `View ${h.en || h.zh}'s life trajectory`
+          : this._zh(`查看「${h.zh}」生平行迹`);
+        html += `<button type="button" class="ep-person" data-person-key="${escHtml(h.key)}" title="${escHtml(tip)}">${label}</button>`;
+        cursor = h.end;
+      }
+      if (cursor < sourceText.length) html += renderSeg(sourceText.slice(cursor));
+      return html;
+    }
+
     _measureMilestoneBalloonSize(estW = 0, estH = 0) {
       if (this.milestoneBalloon && this.milestoneBalloon.style) {
         const prevLeft = this.milestoneBalloon.style.left;
@@ -4823,13 +4950,14 @@
       const eraLabel = this._eventEraLabel(dynasty, m);
       this.activeMilestone.eraLabel = eraLabel;
       const headlineText = this.milestoneHeadline(dynasty, m);
+      const headlineHtml = this._formatMilestoneBalloonHeadline(dynasty, m, headlineText);
       const pillsData = this._buildMilestonePillsData(dynasty, m, anchors);
       const { placeHtml, relicStopIdx, relicHtml, storyHit, storyHtml, placeEstText, relicLabel, storyLabel } =
         pillsData;
       const closeTitle = this.locale === 'en' ? 'Dismiss event callout' : '关闭此事件浮签';
       this.milestoneBalloon.innerHTML =
         `<div class="ep-head"><span class="ep-year">${yrText} · ${eraLabel}</span>${placeHtml}${relicHtml}${storyHtml}<button type="button" class="ep-close" title="${closeTitle}" aria-label="${closeTitle}">×</button></div>` +
-        `<div class="ep-text">${headlineText}</div>`;
+        `<div class="ep-text">${headlineHtml}</div>`;
       const isMobile = typeof window !== 'undefined' && window.innerWidth <= 900;
       const isMultiAnchor = anchors.length >= 2;
       const maxW = isMobile ? Math.min(268, (window.innerWidth || 390) - 20) : 348;
@@ -4860,7 +4988,7 @@
       }
       this.milestoneBalloon.classList.remove('is-hidden', 'is-offscreen');
       if (this.locale === 'zh-tw') this._applyZhHantDom(this.milestoneBalloon);
-      this._syncMobileChroniclePeek(dynasty, m, { anchors, pillsData, headlineText });
+      this._syncMobileChroniclePeek(dynasty, m, { anchors, pillsData, headlineText, headlineHtml });
       this._measureMilestoneBalloonSize(estW, estH);
       const vf = this._id('viewport-frame');
       if (vf) vf.classList.add('has-open-milestone-balloon');
@@ -4966,6 +5094,31 @@
           this._openPerson(storyHit.key, storyHit.stopIdx);
         });
       }
+      this._bindMilestonePersonLinks(container, dynasty, m);
+    }
+
+    _bindMilestonePersonLinks(container, dynasty, m) {
+      if (!container || !dynasty || !m) return;
+      const personBtns =
+        typeof container.querySelectorAll === 'function'
+          ? Array.from(container.querySelectorAll('.ep-person'))
+          : [];
+      const mIdx = (dynasty.milestones || []).indexOf(m);
+      personBtns.forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const key = btn.dataset && btn.dataset.personKey;
+          if (!key) return;
+          this._openPerson(key, {
+            nearYear: m.year,
+            returnMilestone: {
+              dynastyKey: dynasty.key,
+              year: m.year,
+              mIdx,
+            },
+          });
+        });
+      });
     }
 
     _syncMobileChroniclePeek(dynasty, m, prebuilt = null) {
@@ -4982,16 +5135,26 @@
       if (hidden) {
         pane.classList.remove('has-mobile-peek');
         pillsEl.innerHTML = '';
-        textEl.textContent = '';
+        if (textEl.nodeType === 1) {
+          textEl.innerHTML = '';
+        } else {
+          textEl.innerHTML = '';
+          textEl.textContent = '';
+        }
         this._updateMobileChronicleBtn(this.dynasties[this.dynastyIdx]);
         return;
       }
       const anchors = (prebuilt && prebuilt.anchors) || this._getMilestoneAnchors(dynasty, m);
       const pillsData = (prebuilt && prebuilt.pillsData) || this._buildMilestonePillsData(dynasty, m, anchors);
       const headlineText = (prebuilt && prebuilt.headlineText) || this.milestoneHeadline(dynasty, m);
+      const headlineHtml =
+        (prebuilt && prebuilt.headlineHtml) ||
+        this._formatMilestoneBalloonHeadline(dynasty, m, headlineText);
       pillsEl.innerHTML = `${pillsData.pillsInner}${pillsData.relicHtml}${pillsData.storyHtml}`;
       this._bindMilestonePills(pillsEl, dynasty, m, anchors, pillsData.relicStopIdx, pillsData.storyHit);
-      textEl.textContent = headlineText;
+      textEl.innerHTML = headlineHtml;
+      if (textEl.nodeType !== 1) textEl.textContent = headlineText;
+      this._bindMilestonePersonLinks(textEl, dynasty, m);
       if (typeof textEl.setAttribute === 'function') {
         const tip = this.locale === 'en' ? 'Expand chronicle list' : '展开本朝大事记';
         textEl.setAttribute('aria-label', `${headlineText} · ${tip}`);
@@ -6899,109 +7062,9 @@
       const railWrap = this._id('scrubber-rail-wrap');
       const viewport = this._id('scrubber-viewport');
       const content = this._id('scrubber-content');
-      const startEl = this._id('timeline-start');
-      const endEl = this._id('timeline-end');
-      const maskLeft = this._id('timeline-crop-mask-left');
-      const maskRight = this._id('timeline-crop-mask-right');
-      if (!railWrap || !viewport || !content || !startEl || !endEl) return;
+      if (!railWrap || !viewport || !content) return;
       const minSpan = 1 / 16;
-      let drag = null;
       this._scrubberView = { start: 0, end: 1 };
-      this._syncScrubberNavigator();
-
-      const resetCropVisuals = () => {
-        railWrap.classList.remove('is-cropping');
-        startEl.classList.remove('is-active');
-        endEl.classList.remove('is-active');
-        startEl.style.transform = '';
-        endEl.style.transform = '';
-        if (maskLeft) maskLeft.style.width = '0px';
-        if (maskRight) maskRight.style.width = '0px';
-      };
-
-      const startDrag = (part, handleEl, e) => {
-        if ((e.button !== undefined && e.button !== 0) || this.challenge || drag) return;
-        const rect = viewport.getBoundingClientRect();
-        if (!rect.width) return;
-        e.preventDefault();
-        e.stopPropagation();
-        this.stopAutoplay();
-        handleEl.focus({ preventScroll: true });
-        drag = {
-          ...this._scrubberView,
-          nextStart: this._scrubberView.start,
-          nextEnd: this._scrubberView.end,
-          part,
-          handleEl,
-          x: e.clientX,
-          width: rect.width,
-          pointerId: e.pointerId,
-        };
-        handleEl.setPointerCapture(e.pointerId);
-        handleEl.classList.add('is-active');
-        railWrap.classList.add('is-cropping');
-      };
-
-      const moveDrag = (e) => {
-        if (!drag || e.pointerId !== drag.pointerId) return;
-        const isStart = drag.part === 'start';
-        const span = drag.end - drag.start;
-        const fracDelta = (e.clientX - drag.x) / drag.width;
-        const delta = fracDelta * span;
-        const inward = isStart ? fracDelta >= 0 : fracDelta <= 0;
-        const handle = isStart ? startEl : endEl;
-        const mask = isStart ? maskLeft : maskRight;
-        const nextEdge = isStart
-          ? Math.max(inward ? drag.start : 0, Math.min(drag.end - minSpan, drag.start + delta))
-          : Math.max(drag.start + minSpan, Math.min(inward ? drag.end : 1, drag.end + delta));
-        drag.nextStart = isStart ? nextEdge : drag.start;
-        drag.nextEnd = isStart ? drag.end : nextEdge;
-        if (inward) {
-          const px = ((isStart ? nextEdge - drag.start : drag.end - nextEdge) / span) * drag.width;
-          handle.style.transform = `translateX(${(isStart ? px : -px).toFixed(1)}px)`;
-          if (mask) mask.style.width = `${Math.max(0, px).toFixed(1)}px`;
-        } else {
-          handle.style.transform = '';
-          if (mask) mask.style.width = '0px';
-          this._setScrubberView(drag.nextStart, drag.nextEnd);
-        }
-        const bubbleText = this._id('bubble-text');
-        const y = !isStart && nextEdge >= 1 ? this.maxYear : this._progressToYear(nextEdge);
-        if (bubbleText) {
-          const yStr = this.formatYear(y);
-          bubbleText.textContent =
-            this.locale === 'en'
-              ? `Trim ${isStart ? 'start' : 'end'}: ${yStr} (release to zoom)`
-              : `${this._zh(isStart ? '裁切起点：' : '裁切终点：')}${yStr}${this._zh('（松手自动放大）')}`;
-        }
-        this._positionScrubberBubble(nextEdge);
-      };
-
-      const finishDrag = (e, commit = false) => {
-        if (e && drag && e.pointerId !== drag.pointerId) return;
-        const activeDrag = drag;
-        drag = null;
-        resetCropVisuals();
-        if (commit && activeDrag) {
-          const curProg = this._yearToProgress(this.year);
-          const clampJump = (y) => {
-            this._suppressScrubberReveal = true;
-            this.jumpToYear(y);
-            this._suppressScrubberReveal = false;
-          };
-          if (curProg < activeDrag.nextStart) {
-            clampJump(this._progressToYear(activeDrag.nextStart));
-          } else if (curProg > activeDrag.nextEnd) {
-            clampJump(activeDrag.nextEnd >= 1 ? this.maxYear : this._progressToYear(activeDrag.nextEnd));
-          }
-          const clampedProg = this._yearToProgress(this.year);
-          this._setScrubberView(
-            Math.min(activeDrag.nextStart, clampedProg),
-            Math.max(activeDrag.nextEnd, clampedProg)
-          );
-        }
-        this._syncScrubberUi();
-      };
 
       let lastTapTime = 0;
       let lastTapX = 0;
@@ -7018,60 +7081,11 @@
         return false;
       };
 
-      for (const [part, el] of [
-        ['start', startEl],
-        ['end', endEl],
-      ]) {
-        el.addEventListener(
-          'touchstart',
-          (e) => {
-            if (e.touches && e.touches.length === 1) e.preventDefault();
-          },
-          { passive: false }
-        );
-        el.addEventListener('pointerdown', (e) => {
-          if (checkDoubleTapReset(e)) {
-            e.preventDefault();
-            e.stopPropagation();
-            return;
-          }
-          startDrag(part, el, e);
-        });
-        el.addEventListener('pointermove', moveDrag);
-        el.addEventListener('pointerup', (e) => {
-          moveDrag(e);
-          finishDrag(e, true);
-        });
-        el.addEventListener('pointercancel', (e) => finishDrag(e, false));
-        el.addEventListener('lostpointercapture', (e) => finishDrag(e, false));
-        el.addEventListener('dblclick', (e) => {
-          e.stopPropagation();
-          if (!this.challenge) this._setScrubberView(0, 1);
-        });
-        el.addEventListener('keydown', (e) => {
-          e.stopPropagation();
-          if (e.isComposing || this.challenge) return;
-          if (!['ArrowLeft', 'ArrowRight', 'Home', 'End', 'Enter'].includes(e.key)) return;
-          e.preventDefault();
-          this.stopAutoplay();
-          const { start, end } = this._scrubberView;
-          const span = end - start;
-          const delta = span * (e.shiftKey ? 0.2 : 0.04) * (e.key === 'ArrowLeft' ? -1 : 1);
-          if (e.key === 'Enter') {
-            this._setScrubberView(0, 1);
-          } else if (part === 'start') {
-            const next = e.key === 'Home' ? 0 : e.key === 'End' ? end - minSpan : start + delta;
-            this._setScrubberView(Math.max(0, Math.min(end - minSpan, next)), end);
-          } else {
-            const next = e.key === 'Home' ? start + minSpan : e.key === 'End' ? 1 : end + delta;
-            this._setScrubberView(start, Math.max(start + minSpan, Math.min(1, next)));
-          }
-        });
-      }
-
       railWrap.addEventListener('pointerdown', (e) => {
-        if (e.target.closest('.timeline-edge')) return;
-        checkDoubleTapReset(e);
+        if (checkDoubleTapReset(e)) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
       }, true);
       railWrap.addEventListener('dblclick', () => {
         if (!this.challenge) this._setScrubberView(0, 1);
@@ -7082,14 +7096,36 @@
         const start = Math.max(0, Math.min(1 - span, viewport.scrollLeft / content.clientWidth));
         this._scrubberView = { start, end: start + span };
         this._syncZoomTicks();
-        this._syncScrubberNavigator();
         this._positionScrubberBubble(this._yearToProgress(this.year));
       });
-      viewport.addEventListener('wheel', (e) => {
-        if (!viewport.classList.contains('is-zoomed') || !e.shiftKey || !e.deltaY || e.deltaX) return;
+      railWrap.addEventListener('wheel', (e) => {
+        if (this.challenge || this._scrubberPointerDown || e.ctrlKey || e.metaKey) return;
+        const deltaMode = e.deltaMode;
+        if (!Number.isFinite(e.deltaY) || !e.deltaY || Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return;
+        if (e.shiftKey) {
+          if (!viewport.classList.contains('is-zoomed') || e.deltaX) return;
+          e.preventDefault();
+          const unit = deltaMode === 1 ? 16 : deltaMode === 2 ? viewport.clientWidth : 1;
+          viewport.scrollLeft += e.deltaY * unit;
+          return;
+        }
+
+        const rect = viewport.getBoundingClientRect();
+        if (!rect.width) return;
         e.preventDefault();
-        const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? viewport.clientWidth : 1;
-        viewport.scrollLeft += e.deltaY * unit;
+        const delta = e.deltaY * (deltaMode === 1 ? 18 : deltaMode === 2 ? 240 : 1);
+        const { start, end } = this._scrubberView;
+        const span = end - start;
+        const factor = Math.exp(Math.max(-220, Math.min(220, delta)) * 0.002);
+        const nextSpan = Math.max(minSpan, Math.min(1, span * factor));
+        if (Math.abs(nextSpan - span) < 0.000001) return;
+
+        // Anchor in the same weighted progress scale as the dynasty bands.
+        const pointer = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+        const anchor = start + pointer * span;
+        const nextStart = anchor - pointer * nextSpan;
+        if (this.playing || this.personTimer) this.stopAutoplay();
+        this._setScrubberView(nextStart, nextStart + nextSpan);
       }, { passive: false });
     }
 
@@ -7139,49 +7175,11 @@
       viewport.scrollLeft = start * content.clientWidth;
       if (Math.abs(span - oldSpan) > 0.000001) this._fitBandLabels();
       this._syncZoomTicks();
-      this._syncScrubberNavigator();
       this._positionScrubberBubble(this._yearToProgress(this.year));
     }
 
-    _syncScrubberNavigator() {
-      if (!this._scrubberView) return;
-      const { start, end } = this._scrubberView;
-      const span = end - start;
-      const en = this.locale === 'en';
-      const from = this.formatYear(this._progressToYear(start));
-      const to = this.formatYear(end >= 1 ? this.maxYear : this._progressToYear(end));
-      const zoomFactor = `${Math.round(10 / span) / 10}×`;
-      for (const [part, min, max, value, label, valueText] of [
-        [
-          'start',
-          0,
-          end - 1 / 16,
-          start,
-          en ? 'Drag left edge inward to trim & zoom timeline (double-click to reset)' : this._zh('向内拖动左缘裁切放大时间轴；双击恢复全览'),
-          `${from} (${zoomFactor})`,
-        ],
-        [
-          'end',
-          start + 1 / 16,
-          1,
-          end,
-          en ? 'Drag right edge inward to trim & zoom timeline (double-click to reset)' : this._zh('向内拖动右缘裁切放大时间轴；双击恢复全览'),
-          `${to} (${zoomFactor})`,
-        ],
-      ]) {
-        const el = this._id(`timeline-${part}`);
-        if (!el) continue;
-        el.setAttribute('aria-label', label);
-        el.title = `${label} · ${from} — ${to}`;
-        el.setAttribute('aria-valuemin', String(Math.round(min * 1000)));
-        el.setAttribute('aria-valuemax', String(Math.round(max * 1000)));
-        el.setAttribute('aria-valuenow', String(Math.round(value * 1000)));
-        el.setAttribute('aria-valuetext', valueText);
-      }
-    }
-
     _revealScrubberYear() {
-      if (!this._scrubberView || this.isScrubbing || this._suppressScrubberReveal) return;
+      if (!this._scrubberView || this.isScrubbing) return;
       const { start, end } = this._scrubberView;
       const progress = this._yearToProgress(this.year);
       if (progress < start || progress > end) {
@@ -7444,7 +7442,6 @@
       if (track) track.setAttribute('aria-valuenow', String(this.year));
       const inpYear = this._id('inp-year');
       if (inpYear) inpYear.value = this.year === 0 ? 1 : this.year;
-      this._syncScrubberNavigator();
       if (this.embed) this._syncEmbedBadge();
       if (this._lastActiveBandIdx !== this.dynastyIdx) {
         const bandsEl = this._id('dynasty-bands');
