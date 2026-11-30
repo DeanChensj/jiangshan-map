@@ -2397,6 +2397,7 @@
         );
       }
       this._syncScrubberNavigator();
+      this._syncMobileYearEditorLocale();
       const chroniclePane = this._id('chronicle-pane');
       if (chroniclePane) {
         chroniclePane.setAttribute(
@@ -6807,17 +6808,29 @@
     }
 
     // Coalesce pointermove into one jumpToYear per animation frame and skip unchanged years.
+    // Supports two-finger pinch-to-zoom directly on the timeline track for mobile users.
     _bindScrubberDrag(track) {
       let scrubbing = false;
       let trackRect = null;
       let pendingX = null;
       let rafId = null;
+      const touchPointers = new Map();
+      let pinch = null;
+      let pinchCooldownUntil = 0;
       const cancelRaf = () => {
         if (rafId !== null) {
           cancelAnimationFrame(rafId);
           rafId = null;
         }
         pendingX = null;
+      };
+      const cancelScrubState = () => {
+        cancelRaf();
+        scrubbing = false;
+        this._scrubberPointerDown = false;
+        this.isScrubbing = false;
+        trackRect = null;
+        if (this.svg && this.svg.classList) this.svg.classList.remove('is-scrubbing');
       };
       const scrubAt = (clientX, skipSameYear = true) => {
         const r = trackRect && trackRect.width ? trackRect : track.getBoundingClientRect();
@@ -6828,8 +6841,51 @@
         if (y === 0) y = this.year < 0 ? 1 : -1;
         if (!skipSameYear || y !== this.year) this.jumpToYear(y);
       };
+      track.addEventListener(
+        'touchstart',
+        (e) => {
+          if (e.touches && e.touches.length >= 2) e.preventDefault();
+        },
+        { passive: false }
+      );
       track.addEventListener('pointerdown', (e) => {
         if (this.challenge) return;
+        if (e && e.pointerType === 'touch' && e.pointerId !== undefined) {
+          touchPointers.set(e.pointerId, e.clientX);
+        }
+        if (
+          !this.embed &&
+          e &&
+          e.pointerType === 'touch' &&
+          touchPointers.size === 2 &&
+          typeof this._setScrubberView === 'function'
+        ) {
+          cancelScrubState();
+          this._recordGestureClick();
+          this.stopAutoplay();
+          this._clearQuickSearchInput();
+          const xs = Array.from(touchPointers.values());
+          const initialDist = Math.max(18, Math.abs(xs[1] - xs[0]));
+          const midX = (xs[0] + xs[1]) * 0.5;
+          const vp = this._id('scrubber-viewport');
+          const vpRect =
+            (vp && typeof vp.getBoundingClientRect === 'function' ? vp.getBoundingClientRect() : null) ||
+            (typeof track.getBoundingClientRect === 'function' ? track.getBoundingClientRect() : { left: 0, width: 320 });
+          const view = this._scrubberView || { start: 0, end: 1 };
+          const span = Math.max(1 / 16, view.end - view.start);
+          const anchorFrac = Math.max(0, Math.min(1, (midX - vpRect.left) / Math.max(1, vpRect.width)));
+          pinch = {
+            initialDist,
+            initialSpan: span,
+            anchorProg: view.start + anchorFrac * span,
+            vpRect,
+          };
+          try {
+            if (typeof track.setPointerCapture === 'function') track.setPointerCapture(e.pointerId);
+          } catch (_) {}
+          return;
+        }
+        if (pinch || Date.now() < pinchCooldownUntil) return;
         this._recordGestureClick();
         this.stopAutoplay();
         this._clearQuickSearchInput();
@@ -6837,10 +6893,33 @@
         scrubbing = true;
         this._scrubberPointerDown = true;
         trackRect = track.getBoundingClientRect();
-        track.setPointerCapture(e.pointerId);
+        try {
+          if (typeof track.setPointerCapture === 'function') track.setPointerCapture(e.pointerId);
+        } catch (_) {}
         scrubAt(e.clientX, false);
       });
       track.addEventListener('pointermove', (e) => {
+        if (e && e.pointerType === 'touch' && e.pointerId !== undefined && touchPointers.has(e.pointerId)) {
+          touchPointers.set(e.pointerId, e.clientX);
+        }
+        if (pinch && touchPointers.size >= 2) {
+          const xs = Array.from(touchPointers.values());
+          const dist = Math.max(14, Math.abs(xs[1] - xs[0]));
+          const midX = (xs[0] + xs[1]) * 0.5;
+          const scale = dist / pinch.initialDist;
+          let nextSpan = Math.max(1 / 16, Math.min(1, pinch.initialSpan / scale));
+          if (nextSpan > 0.96 && scale < 0.92) nextSpan = 1;
+          const curAnchorFrac = Math.max(
+            0,
+            Math.min(1, (midX - pinch.vpRect.left) / Math.max(1, pinch.vpRect.width))
+          );
+          const nextStart =
+            nextSpan >= 1
+              ? 0
+              : Math.max(0, Math.min(1 - nextSpan, pinch.anchorProg - curAnchorFrac * nextSpan));
+          this._setScrubberView(nextStart, nextStart + nextSpan);
+          return;
+        }
         if (!scrubbing) return;
         if (!this.isScrubbing) {
           this.isScrubbing = true;
@@ -6858,7 +6937,30 @@
           });
         }
       });
-      track.addEventListener('pointerup', () => {
+      const finishTouchPointer = (e, wasCancel) => {
+        if (e && e.pointerType === 'touch' && e.pointerId !== undefined) {
+          touchPointers.delete(e.pointerId);
+        }
+        if (pinch) {
+          if (touchPointers.size < 2) {
+            pinch = null;
+            pinchCooldownUntil = Date.now() + 140;
+            this._syncScrubberUi();
+          }
+          return true;
+        }
+        if (wasCancel) {
+          const wasDragging = Boolean(this.isScrubbing);
+          cancelScrubState();
+          if (wasDragging && !this.activePerson && this.dynasties && this.dynasties[this.dynastyIdx]) {
+            this._syncAutoMilestoneBalloon(this.dynasties[this.dynastyIdx]);
+          }
+          return true;
+        }
+        return false;
+      };
+      track.addEventListener('pointerup', (e) => {
+        if (finishTouchPointer(e, false)) return;
         if (!scrubbing) return;
         const x = pendingX;
         const wasDragging = Boolean(this.isScrubbing);
@@ -6874,17 +6976,8 @@
           this._syncAutoMilestoneBalloon(this.dynasties[this.dynastyIdx]);
         }
       });
-      track.addEventListener('pointercancel', () => {
-        const wasDragging = Boolean(this.isScrubbing);
-        cancelRaf();
-        scrubbing = false;
-        this._scrubberPointerDown = false;
-        this.isScrubbing = false;
-        if (this.svg && this.svg.classList) this.svg.classList.remove('is-scrubbing');
-        trackRect = null;
-        if (wasDragging && !this.activePerson && this.dynasties && this.dynasties[this.dynastyIdx]) {
-          this._syncAutoMilestoneBalloon(this.dynasties[this.dynastyIdx]);
-        }
+      track.addEventListener('pointercancel', (e) => {
+        finishTouchPointer(e, true);
       });
     }
 
@@ -7098,6 +7191,7 @@
         const span = this._scrubberView.end - this._scrubberView.start;
         const start = Math.max(0, Math.min(1 - span, viewport.scrollLeft / content.clientWidth));
         this._scrubberView = { start, end: start + span };
+        this._syncZoomTicks();
         this._syncScrubberNavigator();
         this._positionScrubberBubble(this._yearToProgress(this.year));
       });
@@ -7107,6 +7201,85 @@
         const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? viewport.clientWidth : 1;
         viewport.scrollLeft += e.deltaY * unit;
       }, { passive: false });
+    }
+
+    _syncZoomTicks() {
+      const ticks = this._id('scrubber-ticks');
+      if (!ticks || typeof ticks.appendChild !== 'function') return;
+      if (typeof ticks.querySelectorAll === 'function') {
+        const old = ticks.querySelectorAll('.is-zoom-tick');
+        for (let i = 0; i < old.length; i++) old[i].remove();
+      } else if (Array.isArray(ticks.children)) {
+        ticks.children = ticks.children.filter(
+          (ch) =>
+            !String(ch.className || '').includes('is-zoom-tick') &&
+            (!ch.classList || !ch.classList.contains('is-zoom-tick'))
+        );
+      }
+      const view = this._scrubberView;
+      if (!view || view.end - view.start >= 0.75) return;
+      const createTick =
+        typeof document !== 'undefined' && typeof document.createElement === 'function'
+          ? () => document.createElement('span')
+          : null;
+      if (!createTick) return;
+
+      const yStart = this._progressToYear(view.start);
+      const yEnd = view.end >= 1 ? this.maxYear : this._progressToYear(view.end);
+      const yearSpan = Math.max(1, yEnd - yStart);
+      const step =
+        yearSpan <= 45
+          ? 5
+          : yearSpan <= 95
+            ? 10
+            : yearSpan <= 210
+              ? 20
+              : yearSpan <= 450
+                ? 50
+                : 100;
+      const boundaryYears = this.dynasties.map((d) => this._bandYearSpan(d)[0]);
+      boundaryYears.push(this.maxYear);
+      const minYearGap = Math.max(2, step * 0.28);
+      const existingRects = [];
+      if (ticks.children) {
+        for (let i = 0; i < ticks.children.length; i++) {
+          const ch = ticks.children[i];
+          if (ch.classList && ch.classList.contains('is-hidden-tick')) continue;
+          if (typeof ch.getBoundingClientRect === 'function') {
+            const r = ch.getBoundingClientRect();
+            if (r && r.width > 0) existingRects.push([r.left, r.right]);
+          }
+        }
+      }
+
+      const first = Math.ceil(yStart / step) * step;
+      const added = [];
+      for (let y = first; y <= yEnd; y += step) {
+        if (y === 0 || y < this.minYear || y > this.maxYear) continue;
+        if (boundaryYears.some((by) => Math.abs(y - by) < minYearGap)) continue;
+        const sp = createTick();
+        sp.className = 'is-zoom-tick';
+        sp.style.left = `${(this._yearToProgress(y) * 100).toFixed(3)}%`;
+        sp.textContent =
+          y <= 0 ? (this.locale === 'en' ? `${-y} BCE` : `前${-y}`) : `${y}`;
+        ticks.appendChild(sp);
+        added.push(sp);
+      }
+
+      for (let i = 0; i < added.length; i++) {
+        const sp = added[i];
+        if (typeof sp.getBoundingClientRect !== 'function') continue;
+        const r = sp.getBoundingClientRect();
+        if (!r || r.width <= 0) continue;
+        const collides = existingRects.some(
+          ([l, ri]) => r.left < ri + 6 && r.right + 6 > l
+        );
+        if (collides) {
+          sp.classList.add('is-hidden-tick');
+        } else {
+          existingRects.push([r.left, r.right]);
+        }
+      }
     }
 
     _setScrubberView(start, end) {
@@ -7122,6 +7295,7 @@
       content.style.width = span < 1 ? `${100 / span}%` : '';
       viewport.scrollLeft = start * content.clientWidth;
       if (Math.abs(span - oldSpan) > 0.000001) this._fitBandLabels();
+      this._syncZoomTicks();
       this._syncScrubberNavigator();
       this._positionScrubberBubble(this._yearToProgress(this.year));
     }
@@ -7300,6 +7474,7 @@
               : `${end}`;
       }
       this._fitBandLabels();
+      this._syncZoomTicks();
     }
 
     _fitBandLabels() {
@@ -7437,6 +7612,71 @@
           this._lastActiveBandIdx = this.dynastyIdx;
         }
       }
+    }
+
+    _syncMobileYearEditorLocale() {
+      const eraBtn = this._id('act-mobile-era');
+      const inp = this._id('inp-mobile-year');
+      const unit = this._id('txt-mobile-year-suffix');
+      const goBtn = this._id('act-mobile-year-go');
+      const closeBtn = this._id('act-mobile-year-close');
+      const en = this.locale === 'en';
+      const bce = Boolean(this._mobileYearBce);
+      if (eraBtn) {
+        eraBtn.textContent = en ? (bce ? 'BCE' : 'CE') : bce ? '公元前' : '公元';
+        eraBtn.setAttribute('aria-label', en ? 'Toggle BCE or CE' : '切换公元前或公元');
+      }
+      if (unit) {
+        unit.textContent = en ? '' : this.uiStr('year_unit', '年');
+        unit.style.display = en ? 'none' : '';
+      }
+      if (goBtn) goBtn.textContent = en ? 'Go' : this._zh('跳转');
+      if (inp) inp.setAttribute('aria-label', en ? 'Enter year' : '输入年份');
+      if (closeBtn) closeBtn.setAttribute('aria-label', en ? 'Close' : this._zh('关闭'));
+    }
+
+    _openMobileYearEditor() {
+      if (this.challenge || this.embed) return false;
+      const dock = this._id('scrubber-dock');
+      const form = this._id('mobile-year-editor');
+      const inp = this._id('inp-mobile-year');
+      if (!dock || !form || !inp) return false;
+      this.stopAutoplay();
+      const curY = this.year === 0 ? 1 : this.year;
+      this._mobileYearBce = curY < 0;
+      this._syncMobileYearEditorLocale();
+      inp.value = String(Math.abs(curY));
+      dock.classList.add('is-mobile-year-editing');
+      form.classList.remove('is-hidden');
+      if (typeof inp.focus === 'function') inp.focus();
+      if (typeof inp.select === 'function') inp.select();
+      return true;
+    }
+
+    _closeMobileYearEditor() {
+      const dock = this._id('scrubber-dock');
+      const form = this._id('mobile-year-editor');
+      const inp = this._id('inp-mobile-year');
+      const wasOpen = Boolean(dock && dock.classList.contains('is-mobile-year-editing'));
+      if (dock) dock.classList.remove('is-mobile-year-editing');
+      if (form) form.classList.add('is-hidden');
+      if (inp && typeof inp.blur === 'function') inp.blur();
+      return wasOpen;
+    }
+
+    _commitMobileYearEditor() {
+      const inp = this._id('inp-mobile-year');
+      if (!inp) return false;
+      const rawText = String(inp.value || '').trim();
+      const explicitNeg = rawText.startsWith('-');
+      const digits = Number(rawText.replace(/[^0-9]/g, ''));
+      if (Number.isFinite(digits) && digits > 0 && !this.challenge) {
+        const targetYear = explicitNeg || this._mobileYearBce ? -digits : digits;
+        this.stopAutoplay();
+        this.jumpToYear(targetYear);
+      }
+      this._closeMobileYearEditor();
+      return true;
     }
 
     _clearQuickSearchInput() {
@@ -10197,6 +10437,7 @@
     // Dismiss the topmost active popover, sheet, or mode one layer at a time.
     _dismissTopOverlay() {
       if (this._closeFeedbackModal && this._closeFeedbackModal()) return true;
+      if (this._closeMobileYearEditor && this._closeMobileYearEditor()) return true;
       if (this._closeLocalePopover && this._closeLocalePopover()) return true;
       if (this._closeMorePopover && this._closeMorePopover()) return true;
       if (this._closeLayersPopover()) return true;
@@ -10947,6 +11188,42 @@
         stepNextBtn.addEventListener('click', () => this.stepTimelineNode(1));
       }
 
+      // Mobile inline year editor: tapping the centered year capsule opens Row 1 year input
+      const bubbleEl = this._id('scrubber-Bubble');
+      if (bubbleEl) {
+        bubbleEl.addEventListener('click', (e) => {
+          if (this.challenge || this.embed || !this._isMobileViewport()) return;
+          e.stopPropagation();
+          this._openMobileYearEditor();
+        });
+      }
+      const mobYearForm = this._id('mobile-year-editor');
+      const mobEraBtn = this._id('act-mobile-era');
+      const mobCloseBtn = this._id('act-mobile-year-close');
+      if (mobEraBtn) {
+        mobEraBtn.addEventListener('click', () => {
+          this._mobileYearBce = !this._mobileYearBce;
+          this._syncMobileYearEditorLocale();
+        });
+      }
+      if (mobYearForm) {
+        mobYearForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          this._commitMobileYearEditor();
+        });
+      }
+      if (mobCloseBtn) {
+        mobCloseBtn.addEventListener('click', () => this._closeMobileYearEditor());
+      }
+      if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+        document.addEventListener('pointerdown', (e) => {
+          const dock = this._id('scrubber-dock');
+          if (!dock || !dock.classList.contains('is-mobile-year-editing')) return;
+          if (e.target && e.target.closest && e.target.closest('#mobile-year-editor, #scrubber-Bubble')) return;
+          this._closeMobileYearEditor();
+        });
+      }
+
       // Scrubber dragging (smooth continuous scrubbing anywhere on the bar)
       const track = this._id('scrubber-track');
       this._bindScrubberDrag(track);
@@ -11041,6 +11318,14 @@
             searchInp.select();
             return;
           }
+        }
+        if (e.target && e.target.id === 'inp-mobile-year') {
+          if (e.key === 'Escape') {
+            e.preventDefault();
+            this._closeMobileYearEditor();
+            return;
+          }
+          return;
         }
         if (e.target && e.target.id === 'inp-year') {
           if (e.key === 'Enter') {
