@@ -1,9 +1,11 @@
 {
   "event:donghan:187": [{ "w": "sgz", "loc": "卷49 吴书四 士燮传 领交趾太守，中原丧乱而交州独安", "url": "https://zh.wikisource.org/wiki/三國志/卷49" }],
   "event:donghan:191c": [{ "w": "sgz", "loc": "卷8 魏书八 张鲁传 据汉中行五斗米道，置祭酒、义舍", "url": "https://zh.wikisource.org/wiki/三國志/卷08" }],
+  "event:donghan:197": [{ "w": "sgz", "loc": "卷1 魏书 武帝纪 建安二年张绣袭宛城；卷18 典韦传" }],
   "event:donghan:200d": [{ "w": "sgz", "loc": "卷8 魏书八 张鲁传 汉遣钟繇、拜鲁镇民中郎将，领汉宁太守", "url": "https://zh.wikisource.org/wiki/三國志/卷08" }],
   "event:donghan:210b": [{ "w": "sgz", "loc": "卷49 吴书四 士燮传 建安十五年 孙权遣步骘为交州刺史，燮率兄弟奉承节度", "url": "https://zh.wikisource.org/wiki/三國志/卷49" }],
   "event:donghan:214d": [{ "w": "sgz", "loc": "卷54 吴书九 吕蒙传" }],
+  "event:donghan:219g": [{ "w": "sgz", "loc": "卷40 蜀书 刘封传 建安二十四年取房陵、上庸、西城三郡" }],
   "milestone:donghan:107": [{ "w": "houhanshu", "loc": "卷87 西羌传 永初元年夏羌叛、断陇道", "url": "https://zh.wikisource.org/wiki/後漢書/卷87" }, { "w": "houhanshu", "loc": "卷88 西域传 永初元年诏罢都护，北匈奴复收属诸国", "url": "https://zh.wikisource.org/wiki/後漢書/卷88" }],
   "milestone:donghan:123": [{ "w": "houhanshu", "loc": "卷88 西域传 延光二年以班勇为西域长史西屯柳中，破平车师", "url": "https://zh.wikisource.org/wiki/後漢書/卷88" }],
   "milestone:donghan:192": [{ "w": "zztj", "loc": "卷60 汉纪五十二 初平三年四月、六月", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷060" }],

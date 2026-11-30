@@ -1888,8 +1888,8 @@ async function runTraceGenealogySuite(ctx) {
       ['simayi', [208, 228, 234, 238, 241, 249], 'Sima Yi'],
       ['yuefei', [1122, 1130, 1133, 1134, 1134, 1136, 1140, 1142], 'Yue'],
       ['xinqiji', [1161, 1162, 1180, 1188, 1196, 1205], 'Xin Qiji'],
-      ['wentianxiang', [1256, 1275, 1276, 1276, 1279, 1283], 'Wen Tianxiang'],
-      ['zuozongtang', [1852, 1864, 1866, 1873, 1876, 1878, 1880, 1885], 'Zuo Zongtang'],
+      ['wentianxiang', [1256, 1275, 1276, 1276, 1278, 1279, 1283], 'Wen Tianxiang'],
+      ['zuozongtang', [1852, 1864, 1866, 1872, 1873, 1876, 1878, 1880, 1885], 'Zuo Zongtang'],
     ];
     for (const [pKey, expYears, enName] of heroSpecs) {
       const prof = loreData.PERSON_PROFILES.find((p) => p.key === pKey);
@@ -1952,6 +1952,65 @@ async function runTraceGenealogySuite(ctx) {
       shLore && shLore.descZh.includes('会稽郡') && shLore.descZh.includes('华亭县') && shLore.descZh.includes('嘉兴府'),
       'Expected Shanghai CITY_LORE to document Kuaiji Commandery, Huating County, and Jiaxing Fu'
     );
+
+    // 38. Same-prefecture subordinate county retention & P0/P1 prefecture-level city event coverage
+    const tangD = dynasties.find((d) => d.key === 'tang');
+    const rocD = dynasties.find((d) => d.key === 'roc');
+    const hhCoord = [110.0, 27.55];
+    const hhTangEvs = ctrl._collectPlaceEventsForDynasty(
+      tangD,
+      hhCoord[0],
+      hhCoord[1],
+      ctrl._findNearestSettlement(tangD.settlements, hhCoord[0], hhCoord[1], 170)
+    );
+    const hhRocEvs = ctrl._collectPlaceEventsForDynasty(
+      rocD,
+      hhCoord[0],
+      hhCoord[1],
+      ctrl._findNearestSettlement(rocD.settlements, hhCoord[0], hhCoord[1], 170)
+    );
+    assert(
+      hhTangEvs.some((e) => e.year === 748) && hhRocEvs.some((e) => e.year === 1945),
+      `Expected Huaihua to retain same-prefecture subordinate-county events (748 Longbiao & 1945 Zhijiang), got tang=${JSON.stringify(hhTangEvs.map((e) => e.year))} roc=${JSON.stringify(hhRocEvs.map((e) => e.year))}`
+    );
+    const beisongD = dynasties.find((d) => d.key === 'beisong');
+    const yzBeisongEvs = ctrl._collectPlaceEventsForDynasty(
+      beisongD,
+      119.411,
+      32.391,
+      ctrl._findNearestSettlement(beisongD.settlements, 119.411, 32.391, 170)
+    );
+    assert(
+      !yzBeisongEvs.some((e) => (e.text || '').includes('梦溪笔谈')),
+      'Yangzhou must still exclude neighboring Zhenjiang events after same-prefecture fix'
+    );
+    const prcDyn = dynasties.find((d) => d.key === 'prc');
+    const requiredPrefectures = [
+      '兰州', '临汾', '保定', '合肥', '南宁', '济南', '哈尔滨', '呼和浩特', '岳阳', '南阳',
+      '张家口', '沧州', '唐山', '吉林', '齐齐哈尔', '丹东', '营口', '铁岭', '呼伦贝尔', '鄂尔多斯',
+      '泰州', '宣城', '六安', '三明', '宁德', '萍乡', '鹰潭', '东营',
+      '信阳', '恩施', '湘西', '梅州', '汕尾', '百色', '贵港', '崇左',
+      '自贡', '雅安', '甘孜', '阿坝', '巴中', '安顺', '毕节', '黔东南',
+      '丽江', '昭通', '西双版纳', '德宏', '昌都', '玉树', '海西', '安康',
+      '阿克苏', '巴音郭楞', '塔城', '克拉玛依', '台中', '新竹',
+    ];
+    for (const cityName of requiredPrefectures) {
+      const s = (prcDyn.settlements || []).find((x) => x.modern === cityName || x.ancient === cityName);
+      assert(s, `Missing PRC settlement for ${cityName}`);
+      let total = 0;
+      for (const d of dynasties) {
+        const near = ctrl._findNearestSettlement(d.settlements, s.coord[0], s.coord[1], 170);
+        total += ctrl._collectPlaceEventsForDynasty(d, s.coord[0], s.coord[1], near).length;
+      }
+      assert(total >= 1, `Expected ${cityName} to match >= 1 historical event, got ${total}`);
+    }
+    for (const loreCity of ['兰州', '临汾', '保定']) {
+      const cl = (loreData.CITY_LORE || []).find((c) => c.modern === loreCity);
+      assert(
+        cl && cl.tagZh && cl.tagEn && cl.descZh && cl.descEn,
+        `Expected complete bilingual CITY_LORE entry for ${loreCity}`
+      );
+    }
   }
 
 }
