@@ -1993,7 +1993,7 @@ async function runCartographyUiSuite(ctx) {
     assert.strictEqual(ctrl.year, y200, 'pointercancel must discard any un-flushed move');
   }
 
-  // CUJ 29b: Timeline wheel/pinch zoom, dblclick & double-tap reset, year-jump follow, and mobile inline year input.
+  // CUJ 29b: Timeline wheel zoom, touch long-press zoom/edge-pan/release, dblclick reset, year-jump follow, and mobile inline year input.
   {
     const makeNode = () => {
       const classes = new Set();
@@ -2062,26 +2062,7 @@ async function runCartographyUiSuite(ctx) {
     assert.strictEqual(content.style.width, '', 'Overview restores original rail width');
     assert.strictEqual(viewport.scrollLeft, 0, 'Overview resets horizontal scroll');
 
-    // 2. Double-tap resets zoomed view and suppresses track scrub propagation
-    navCtrl._setScrubberView(0.2, 0.8);
-    let stopped = false;
-    const tapEv = (clientX = 300) => ({
-      clientX,
-      preventDefault() {},
-      stopPropagation() { stopped = true; },
-    });
-    nodes['scrubber-rail-wrap'].handlers.pointerdown(tapEv(300));
-    assert.strictEqual(stopped, false, 'First tap must not stop propagation');
-    nodes['scrubber-rail-wrap'].handlers.pointerdown(tapEv(300));
-    checkView(0, 1, 'Double-tap on zoomed timeline restores full 1× overview');
-    assert.strictEqual(stopped, true, 'Double-tap reset must stop propagation to avoid scrubbing at 1×');
-
-    stopped = false;
-    nodes['scrubber-rail-wrap'].handlers.pointerdown(tapEv(450));
-    nodes['scrubber-rail-wrap'].handlers.pointerdown(tapEv(450));
-    assert.strictEqual(stopped, false, 'Double-tap at 1× overview must not stop propagation');
-
-    // 3. Year jump reveals target year and keeps bubble visible at all times
+    // 2. Year jump reveals target year and keeps bubble visible at all times
     navCtrl._setScrubberView(0, 0.25);
     assert.strictEqual(nodes['scrubber-Bubble'].style.visibility, '', 'Year bubble remains visible even when playhead is outside view');
     navCtrl.jumpToYear(1415);
@@ -2128,9 +2109,23 @@ async function runCartographyUiSuite(ctx) {
     nodes['scrubber-rail-wrap'].handlers.dblclick();
     checkView(0, 1, 'Double-click restores overview after wheel zoom');
 
-    // 6. Track two-finger pinch-to-zoom + intermediate zoom ticks + mobile inline year editor
+    // 5. Touch long-press zoom, edge pan, release restore + intermediate zoom ticks + mobile inline year editor
     const prevDoc = sandbox.document;
+    const saved = {
+      st: sandbox.setTimeout,
+      ct: sandbox.clearTimeout,
+      raf: sandbox.requestAnimationFrame,
+      caf: sandbox.cancelAnimationFrame,
+    };
+    let tid = 0, fid = 0;
+    const timers = new Map(), frames = new Map();
     sandbox.document = { createElement: () => makeNode() };
+    sandbox.setTimeout = (fn, ms) => { timers.set(++tid, { fn, ms }); return tid; };
+    sandbox.clearTimeout = (id) => timers.delete(id);
+    sandbox.requestAnimationFrame = (fn) => { frames.set(++fid, fn); return fid; };
+    sandbox.cancelAnimationFrame = (id) => frames.delete(id);
+    const runTimers = () => { const all = [...timers.values()]; timers.clear(); all.forEach((t) => t.fn()); };
+    const runFrames = () => { const all = [...frames.values()]; frames.clear(); all.forEach((f) => f()); };
     try {
       navCtrl._setScrubberView(0, 1);
       assert.strictEqual(
@@ -2139,40 +2134,73 @@ async function runCartographyUiSuite(ctx) {
         'Overview mode must not emit intermediate zoom ticks'
       );
       const trackEl = nodes['scrubber-track'];
-      const touchEv = (id, x) => ({
-        pointerType: 'touch',
+      const ptrEv = (id, x, pointerType = 'touch', extra = {}) => ({
+        pointerType,
         pointerId: id,
         clientX: x,
         target: trackEl,
         preventDefault() {},
+        ...extra,
       });
-      trackEl.handlers.pointerdown(touchEv(11, 350));
-      trackEl.handlers.pointerdown(touchEv(12, 410)); // dist = 60px around 380px (Three Kingdoms)
-      trackEl.handlers.pointermove(touchEv(11, 200));
-      trackEl.handlers.pointermove(touchEv(12, 560)); // dist = 360px -> 6x zoom around ~380px
-      assert(
-        navCtrl._scrubberView.end - navCtrl._scrubberView.start < 0.25,
-        `Pinch-out on track must zoom timeline, got span=${navCtrl._scrubberView.end - navCtrl._scrubberView.start}`
-      );
+
+      // a. Moving past HOLD_SLOP (8px) cancels the long-press timer
+      trackEl.handlers.pointerdown(ptrEv(21, 400));
+      assert([...timers.values()].some((t) => t.ms === 350), 'Touch pointerdown must schedule 350ms hold timer');
+      trackEl.handlers.pointermove(ptrEv(21, 420));
+      runTimers();
+      checkView(0, 1, 'Dragging >8px must cancel hold-zoom');
+      trackEl.handlers.pointerup(ptrEv(21, 420));
+      runFrames();
+
+      // b. Holding still for 350ms zooms 8x anchored under the finger
+      trackEl.handlers.pointerdown(ptrEv(22, 400));
+      runTimers();
+      checkView(0.35, 0.475, 'Hold zooms 8x around the finger');
       assert(
         nodes['scrubber-ticks'].children.some((c) => c.className === 'is-zoom-tick'),
         'Zoomed timeline must emit intermediate year ticks'
       );
-      trackEl.handlers.pointermove(touchEv(11, 370));
-      trackEl.handlers.pointermove(touchEv(12, 390)); // pinch back in -> restore overview
+
+      // c. A second finger is ignored while holding
+      trackEl.handlers.pointerdown(ptrEv(23, 100));
+      checkView(0.35, 0.475, 'Second finger pointerdown must be ignored');
+      trackEl.handlers.pointerup(ptrEv(23, 100));
       assert(
-        Math.abs(navCtrl._scrubberView.start) < 1e-4 && Math.abs(navCtrl._scrubberView.end - 1) < 1e-4,
-        'Pinch-in on track must restore full overview'
+        navCtrl._scrubberView.end - navCtrl._scrubberView.start < 0.2,
+        'Second finger release must keep zoomed hold state'
       );
-      trackEl.handlers.pointerup(touchEv(11, 370));
-      trackEl.handlers.pointerup(touchEv(12, 390));
+
+      // d. Dragging near the right edge pans the viewport while holding
+      trackEl.handlers.pointermove(ptrEv(22, 990));
+      runFrames();
+      runFrames();
+      assert(navCtrl._scrubberView.start > 0.35, 'Dragging near right edge must pan zoomed window');
+
+      // e. Releasing restores pre-hold overview and clears zoom ticks
+      trackEl.handlers.pointerup(ptrEv(22, 990));
+      runFrames();
+      checkView(0, 1, 'Release restores the pre-hold overview');
       assert.strictEqual(
         nodes['scrubber-ticks'].children.some((c) => c.className === 'is-zoom-tick'),
         false,
         'Restoring overview must clear intermediate zoom ticks'
       );
+
+      // f. Mouse drag must not schedule the touch hold timer
+      timers.clear();
+      trackEl.handlers.pointerdown(ptrEv(24, 400, 'mouse', { button: 0 }));
+      assert.strictEqual(
+        [...timers.values()].some((t) => t.ms === 350),
+        false,
+        'Mouse pointerdown must not schedule touch hold timer'
+      );
+      trackEl.handlers.pointerup(ptrEv(24, 400, 'mouse', { button: 0 }));
     } finally {
       sandbox.document = prevDoc;
+      sandbox.setTimeout = saved.st;
+      sandbox.clearTimeout = saved.ct;
+      sandbox.requestAnimationFrame = saved.raf;
+      sandbox.cancelAnimationFrame = saved.caf;
     }
 
     navCtrl.jumpToYear(755);
@@ -2203,7 +2231,7 @@ async function runCartographyUiSuite(ctx) {
     navCtrl._commitMobileYearEditor();
     assert.strictEqual(navCtrl.year, -221, 'BCE toggle in mobile year editor must jump to -221');
 
-    console.log('  [timeline zoom] wheel/pinch zoom, dblclick & double-tap reset, zoom ticks, inline editor & scroll verified');
+    console.log('  [timeline zoom] wheel zoom, touch long-press zoom/edge-pan/release, dblclick reset, zoom ticks, inline editor & scroll verified');
   }
 
   // CUJ 30: Layered top-down overlay dismissal (_dismissTopOverlay) & custom-route + stop-genealogy teardown.

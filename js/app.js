@@ -6971,56 +6971,67 @@
     }
 
     _bindScrubberDrag(track) {
-      let scrubbing = false, rect = null, pendingX = null, rafId = null, pinch = null, cool = 0;
-      const pts = new Map();
-      const cancelRaf = () => { if (rafId !== null) { cancelAnimationFrame(rafId); rafId = null; } pendingX = null; };
-      const reset = () => { cancelRaf(); scrubbing = this._scrubberPointerDown = this.isScrubbing = false; rect = null; if (this.svg && this.svg.classList) this.svg.classList.remove('is-scrubbing'); };
-      const touch = (e) => e && e.pointerType === 'touch' && e.pointerId !== undefined;
-      const cap = (e) => { try { track.setPointerCapture && track.setPointerCapture(e.pointerId); } catch (_) {} };
-      const frac = (xs, r) => Math.max(0, Math.min(1, ((xs[0] + xs[1]) * 0.5 - r.left) / Math.max(1, r.width)));
+      let scrubbing = false, rect = null, pendingX = null, rafId = null, activeId = null, hold = null, panRaf = null, panDir = 0;
+      const pid = (e) => (e && e.pointerId !== undefined ? e.pointerId : activeId !== null ? activeId : 'p');
+      const stopRaf = () => { if (rafId !== null) { cancelAnimationFrame(rafId); rafId = null; } pendingX = null; };
+      const stopPan = () => { panDir = 0; if (panRaf !== null) { cancelAnimationFrame(panRaf); panRaf = null; } };
+      const clearHold = () => { if (hold && hold.t) clearTimeout(hold.t); stopPan(); const h = hold; hold = null; return h; };
+      const vpRect = () => { const v = this._id('scrubber-viewport'); return (v && v.getBoundingClientRect && v.getBoundingClientRect()) || track.getBoundingClientRect(); };
       const scrubAt = (cx, skip = true) => {
-        const r = rect && rect.width ? rect : track.getBoundingClientRect();
+        const r = (hold && hold.z) || !(rect && rect.width) ? track.getBoundingClientRect() : rect;
         let y = Math.max(this.minYear, Math.min(this.maxYear, this._progressToYear((cx - r.left) / r.width)));
         if (y === 0) y = this.year < 0 ? 1 : -1;
         if (!skip || y !== this.year) this.jumpToYear(y);
       };
+      const panStep = () => {
+        panRaf = null;
+        const v = this._scrubberView;
+        if (!panDir || !hold || !hold.z || !v) return;
+        const d = (v.end - v.start) * 0.012 * panDir;
+        this._setScrubberView(v.start + d, v.end + d);
+        scrubAt(hold.x);
+        if (Math.abs(this._scrubberView.start - v.start) < 1e-9) { panDir = 0; return; }
+        panRaf = requestAnimationFrame(panStep);
+      };
       track.addEventListener('touchstart', (e) => { if (e.touches && e.touches.length >= 2) e.preventDefault(); }, { passive: false });
+      track.addEventListener('contextmenu', (e) => { if (scrubbing) e.preventDefault(); });
       track.addEventListener('pointerdown', (e) => {
-        if (this.challenge) return;
-        if (touch(e)) pts.set(e.pointerId, e.clientX);
-        if (!this.embed && touch(e) && pts.size === 2 && this._setScrubberView) {
-          reset();
-          this._recordGestureClick();
-          this.stopAutoplay();
-          this._clearQuickSearchInput();
-          const xs = [...pts.values()], vp = this._id('scrubber-viewport');
-          const r = (vp && vp.getBoundingClientRect && vp.getBoundingClientRect()) || (track.getBoundingClientRect ? track.getBoundingClientRect() : { left: 0, width: 320 });
-          const v = this._scrubberView || { start: 0, end: 1 }, s0 = Math.max(1 / 16, v.end - v.start);
-          pinch = { d0: Math.max(18, Math.abs(xs[1] - xs[0])), s0, a: v.start + frac(xs, r) * s0, r };
-          cap(e);
-          return;
-        }
-        if (pinch || Date.now() < cool) return;
+        if (this.challenge || (activeId !== null && pid(e) !== activeId)) return;
+        activeId = pid(e);
         this._recordGestureClick();
         this.stopAutoplay();
         this._clearQuickSearchInput();
-        cancelRaf();
+        stopRaf();
+        clearHold();
         scrubbing = this._scrubberPointerDown = true;
         rect = track.getBoundingClientRect();
-        cap(e);
+        try { track.setPointerCapture && track.setPointerCapture(e.pointerId); } catch (_) {}
         scrubAt(e.clientX, false);
+        if (e.pointerType === 'touch' && !this.embed && this._scrubberView && this._setScrubberView) {
+          hold = {
+            x: e.clientX, x0: e.clientX, prev: { ...this._scrubberView }, z: false,
+            t: setTimeout(() => {
+              if (!hold || !scrubbing || !this._scrubberView) return;
+              hold.t = null;
+              const r = vpRect(), { start, end } = this._scrubberView, span = end - start;
+              const p = Math.max(0, Math.min(1, (hold.x - r.left) / Math.max(1, r.width))), ns = Math.max(1 / 16, span / 8), st = start + p * (span - ns);
+              hold.z = true;
+              this._setScrubberView(st, st + ns);
+            }, 350),
+          };
+        }
       });
       track.addEventListener('pointermove', (e) => {
-        if (touch(e) && pts.has(e.pointerId)) pts.set(e.pointerId, e.clientX);
-        if (pinch && pts.size >= 2) {
-          const xs = [...pts.values()], sc = Math.max(14, Math.abs(xs[1] - xs[0])) / pinch.d0;
-          let sp = Math.max(1 / 16, Math.min(1, pinch.s0 / sc));
-          if (sp > 0.96 && sc < 0.92) sp = 1;
-          const st = sp >= 1 ? 0 : Math.max(0, Math.min(1 - sp, pinch.a - frac(xs, pinch.r) * sp));
-          this._setScrubberView(st, st + sp);
-          return;
+        if (!scrubbing || pid(e) !== activeId) return;
+        if (hold) {
+          hold.x = e.clientX;
+          if (hold.z) {
+            const r = vpRect();
+            panDir = e.clientX < r.left + 24 ? -1 : e.clientX > r.left + r.width - 24 ? 1 : 0;
+            if (!panDir) stopPan();
+            else if (panRaf === null) panRaf = requestAnimationFrame(panStep);
+          } else if (Math.abs(e.clientX - hold.x0) > 8) clearHold();
         }
-        if (!scrubbing) return;
         if (!this.isScrubbing) {
           this.isScrubbing = true;
           if (this.svg && this.svg.classList) this.svg.classList.add('is-scrubbing');
@@ -7030,14 +7041,18 @@
         if (rafId === null) rafId = requestAnimationFrame(() => { rafId = null; if (scrubbing && pendingX !== null) { const x = pendingX; pendingX = null; scrubAt(x); } });
       });
       const end = (e, cancel) => {
-        if (touch(e)) pts.delete(e.pointerId);
-        if (pinch) { if (pts.size < 2) { pinch = null; cool = Date.now() + 140; this._syncScrubberUi(); } return; }
+        if (activeId === null || pid(e) !== activeId) return;
+        activeId = null;
+        const h = clearHold();
         if (!cancel && !scrubbing) return;
         const x = cancel ? null : pendingX, dragged = Boolean(this.isScrubbing);
-        reset();
+        stopRaf(); scrubbing = this._scrubberPointerDown = this.isScrubbing = false; rect = null;
+        if (this.svg && this.svg.classList) this.svg.classList.remove('is-scrubbing');
         if (x !== null) scrubAt(x);
+        if (h && h.z) this._setScrubberView(h.prev.start, h.prev.end);
         if (!cancel) this._revealScrubberYear();
         if (dragged && !this.activePerson && this.dynasties && this.dynasties[this.dynastyIdx]) this._syncAutoMilestoneBalloon(this.dynasties[this.dynastyIdx]);
+        if (h && h.z) this._syncScrubberUi();
       };
       track.addEventListener('pointerup', (e) => end(e, false));
       track.addEventListener('pointercancel', (e) => end(e, true));
@@ -7045,71 +7060,33 @@
 
     _bindScrubberNavigator() {
       if (this.embed) return;
-      const railWrap = this._id('scrubber-rail-wrap');
-      const viewport = this._id('scrubber-viewport');
-      const content = this._id('scrubber-content');
+      const railWrap = this._id('scrubber-rail-wrap'), viewport = this._id('scrubber-viewport'), content = this._id('scrubber-content');
       if (!railWrap || !viewport || !content) return;
-      const minSpan = 1 / 16;
       this._scrubberView = { start: 0, end: 1 };
-
-      let lastTapTime = 0;
-      let lastTapX = 0;
-      const checkDoubleTapReset = (e) => {
-        if (this.challenge) return false;
-        const now = Date.now();
-        const isDbl = now - lastTapTime < 300 && Math.abs(e.clientX - lastTapX) < 14;
-        lastTapTime = now;
-        lastTapX = e.clientX;
-        if (isDbl && this._scrubberView && this._scrubberView.end - this._scrubberView.start < 0.999) {
-          this._setScrubberView(0, 1);
-          return true;
-        }
-        return false;
-      };
-
-      railWrap.addEventListener('pointerdown', (e) => {
-        if (checkDoubleTapReset(e)) {
-          e.preventDefault();
-          e.stopPropagation();
-        }
-      }, true);
-      railWrap.addEventListener('dblclick', () => {
-        if (!this.challenge) this._setScrubberView(0, 1);
-      });
-
+      railWrap.addEventListener('dblclick', () => { if (!this.challenge) this._setScrubberView(0, 1); });
       viewport.addEventListener('scroll', () => {
-        const span = this._scrubberView.end - this._scrubberView.start;
-        const start = Math.max(0, Math.min(1 - span, viewport.scrollLeft / content.clientWidth));
+        const span = this._scrubberView.end - this._scrubberView.start, start = Math.max(0, Math.min(1 - span, viewport.scrollLeft / content.clientWidth));
         this._scrubberView = { start, end: start + span };
         this._syncZoomTicks();
         this._positionScrubberBubble(this._yearToProgress(this.year));
       });
       railWrap.addEventListener('wheel', (e) => {
         if (this.challenge || this._scrubberPointerDown || e.ctrlKey || e.metaKey) return;
-        const deltaMode = e.deltaMode;
+        const dm = e.deltaMode;
         if (!Number.isFinite(e.deltaY) || !e.deltaY || Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return;
         if (e.shiftKey) {
           if (!viewport.classList.contains('is-zoomed') || e.deltaX) return;
           e.preventDefault();
-          const unit = deltaMode === 1 ? 16 : deltaMode === 2 ? viewport.clientWidth : 1;
-          viewport.scrollLeft += e.deltaY * unit;
+          viewport.scrollLeft += e.deltaY * (dm === 1 ? 16 : dm === 2 ? viewport.clientWidth : 1);
           return;
         }
-
         const rect = viewport.getBoundingClientRect();
         if (!rect.width) return;
         e.preventDefault();
-        const delta = e.deltaY * (deltaMode === 1 ? 18 : deltaMode === 2 ? 240 : 1);
-        const { start, end } = this._scrubberView;
-        const span = end - start;
-        const factor = Math.exp(Math.max(-220, Math.min(220, delta)) * 0.002);
-        const nextSpan = Math.max(minSpan, Math.min(1, span * factor));
-        if (Math.abs(nextSpan - span) < 0.000001) return;
-
-        // Anchor in the same weighted progress scale as the dynasty bands.
-        const pointer = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-        const anchor = start + pointer * span;
-        const nextStart = anchor - pointer * nextSpan;
+        const { start, end } = this._scrubberView, span = end - start;
+        const nextSpan = Math.max(1 / 16, Math.min(1, span * Math.exp(Math.max(-220, Math.min(220, e.deltaY * (dm === 1 ? 18 : dm === 2 ? 240 : 1))) * 0.002)));
+        if (Math.abs(nextSpan - span) < 1e-6) return;
+        const p = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)), nextStart = start + p * (span - nextSpan);
         if (this.playing || this.personTimer) this.stopAutoplay();
         this._setScrubberView(nextStart, nextStart + nextSpan);
       }, { passive: false });
