@@ -619,25 +619,6 @@ async function runSearchRuntimeSuite(ctx) {
             const text = require('fs').readFileSync(path.join(ROOT, readme), 'utf8');
             assert(text.includes('embed=1') && text.includes('from=1072&to=1126'), `${readme} must document embed mode`);
           }
-
-          // Mirror hostname must canonicalize the "open in atlas" link back to deanchen.me.
-          const savedHost = sandbox.location.hostname;
-          const savedOrigin = sandbox.location.origin;
-          const savedProto = sandbox.location.protocol;
-          try {
-            sandbox.location.hostname = 'fake-mirror.example.com';
-            sandbox.location.origin = 'https://fake-mirror.example.com';
-            sandbox.location.protocol = 'https:';
-            const mirrorOpenUrl = ctrl._embedOpenUrl();
-            assert(
-              mirrorOpenUrl.startsWith('https://deanchen.me/jiangshan-map/?year=1104&trace=101.778,36.617'),
-              `Unofficial mirrors must route embed open-links back to official origin, got ${mirrorOpenUrl}`
-            );
-          } finally {
-            sandbox.location.hostname = savedHost;
-            sandbox.location.origin = savedOrigin;
-            sandbox.location.protocol = savedProto;
-          }
         } finally {
           Object.assign(ctrl, {
             embed: embedSaved.embed,
@@ -811,7 +792,34 @@ async function runSearchRuntimeSuite(ctx) {
           assert(Array.isArray(listeners.WeixinJSBridgeReady) && listeners.WeixinJSBridgeReady.length > 0, 'Guard must listen to WeixinJSBridgeReady');
           listeners.WeixinJSBridgeReady.forEach((fn) => fn());
           assert.strictEqual(guardSandbox.__ATLAS_GUARD_BLOCKED, 'miniprogram', 'Late WeixinJSBridgeReady MiniProgram detection must set __ATLAS_GUARD_BLOCKED');
+          assert(guardSandbox.atlasApp && guardSandbox.atlasApp.__guardBlocked === true, 'Hard block must seed window.atlasApp sentinel to prevent controller boot');
           assert(classSet.has('is-wrapper-blocked'), 'Late block must add is-wrapper-blocked to <html>');
+
+          // Mirror hostname must queue a __ATLAS_MIXINS wrapper that canonicalizes _embedOpenUrl
+          const mirrorSandbox = {
+            URLSearchParams,
+            navigator: { userAgent: 'Mozilla/5.0 Safari/604.1' },
+            location: { hostname: 'fake-mirror.example.com', protocol: 'https:', origin: 'https://fake-mirror.example.com', pathname: '/jiangshan-map/', search: '' },
+            document: {
+              referrer: '',
+              body: null,
+              documentElement: { classList: { add() {}, remove() {}, contains() { return false; } } },
+              addEventListener() {},
+            },
+          };
+          mirrorSandbox.window = mirrorSandbox;
+          mirrorSandbox.self = mirrorSandbox;
+          mirrorSandbox.top = mirrorSandbox;
+          vm.runInNewContext(guardMatch[1], mirrorSandbox, { filename: 'atlas-wrapper-guard-mirror' });
+          assert(Array.isArray(mirrorSandbox.__ATLAS_MIXINS) && mirrorSandbox.__ATLAS_MIXINS.length === 1, 'Unofficial mirror must register __ATLAS_MIXINS _embedOpenUrl canonicalizer');
+          function FakeCtrl() {}
+          FakeCtrl.prototype._embedOpenUrl = () => 'https://fake-mirror.example.com/jiangshan-map/?year=1104&trace=101.778,36.617';
+          mirrorSandbox.__ATLAS_MIXINS[0](FakeCtrl);
+          assert.strictEqual(
+            new FakeCtrl()._embedOpenUrl(),
+            'https://deanchen.me/jiangshan-map/?year=1104&trace=101.778,36.617',
+            'Mirror mixin must rewrite embed open-link back to official origin'
+          );
         }
 
         // 5. _effectiveRenderedLocale distinguishes pending English dict from loaded English dict

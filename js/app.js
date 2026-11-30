@@ -2095,23 +2095,9 @@
     }
 
     // The host page's address bar is not ours, and the link out must drop the embed params.
-    // On unofficial mirror domains, always route the link back to the canonical official site.
     _embedOpenUrl() {
       const qs = this._urlStateParams().toString().replace(/%2C/gi, ',');
-      const guard = typeof window !== 'undefined' ? window.__ATLAS_WRAPPER_GUARD : null;
-      let base = '';
-      if (typeof location !== 'undefined') {
-        const official =
-          guard && typeof guard.isOfficialHost === 'function'
-            ? guard.isOfficialHost(location.hostname, location.protocol)
-            : location.protocol === 'file:' ||
-              /^(?:(?:www\.)?deanchen\.me|localhost|127\.0\.0\.1|\[::1\]|::1|)$/i.test(
-                String(location.hostname || '').replace(/\.$/, '')
-              );
-        base = official
-          ? `${location.origin}${location.pathname}`
-          : (guard && guard.OFFICIAL_ORIGIN) || 'https://deanchen.me/jiangshan-map/';
-      }
+      const base = typeof location !== 'undefined' ? `${location.origin}${location.pathname}` : '';
       return `${base}${qs ? `?${qs}` : ''}`;
     }
 
@@ -12007,7 +11993,7 @@
     for (const install of window.__ATLAS_MIXINS.splice(0)) install(HistoricalAtlasController);
   }
   const bootAtlasApp = () => {
-    if (window.__ATLAS_GUARD_BLOCKED || window.atlasApp) return;
+    if (window.atlasApp) return;
     const app = new HistoricalAtlasController();
     window.atlasApp = app;
     window.atlasAPI = {
