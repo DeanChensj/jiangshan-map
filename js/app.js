@@ -6968,7 +6968,10 @@
         const activeDrag = drag;
         drag = null;
         resetCropVisuals();
-        if (commit && activeDrag) {
+        const rangeChanged = activeDrag && (
+          activeDrag.nextStart !== activeDrag.start || activeDrag.nextEnd !== activeDrag.end
+        );
+        if (commit && rangeChanged) {
           const curProg = this._yearToProgress(this.year);
           const clampJump = (y) => {
             this._suppressScrubberReveal = true;
@@ -7071,11 +7074,34 @@
         this._syncScrubberNavigator();
         this._positionScrubberBubble(this._yearToProgress(this.year));
       });
-      viewport.addEventListener('wheel', (e) => {
-        if (!viewport.classList.contains('is-zoomed') || !e.shiftKey || !e.deltaY || e.deltaX) return;
+      railWrap.addEventListener('wheel', (e) => {
+        if (this.challenge || drag || this._scrubberPointerDown || e.ctrlKey || e.metaKey) return;
+        const deltaMode = e.deltaMode;
+        if (!Number.isFinite(e.deltaY) || !e.deltaY || Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return;
+        if (e.shiftKey) {
+          if (!viewport.classList.contains('is-zoomed') || e.deltaX) return;
+          e.preventDefault();
+          const unit = deltaMode === 1 ? 16 : deltaMode === 2 ? viewport.clientWidth : 1;
+          viewport.scrollLeft += e.deltaY * unit;
+          return;
+        }
+
+        const rect = viewport.getBoundingClientRect();
+        if (!rect.width) return;
         e.preventDefault();
-        const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? viewport.clientWidth : 1;
-        viewport.scrollLeft += e.deltaY * unit;
+        const delta = e.deltaY * (deltaMode === 1 ? 18 : deltaMode === 2 ? 240 : 1);
+        const { start, end } = this._scrubberView;
+        const span = end - start;
+        const factor = Math.exp(Math.max(-220, Math.min(220, delta)) * 0.002);
+        const nextSpan = Math.max(minSpan, Math.min(1, span * factor));
+        if (Math.abs(nextSpan - span) < 0.000001) return;
+
+        // Anchor in the same weighted progress scale as the dynasty bands.
+        const pointer = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+        const anchor = start + pointer * span;
+        const nextStart = anchor - pointer * nextSpan;
+        if (this.playing || this.personTimer) this.stopAutoplay();
+        this._setScrubberView(nextStart, nextStart + nextSpan);
       }, { passive: false });
     }
 

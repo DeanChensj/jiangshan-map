@@ -2134,7 +2134,36 @@ async function runCartographyUiSuite(ctx) {
     embedCtrl._bindScrubberNavigator();
     assert.strictEqual(embedCtrl._scrubberView, undefined, 'Embeds do not bind timeline edge zoom');
 
-    // 7. Track two-finger pinch-to-zoom + intermediate zoom ticks + mobile inline year editor
+    // 7. Wheel zoom anchors the pointer without moving the selected year.
+    navCtrl._setScrubberView(0, 1);
+    const wheel = (deltaY, opts = {}) => {
+      let prevented = false;
+      nodes['scrubber-rail-wrap'].handlers.wheel({
+        deltaX: 0, deltaY, deltaMode: 0, clientX: 250,
+        preventDefault() { prevented = true; },
+        ...opts,
+      });
+      return prevented;
+    };
+    assert(wheel(-220), 'Timeline zoom consumes vertical wheel input');
+    const wheelSpan = navCtrl._scrubberView.end - navCtrl._scrubberView.start;
+    assert(wheelSpan < 1, 'Negative wheel delta zooms in');
+    checkView(0.25 * (1 - wheelSpan), 0.25 + 0.75 * wheelSpan, 'Wheel zoom keeps pointer anchored');
+    assert.strictEqual(navCtrl.year, 1415, 'Wheel zoom preserves selected year');
+
+    for (let i = 0; i < 8; i++) wheel(-220);
+    assert(Math.abs(navCtrl._scrubberView.end - navCtrl._scrubberView.start - 1 / 16) < 1e-6, 'Wheel zoom uses the existing zoom limit');
+    assert(!wheel(4, { deltaX: 20 }), 'Horizontal scroll remains native');
+    assert(!wheel(-220, { ctrlKey: true }), 'Browser zoom modifier remains native');
+    navCtrl.challenge = {};
+    assert(!wheel(220), 'Challenge mode locks wheel zoom');
+    navCtrl.challenge = null;
+    drag('start', 0, 0);
+    assert.strictEqual(navCtrl.year, 1415, 'Clicking a trim handle without dragging preserves a year outside the zoomed view');
+    nodes['scrubber-rail-wrap'].handlers.dblclick();
+    checkView(0, 1, 'Double-click restores overview after wheel zoom');
+
+    // 8. Track two-finger pinch-to-zoom + intermediate zoom ticks + mobile inline year editor
     const prevDoc = sandbox.document;
     sandbox.document = { createElement: () => makeNode() };
     try {
