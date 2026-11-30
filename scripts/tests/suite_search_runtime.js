@@ -619,6 +619,25 @@ async function runSearchRuntimeSuite(ctx) {
             const text = require('fs').readFileSync(path.join(ROOT, readme), 'utf8');
             assert(text.includes('embed=1') && text.includes('from=1072&to=1126'), `${readme} must document embed mode`);
           }
+
+          // Mirror hostname must canonicalize the "open in atlas" link back to deanchen.me.
+          const savedHost = sandbox.location.hostname;
+          const savedOrigin = sandbox.location.origin;
+          const savedProto = sandbox.location.protocol;
+          try {
+            sandbox.location.hostname = 'fake-mirror.example.com';
+            sandbox.location.origin = 'https://fake-mirror.example.com';
+            sandbox.location.protocol = 'https:';
+            const mirrorOpenUrl = ctrl._embedOpenUrl();
+            assert(
+              mirrorOpenUrl.startsWith('https://deanchen.me/jiangshan-map/?year=1104&trace=101.778,36.617'),
+              `Unofficial mirrors must route embed open-links back to official origin, got ${mirrorOpenUrl}`
+            );
+          } finally {
+            sandbox.location.hostname = savedHost;
+            sandbox.location.origin = savedOrigin;
+            sandbox.location.protocol = savedProto;
+          }
         } finally {
           Object.assign(ctrl, {
             embed: embedSaved.embed,
@@ -633,6 +652,166 @@ async function runSearchRuntimeSuite(ctx) {
           });
           ctrl._initTimelineBands();
           sandbox.location.search = '';
+        }
+
+        // 4d. Anti-wrapper guard (<script id="atlas-wrapper-guard"> in index.html):
+        //     hard-blocks unauthorized mini-program <web-view> shells and non-embed cross-origin
+        //     iframes, shows a provenance banner on unofficial mirrors, and allows normal social
+        //     browsers (WeChat chat, etc.), same-origin iframes, and official ?embed=1 embeds.
+        {
+          const indexHtmlText = require('fs').readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+          const guardMatch = indexHtmlText.match(
+            /<script\s+id="atlas-wrapper-guard">([\s\S]*?)<\/script>/
+          );
+          assert(guardMatch, 'index.html must contain <script id="atlas-wrapper-guard">');
+          const listeners = {};
+          const classSet = new Set();
+          const guardSandbox = {
+            URLSearchParams,
+            navigator: { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 MicroMessenger/8.0.42 NetType/WIFI Language/zh_CN' },
+            location: { hostname: 'deanchen.me', protocol: 'https:', origin: 'https://deanchen.me', pathname: '/jiangshan-map/', search: '' },
+            document: {
+              referrer: '',
+              body: null,
+              documentElement: {
+                classList: {
+                  add: (c) => classSet.add(c),
+                  remove: (c) => classSet.delete(c),
+                  contains: (c) => classSet.has(c),
+                },
+              },
+              addEventListener: (ev, fn) => {
+                (listeners[ev] = listeners[ev] || []).push(fn);
+              },
+            },
+          };
+          guardSandbox.window = guardSandbox;
+          guardSandbox.self = guardSandbox;
+          guardSandbox.top = guardSandbox;
+          vm.runInNewContext(guardMatch[1], guardSandbox, { filename: 'atlas-wrapper-guard' });
+
+          const guard = guardSandbox.__ATLAS_WRAPPER_GUARD;
+          assert(guard && typeof guard.detectWrapperContext === 'function', 'Guard API must be exposed on window.__ATLAS_WRAPPER_GUARD');
+          assert.strictEqual(guardSandbox.__ATLAS_GUARD_BLOCKED, undefined, 'Normal WeChat chat browser on official host must not be blocked');
+
+          const baseEnv = {
+            ua: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1',
+            referrer: '',
+            hostname: 'deanchen.me',
+            protocol: 'https:',
+            search: '',
+            inIframe: false,
+            sameOriginTop: true,
+            wxjsEnv: '',
+            miniProgramBridge: false,
+          };
+
+          // Allowed contexts (zero false positives)
+          assert.strictEqual(guard.detectWrapperContext(baseEnv), null, 'Official site in Safari must be allowed');
+          assert.strictEqual(
+            guard.detectWrapperContext({ ...baseEnv, ua: 'Mozilla/5.0 Mobile MicroMessenger/8.0.42 NetType/WIFI Language/zh_CN' }),
+            null,
+            'Normal WeChat chat / Moments WebView must be allowed'
+          );
+          assert.strictEqual(
+            guard.detectWrapperContext({ ...baseEnv, ua: 'Mozilla/5.0 Mobile QQ/8.9.70' }),
+            null,
+            'Normal QQ chat WebView must be allowed'
+          );
+          assert.strictEqual(
+            guard.detectWrapperContext({ ...baseEnv, inIframe: true, sameOriginTop: true }),
+            null,
+            'Same-origin iframe (e.g. topics/*.html or deanchen.me blog) must be allowed'
+          );
+          assert.strictEqual(
+            guard.detectWrapperContext({ ...baseEnv, inIframe: true, sameOriginTop: false, search: '?embed=1&year=1104' }),
+            null,
+            'Official cross-origin ?embed=1 iframe must be allowed'
+          );
+          for (const okHost of ['deanchen.me', 'www.deanchen.me', 'localhost', '127.0.0.1', '[::1]']) {
+            assert.strictEqual(
+              guard.detectWrapperContext({ ...baseEnv, hostname: okHost }),
+              null,
+              `Official/dev host ${okHost} must be allowed`
+            );
+          }
+          assert.strictEqual(
+            guard.detectWrapperContext({ ...baseEnv, hostname: '', protocol: 'file:' }),
+            null,
+            'Local file:// open must be allowed'
+          );
+
+          const expectVerdict = (env, expected, msg) =>
+            assert.strictEqual(
+              JSON.stringify(guard.detectWrapperContext(env)),
+              JSON.stringify(expected),
+              msg
+            );
+
+          // P0: Mini-program <web-view> hard blocks (even with ?embed=1)
+          expectVerdict(
+            { ...baseEnv, ua: 'Mozilla/5.0 MicroMessenger/8.0.42 miniProgram/wx123', search: '?embed=1' },
+            { kind: 'miniprogram', mode: 'block' },
+            'WeChat MiniProgram UA must hard-block even when ?embed=1 is set'
+          );
+          expectVerdict(
+            { ...baseEnv, ua: 'Mozilla/5.0 MicroMessenger/8.0.42', wxjsEnv: 'miniprogram' },
+            { kind: 'miniprogram', mode: 'block' },
+            'WeChat MiniProgram __wxjs_environment must hard-block'
+          );
+          expectVerdict(
+            { ...baseEnv, referrer: 'https://servicewechat.com/wx1234567890abcdef/1/page-frame.html' },
+            { kind: 'miniprogram', mode: 'block' },
+            'WeChat MiniProgram servicewechat.com referrer must hard-block'
+          );
+          expectVerdict(
+            { ...baseEnv, ua: 'Mozilla/5.0 ToutiaoMicroApp/2.80.0' },
+            { kind: 'miniprogram', mode: 'block' },
+            'Douyin/Toutiao MiniApp UA must hard-block'
+          );
+          expectVerdict(
+            { ...baseEnv, ua: 'Mozilla/5.0 swan/2.25.0' },
+            { kind: 'miniprogram', mode: 'block' },
+            'Baidu SmartProgram UA must hard-block'
+          );
+          expectVerdict(
+            { ...baseEnv, miniProgramBridge: true },
+            { kind: 'miniprogram', mode: 'block' },
+            'Detected MiniProgram JS bridge must hard-block'
+          );
+
+          // P0: Unauthorized cross-origin full-app iframe hard block
+          expectVerdict(
+            { ...baseEnv, inIframe: true, sameOriginTop: false, search: '?year=741' },
+            { kind: 'iframe', mode: 'block' },
+            'Cross-origin iframe without ?embed=1 must hard-block'
+          );
+
+          // P1: Unofficial mirror hostname provenance banner
+          expectVerdict(
+            { ...baseEnv, hostname: 'copycat-atlas.example.com' },
+            { kind: 'mirror', mode: 'banner' },
+            'Unofficial mirror domain must trigger non-dismissible provenance banner'
+          );
+
+          // Canonical URL builder strips embed params while preserving deep-link state
+          assert.strictEqual(
+            guard.buildOfficialUrl('?embed=1&year=741&from=618&to=907&lock=1&autoplay=1'),
+            'https://deanchen.me/jiangshan-map/?year=741',
+            'buildOfficialUrl must point to official origin and strip embed params'
+          );
+          assert.strictEqual(
+            guard.buildOfficialUrl(''),
+            'https://deanchen.me/jiangshan-map/',
+            'buildOfficialUrl with empty search must return canonical root URL'
+          );
+
+          // Late WeixinJSBridgeReady re-check must activate hard block
+          guardSandbox.__wxjs_environment = 'miniprogram';
+          assert(Array.isArray(listeners.WeixinJSBridgeReady) && listeners.WeixinJSBridgeReady.length > 0, 'Guard must listen to WeixinJSBridgeReady');
+          listeners.WeixinJSBridgeReady.forEach((fn) => fn());
+          assert.strictEqual(guardSandbox.__ATLAS_GUARD_BLOCKED, 'miniprogram', 'Late WeixinJSBridgeReady MiniProgram detection must set __ATLAS_GUARD_BLOCKED');
+          assert(classSet.has('is-wrapper-blocked'), 'Late block must add is-wrapper-blocked to <html>');
         }
 
         // 5. _effectiveRenderedLocale distinguishes pending English dict from loaded English dict
