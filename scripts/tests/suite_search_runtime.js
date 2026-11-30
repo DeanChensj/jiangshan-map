@@ -1216,7 +1216,8 @@ async function runSearchRuntimeSuite(ctx) {
           );
           qCtrl.challenge.answered = false;
           qCtrl.challenge.index = 1;
-          const [farX, farY] = qCtrl.projector.toScreen(c0[0] + 10, c0[1] + 6);
+          const c1 = qCtrl.challenge.deck[1].settlement.coord;
+          const [farX, farY] = qCtrl.projector.toScreen(c1[0] + 10, c1[1] + 6);
           qCtrl._evaluateLocateClick(farX, farY);
           assert.strictEqual(
             qCtrl.challenge.lastPts,
@@ -1684,6 +1685,93 @@ async function runSearchRuntimeSuite(ctx) {
           sandbox.window.innerWidth = prevInnerWidth;
         }
         ctrl.locale = 'zh';
+
+        // Selecting prefecture/region search results (e.g. 朔州) must open Place Genealogy and frame mobile above the bottom sheet.
+        {
+          const saved = {
+            innerWidth: sandbox.window.innerWidth,
+            setTimeout: sandbox.setTimeout,
+            year: ctrl.year,
+            dynastyIdx: ctrl.dynastyIdx,
+            camera: ctrl.camera,
+            stopAutoplay: ctrl.stopAutoplay,
+            clearCustomRoute: ctrl.clearCustomRoute,
+            _clearQuickSearchInput: ctrl._clearQuickSearchInput,
+            jumpToYear: ctrl.jumpToYear,
+            _id: ctrl._id,
+            grpPrefectures: ctrl.grpPrefectures,
+            grpRegionLabels: ctrl.grpRegionLabels,
+            _materializeDeferredPrefectures: ctrl._materializeDeferredPrefectures,
+            _getViewportAspect: ctrl._getViewportAspect,
+            _animateCameraTo: ctrl._animateCameraTo,
+            _openGenealogy: ctrl._openGenealogy,
+            _setHoveredPrefecture: ctrl._setHoveredPrefecture,
+          };
+          const genCalls = [];
+          const camCalls = [];
+          try {
+            sandbox.window.innerWidth = 390;
+            sandbox.setTimeout = () => 0;
+            ctrl.camera = { x: 0, y: 0, w: 1000, h: 1200, zoom: 1 };
+            ctrl.stopAutoplay = () => {};
+            ctrl.clearCustomRoute = () => {};
+            ctrl._clearQuickSearchInput = () => {};
+            ctrl.jumpToYear = (y) => {
+              ctrl.year = y;
+              ctrl.dynastyIdx = ctrl._findDynastyIndex(y);
+            };
+            ctrl._id = (id) => (id === 'chk-prefectures' ? { checked: true } : null);
+            ctrl.grpPrefectures = { classList: { remove() {} }, querySelector: () => null };
+            ctrl.grpRegionLabels = { classList: { remove() {} } };
+            ctrl._materializeDeferredPrefectures = () => false;
+            ctrl._getViewportAspect = () => 1.2;
+            ctrl._animateCameraTo = (cam) => camCalls.push(cam);
+            ctrl._openGenealogy = (lng, lat, label) => genCalls.push([lng, lat, label]);
+            ctrl._setHoveredPrefecture = () => {};
+
+            ctrl.jumpToYear(1100);
+            const prefHit = ctrl._queryQuickSearch('朔州').find((h) => h.kind === 'prefecture');
+            assert(prefHit, 'Expected Northern Song 朔州 prefecture hit');
+            ctrl._selectSearchResult(prefHit);
+
+            ctrl.jumpToYear(383);
+            const regHit = ctrl._queryQuickSearch('朔州').find((h) => h.kind === 'region');
+            assert(regHit, 'Expected Eastern Jin 朔州 region hit');
+            ctrl._selectSearchResult(regHit);
+
+            assert.deepStrictEqual(genCalls, [
+              [prefHit.coord[0], prefHit.coord[1], prefHit.titleZh],
+              [regHit.coord[0], regHit.coord[1], regHit.titleZh],
+            ]);
+            for (const [idx, hit] of [prefHit, regHit].entries()) {
+              const [, ty] = ctrl.projector.toScreen(hit.coord[0], hit.coord[1]);
+              const cam = camCalls[idx];
+              const yFrac = (ty - cam.y) / cam.h;
+              assert(
+                yFrac > 0.08 && yFrac < 0.35,
+                `Mobile ${hit.kind} search hit must frame above bottom sheet (yFrac=${yFrac.toFixed(3)})`
+              );
+            }
+          } finally {
+            sandbox.window.innerWidth = saved.innerWidth;
+            sandbox.setTimeout = saved.setTimeout;
+            ctrl.year = saved.year;
+            ctrl.dynastyIdx = saved.dynastyIdx;
+            ctrl.camera = saved.camera;
+            ctrl.stopAutoplay = saved.stopAutoplay;
+            ctrl.clearCustomRoute = saved.clearCustomRoute;
+            ctrl._clearQuickSearchInput = saved._clearQuickSearchInput;
+            ctrl.jumpToYear = saved.jumpToYear;
+            ctrl._id = saved._id;
+            ctrl.grpPrefectures = saved.grpPrefectures;
+            ctrl.grpRegionLabels = saved.grpRegionLabels;
+            ctrl._materializeDeferredPrefectures = saved._materializeDeferredPrefectures;
+            ctrl._getViewportAspect = saved._getViewportAspect;
+            ctrl._animateCameraTo = saved._animateCameraTo;
+            ctrl._openGenealogy = saved._openGenealogy;
+            ctrl._setHoveredPrefecture = saved._setHoveredPrefecture;
+          }
+        }
 
         // CUJ 43: Polity focus — per-regime profile (割据/并立政权) inside the chronicle pane
         const polProfiles = loreData.POLITY_PROFILES || [];
