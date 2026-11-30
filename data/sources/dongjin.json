@@ -2,7 +2,6 @@
   "event:dongjin:317": [{ "w": "zztj", "loc": "卷90 晋纪十二 建武元年三月", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷090" }],
   "event:dongjin:317b": [{ "w": "zztj", "loc": "卷90 晋纪十二 建武元年六月", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷090" }],
   "event:dongjin:318": [{ "w": "zztj", "loc": "卷90 晋纪十二 太兴元年五月", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷090" }, { "w": "jinshu", "loc": "卷62 列传第三十二 刘琨传", "url": "https://zh.wikisource.org/wiki/晉書/卷062" }],
-  "event:dongjin:318b": [{ "w": "jinshu", "loc": "卷15 地理志下 广州 晋兴郡 太兴元年分郁林立" }],
   "event:dongjin:320": [{ "w": "zztj", "loc": "卷91 晋纪十三 太兴三年六月；太兴四年九月", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷091", "note": "祖逖卒于雍丘在太兴四年（321）九月" }],
   "event:dongjin:322": [{ "w": "zztj", "loc": "卷92 晋纪十四 永昌元年三月", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷092" }],
   "event:dongjin:351": [{ "w": "zztj", "loc": "卷99 晋纪二十一 永和七年正月", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷099" }],

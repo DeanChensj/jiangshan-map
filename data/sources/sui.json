@@ -1,4 +1,5 @@
 {
+  "event:sui:581": [{ "w": "suishu", "loc": "卷29 地理志上 金城郡 开皇初置兰州总管府" }],
   "event:sui:582": [{ "w": "zztj", "loc": "卷175 陈纪九 太建十四年（开皇二年）六月", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷175" }, { "w": "suishu", "loc": "卷68 列传第三十三 宇文恺传", "url": "https://zh.wikisource.org/wiki/隋書/卷68" }],
   "event:sui:589": [{ "w": "zztj", "loc": "卷177 隋纪一 开皇九年正月", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷177" }],
   "event:sui:589b": [{ "w": "zztj", "loc": "卷177 隋纪一 开皇九年二月；开皇十年十一月", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷177", "note": "开皇九年册为宋康郡夫人；开皇十年平王仲宣后始册谯国夫人" }, { "w": "suishu", "loc": "卷80 列传第四十五 列女 谯国夫人传", "url": "https://zh.wikisource.org/wiki/隋書/卷80" }],
