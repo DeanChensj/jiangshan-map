@@ -149,12 +149,14 @@
           zh: {
             seal: '江山时序',
             miniTitle: '当前为非官方小程序搬运',
-            iframeTitle: '当前为未经授权的第三方嵌套页面',
-            desc: '《江山时序》目前仅提供免费网页版，未授权任何小程序或第三方收费应用。为保障完整交互体验并避免广告或付费诱导，请访问唯一官方网址：',
+            miniDesc: '《江山时序》目前仅提供免费网页版，未授权任何小程序或第三方收费应用。为保障完整交互体验并避免广告或付费诱导，请访问唯一官方网址：',
+            iframeTitle: '请在官网打开完整版《江山时序》',
+            iframeDesc: '完整版《江山时序》仅在官方网站提供免费交互体验。请直接访问官方网址浏览：',
             copyBtn: '复制官方网址',
             copied: '已复制 ✓',
-            openBtn: '前往正版官网打开 ↗',
+            openBtn: '前往官方网址打开 ↗',
             miniHint: '复制后请粘贴到手机浏览器（Safari / Chrome）打开',
+            iframeHint: '博客、Notion 或课程站如需合法嵌入地图，请在链接中添加 ?embed=1 参数',
             mirrorMsg: '非官方镜像站点 · 《江山时序》唯一免费官方站：deanchen.me/jiangshan-map（请勿向第三方付费）',
             mirrorOpen: '访问官网 ↗',
             mirrorCopy: '复制链接',
@@ -162,12 +164,14 @@
           'zh-tw': {
             seal: '江山時序',
             miniTitle: '當前為非官方小程式搬運',
-            iframeTitle: '當前為未經授權的第三方嵌套頁面',
-            desc: '《江山時序》目前僅提供免費網頁版，未授權任何小程式或第三方收費應用。為保障完整互動體驗並避免廣告或付費誘導，請造訪唯一官方網址：',
+            miniDesc: '《江山時序》目前僅提供免費網頁版，未授權任何小程式或第三方收費應用。為保障完整互動體驗並避免廣告或付費誘導，請造訪唯一官方網址：',
+            iframeTitle: '請在官網開啟完整版《江山時序》',
+            iframeDesc: '完整版《江山時序》僅在官方網站提供免費互動體驗。請直接造訪官方網址瀏覽：',
             copyBtn: '複製官方網址',
             copied: '已複製 ✓',
-            openBtn: '前往正版官網開啟 ↗',
+            openBtn: '前往官方網址開啟 ↗',
             miniHint: '複製後請貼上到手機瀏覽器（Safari / Chrome）開啟',
+            iframeHint: '部落格、Notion 或課程站如需合法嵌入地圖，請在連結中加入 ?embed=1 參數',
             mirrorMsg: '非官方鏡像站點 · 《江山時序》唯一免費官方站：deanchen.me/jiangshan-map（請勿向第三方付費）',
             mirrorOpen: '造訪官網 ↗',
             mirrorCopy: '複製連結',
@@ -175,12 +179,14 @@
           en: {
             seal: 'Jiangshan Atlas',
             miniTitle: 'Unofficial Mini-Program Wrapper',
-            iframeTitle: 'Unauthorized Third-Party Frame',
-            desc: 'Jiangshan Atlas is a free web application and has not authorized any mini-program or paid wrapper. Open the official site directly in your browser:',
+            miniDesc: 'Jiangshan Atlas is a free web application and has not authorized any mini-program or paid wrapper. Open the official site directly in your browser:',
+            iframeTitle: 'Open Full Jiangshan Atlas on the Official Site',
+            iframeDesc: 'The full interactive Jiangshan Atlas is available free on the official website. Open it directly in your browser:',
             copyBtn: 'Copy Official URL',
             copied: 'Copied ✓',
             openBtn: 'Open Official Site ↗',
             miniHint: 'Paste the copied URL into Safari, Chrome, or your system browser',
+            iframeHint: 'Embedding in a blog, Notion page, or course site? Add ?embed=1 to the iframe URL.',
             mirrorMsg: 'Unofficial mirror · Official free site: deanchen.me/jiangshan-map (never pay third parties)',
             mirrorOpen: 'Official Site ↗',
             mirrorCopy: 'Copy URL',
@@ -215,7 +221,7 @@
 
           var p = document.createElement('p');
           p.className = 'guard-desc';
-          p.textContent = copy.desc;
+          p.textContent = verdict.kind === 'miniprogram' ? copy.miniDesc : copy.iframeDesc;
           card.appendChild(p);
 
           var urlBox = document.createElement('div');
@@ -244,12 +250,10 @@
           actions.appendChild(copyBtn);
           card.appendChild(actions);
 
-          if (verdict.kind === 'miniprogram') {
-            var hint = document.createElement('p');
-            hint.className = 'guard-hint';
-            hint.textContent = copy.miniHint;
-            card.appendChild(hint);
-          }
+          var hint = document.createElement('p');
+          hint.className = 'guard-hint';
+          hint.textContent = verdict.kind === 'miniprogram' ? copy.miniHint : copy.iframeHint;
+          card.appendChild(hint);
           overlay.appendChild(card);
           document.body.appendChild(overlay);
           return;
