@@ -4717,6 +4717,134 @@
       return map[`${dynasty.key}:${m.year}`] || null;
     }
 
+    _getMilestonePersonTokens(isEn) {
+      const cacheKey = isEn ? '_milestonePersonTokensEn' : '_milestonePersonTokensZh';
+      if (this[cacheKey]) return this[cacheKey];
+      const profiles = (HistoricalAtlasController.PERSON_PROFILES || []).filter(
+        (p) => p && !p.isStory && !p.isRelic
+      );
+      const deniedZh = new Set(['新莽', '安史', '天可汗', '陈胜吴广']);
+      const roleWordRe =
+        /\b(Emperor|Empress|King|Prince|Duke|Lord|Marquis|General|Marshal|Minister|Chancellor|Poet|Master|Founder|First|Last|Great|Northern|Southern|Western|Eastern|Dynasty|Empire|Heavenly|Khan|Grand|Imperial|Regent|Philosopher|Strategist|Historian|Statesman|Reformer|Rebel|Usurper|Monk|Traveler|Navigator|Hero|Sage|Saint|Consort)\b/;
+      const tokens = [];
+      for (const p of profiles) {
+        const sp = Array.isArray(p.span) && p.span.length >= 2 ? p.span : [-9999, 9999];
+        const minY = sp[0] - 10;
+        const maxY = sp[1] + 20;
+        const seen = new Set();
+        const add = (token) => {
+          if (!token || seen.has(token)) return;
+          seen.add(token);
+          tokens.push({ token, key: p.key, zh: p.zh, en: p.en, minY, maxY });
+        };
+        if (!isEn) {
+          add(p.zh);
+          for (const a of p.aliases || []) {
+            if (/^[\u4e00-\u9fff]{2,}$/.test(a) && !deniedZh.has(a)) add(a);
+          }
+        } else {
+          if (p.en) {
+            add(p.en);
+            const empOf = p.en.match(/^(Emperor\s+[A-Z][a-z]+)\s+of\s+/);
+            if (empOf) add(empOf[1]);
+            const empSuf = p.en.match(/^([A-Z][a-z]+)\s+Emperor$/);
+            if (empSuf && empSuf[1].length >= 5) {
+              add(`Emperor ${empSuf[1]}`);
+              add(empSuf[1]);
+            }
+          }
+          for (const a of p.aliases || []) {
+            if (/^[A-Z][A-Za-z'\- ]{3,}$/.test(a)) add(a);
+          }
+          if (p.courtesyEn) {
+            for (const seg of p.courtesyEn.split(/[,·/()]+/)) {
+              const clean = seg.trim();
+              if (/^[A-Z][a-z]+(?:\s+[A-Z][a-z]+){1,2}$/.test(clean) && !roleWordRe.test(clean)) {
+                add(clean);
+              }
+            }
+          }
+        }
+      }
+      tokens.sort((a, b) => b.token.length - a.token.length);
+      this[cacheKey] = tokens;
+      return tokens;
+    }
+
+    _matchMilestonePersons(rawText, year, isEn) {
+      if (!rawText || !Number.isFinite(year)) return [];
+      const tokens = this._getMilestonePersonTokens(isEn);
+      const used = new Uint8Array(rawText.length);
+      const hits = [];
+      for (const t of tokens) {
+        if (year < t.minY || year > t.maxY) continue;
+        let from = 0;
+        while (from < rawText.length) {
+          const idx = rawText.indexOf(t.token, from);
+          if (idx === -1) break;
+          const end = idx + t.token.length;
+          from = idx + 1;
+          if (isEn) {
+            const prev = idx > 0 ? rawText[idx - 1] : '';
+            const next = end < rawText.length ? rawText[end] : '';
+            if (/[A-Za-z]/.test(prev) || /[A-Za-z]/.test(next)) continue;
+          }
+          let overlap = false;
+          for (let i = idx; i < end; i++) {
+            if (used[i]) {
+              overlap = true;
+              break;
+            }
+          }
+          if (overlap) continue;
+          for (let i = idx; i < end; i++) used[i] = 1;
+          hits.push({ start: idx, end, key: t.key, zh: t.zh, en: t.en });
+        }
+      }
+      if (!hits.length) return [];
+      hits.sort((a, b) => a.start - b.start);
+      // Merge adjacent tokens for the same figure (e.g. 汉高祖 + 刘邦 -> 汉高祖刘邦)
+      const merged = [];
+      for (const h of hits) {
+        const prev = merged[merged.length - 1];
+        if (prev && prev.key === h.key) {
+          const gap = rawText.slice(prev.end, h.start);
+          if (gap === '' || (isEn && gap === ' ')) {
+            prev.end = h.end;
+            continue;
+          }
+        }
+        merged.push({ ...h });
+      }
+      const seenKeys = new Set();
+      return merged.filter((h) => {
+        if (seenKeys.has(h.key)) return false;
+        seenKeys.add(h.key);
+        return true;
+      });
+    }
+
+    _formatMilestoneBalloonHeadline(dynasty, m, headlineText) {
+      const isEn = this.locale === 'en';
+      const sourceText = isEn ? headlineText : (m && m.headline) || headlineText || '';
+      const hits = this._matchMilestonePersons(sourceText, m && m.year, isEn);
+      if (!hits.length) return escHtml(headlineText);
+      const renderSeg = (seg) => escHtml(isEn ? seg : this._zh(seg));
+      let html = '';
+      let cursor = 0;
+      for (const h of hits) {
+        if (h.start > cursor) html += renderSeg(sourceText.slice(cursor, h.start));
+        const label = renderSeg(sourceText.slice(h.start, h.end));
+        const tip = isEn
+          ? `View ${h.en || h.zh}'s life trajectory`
+          : this._zh(`查看「${h.zh}」生平行迹`);
+        html += `<button type="button" class="ep-person" data-person-key="${escHtml(h.key)}" title="${escHtml(tip)}">${label}</button>`;
+        cursor = h.end;
+      }
+      if (cursor < sourceText.length) html += renderSeg(sourceText.slice(cursor));
+      return html;
+    }
+
     _measureMilestoneBalloonSize(estW = 0, estH = 0) {
       if (this.milestoneBalloon && this.milestoneBalloon.style) {
         const prevLeft = this.milestoneBalloon.style.left;
@@ -4808,13 +4936,14 @@
       const eraLabel = this._eventEraLabel(dynasty, m);
       this.activeMilestone.eraLabel = eraLabel;
       const headlineText = this.milestoneHeadline(dynasty, m);
+      const headlineHtml = this._formatMilestoneBalloonHeadline(dynasty, m, headlineText);
       const pillsData = this._buildMilestonePillsData(dynasty, m, anchors);
       const { placeHtml, relicStopIdx, relicHtml, storyHit, storyHtml, placeEstText, relicLabel, storyLabel } =
         pillsData;
       const closeTitle = this.locale === 'en' ? 'Dismiss event callout' : '关闭此事件浮签';
       this.milestoneBalloon.innerHTML =
         `<div class="ep-head"><span class="ep-year">${yrText} · ${eraLabel}</span>${placeHtml}${relicHtml}${storyHtml}<button type="button" class="ep-close" title="${closeTitle}" aria-label="${closeTitle}">×</button></div>` +
-        `<div class="ep-text">${headlineText}</div>`;
+        `<div class="ep-text">${headlineHtml}</div>`;
       const isMobile = typeof window !== 'undefined' && window.innerWidth <= 900;
       const isMultiAnchor = anchors.length >= 2;
       const maxW = isMobile ? Math.min(268, (window.innerWidth || 390) - 20) : 348;
@@ -4845,7 +4974,7 @@
       }
       this.milestoneBalloon.classList.remove('is-hidden', 'is-offscreen');
       if (this.locale === 'zh-tw') this._applyZhHantDom(this.milestoneBalloon);
-      this._syncMobileChroniclePeek(dynasty, m, { anchors, pillsData, headlineText });
+      this._syncMobileChroniclePeek(dynasty, m, { anchors, pillsData, headlineText, headlineHtml });
       this._measureMilestoneBalloonSize(estW, estH);
       const vf = this._id('viewport-frame');
       if (vf) vf.classList.add('has-open-milestone-balloon');
@@ -4951,6 +5080,31 @@
           this._openPerson(storyHit.key, storyHit.stopIdx);
         });
       }
+      this._bindMilestonePersonLinks(container, dynasty, m);
+    }
+
+    _bindMilestonePersonLinks(container, dynasty, m) {
+      if (!container || !dynasty || !m) return;
+      const personBtns =
+        typeof container.querySelectorAll === 'function'
+          ? Array.from(container.querySelectorAll('.ep-person'))
+          : [];
+      const mIdx = (dynasty.milestones || []).indexOf(m);
+      personBtns.forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const key = btn.dataset && btn.dataset.personKey;
+          if (!key) return;
+          this._openPerson(key, {
+            nearYear: m.year,
+            returnMilestone: {
+              dynastyKey: dynasty.key,
+              year: m.year,
+              mIdx,
+            },
+          });
+        });
+      });
     }
 
     _syncMobileChroniclePeek(dynasty, m, prebuilt = null) {
@@ -4967,16 +5121,26 @@
       if (hidden) {
         pane.classList.remove('has-mobile-peek');
         pillsEl.innerHTML = '';
-        textEl.textContent = '';
+        if (textEl.nodeType === 1) {
+          textEl.innerHTML = '';
+        } else {
+          textEl.innerHTML = '';
+          textEl.textContent = '';
+        }
         this._updateMobileChronicleBtn(this.dynasties[this.dynastyIdx]);
         return;
       }
       const anchors = (prebuilt && prebuilt.anchors) || this._getMilestoneAnchors(dynasty, m);
       const pillsData = (prebuilt && prebuilt.pillsData) || this._buildMilestonePillsData(dynasty, m, anchors);
       const headlineText = (prebuilt && prebuilt.headlineText) || this.milestoneHeadline(dynasty, m);
+      const headlineHtml =
+        (prebuilt && prebuilt.headlineHtml) ||
+        this._formatMilestoneBalloonHeadline(dynasty, m, headlineText);
       pillsEl.innerHTML = `${pillsData.pillsInner}${pillsData.relicHtml}${pillsData.storyHtml}`;
       this._bindMilestonePills(pillsEl, dynasty, m, anchors, pillsData.relicStopIdx, pillsData.storyHit);
-      textEl.textContent = headlineText;
+      textEl.innerHTML = headlineHtml;
+      if (textEl.nodeType !== 1) textEl.textContent = headlineText;
+      this._bindMilestonePersonLinks(textEl, dynasty, m);
       if (typeof textEl.setAttribute === 'function') {
         const tip = this.locale === 'en' ? 'Expand chronicle list' : '展开本朝大事记';
         textEl.setAttribute('aria-label', `${headlineText} · ${tip}`);

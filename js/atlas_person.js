@@ -27,6 +27,7 @@
       this.activePerson = null;
       this.activePersonEventIdx = -1;
       this.personSharedOnly = false;
+      this._returnMilestoneState = null;
       this._scheduleUrlSync();
       if (this.embed) this._syncEmbedBadge();
       this._hidePersonFooter();
@@ -822,6 +823,29 @@
       };
     }
 
+    _resolvePersonInitialIdx(events, initialIdx) {
+      if (!Array.isArray(events) || !events.length) return -1;
+      if (typeof initialIdx === 'number') {
+        return initialIdx >= 0 && initialIdx < events.length ? initialIdx : -1;
+      }
+      if (initialIdx && typeof initialIdx === 'object' && Number.isFinite(initialIdx.nearYear)) {
+        const targetYear = initialIdx.nearYear;
+        let bestIdx = -1;
+        let bestDiff = Infinity;
+        for (let i = 0; i < events.length; i++) {
+          const ev = events[i];
+          if (!ev || !Number.isFinite(ev.year)) continue;
+          const diff = Math.abs(ev.year - targetYear);
+          if (diff < bestDiff) {
+            bestDiff = diff;
+            bestIdx = i;
+          }
+        }
+        return bestDiff <= 30 ? bestIdx : -1;
+      }
+      return -1;
+    }
+
     openPersonChronicle(personOrQuery, initialIdx = -1) {
       const profiles = this._resolvePersonProfiles(personOrQuery);
       if (!profiles.length) return false;
@@ -857,8 +881,15 @@
             const rebuilt = this._buildPersonTracksAndEvents(profiles);
             if (rebuilt && rebuilt.events.length) {
               this.activePerson = rebuilt;
-              if (initialIdx >= 0 && initialIdx < rebuilt.events.length) {
-                this.activePersonEventIdx = initialIdx;
+              const resolvedIdx = this._resolvePersonInitialIdx(rebuilt.events, initialIdx);
+              if (resolvedIdx >= 0) {
+                this.activePersonEventIdx = resolvedIdx;
+                const targetEv = rebuilt.events[resolvedIdx];
+                if (targetEv && targetEv.dynasty) {
+                  this._inPersonSync = true;
+                  this.jumpToYear(this._clampYearToDynasty(targetEv.dynasty, targetEv.year));
+                  this._inPersonSync = false;
+                }
               }
             }
             this._renderPersonPinsOverlay();
@@ -906,9 +937,19 @@
       this.personSharedOnly = false;
       if (state.profile && state.profile.isStory) {
         this._returnStoryState = null;
+        this._returnMilestoneState = null;
+      } else if (
+        initialIdx &&
+        typeof initialIdx === 'object' &&
+        initialIdx.returnMilestone &&
+        initialIdx.returnMilestone.dynastyKey
+      ) {
+        this._returnStoryState = null;
+        this._returnMilestoneState = initialIdx.returnMilestone;
+      } else {
+        this._returnMilestoneState = null;
       }
-      this.activePersonEventIdx =
-        initialIdx >= 0 && initialIdx < events.length ? initialIdx : -1;
+      this.activePersonEventIdx = this._resolvePersonInitialIdx(events, initialIdx);
       this._scheduleUrlSync();
 
       const cardEl = this._id('genealogy-card');
@@ -2485,7 +2526,19 @@
                   ? `Back to ${this._returnStoryState.en}`
                   : `返回${this._returnStoryState.zh}`
               )}</button>`
-            : '';
+            : !profile.isStory && this._returnMilestoneState
+              ? `<button type="button" class="gen-filter-pill" id="act-return-milestone">← ${escHtml(
+                  isEn
+                    ? `Back to ${this.formatYear(this._returnMilestoneState.year)}`
+                    : this._zh(
+                        `返回 ${
+                          this._returnMilestoneState.year <= 0
+                            ? '前' + -this._returnMilestoneState.year
+                            : this._returnMilestoneState.year
+                        }年`
+                      )
+                )}</button>`
+              : '';
         const sharedFilterBtn =
           isMulti && sameTimeCount > 0
             ? `<button type="button" class="gen-filter-pill${
@@ -2524,6 +2577,21 @@
             const ret = this._returnStoryState;
             this._returnStoryState = null;
             this.openPersonChronicle(ret.key, ret.stopIdx);
+          });
+        }
+        const retMsBtn = this._id('act-return-milestone');
+        if (retMsBtn && this._returnMilestoneState) {
+          retMsBtn.addEventListener('click', () => {
+            const ret = this._returnMilestoneState;
+            this.closeGenealogyCard();
+            const dyn = (this.dynasties || []).find((d) => d.key === ret.dynastyKey);
+            if (!dyn) return;
+            const ms = dyn.milestones || [];
+            const m = (ret.mIdx >= 0 && ms[ret.mIdx]) || ms.find((x) => x.year === ret.year);
+            if (!m) return;
+            this.jumpToYear(this._clampYearToDynasty(dyn, m.year));
+            this.openMilestoneBalloon(dyn, m);
+            this._frameMilestoneAnchors(dyn, m);
           });
         }
         const shBtn = this._id('act-person-shared-only');
