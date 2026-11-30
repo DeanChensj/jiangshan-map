@@ -1590,7 +1590,8 @@ html.deeplink-boot #inp-year {
   overflow-wrap: break-word;
 }
 
-#milestone-balloon .ep-person {
+#milestone-balloon .ep-person,
+#mobile-peek-text .ep-person {
   display: inline;
   padding: 0 1px 0.5px;
   margin: 0 0.5px;
@@ -1606,19 +1607,22 @@ html.deeplink-boot #inp-year {
   transition: background 0.14s, color 0.14s, border-color 0.14s;
 }
 
-#milestone-balloon .ep-person:active {
+#milestone-balloon .ep-person:active,
+#mobile-peek-text .ep-person:active {
   background: rgba(181, 69, 47, 0.14);
   color: var(--vermilion);
 }
 
-#milestone-balloon .ep-person:focus-visible {
+#milestone-balloon .ep-person:focus-visible,
+#mobile-peek-text .ep-person:focus-visible {
   outline: 1.5px solid var(--vermilion);
   outline-offset: 1px;
   border-radius: 3px;
 }
 
 @media (hover: hover) {
-  #milestone-balloon .ep-person:hover {
+  #milestone-balloon .ep-person:hover,
+  #mobile-peek-text .ep-person:hover {
     color: var(--vermilion);
     background: rgba(181, 69, 47, 0.10);
     border-bottom-style: solid;

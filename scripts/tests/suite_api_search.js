@@ -2302,20 +2302,94 @@ async function runApiSearchSuite(ctx) {
     assert(typeof clickHandler === 'function', 'Expected _bindMilestonePills to bind click listener on .ep-person');
     clickHandler({ stopPropagation() {} });
     assert(
-      openedArgs && openedArgs.who === 'liubei' && openedArgs.idx && openedArgs.idx.nearYear === 208,
-      `Clicking liubei on donghan:208 must invoke _openPerson with nearYear=208, got ${JSON.stringify(openedArgs)}`
+      openedArgs &&
+        openedArgs.who === 'liubei' &&
+        openedArgs.idx &&
+        openedArgs.idx.nearYear === 208 &&
+        openedArgs.idx.returnMilestone &&
+        openedArgs.idx.returnMilestone.dynastyKey === 'donghan' &&
+        openedArgs.idx.returnMilestone.year === 208,
+      `Clicking liubei on donghan:208 must invoke _openPerson with nearYear=208 and returnMilestone, got ${JSON.stringify(openedArgs)}`
     );
     ctrl._openPerson = prevOpenPerson;
 
-    // Verify openPersonChronicle({ nearYear }) selects the nearest stop
-    assert(ctrl.openPersonChronicle('liubei', { nearYear: 208 }), 'openPersonChronicle must accept { nearYear }');
-    assert(
-      ctrl.activePerson &&
-        ctrl.activePersonEventIdx >= 0 &&
-        Math.abs(ctrl.activePerson.events[ctrl.activePersonEventIdx].year - 208) <= 2,
-      `Expected liubei { nearYear: 208 } to land on 208 stop, got idx=${ctrl.activePersonEventIdx} year=${ctrl.activePerson && ctrl.activePerson.events[ctrl.activePersonEventIdx] && ctrl.activePerson.events[ctrl.activePersonEventIdx].year}`
-    );
-    ctrl.closeGenealogyCard();
+    // Verify openPersonChronicle({ nearYear, returnMilestone }) lands on 208 stop and renders return pill
+    const m208Idx = dh.milestones.indexOf(m208);
+    {
+      const prevIdSub = ctrl._id;
+      const mockSub = { innerHTML: '' };
+      let retClickHandler = null;
+      const mockRetBtn = {
+        addEventListener(ev, fn) {
+          if (ev === 'click') retClickHandler = fn;
+        },
+      };
+      ctrl._id = (id) => {
+        if (id === 'genealogy-sub') return mockSub;
+        if (id === 'act-return-milestone') return mockRetBtn;
+        return prevIdSub.call(ctrl, id);
+      };
+      assert(
+        ctrl.openPersonChronicle('liubei', {
+          nearYear: 208,
+          returnMilestone: { dynastyKey: 'donghan', year: 208, mIdx: m208Idx },
+        }),
+        'openPersonChronicle must accept { nearYear, returnMilestone }'
+      );
+      assert(
+        ctrl.activePerson &&
+          ctrl.activePersonEventIdx >= 0 &&
+          Math.abs(ctrl.activePerson.events[ctrl.activePersonEventIdx].year - 208) <= 2,
+        `Expected liubei { nearYear: 208 } to land on 208 stop, got idx=${ctrl.activePersonEventIdx} year=${ctrl.activePerson && ctrl.activePerson.events[ctrl.activePersonEventIdx] && ctrl.activePerson.events[ctrl.activePersonEventIdx].year}`
+      );
+      assert(
+        mockSub.innerHTML.includes('id="act-return-milestone"') &&
+          mockSub.innerHTML.includes('返回 208年'),
+        `Expected #act-return-milestone pill in person card header, got ${mockSub.innerHTML}`
+      );
+      assert(typeof retClickHandler === 'function', 'Expected click listener on #act-return-milestone');
+      // Clicking return restores the 208 milestone balloon and clears person mode
+      retClickHandler();
+      assert(
+        !ctrl.activePerson &&
+          !ctrl._returnMilestoneState &&
+          ctrl.year === 208 &&
+          ctrl.activeMilestone &&
+          ctrl.activeMilestone.milestone === m208,
+        `Clicking #act-return-milestone must restore donghan:208 milestone, got year=${ctrl.year}, activePerson=${Boolean(ctrl.activePerson)}`
+      );
+
+      // Direct openPersonChronicle without returnMilestone must not show stale return pill
+      mockSub.innerHTML = '';
+      assert(ctrl.openPersonChronicle('sushi', -1), 'Expected direct openPersonChronicle(sushi) to succeed');
+      assert(
+        !mockSub.innerHTML.includes('act-return-milestone'),
+        'Direct openPersonChronicle must not render stale #act-return-milestone pill'
+      );
+      ctrl.closeGenealogyCard();
+      ctrl._id = prevIdSub;
+    }
+
+    // Mobile peek text also renders inline .ep-person links (no extra pills)
+    {
+      const prevId2 = ctrl._id;
+      const mockMobText = { innerHTML: '', textContent: '', setAttribute() {}, querySelectorAll: () => [] };
+      const mockMobPills = { innerHTML: '', querySelector: () => null, querySelectorAll: () => [] };
+      const mockMobPane = { classList: { add() {}, remove() {} } };
+      ctrl._id = (id) => {
+        if (id === 'chronicle-pane') return mockMobPane;
+        if (id === 'mobile-peek-pills') return mockMobPills;
+        if (id === 'mobile-peek-text') return mockMobText;
+        return prevId2.call(ctrl, id);
+      };
+      ctrl._syncMobileChroniclePeek(dh, m208);
+      assert(
+        mockMobText.innerHTML.includes('class="ep-person" data-person-key="liubei"') &&
+          !mockMobPills.innerHTML.includes('ep-person'),
+        `Expected inline .ep-person inside #mobile-peek-text only (not pills), got text=${mockMobText.innerHTML}, pills=${mockMobPills.innerHTML}`
+      );
+      ctrl._id = prevId2;
+    }
 
     // English locale inline person links (including Emperor short titles & possessives)
     ctrl.locale = 'en';

@@ -4974,7 +4974,7 @@
       }
       this.milestoneBalloon.classList.remove('is-hidden', 'is-offscreen');
       if (this.locale === 'zh-tw') this._applyZhHantDom(this.milestoneBalloon);
-      this._syncMobileChroniclePeek(dynasty, m, { anchors, pillsData, headlineText });
+      this._syncMobileChroniclePeek(dynasty, m, { anchors, pillsData, headlineText, headlineHtml });
       this._measureMilestoneBalloonSize(estW, estH);
       const vf = this._id('viewport-frame');
       if (vf) vf.classList.add('has-open-milestone-balloon');
@@ -5080,16 +5080,29 @@
           this._openPerson(storyHit.key, storyHit.stopIdx);
         });
       }
+      this._bindMilestonePersonLinks(container, dynasty, m);
+    }
+
+    _bindMilestonePersonLinks(container, dynasty, m) {
+      if (!container || !dynasty || !m) return;
       const personBtns =
         typeof container.querySelectorAll === 'function'
           ? Array.from(container.querySelectorAll('.ep-person'))
           : [];
+      const mIdx = (dynasty.milestones || []).indexOf(m);
       personBtns.forEach((btn) => {
         btn.addEventListener('click', (e) => {
           e.stopPropagation();
           const key = btn.dataset && btn.dataset.personKey;
           if (!key) return;
-          this._openPerson(key, { nearYear: m.year });
+          this._openPerson(key, {
+            nearYear: m.year,
+            returnMilestone: {
+              dynastyKey: dynasty.key,
+              year: m.year,
+              mIdx,
+            },
+          });
         });
       });
     }
@@ -5108,16 +5121,26 @@
       if (hidden) {
         pane.classList.remove('has-mobile-peek');
         pillsEl.innerHTML = '';
-        textEl.textContent = '';
+        if (textEl.nodeType === 1) {
+          textEl.innerHTML = '';
+        } else {
+          textEl.innerHTML = '';
+          textEl.textContent = '';
+        }
         this._updateMobileChronicleBtn(this.dynasties[this.dynastyIdx]);
         return;
       }
       const anchors = (prebuilt && prebuilt.anchors) || this._getMilestoneAnchors(dynasty, m);
       const pillsData = (prebuilt && prebuilt.pillsData) || this._buildMilestonePillsData(dynasty, m, anchors);
       const headlineText = (prebuilt && prebuilt.headlineText) || this.milestoneHeadline(dynasty, m);
+      const headlineHtml =
+        (prebuilt && prebuilt.headlineHtml) ||
+        this._formatMilestoneBalloonHeadline(dynasty, m, headlineText);
       pillsEl.innerHTML = `${pillsData.pillsInner}${pillsData.relicHtml}${pillsData.storyHtml}`;
       this._bindMilestonePills(pillsEl, dynasty, m, anchors, pillsData.relicStopIdx, pillsData.storyHit);
-      textEl.textContent = headlineText;
+      textEl.innerHTML = headlineHtml;
+      if (textEl.nodeType !== 1) textEl.textContent = headlineText;
+      this._bindMilestonePersonLinks(textEl, dynasty, m);
       if (typeof textEl.setAttribute === 'function') {
         const tip = this.locale === 'en' ? 'Expand chronicle list' : '展开本朝大事记';
         textEl.setAttribute('aria-label', `${headlineText} · ${tip}`);
