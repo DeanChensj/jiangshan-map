@@ -1,7 +1,12 @@
 {
   "event:beisong:1008b": [{ "w": "songshi", "loc": "卷490 外国六 回鹘传 大中祥符元年甘州可汗夜落纥遣使入贡并拒夏州兵", "url": "https://zh.wikisource.org/wiki/宋史/卷490" }],
+  "event:beisong:1023c": [{ "w": "songshi", "loc": "卷86 志第三十九 地理二 河东路 太原府", "url": "https://zh.wikisource.org/wiki/宋史/卷086", "note": "太原府太原县悬瓮山晋祠，北宋天圣年间（1023—1032）于唐叔虞祠创建圣母殿与鱼沼飞梁。" }],
   "event:beisong:1036": [{ "w": "songshi", "loc": "卷485 列传第二百四十四 外国一 夏国上 景祐三年", "url": "https://zh.wikisource.org/wiki/宋史/卷485" }],
+  "event:beisong:1052": [{ "w": "songshi", "loc": "卷86 志第三十九 地理二 河北西路 真定府", "url": "https://zh.wikisource.org/wiki/宋史/卷086", "note": "摩尼殿内梁架北宋墨书题记载该殿建于宋仁宗皇祐四年（1052）。" }],
+  "event:beisong:1056": [{ "w": "liaoshi", "loc": "卷41 志第十一 地理志五 西京道 应州彰国军", "url": "https://zh.wikisource.org/wiki/遼史/卷041" }, { "w": "liaoshi", "loc": "卷21 本纪第二十一 道宗一 清宁二年", "url": "https://zh.wikisource.org/wiki/遼史/卷021", "note": "应县木塔内金代牌匾与志书俱载辽道宗清宁二年（1056）田和尚奉敕于应州建佛宫寺释迦塔。" }],
+  "event:beisong:1059": [{ "w": "songshi", "loc": "卷320 列传第七十九 蔡襄传 知泉州于万安渡立石为梁三百六十丈、种蛎于础以为固", "url": "https://zh.wikisource.org/wiki/宋史/卷320", "note": "蔡襄《万安桥记》碑载桥始建于皇祐五年（1053）四月，竣工于嘉祐四年（1059）十二月。" }],
   "event:beisong:963b": [{ "w": "songshi", "loc": "卷483 世家六 漳泉留氏陈氏 乾德元年陈洪进领清源军、改平海军节度使", "url": "https://zh.wikisource.org/wiki/宋史/卷483" }],
   "event:beisong:978b": [{ "w": "songshi", "loc": "卷483 世家六 漳泉留氏陈氏 太平兴国三年陈洪进献漳泉二州十四县归宋", "url": "https://zh.wikisource.org/wiki/宋史/卷483" }],
+  "event:beisong:984": [{ "w": "liaoshi", "loc": "卷40 志第十 地理志四 南京道 蓟州尚武军", "url": "https://zh.wikisource.org/wiki/遼史/卷040" }, { "w": "liaoshi", "loc": "卷74 列传第四 韩延徽传附韩匡嗣", "url": "https://zh.wikisource.org/wiki/遼史/卷074", "note": "独乐寺观音阁梁架辽代墨书题记及统和四年（986）刘成撰《重修独乐寺碑》载：统和二年（984）十月由尚父秦王韩匡嗣倡修重建。" }],
   "milestone:beisong:1094": [{ "w": "songshi", "loc": "卷18 本纪第十八 哲宗二 绍圣元年夏四月改元，以章惇为尚书左仆射，贬谪元祐旧臣", "url": "https://zh.wikisource.org/wiki/宋史/卷018" }]
 }
