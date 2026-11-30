@@ -2581,9 +2581,11 @@
         }
         const retMsBtn = this._id('act-return-milestone');
         if (retMsBtn && this._returnMilestoneState) {
-          retMsBtn.addEventListener('click', () => {
+          retMsBtn.addEventListener('click', (e) => {
+            if (e && typeof e.stopPropagation === 'function') e.stopPropagation();
             const ret = this._returnMilestoneState;
-            this.closeGenealogyCard();
+            this.closeGenealogyCard({ skipMilestoneRestore: true });
+            this._cameraViewportRect = null;
             const dyn = (this.dynasties || []).find((d) => d.key === ret.dynastyKey);
             if (!dyn) return;
             const ms = dyn.milestones || [];
@@ -2591,7 +2593,7 @@
             if (!m) return;
             this.jumpToYear(this._clampYearToDynasty(dyn, m.year));
             this.openMilestoneBalloon(dyn, m);
-            this._frameMilestoneAnchors(dyn, m);
+            this._frameMilestoneAnchors(dyn, m, { isMapChange: true });
           });
         }
         const shBtn = this._id('act-person-shared-only');

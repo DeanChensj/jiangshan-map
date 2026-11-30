@@ -6772,7 +6772,8 @@
     }
 
     // Place Genealogy & Person Chronicles methods are lazy-loaded via js/atlas_genealogy.js & js/atlas_person.js.
-    closeGenealogyCard() {
+    closeGenealogyCard(opts = {}) {
+      const wasPerson = Boolean(this.activePerson);
       this._clearLazyRetryListener();
       if (typeof this._clearActiveTrace === 'function') this._clearActiveTrace();
       if (typeof this._clearActivePerson === 'function') this._clearActivePerson();
@@ -6792,7 +6793,18 @@
         this._drawCustomRouteOverlay(this.activeCustomRoute);
         this._renderCustomRouteCard();
       }
-      if (this.activeMilestone) this._positionMilestoneBalloon();
+      if (this.activeMilestone) {
+        this._positionMilestoneBalloon();
+      } else if (
+        wasPerson &&
+        !(opts && opts.skipMilestoneRestore) &&
+        !this.challenge &&
+        !this.activePolity
+      ) {
+        this._cameraViewportRect = null;
+        const cur = this.dynasties && this.dynasties[this.dynastyIdx];
+        if (cur) this._syncAutoMilestoneBalloon(cur);
+      }
     }
 
     _findNearestTouchNode(clientX, clientY, maxPx = 22) {
@@ -8514,6 +8526,7 @@
       if (body) body.classList.toggle('is-pane-collapsed', this.paneCollapsed);
       this._syncTogglePaneButton();
       setTimeout(() => {
+        this._cameraViewportRect = null;
         this._updateScaleBar();
         if (this.activeMilestone) this._positionMilestoneBalloon();
       }, 240);
