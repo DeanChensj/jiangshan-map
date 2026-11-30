@@ -3,7 +3,7 @@
  * Real-Browser Responsive UI Geometry & Non-Overlap Audit for Jiangshan Atlas (江山时序)
  * Zero external npm dependencies — uses headless Chrome/Chromium (--dump-dom) across
  * Desktop (1280×800), Tablet (768×1024), and Mobile (375×812) viewports to verify:
- *   1. Timeline edge handles (#timeline-start / #timeline-end) & crop masks align with #scrubber-track
+ *   1. Timeline track stays inset >=14px from mobile screen edges
  *   2. Year/Era bubble (#scrubber-Bubble) stays visible, within viewport, and aligned at zoomed edges
  *   3. Mobile 2-row timeline header has zero overlap between playback controls, era bubble, and stepper
  *   4. Floating HUD controls (#nav-bar, #map-search-box, #map-key, #canvas-br-dock, #scrubber-dock)
@@ -109,8 +109,6 @@ window.addEventListener('load', () => {
       playbackGroup: rectOf('.playback-controls-group'),
       yearStepper: rectOf('.year-stepper'),
       track: rectOf('#scrubber-track'),
-      edgeStart: rectOf('#timeline-start'),
-      edgeEnd: rectOf('#timeline-end'),
       bubble: rectOf('#scrubber-Bubble'),
       handle: rectOf('#scrubber-handle'),
     });
@@ -202,17 +200,8 @@ function verifyViewportStates(label, width, height, states) {
   for (const [stateName, st] of Object.entries(states)) {
     const ctx = `${label} (${width}×${height}) [${stateName}]`;
     assert(st.track && st.track.width > 100 && st.track.height >= 26, `${ctx}: #scrubber-track invalid rect ${JSON.stringify(st.track)}`);
-    assert(st.edgeStart && st.edgeEnd, `${ctx}: missing timeline edge handles`);
 
-    // 1. Edge handles must wrap #scrubber-track vertically with 2px top/bottom lip
-    for (const [edgeName, edge] of [['#timeline-start', st.edgeStart], ['#timeline-end', st.edgeEnd]]) {
-      assert(
-        Math.abs(edge.top - (st.track.top - 2)) <= 1.5 && Math.abs(edge.bottom - (st.track.bottom + 2)) <= 1.5,
-        `${ctx}: ${edgeName} (${edge.top}..${edge.bottom}) is misaligned with #scrubber-track (${st.track.top}..${st.track.bottom})`
-      );
-    }
-
-    // 2. #scrubber-Bubble must always be visible and within horizontal viewport bounds
+    // 1. #scrubber-Bubble must always be visible and within horizontal viewport bounds
     assert(
       st.bubble && st.bubble.visibility === 'visible' && st.bubble.width >= 48 && st.bubble.height >= 14,
       `${ctx}: #scrubber-Bubble must remain visible, got ${JSON.stringify(st.bubble)}`
@@ -233,8 +222,8 @@ function verifyViewportStates(label, width, height, states) {
         `${ctx}: mobile #scrubber-Bubble (${JSON.stringify(st.bubble)}) overlaps .year-stepper (${JSON.stringify(st.yearStepper)})`
       );
       assert(
-        st.edgeStart.left >= 14 && st.edgeEnd.right <= width - 14,
-        `${ctx}: mobile timeline edge handles (${st.edgeStart.left}..${st.edgeEnd.right}) sit too close to screen edge (< 14px)`
+        st.track.left >= 14 && st.track.right <= width - 14,
+        `${ctx}: mobile #scrubber-track (${st.track.left}..${st.track.right}) sits too close to screen edge (< 14px)`
       );
     } else {
       // On desktop/tablet (> 640px), when playhead is at right edge (zoomedRightEdge), bubble must reach right edge of track
