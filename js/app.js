@@ -2341,7 +2341,7 @@
         if (el) el.textContent = this.locale === 'en' ? enTxt : this._zh(zhTxt);
       };
       setMoreCopy('lbl-more-guide', 'About & Guide', '关于与玩法指南');
-      setMoreCopy('sub-more-guide', 'Features · Shortcuts · Data & notices', '玩法一览 · 快捷操作 · 数据与声明');
+      setMoreCopy('sub-more-guide', 'Guide · Shortcuts · Notices', '玩法 · 操作 · 声明');
       const aboutHrefBase =
         this.locale === 'en'
           ? 'topics/about-en.html'
