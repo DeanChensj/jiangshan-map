@@ -2280,7 +2280,7 @@
       const stateKey = (profiles || [profile]).map((p) => p.key).join(',');
       const personCardKey = `${stateKey}:${this._effectiveRenderedLocale()}:${events.length}:${Boolean(
         this.personSharedOnly
-      )}`;
+      )}:${Boolean(this._isLoreDetailLoaded())}`;
       if (
         preserveScroll &&
         this._lastPersonCardKey === personCardKey &&
@@ -2492,10 +2492,7 @@
               : isEn
                 ? 'Biography'
                 : '人物小传';
-          const descText =
-            profile.isRelic || profile.isStory
-              ? (isEn ? profile.descEn : profile.descZh) || ''
-              : '';
+          const descText = (isEn ? profile.descEn : profile.descZh) || '';
 
           if (subTitle || descText) {
             let campLegendHtml = '';
@@ -2511,8 +2508,8 @@
               campLegendHtml = `<div class="story-camp-legend">${cItems}</div>`;
             }
             loreEl.innerHTML =
-              `<div class="pass-lore-head"><span class="pass-lore-badge">${badgeLabel}</span><span class="pass-lore-range">${subTitle}</span></div>` +
-              (descText ? `<div class="pass-lore-desc">${descText}</div>` : '') +
+              `<div class="pass-lore-head"><span class="pass-lore-badge">${badgeLabel}</span><span class="pass-lore-range">${escHtml(subTitle)}</span></div>` +
+              (descText ? `<div class="pass-lore-desc">${escHtml(descText)}</div>` : '') +
               campLegendHtml;
             loreEl.classList.remove('is-hidden');
           } else {

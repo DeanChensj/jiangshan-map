@@ -147,6 +147,20 @@ function renderFilterPresetChips(tableId, presets) {
         </div>`;
 }
 
+function renderPersonBioCard({ badgeLabel = '人物小传', metaText = '', descZh = '' } = {}) {
+  if (!descZh) return '';
+  return (
+    `        <div class="person-bio-card">\n` +
+    `          <div class="person-bio-head">\n` +
+    `            <span class="person-bio-badge">${escHtml(badgeLabel)}</span>${
+      metaText ? `<span class="person-bio-meta">${escHtml(metaText)}</span>` : ''
+    }\n` +
+    `          </div>\n` +
+    `          <p class="person-bio-text">${escHtml(descZh)}</p>\n` +
+    `        </div>`
+  );
+}
+
 function renderRelatedStrip(links) {
   if (!Array.isArray(links) || !links.length) return '';
   const chipsHtml = links
@@ -198,6 +212,7 @@ module.exports = {
   renderEmbedMapSection,
   renderTableFilterBar,
   renderFilterPresetChips,
+  renderPersonBioCard,
   renderRelatedStrip,
   renderFooter,
 };

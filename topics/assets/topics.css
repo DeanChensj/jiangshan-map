@@ -327,6 +327,48 @@ h1 {
   margin-top: 0.55rem;
 }
 
+.person-bio-card {
+  margin: 0.65rem 0 0.85rem;
+  padding: 0.68rem 0.88rem;
+  border-radius: 7px;
+  background: linear-gradient(135deg, rgba(181, 69, 47, 0.08), rgba(156, 99, 23, 0.05));
+  border: 1px solid rgba(181, 69, 47, 0.24);
+}
+
+.person-bio-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 0.35rem;
+}
+
+.person-bio-badge {
+  display: inline-block;
+  font-family: var(--serif-stack);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #fffaf2;
+  background: #9e3a22;
+  padding: 0.08rem 0.45rem;
+  border-radius: 4px;
+  letter-spacing: 0.06em;
+  line-height: 1.45;
+}
+
+.person-bio-meta {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #6e2b17;
+}
+
+.person-bio-text {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.65;
+  color: var(--ink-main);
+}
+
 .meta-pills {
   display: flex;
   flex-wrap: wrap;
