@@ -3980,7 +3980,7 @@ async function runSearchRuntimeSuite(ctx) {
         }
         ctrl.closeGenealogyCard();
 
-        // Curated journey & Batch 1–2 standalone biographies & reusable #genealogy-lore person bio card
+        // Curated journey & Batch 1–3 standalone biographies & reusable #genealogy-lore person bio card
         const journeyBioKeys = ['zhangqian', 'zhugeliang', 'liuyu', 'xuanzang', 'libai', 'sushi', 'wangyangming'];
         const batch1BioKeys = [
           'shangyang', 'baiqi', 'wangjian', 'wangben', 'qinshihuang', 'xiangyu',
@@ -3994,7 +3994,15 @@ async function runSearchRuntimeSuite(ctx) {
           'lishimin', 'wuzetian', 'tangxuanzong', 'dufu', 'gaoshi', 'baijuyi',
           'licunxu', 'chairong',
         ];
-        for (const pk of [...journeyBioKeys, ...batch1BioKeys, ...batch2BioKeys]) {
+        const batch3BioKeys = [
+          'zhaokuangyin', 'fanzhongyan', 'liyuanhao', 'simaguang', 'shenkuo',
+          'zhaogou', 'yuefei', 'xinqiji', 'wentianxiang',
+          'genghiskhan', 'kublaikhan', 'marcopolo',
+          'zhuyuanzhang', 'zhudi', 'qijiguang', 'yudayou', 'huzongxian', 'hairui', 'zhangjuzheng', 'xuxiake', 'lizicheng',
+          'huangtaiji', 'kangxi', 'yongzheng', 'qianlong', 'lihongzhang', 'zuozongtang',
+          'sunzhongshan', 'maozedong',
+        ];
+        for (const pk of [...journeyBioKeys, ...batch1BioKeys, ...batch2BioKeys, ...batch3BioKeys]) {
           const prof = ctrl._resolvePersonProfile(pk);
           assert(
             prof && typeof prof.descZh === 'string' && prof.descZh.length >= 40 && typeof prof.descEn === 'string' && prof.descEn.length >= 40,
