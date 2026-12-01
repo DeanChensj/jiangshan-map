@@ -14,7 +14,7 @@ window.EN_LOCALE = {
     "toggle_routes": "Routes & Walls",
     "toggle_events": "Events",
     "btn_reset": "Reset",
-    "hint": "Scroll to zoom · Drag to pan · Click city or double-click to trace history · ← → jump events (Shift+← → ±10 yrs) · Space play",
+    "hint": "Scroll map or timeline to zoom · Click city to trace · ← → events (Shift ±10y) · Space play",
     "capital_k": "Capital",
     "events_h": "Key Events",
     "caveat": "Historical boundaries are schematic approximations, not exact surveys. Terrain shading from SRTM and GMTED2010 public elevation data.",
