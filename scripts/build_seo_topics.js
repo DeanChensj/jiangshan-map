@@ -504,12 +504,6 @@ function generateAllOutputs() {
 
   const aboutArgs = {
     dynasties,
-    snapshots,
-    loreData,
-    storyCount: storyPages.length,
-    journeyCount: journeyPages.length,
-    placeCount: placePages.length,
-    personCount: allNonStoryPersons.length,
     assetHashes,
   };
   const aboutZhPage = buildAboutPage({ ...aboutArgs, lang: 'zh' });
