@@ -181,3 +181,275 @@ window.ATLAS_MILESTONE_SOURCES = {
   "zhanguo:-400": [["史记",["卷44"]],["汉书",["卷24上"]]],
   "zhanguo:-403": [["资治通鉴",["卷1"]]]
 };
+// Existing person references, displayed on demand; no new historical claims.
+window.ATLAS_PERSON_SOURCES = {
+  "anshi": [
+    {
+      "zh": "司马光《资治通鉴》",
+      "en": "Sima Guang, Zizhi Tongjian",
+      "loc": "卷217–222 唐纪三十三至三十八",
+      "url": "https://zh.wikisource.org/wiki/資治通鑑"
+    }
+  ],
+  "changyuchun": [
+    {
+      "zh": "张廷玉等《明史》",
+      "en": "Zhang Tingyu et al., History of Ming (Ming Shi)",
+      "loc": "卷125 列传第十三 常遇春传",
+      "url": "https://zh.wikisource.org/wiki/明史/卷125"
+    }
+  ],
+  "changzheng": [
+    {
+      "zh": "中共中央党史和文献研究院《中国共产党一百年大事记》(1921年7月—2021年6月)",
+      "en": "Chronicle of a Century of the Communist Party of China (1921–2021)",
+      "loc": "1934年10月—1936年10月条",
+      "url": "http://www.npc.gov.cn/c2/c30834/202106/t20210628_312170.html",
+      "note": "中央红军长征出发、湘江战役、遵义会议、四渡赤水、巧渡金沙江、强渡大渡河与飞夺泸定桥、懋功会师、过草地、腊子口战役、抵达陕北吴起镇及红一、二、四方面军会宁、将台堡大会师"
+    }
+  ],
+  "chuhan": [
+    {
+      "zh": "司马迁《史记》",
+      "en": "Sima Qian, Records of the Grand Historian (Shi Ji)",
+      "loc": "卷7 项羽本纪、卷8 高祖本纪、卷53 萧相国世家、卷55 留侯世家、卷92 淮阴侯列传",
+      "url": "https://zh.wikisource.org/wiki/史記/卷007"
+    }
+  ],
+  "gaohuan": [
+    {
+      "zh": "李百药《北齐书》",
+      "en": "Li Baiyao, Book of Northern Qi (Bei Qi Shu)",
+      "loc": "卷1–2 帝纪第一、二 神武上 神武下",
+      "url": "https://zh.wikisource.org/wiki/北齊書/卷1"
+    }
+  ],
+  "hairui": [
+    {
+      "zh": "张廷玉等《明史》",
+      "en": "Zhang Tingyu et al., History of Ming (Ming Shi)",
+      "loc": "卷226 列传第一百十四 海瑞传",
+      "url": "https://zh.wikisource.org/wiki/明史/卷226"
+    }
+  ],
+  "huzongxian": [
+    {
+      "zh": "张廷玉等《明史》",
+      "en": "Zhang Tingyu et al., History of Ming (Ming Shi)",
+      "loc": "卷205 列传第九十三 胡宗宪传",
+      "url": "https://zh.wikisource.org/wiki/明史/卷205"
+    }
+  ],
+  "jingkang": [
+    {
+      "zh": "脱脱等《宋史》",
+      "en": "Tuotuo et al., History of Song (Song Shi)",
+      "loc": "卷23 钦宗纪、卷24–29 高宗纪、卷360 宗泽传、卷364 韩世忠传、卷365 岳飞传、卷366 吴玠传、卷446 王禀传",
+      "url": "https://zh.wikisource.org/wiki/宋史/卷023"
+    }
+  ],
+  "jingnan": [
+    {
+      "zh": "张廷玉等《明史》",
+      "en": "Zhang Tingyu et al., History of Ming (Ming Shi)",
+      "loc": "卷4 本纪第四 恭闵帝、卷5 本纪第五 成祖一",
+      "url": "https://zh.wikisource.org/wiki/明史/卷005"
+    }
+  ],
+  "liuyu": [
+    {
+      "zh": "沈约《宋书》",
+      "en": "Shen Yue, Book of Song (Song Shu)",
+      "loc": "卷1–3 本纪第一至三 武帝上中下",
+      "url": "https://zh.wikisource.org/wiki/宋書/卷01"
+    },
+    {
+      "zh": "司马光《资治通鉴》",
+      "en": "Sima Guang, Zizhi Tongjian",
+      "loc": "卷113–119 晋纪三十五至宋纪一",
+      "url": "https://zh.wikisource.org/wiki/資治通鑑/卷113"
+    }
+  ],
+  "qijiguang": [
+    {
+      "zh": "张廷玉等《明史》",
+      "en": "Zhang Tingyu et al., History of Ming (Ming Shi)",
+      "loc": "卷212 列传第一百 戚继光传",
+      "url": "https://zh.wikisource.org/wiki/明史/卷212"
+    }
+  ],
+  "qintongyi": [
+    {
+      "zh": "司马迁《史记》",
+      "en": "Sima Qian, Records of the Grand Historian (Shi Ji)",
+      "loc": "卷6 秦始皇本纪第六",
+      "url": "https://zh.wikisource.org/wiki/史記/卷006",
+      "note": "九年亲政至二十六年并天下、分三十六郡；“六王毕，四海一”出杜牧《阿房宫赋》。尉缭语见十年条（前237），与首站所系九年不同"
+    },
+    {
+      "zh": "司马迁《史记》",
+      "en": "Sima Qian, Records of the Grand Historian (Shi Ji)",
+      "loc": "卷73 白起王翦列传第十三",
+      "url": "https://zh.wikisource.org/wiki/史記",
+      "note": "王翦六十万伐楚，坚壁待楚东撤后追击"
+    },
+    {
+      "zh": "司马迁《史记》",
+      "en": "Sima Qian, Records of the Grand Historian (Shi Ji)",
+      "loc": "卷81 廉颇蔺相如列传第二十一",
+      "url": "https://zh.wikisource.org/wiki/史記",
+      "note": "李牧附传：王翦急击，“虏赵王迁及其将颜聚，遂灭赵”"
+    },
+    {
+      "zh": "司马迁《史记》",
+      "en": "Sima Qian, Records of the Grand Historian (Shi Ji)",
+      "loc": "卷43 赵世家第十三",
+      "url": "https://zh.wikisource.org/wiki/史記",
+      "note": "幽缪王七年作“赵怱军破，颜聚亡去”，与李牧传颜聚被虏之说不同"
+    },
+    {
+      "zh": "司马光《资治通鉴》",
+      "en": "Sima Guang, Zizhi Tongjian",
+      "loc": "卷6 秦纪一 始皇帝十八年至十九年",
+      "url": "https://zh.wikisource.org/wiki/資治通鑑",
+      "note": "作“杀赵葱，颜聚亡”，从赵世家之说；校记称此句原系十九年，移至十八年"
+    },
+    {
+      "zh": "司马迁《史记》",
+      "en": "Sima Qian, Records of the Grand Historian (Shi Ji)",
+      "loc": "卷86 刺客列传第二十六",
+      "url": "https://zh.wikisource.org/wiki/史記",
+      "note": "荆轲刺秦与易水歌"
+    },
+    {
+      "zh": "司马迁《史记》",
+      "en": "Sima Qian, Records of the Grand Historian (Shi Ji)",
+      "loc": "卷88 蒙恬列传第二十八",
+      "url": "https://zh.wikisource.org/wiki/史記",
+      "note": "始皇二十六年蒙恬为将攻齐"
+    }
+  ],
+  "shile": [
+    {
+      "zh": "房玄龄等《晋书》",
+      "en": "Fang Xuanling et al., Book of Jin (Jin Shu)",
+      "loc": "卷104–105 载记第四、五 石勒上 石勒下",
+      "url": "https://zh.wikisource.org/wiki/晉書/卷104"
+    }
+  ],
+  "sunce": [
+    {
+      "zh": "陈寿《三国志》",
+      "en": "Chen Shou, Records of the Three Kingdoms (San Guo Zhi)",
+      "loc": "卷46 孙破虏讨逆传",
+      "url": "https://zh.wikisource.org/wiki/三國志/卷46"
+    }
+  ],
+  "taiping": [
+    {
+      "zh": "赵尔巽等《清史稿》",
+      "en": "Zhao Erxun et al., Draft History of Qing (Qing Shi Gao)",
+      "loc": "卷20 文宗本纪、卷21 穆宗本纪一、卷475 列传二百六十二 洪秀全传",
+      "url": "https://zh.wikisource.org/wiki/清史稿/卷475"
+    }
+  ],
+  "wangmeng": [
+    {
+      "zh": "房玄龄等《晋书》",
+      "en": "Fang Xuanling et al., Book of Jin (Jin Shu)",
+      "loc": "卷114 载记第十四 苻坚下 王猛传",
+      "url": "https://zh.wikisource.org/wiki/晉書/卷114"
+    }
+  ],
+  "wusangui": [
+    {
+      "zh": "赵尔巽等《清史稿》",
+      "en": "Zhao Erxun et al., Draft History of Qing (Qing Shi Gao)",
+      "loc": "卷474 列传二百六十一 吴三桂传",
+      "url": "https://zh.wikisource.org/wiki/清史稿/卷474"
+    }
+  ],
+  "xiaoyan": [
+    {
+      "zh": "姚思廉《梁书》",
+      "en": "Yao Silian, Book of Liang (Liang Shu)",
+      "loc": "卷1–3 本纪第一、二、三 武帝上 武帝中 武帝下",
+      "url": "https://zh.wikisource.org/wiki/梁書/卷01"
+    }
+  ],
+  "xuanzang": [
+    {
+      "zh": "慧立、彦悰《大唐大慈恩寺三藏法师传》",
+      "en": "Huili and Yancong, Biography of the Tripitaka Master of Da Ci’en Temple",
+      "loc": "卷1 陈留 缑氏",
+      "url": "https://zh.wikisource.org/wiki/大唐大慈恩寺三藏法師傳/卷01"
+    },
+    {
+      "zh": "道宣《续高僧传》",
+      "en": "Daoxuan, Continued Biographies of Eminent Monks (Xu Gaoseng Zhuan)",
+      "loc": "卷4 京大慈恩寺释玄奘传",
+      "url": "https://zh.wikisource.org/wiki/續高僧傳/卷04"
+    },
+    {
+      "zh": "刘昫等《旧唐书》",
+      "en": "Liu Xu et al., Old Book of Tang (Jiu Tang Shu)",
+      "loc": "卷191 列传第一百四十一 方伎 僧玄奘",
+      "url": "https://zh.wikisource.org/wiki/舊唐書/卷191"
+    }
+  ],
+  "yudayou": [
+    {
+      "zh": "张廷玉等《明史》",
+      "en": "Zhang Tingyu et al., History of Ming (Ming Shi)",
+      "loc": "卷212 列传第一百 俞大猷传",
+      "url": "https://zh.wikisource.org/wiki/明史/卷212"
+    }
+  ],
+  "yuwentai": [
+    {
+      "zh": "令狐德棻等《周书》",
+      "en": "Linghu Defen et al., Book of Zhou (Zhou Shu)",
+      "loc": "卷1–2 帝纪第一、二 文帝上 文帝下",
+      "url": "https://zh.wikisource.org/wiki/周書/卷01"
+    }
+  ],
+  "zhangjuzheng": [
+    {
+      "zh": "张廷玉等《明史》",
+      "en": "Zhang Tingyu et al., History of Ming (Ming Shi)",
+      "loc": "卷213 列传第一百一 张居正传",
+      "url": "https://zh.wikisource.org/wiki/明史/卷213"
+    }
+  ],
+  "zhangxianzhong": [
+    {
+      "zh": "张廷玉等《明史》",
+      "en": "Zhang Tingyu et al., History of Ming (Ming Shi)",
+      "loc": "卷309 列传第一百九十七 流贼 张献忠传",
+      "url": "https://zh.wikisource.org/wiki/明史/卷309"
+    }
+  ],
+  "zhangzuolin": [
+    {
+      "zh": "韩信夫、刘明逵主编《中华民国史大事记》，中华书局2011年版",
+      "en": "Han Xinfu & Liu Mingkui (eds.), Chronicle of the History of the Republic of China, Zhonghua Book Company, 2011",
+      "loc": "1922年、1924年、1928年6月条"
+    }
+  ],
+  "zhaogou": [
+    {
+      "zh": "脱脱等《宋史》",
+      "en": "Tuotuo et al., History of Song (Song Shi)",
+      "loc": "卷24–32 本纪第二十四–三十二 高宗",
+      "url": "https://zh.wikisource.org/wiki/宋史/卷024"
+    }
+  ],
+  "zhuxi": [
+    {
+      "zh": "脱脱等《宋史》",
+      "en": "Tuotuo et al., History of Song (Song Shi)",
+      "loc": "卷429 列传第一百八十八 道学三 朱熹传",
+      "url": "https://zh.wikisource.org/wiki/宋史/卷429"
+    }
+  ]
+};

@@ -63,6 +63,8 @@ node scripts/audit_sources.js --update       # Shrink the baseline
 
 ## Checking references against the text
 
+The same generated `js/milestone_sources.js` also exposes `ATLAS_PERSON_SOURCES`, derived from the existing `person:*` records. A solo Person Chronicle displays an expandable Sources section when its key has references, with optional links already present in the registry. This reuses the milestone source loader and does not add first-paint data or imply that unsourced profiles have been verified. Edit `data/sources/`, then run `node scripts/audit_sources.js --fix`; never edit the generated index directly.
+
 `scripts/check_sources.js` downloads the pages behind each `url` and checks that the chapter number and title in `loc` match the page and that the regnal dates in `loc` occur in it. It needs network access, so it runs locally, not in CI.
 
 ```bash

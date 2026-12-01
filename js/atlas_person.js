@@ -13,6 +13,49 @@
   let SVG_ICONS = null;
 
   class AtlasPersonMixin {
+    _syncPersonSources() {
+      const lore = this._id('genealogy-lore');
+      if (!lore || !this.activePerson || this.activePerson.isMulti) return;
+      lore.querySelectorAll('.person-source-notes').forEach((n) => n.remove());
+      const data = window.ATLAS_PERSON_SOURCES;
+      if (!data) {
+        this._ensureMilestoneSources().then(() => {
+          if (window.ATLAS_PERSON_SOURCES) this._syncPersonSources();
+        });
+        return;
+      }
+      const refs = data[this.activePerson.profile.key];
+      if (!refs || !refs.length) return;
+      const details = document.createElement('details');
+      details.className = 'person-source-notes';
+      const summary = document.createElement('summary');
+      summary.textContent = this.locale === 'en' ? `Sources (${refs.length})` : `史料出处（${refs.length}）`;
+      details.appendChild(summary);
+      const list = document.createElement('ul');
+      for (const ref of refs) {
+        const item = document.createElement('li');
+        const text = `${this.locale === 'en' ? ref.en || ref.zh : ref.zh} · ${ref.loc}`;
+        const label = document.createElement(/^https?:\/\//i.test(ref.url || '') ? 'a' : 'span');
+        label.textContent = text;
+        if (label.tagName === 'A') {
+          label.href = ref.url;
+          label.target = '_blank';
+          label.rel = 'noopener noreferrer';
+        }
+        item.appendChild(label);
+        if (ref.note) {
+          const note = document.createElement('p');
+          note.textContent = ref.note;
+          item.appendChild(note);
+        }
+        list.appendChild(item);
+      }
+      details.appendChild(list);
+      lore.appendChild(details);
+      lore.classList.remove('is-hidden');
+      if (this.locale === 'zh-tw') this._applyZhHantDom(details);
+    }
+
     _clearActivePerson() {
       const hadTimer = Boolean(this.personTimer);
       if (this.personTimer) {
@@ -2503,6 +2546,7 @@
         }
       }
 
+      this._syncPersonSources();
       const dynCount = new Set(events.map((e) => e.dynasty.key)).size;
       const subEl = this._id('genealogy-sub');
       if (subEl) {

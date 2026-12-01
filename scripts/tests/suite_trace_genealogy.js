@@ -3,6 +3,7 @@
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
+const vm = require('vm');
 
 async function runTraceGenealogySuite(ctx) {
   ctx.ensureHydrated();
@@ -26,6 +27,56 @@ async function runTraceGenealogySuite(ctx) {
     mingPol,
     pointInShape,
   } = ctx;
+
+  // Source disclosure uses only the existing reference registry and remains safe
+  // across late loading, navigation, missing references, and non-HTTP URLs.
+  {
+    const saved = { id: ctrl._id, state: ctrl.activePerson, doc: sandbox.document,
+      data: sandbox.window.ATLAS_PERSON_SOURCES, load: ctrl._ensureMilestoneSources, locale: ctrl.locale };
+    const node = (tag) => ({ tagName: tag.toUpperCase(), children: [], textContent: '',
+      classList: { remove() {} }, appendChild(n) { this.children.push(n); },
+      querySelectorAll() { return this.children.filter((n) => n.className === 'person-source-notes'); },
+      remove() { lore.children = lore.children.filter((n) => n !== this); } });
+    const lore = node('div');
+    try {
+      vm.runInContext(fs.readFileSync(path.join(ROOT, 'js/milestone_sources.js'), 'utf8'), sandbox);
+      const registry = Object.assign({}, ...fs.readdirSync(path.join(ROOT, 'data/sources'))
+        .filter((name) => name.endsWith('.json'))
+        .map((name) => JSON.parse(fs.readFileSync(path.join(ROOT, 'data/sources', name), 'utf8'))));
+      assert.deepStrictEqual(Object.keys(sandbox.window.ATLAS_PERSON_SOURCES).sort(),
+        Object.keys(registry).filter((k) => k.startsWith('person:')).map((k) => k.slice(7)).sort());
+      ctrl._id = (id) => id === 'genealogy-lore' ? lore : null;
+      sandbox.document = { createElement: node };
+      ctrl.activePerson = { profile: { key: 'xuanzang' } };
+      ctrl._syncPersonSources();
+      assert.strictEqual(lore.children[0].children[0].textContent, '史料出处（3）');
+      const refLink = lore.children[0].children[1].children[0].children[0];
+      assert(refLink.href.startsWith('https://') && refLink.rel.includes('noopener'));
+      ctrl._syncPersonSources();
+      assert.strictEqual(lore.children.length, 1, 'Repeated renders must not duplicate notes');
+      ctrl.activePerson.profile.key = 'not-in-registry';
+      ctrl._syncPersonSources();
+      assert.strictEqual(lore.children.length, 0, 'Missing references must not fabricate citations');
+      sandbox.window.ATLAS_PERSON_SOURCES = { unsafe: [{ zh: '<img onerror=x>', loc: '卷1', url: 'javascript:alert(1)' }] };
+      ctrl.activePerson.profile.key = 'unsafe';
+      ctrl._syncPersonSources();
+      const unsafe = lore.children[0].children[1].children[0].children[0];
+      assert.strictEqual(unsafe.tagName, 'SPAN');
+      assert(unsafe.textContent.includes('<img onerror=x>') && !unsafe.innerHTML);
+      delete sandbox.window.ATLAS_PERSON_SOURCES;
+      let loaded;
+      ctrl._ensureMilestoneSources = () => ({ then(fn) { loaded = fn; } });
+      ctrl._syncPersonSources();
+      ctrl.activePerson = null;
+      sandbox.window.ATLAS_PERSON_SOURCES = { unsafe: [] };
+      loaded();
+      assert.strictEqual(lore.children.length, 0, 'A late response must not restore a closed person card');
+    } finally {
+      ctrl._id = saved.id; ctrl.activePerson = saved.state; sandbox.document = saved.doc;
+      sandbox.window.ATLAS_PERSON_SOURCES = saved.data;
+      ctrl._ensureMilestoneSources = saved.load; ctrl.locale = saved.locale;
+    }
+  }
 
   // ── 23. CUJ 23: Regional Milestone, Landmark & Settlement Coverage ──
   const requiredMilestones = [

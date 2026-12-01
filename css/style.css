@@ -5819,6 +5819,19 @@ html[lang="en"] .genealogy-list li.person-ev-row {
   color: #6b4332;
 }
 
+.person-source-notes {
+  margin-top: 10px;
+  font-size: 12px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.person-source-notes summary { cursor: pointer; }
+.person-source-notes ul { padding-left: 18px; margin: 8px 0 0; }
+.person-source-notes p { margin: 4px 0; }
+.person-source-notes a { color: inherit; text-underline-offset: 3px; }
+.person-source-notes summary:focus-visible,
+.person-source-notes a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+
 .person-sub-actions {
   display: inline-flex;
   align-items: center;
