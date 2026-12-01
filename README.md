@@ -84,6 +84,8 @@ Click the top-left **Universal Search Box** (with a rotatable `e.g.` figure prev
 
 Each time you step to the next event (`‹ / ›`, `← / →`, or `Space` to auto-play), **the timeline year, reigning monarch, imperial era, and dynastic territories evolve in sync with their footsteps**, highlighting the active transition arc alongside bilingual primary-source excerpts and poems written at that exact site.
 
+**Save a chronicle**: Click **Save JSON** in the chronicle header to download the complete solo, multi-person, or event storyline as a local JSON file, including bilingual events, years, coordinates, and the current view state. Unknown birth/death endpoints are `null`; this is an export of the atlas's existing editorial data, not a new primary-source certification. Downloads run in the browser without a server or account.
+
 > [Try It Live: Su Dongpo's Life & Exile Across Song China (1037–1101 CE) →](https://deanchen.me/jiangshan-map/?person=sushi&lang=en)
 
 ![Person Chronicle · Su Shi's Life & Exile Route](assets/preview_journey_sushi_en.webp)

@@ -13,6 +13,56 @@
   let SVG_ICONS = null;
 
   class AtlasPersonMixin {
+    _buildPersonChronicleExport() {
+      const state = this.activePerson;
+      if (!state) return null;
+      const profiles = state.profiles || [state.profile];
+      return {
+        schemaVersion: 1,
+        project: 'https://github.com/DeanChensj/jiangshan-map',
+        license: 'GPL-3.0',
+        exportedAt: new Date().toISOString(),
+        view: { year: this.year, eventIndex: this.activePersonEventIdx, sharedOnly: Boolean(this.personSharedOnly) },
+        people: profiles.map((p) => ({
+          key: p.key, nameZh: p.zh, nameEn: p.en || '',
+          span: p.span ? Array.from(p.span, (y, i) =>
+            String(p.key).startsWith('adhoc_') || p.spanUnknown === 'both' ||
+            p.spanUnknown === (i ? 'death' : 'birth') ? null : y) : null,
+          spanUnknown: String(p.key).startsWith('adhoc_') ? 'both' : p.spanUnknown || '',
+          isStory: Boolean(p.isStory), isRelic: Boolean(p.isRelic),
+        })),
+        events: state.events.map((ev) => ({
+          year: ev.year, dynastyKey: ev.dynasty.key,
+          siteZh: ev.siteZh, siteEn: ev.siteEn || '',
+          coordinates: Array.from(ev.coord),
+          textZh: ev.textZh || '', textEn: ev.textEn || '',
+          personKey: ev.personKey || state.profile.key, recordKind: ev.src || '',
+        })),
+      };
+    }
+
+    _downloadPersonChronicle() {
+      const data = this._buildPersonChronicleExport();
+      if (!data) return false;
+      let url;
+      let link;
+      try {
+        url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json;charset=utf-8' }));
+        link = document.createElement('a');
+        link.href = url;
+        const keys = data.people.map((p) => p.key.replace(/[^a-z0-9_-]/gi, '_')).join('-');
+        link.download = `jiangshan-${keys}.json`;
+        document.body.appendChild(link);
+        link.click();
+        return true;
+      } catch (_) {
+        return false;
+      } finally {
+        if (link) link.remove();
+        if (url) setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+    }
+
     _clearActivePerson() {
       const hadTimer = Boolean(this.personTimer);
       if (this.personTimer) {
@@ -2565,12 +2615,19 @@
           `<span class="person-sub-actions">` +
           `${returnStoryBtn}` +
           `${sharedFilterBtn}` +
+          `<button type="button" class="gen-filter-pill" id="act-person-export" title="${isEn ? 'Download the complete chronicle as JSON' : '下载完整行迹资料（JSON）'}">${isEn ? 'Save JSON' : '保存资料'}</button>` +
           `${topicLinkBtn}` +
           `<button type="button" class="gen-filter-pill${
             curIdx < 0 ? ' is-active' : ''
           }" id="act-person-overview">${isEn ? 'Overview' : '全图总览'}</button>` +
           `</span>`;
 
+        const exportBtn = this._id('act-person-export');
+        if (exportBtn) exportBtn.addEventListener('click', () => {
+          exportBtn.textContent = this._downloadPersonChronicle()
+            ? isEn ? 'Save JSON' : '保存资料'
+            : isEn ? 'Download failed · retry' : '下载失败·重试';
+        });
         const retBtn = this._id('act-return-story');
         if (retBtn && this._returnStoryState) {
           retBtn.addEventListener('click', () => {

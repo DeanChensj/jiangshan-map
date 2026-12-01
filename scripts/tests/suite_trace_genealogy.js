@@ -27,6 +27,58 @@ async function runTraceGenealogySuite(ctx) {
     pointInShape,
   } = ctx;
 
+  // Portable chronicle export preserves multilingual text and uncertain dates without
+  // leaking the controller, mutating live coordinates, or including only the current stop.
+  {
+    const savedState = ctrl.activePerson;
+    const savedIdx = ctrl.activePersonEventIdx;
+    const savedDocument = sandbox.document;
+    const savedBlob = sandbox.Blob;
+    const savedURL = sandbox.URL;
+    const savedTimeout = sandbox.setTimeout;
+    try {
+      assert.strictEqual(ctrl._buildPersonChronicleExport(), null);
+      ctrl.activePerson = ctrl._buildPersonTracksAndEvents(ctrl._resolvePersonProfiles(['liubang', 'hanxin']));
+      ctrl.activePersonEventIdx = 1;
+      const data = ctrl._buildPersonChronicleExport();
+      assert.strictEqual(data.people.length, 2);
+      assert.strictEqual(data.events.length, ctrl.activePerson.events.length);
+      assert(data.events.some((e) => e.year < 0 && e.textZh && e.textEn), 'BCE and bilingual events must survive export');
+      assert.strictEqual(data.people.find((p) => p.key === 'hanxin').spanUnknown, 'birth');
+      assert.strictEqual(data.people.find((p) => p.key === 'hanxin').span[0], null,
+        'Unknown birth placeholders must be exported as null, not invented dates');
+      const oldLng = ctrl.activePerson.events[0].coord[0];
+      data.events[0].coordinates[0] = 999;
+      assert.strictEqual(ctrl.activePerson.events[0].coord[0], oldLng);
+      assert.doesNotThrow(() => JSON.stringify(data));
+      let blob, filename, removed = false, revoked = false, cleanup;
+      sandbox.Blob = Blob;
+      sandbox.URL = { createObjectURL(b) { blob = b; return 'blob:test'; }, revokeObjectURL(u) { revoked = u === 'blob:test'; } };
+      sandbox.document = { body: { appendChild() {} }, createElement() { return {
+        click() { filename = this.download; }, remove() { removed = true; }
+      }; } };
+      sandbox.setTimeout = (fn) => { cleanup = fn; };
+      assert.strictEqual(ctrl._downloadPersonChronicle(), true);
+      assert.strictEqual(filename, 'jiangshan-liubang-hanxin.json');
+      const downloaded = JSON.parse(await blob.text());
+      assert.strictEqual(downloaded.events.length, ctrl.activePerson.events.length);
+      assert(removed && cleanup && !revoked);
+      cleanup();
+      assert(revoked, 'Blob URL must be released after the download starts');
+      sandbox.URL.createObjectURL = () => { throw new Error('download unavailable'); };
+      assert.strictEqual(ctrl._downloadPersonChronicle(), false, 'Download failures must be retryable');
+      ctrl.activePerson = ctrl._buildPersonTracksAndEvents(ctrl._resolvePersonProfiles('anshi'));
+      assert(ctrl._buildPersonChronicleExport().people[0].isStory, 'Event storylines must export too');
+    } finally {
+      ctrl.activePerson = savedState;
+      ctrl.activePersonEventIdx = savedIdx;
+      sandbox.document = savedDocument;
+      sandbox.Blob = savedBlob;
+      sandbox.URL = savedURL;
+      sandbox.setTimeout = savedTimeout;
+    }
+  }
+
   // ── 23. CUJ 23: Regional Milestone, Landmark & Settlement Coverage ──
   const requiredMilestones = [
     ['xihan', -110],
