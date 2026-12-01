@@ -7007,8 +7007,9 @@
         if (Math.abs(this._scrubberView.start - v.start) < 1e-9) { panDir = 0; return; }
         panRaf = requestAnimationFrame(panStep);
       };
-      track.addEventListener('touchstart', (e) => { if (e.touches && e.touches.length >= 2) e.preventDefault(); }, { passive: false });
-      track.addEventListener('contextmenu', (e) => { if (scrubbing) e.preventDefault(); });
+      track.addEventListener('touchstart', (e) => { if (e.cancelable !== false) e.preventDefault(); }, { passive: false });
+      track.addEventListener('contextmenu', (e) => { e.preventDefault(); });
+      track.addEventListener('selectstart', (e) => { e.preventDefault(); });
       track.addEventListener('pointerdown', (e) => {
         if (this.challenge || (activeId !== null && pid(e) !== activeId)) return;
         activeId = pid(e);

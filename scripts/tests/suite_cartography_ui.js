@@ -2195,6 +2195,21 @@ async function runCartographyUiSuite(ctx) {
         'Mouse pointerdown must not schedule touch hold timer'
       );
       trackEl.handlers.pointerup(ptrEv(24, 400, 'mouse', { button: 0 }));
+
+      // g. Single-finger touchstart, contextmenu, and selectstart prevent native callout/selection
+      let tsPrevented = false;
+      trackEl.handlers.touchstart({ touches: [{}], cancelable: true, preventDefault() { tsPrevented = true; } });
+      assert.strictEqual(tsPrevented, true, 'Single-finger touchstart on scrubber track must call preventDefault');
+      let cmPrevented = false;
+      trackEl.handlers.contextmenu({ preventDefault() { cmPrevented = true; } });
+      assert.strictEqual(cmPrevented, true, 'contextmenu on scrubber track must call preventDefault even outside active scrub');
+      let ssPrevented = false;
+      trackEl.handlers.selectstart({ preventDefault() { ssPrevented = true; } });
+      assert.strictEqual(ssPrevented, true, 'selectstart on scrubber track must call preventDefault');
+      const railWrapCss = styleCss.match(/#scrubber-rail-wrap\s*\{[^}]*\}/)?.[0] || '';
+      const trackCss = styleCss.match(/#scrubber-track\s*\{[^}]*\}/)?.[0] || '';
+      assert(railWrapCss.includes('-webkit-user-select: none'), '#scrubber-rail-wrap must include -webkit-user-select: none');
+      assert(trackCss.includes('-webkit-user-select: none'), '#scrubber-track must include -webkit-user-select: none');
     } finally {
       sandbox.document = prevDoc;
       sandbox.setTimeout = saved.st;
