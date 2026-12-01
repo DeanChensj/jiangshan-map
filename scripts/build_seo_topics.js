@@ -237,6 +237,7 @@ function generateAllOutputs() {
     });
   });
 
+  const profileByKey = new Map(allProfiles.map((p) => [p.key, p]));
   const journeyPages = journeys.map((j, idx) => {
     const years = (j.stops || []).map((s) => s.year).filter((y) => typeof y === 'number');
     const relatedLinks = dynasties
@@ -249,6 +250,7 @@ function generateAllOutputs() {
     }
     return buildJourneyPage({
       j,
+      profile: profileByKey.get(j.key) || null,
       idx,
       allJourneys: journeys,
       allDynasties: dynasties,
