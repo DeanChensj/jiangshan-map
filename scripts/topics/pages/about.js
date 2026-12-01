@@ -228,7 +228,7 @@ ${buildFeatureCardsHtml(cards)}
               </tr>
               <tr>
                 <td>一级政区（<code class="about-prose-code">region</code>：刺史部 / 道 / 路 / 省等）</td>
-                <td>依据史籍手工绘制（早期版本的原始来源未记录）</td>
+                <td>依据史籍手工绘制</td>
                 <td>GPL-3.0</td>
               </tr>
               <tr>
@@ -506,7 +506,7 @@ ${buildFeatureCardsHtml(cards)}
               </tr>
               <tr>
                 <td>First-level divisions (<code class="about-prose-code">region</code>)</td>
-                <td>Hand-drawn from historical texts (source of early versions unrecorded)</td>
+                <td>Hand-drawn from historical texts</td>
                 <td>GPL-3.0</td>
               </tr>
               <tr>
