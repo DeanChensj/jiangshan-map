@@ -4,6 +4,7 @@ const { BASE_URL, LASTMOD } = require('../config');
 const {
   escHtml,
   fmtYearShortZh,
+  fmtPersonSpanZh,
   dedupeConsecutive,
   buildMapHref,
   buildEmbedHref,
@@ -15,12 +16,14 @@ const {
   hasTocSidebar,
   renderTocSidebar,
   renderEmbedMapSection,
+  renderPersonBioCard,
   renderRelatedStrip,
   renderFooter,
 } = require('../layout');
 
 function buildJourneyPage({
   j,
+  profile = null,
   allDynasties,
   sourcesBundle,
   relatedLinks,
@@ -137,6 +140,24 @@ function buildJourneyPage({
     '江山时序',
   ];
 
+  const primaryDyn =
+    allDynasties.find((d) => d.key === ((profile && profile.dynastyKey) || j.dynastyKey)) ||
+    allDynasties[0];
+  const bioMetaParts = [];
+  if (profile) {
+    bioMetaParts.push(`${profile.zh}（${fmtPersonSpanZh(profile)}）`);
+    if (primaryDyn) bioMetaParts.push(primaryDyn.title);
+    if (profile.courtesyZh) bioMetaParts.push(profile.courtesyZh);
+  }
+  const bioCardHtml =
+    profile && profile.descZh
+      ? renderPersonBioCard({
+          badgeLabel: '人物小传',
+          metaText: bioMetaParts.join(' · '),
+          descZh: profile.descZh,
+        })
+      : '';
+
   const html = `${renderSharedHead({
     title: pageTitle,
     description: pageDesc,
@@ -158,7 +179,7 @@ ${renderTocSidebar(tocItems)}
       </nav>
 
       <article class="hero-card">
-        <h1>${escHtml(j.titleZh)}（${escHtml(cleanSpanZh)}）</h1>
+        <h1>${escHtml(j.titleZh)}（${escHtml(cleanSpanZh)}）</h1>${bioCardHtml ? `\n${bioCardHtml}` : ''}
         <div class="meta-pills">
           <span class="meta-pill"><strong>起讫：</strong>${escHtml(stops[0].ancientZh)} → ${escHtml(stops[stops.length - 1].ancientZh)}</span>
         </div>

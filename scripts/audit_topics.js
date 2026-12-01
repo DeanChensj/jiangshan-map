@@ -467,10 +467,28 @@ function auditAllTopics(outputs = generateAllOutputs()) {
       }
     }
 
+    if (f.startsWith('journey-') && f.endsWith('.html')) {
+      const jk = f.slice('journey-'.length, -'.html'.length);
+      const prof = personByKey.get(jk);
+      if (!prof || !prof.descZh) {
+        fail(f, `Missing PERSON_DETAILS.descZh for curated journey "${jk}"`);
+      } else if (!html.includes('class="person-bio-card"') || !html.includes('人物小传') || !html.includes(prof.descZh)) {
+        fail(f, `Journey page must render reusable .person-bio-card with ${jk} biography`);
+      }
+    }
+
     if (standalonePersonBySlug.has(f)) {
       const prof = standalonePersonBySlug.get(f);
       if (!html.includes(`../?embed=1&amp;person=${prof.key}`) && !html.includes(`../?embed=1&person=${prof.key}`)) {
         fail(f, `Missing embedded map iframe for ?person=${prof.key}`);
+      }
+      if (prof.descZh) {
+        const expectedBadge = prof.isRelic ? '国器本纪' : '人物小传';
+        if (!html.includes('class="person-bio-card"') || !html.includes(expectedBadge) || !html.includes(prof.descZh)) {
+          fail(f, `Person monograph with descZh must render .person-bio-card (${expectedBadge})`);
+        }
+      } else if (html.includes('class="person-bio-card"')) {
+        fail(f, 'Person monograph without descZh must not render empty .person-bio-card');
       }
       const stopCardsCount = (html.match(/<div class="stop-card">/g) || []).length;
       const expectedEvCount = getPersonEventCount(prof.key);
