@@ -1183,6 +1183,8 @@
           this.searchIndex = null;
           this._showcasePoolCache = null;
           this._soloPersonEventsCache = null;
+          this._milestonePersonTokensZh = null;
+          this._milestonePersonTokensEn = null;
           this._extraEnTermMap = null;
           this._challengeBaseTiers = null;
           if (this.grpSettlements && typeof this.grpSettlements.querySelectorAll === 'function') {

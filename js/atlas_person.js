@@ -848,6 +848,25 @@
 
     openPersonChronicle(personOrQuery, initialIdx = -1) {
       const profiles = this._resolvePersonProfiles(personOrQuery);
+      const expectedCount = Array.isArray(personOrQuery)
+        ? personOrQuery.length
+        : typeof personOrQuery === 'string' && personOrQuery.includes(',')
+          ? personOrQuery.split(',').filter((s) => s.trim()).length
+          : 1;
+      const hasAdhoc =
+        profiles.length > 0 &&
+        profiles.some((p) => p && p.isMonarch && String(p.key || '').startsWith('adhoc_'));
+      if (
+        !this._isLoreDetailLoaded() &&
+        (!profiles.length || profiles.length < expectedCount || hasAdhoc)
+      ) {
+        this._ensureLoreDetail().then(() => {
+          if (this._isLoreDetailLoaded()) {
+            this.openPersonChronicle(personOrQuery, initialIdx);
+          }
+        });
+        return true;
+      }
       if (!profiles.length) return false;
       const state = this._buildPersonTracksAndEvents(profiles);
       if (!state || !state.events.length) {
