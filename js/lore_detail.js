@@ -1213,6 +1213,72 @@
     "jp_occupied_china": {"rulersZh":"日本华北方面军 · 中国派遣军（扶植王克敏、汪精卫等伪政权）","rulersEn":"Japanese China Expeditionary Army (puppet regimes of Wang Kemin & Wang Jingwei)","keywords":["七七事变","台儿庄","武汉会战","百团大战","收回台湾"],"summaryZh":"1937年七七事变与八一三淞沪会战后，日军先后侵占平津、华北平原、长三角及武汉、广州、海南岛等交通线与沿海要冲，先后扶植伪“中华民国临时政府”（北平）、伪“蒙疆联合自治政府”（张家口）及汪精卫伪“南京国民政府”（1940）。日军虽控制大中城市与铁路干线，广大乡村则由八路军、新四军开辟晋察冀、晋冀鲁豫、山东、苏北等敌后抗日根据地长期坚持抗战，直至1945年8月日本投降。","summaryEn":"Following the July 1937 Marco Polo Bridge Incident and the Battle of Shanghai, Japanese forces occupied major cities, railways, and river corridors across North China, the lower Yangtze, Wuhan, Guangzhou, and Hainan, installing puppet administrations under Wang Kemin in Beiping and Wang Jingwei in Nanjing (1940). While Japanese garrisons held urban centers and rail lines, Chinese guerrillas and regular forces contested the surrounding countryside until Japan's surrender in August 1945."},
     "jinghai_jiaozhou": {"rulersZh":"曲承裕 → 曲颢 → 曲承美 → 杨廷艺 → 矫公羡","rulersEn":"Khúc Thừa Dụ → Khúc Hạo → Khúc Thừa Mỹ → Dương Đình Nghệ → Kiều Công Tiễn","keywords":["静海军","交州","安南","曲承裕","杨廷艺","吴权","白藤江"],"summaryZh":"唐咸通七年（866年）高骈击败南诏收复交州，升安南都护府为静海军节度使。905年交州土豪曲承裕自称静海军节度使，开启曲氏三代（曲承裕、曲颢、曲承美）自主管辖；930年南汉刘龑攻灭曲承美，931年牙将杨廷艺驱逐南汉守军复据交州。938年杨廷艺旧将吴权于白藤江大败南汉水军，939年称王建吴朝，安南自此脱离中国直接郡县统辖。","summaryEn":"Upgraded from the Annam Protectorate to Jinghai Military Circuit after Gao Pian recaptured Jiaozhou in 866. From 905 the local Khúc clan (Khúc Thừa Dụ, Khúc Hạo, Khúc Thừa Mỹ) and general Dương Đình Nghệ governed Jiaozhou autonomously as military governors until Ngô Quyền defeated the Southern Han fleet at Bạch Đằng River in 938 and proclaimed himself king in 939."}
   },
+  "PERSON_PROFILES_LAZY": [
+    {"key":"mengzi","zh":"孟子","en":"Mencius","courtesyZh":"孟轲 · 亚圣 · 仁政民本","courtesyEn":"Meng Ke, Second Sage of Confucianism","dynastyKey":"zhanguo","span":[-372,-289],"aliases":["孟轲","亚圣","孟子舆"],"evCount":3},
+    {"key":"sunbin","zh":"孙膑","en":"Sun Bin","courtesyZh":"齐国军师 · 兵家代表","courtesyEn":"Strategist of Qi","dynastyKey":"zhanguo","span":[-380,-316],"spanUnknown":"both","aliases":["孙子兵法孙膑"],"evCount":3},
+    {"key":"quyuan","zh":"屈原","en":"Qu Yuan","courtesyZh":"楚大夫 · 字灵均","courtesyEn":"Patriot Poet of Chu","dynastyKey":"zhanguo","span":[-340,-278],"aliases":["屈平","灵均","三闾大夫"],"evCount":4},
+    {"key":"limu","zh":"李牧","en":"Li Mu","courtesyZh":"赵国名将 · 武安君","courtesyEn":"General of Zhao","dynastyKey":"zhanguo","span":[-290,-229],"spanUnknown":"birth","aliases":[],"evCount":3},
+    {"key":"mengtian","zh":"蒙恬","en":"Meng Tian","courtesyZh":"秦大将 · 威振匈奴","courtesyEn":"General of Qin","dynastyKey":"qin","span":[-250,-210],"spanUnknown":"birth","aliases":[],"evCount":3},
+    {"key":"hanwendi","zh":"汉文帝","en":"Emperor Wen of Han","courtesyZh":"刘恒 · 文景之治","courtesyEn":"Liu Heng","dynastyKey":"xihan","span":[-203,-157],"aliases":["刘恒","孝文帝刘恒"],"evCount":4},
+    {"key":"weiqing","zh":"卫青","en":"Wei Qing","courtesyZh":"大司马大将军 · 字仲卿","courtesyEn":"Grand General of Han","dynastyKey":"xihan","span":[-150,-106],"spanUnknown":"birth","aliases":["卫仲卿","长平侯卫青"],"evCount":3},
+    {"key":"luxun","zh":"陆逊","en":"Lu Xun","courtesyZh":"东吴丞相 · 字伯言","courtesyEn":"Chancellor of Eastern Wu","dynastyKey":"sanguo","eraRegimes":["孙吴"],"span":[183,245],"aliases":["陆伯言","陆议"],"evCount":4},
+    {"key":"wangxizhi","zh":"王羲之","en":"Wang Xizhi","courtesyZh":"书圣 · 字逸少 · 王右军","courtesyEn":"Sage of Calligraphy","dynastyKey":"dongjin","span":[303,361],"aliases":["逸少","王右军","书圣"],"evCount":3},
+    {"key":"xiean","zh":"谢安","en":"Xie An","courtesyZh":"东晋太傅 · 字安石","courtesyEn":"Chancellor of Eastern Jin","dynastyKey":"dongjin","span":[320,385],"aliases":["谢安石","谢太傅","谢公"],"evCount":3},
+    {"key":"taoyuanming","zh":"陶渊明","en":"Tao Yuanming","courtesyZh":"靖节先生 · 字元亮 · 五柳先生","courtesyEn":"Master of Five Willows","dynastyKey":"dongjin","span":[365,427],"aliases":["陶潜","五柳先生","靖节先生","元亮"],"evCount":3},
+    {"key":"xiaowendi","zh":"北魏孝文帝","en":"Emperor Xiaowen of Northern Wei","courtesyZh":"拓跋宏（元宏） · 汉化改革","courtesyEn":"Tuoba Hong / Yuan Hong","dynastyKey":"nanbei","eraRegimes":["北魏"],"span":[467,499],"aliases":["拓跋宏","元宏","孝文帝"],"evCount":3},
+    {"key":"lijing","zh":"李靖","en":"Li Jing","courtesyZh":"卫国公 · 字药师 · 唐初名将","courtesyEn":"Duke of Wei","dynastyKey":"tang","span":[571,649],"aliases":["李药师","卫国公"],"evCount":4},
+    {"key":"wangwei","zh":"王维","en":"Wang Wei","courtesyZh":"诗佛 · 字摩诘 · 尚书右丞","courtesyEn":"Poet Buddha","dynastyKey":"tang","span":[701,761],"aliases":["摩诘","王摩诘","王右丞","诗佛"],"evCount":3},
+    {"key":"guoziyi","zh":"郭子仪","en":"Guo Ziyi","courtesyZh":"汾阳郡王 · 再造唐室","courtesyEn":"Prince of Fenyang","dynastyKey":"tang","span":[697,781],"aliases":["郭令公","汾阳王"],"evCount":3},
+    {"key":"yanzhenqing","zh":"颜真卿","en":"Yan Zhenqing","courtesyZh":"颜鲁公 · 字清臣 · 书法宗师","courtesyEn":"Duke of Lu","dynastyKey":"tang","span":[709,785],"aliases":["颜鲁公","颜清臣","颜平原"],"evCount":4},
+    {"key":"hanyu","zh":"韩愈","en":"Han Yu","courtesyZh":"韩昌黎 · 字退之 · 唐宋八大家之首","courtesyEn":"Master Changli","dynastyKey":"tang","span":[768,824],"aliases":["退之","韩退之","韩昌黎","韩文公"],"evCount":4},
+    {"key":"liuzongyuan","zh":"柳宗元","en":"Liu Zongyuan","courtesyZh":"柳河东 · 柳柳州 · 字子厚","courtesyEn":"Master Hedong","dynastyKey":"tang","span":[773,819],"aliases":["子厚","柳子厚","柳河东","柳柳州"],"evCount":3},
+    {"key":"liuyuxi","zh":"刘禹锡","en":"Liu Yuxi","courtesyZh":"诗豪 · 字梦得","courtesyEn":"Poet Hero of Mid-Tang","dynastyKey":"tang","span":[772,842],"aliases":["梦得","刘梦得","诗豪"],"evCount":4},
+    {"key":"ouyangxiu","zh":"欧阳修","en":"Ouyang Xiu","courtesyZh":"醉翁 · 六一居士 · 字永叔","courtesyEn":"Old Drunkard & Historian","dynastyKey":"beisong","span":[1007,1072],"aliases":["永叔","醉翁","六一居士","欧阳文忠公"],"evCount":4},
+    {"key":"wanganshi","zh":"王安石","en":"Wang Anshi","courtesyZh":"荆国公 · 字介甫 · 熙宁变法","courtesyEn":"Chancellor & Reformer of Song","dynastyKey":"beisong","span":[1021,1086],"aliases":["介甫","王介甫","王荆公","半山老人"],"evCount":4},
+    {"key":"liqingzhao","zh":"李清照","en":"Li Qingzhao","courtesyZh":"易安居士 · 婉约词人","courtesyEn":"Master of Ci Poetry","dynastyKey":"nansong","span":[1084,1155],"aliases":["易安居士","李易安"],"evCount":4},
+    {"key":"luyou","zh":"陆游","en":"Lu You","courtesyZh":"放翁 · 字务观 · 爱国诗宗","courtesyEn":"Patriot Poet of Southern Song","dynastyKey":"nansong","span":[1125,1210],"aliases":["放翁","陆放翁","陆务观"],"evCount":4},
+    {"key":"zhenghe","zh":"郑和","en":"Zheng He","courtesyZh":"三宝太监 · 七下西洋","courtesyEn":"Admiral of the Treasure Fleet","dynastyKey":"ming","span":[1371,1433],"aliases":["马三保","三宝太监","三保太监"],"evCount":4},
+    {"key":"yuqian","zh":"于谦","en":"Yu Qian","courtesyZh":"于忠肃 · 字廷益 · 再造社稷","courtesyEn":"Minister of War of Ming","dynastyKey":"ming","span":[1398,1457],"aliases":["于廷益","于忠肃","于少保"],"evCount":4},
+    {"key":"zhengchenggong","zh":"郑成功","en":"Zheng Chenggong","courtesyZh":"延平王 · 国姓爷 · 收复台湾","courtesyEn":"Koxinga, Prince of Yanping","dynastyKey":"ming","span":[1624,1662],"aliases":["国姓爷","郑森","延平王","koxinga"],"evCount":4},
+    {"key":"linzexu","zh":"林则徐","en":"Lin Zexu","courtesyZh":"林文忠公 · 字元抚 · 虎门销烟","courtesyEn":"Imperial Commissioner","dynastyKey":"qing","span":[1785,1850],"aliases":["林元抚","林少穆","林文忠公"],"evCount":3},
+    {"key":"zengguofan","zh":"曾国藩","en":"Zeng Guofan","courtesyZh":"曾文正公 · 字伯涵 · 湘军统帅","courtesyEn":"Statesman & Founder of Hunan Army","dynastyKey":"qing","span":[1811,1872],"aliases":["曾伯涵","曾涤生","曾文正公"],"evCount":4},
+    {"key":"jiangjieshi","zh":"蒋介石","en":"Chiang Kai-shek","courtesyZh":"蒋中正 · 北伐与抗战统帅","courtesyEn":"Chiang Chung-cheng","dynastyKey":"roc","span":[1887,1975],"aliases":["蒋中正"],"evCount":4},
+    {"key":"dengxiaoping","zh":"邓小平","en":"Deng Xiaoping","courtesyZh":"改革开放总设计师","courtesyEn":"Architect of Reform & Opening-Up","dynastyKey":"prc","span":[1904,1997],"aliases":["邓希贤"],"evCount":4},
+    {"key":"chensheng","zh":"陈胜","en":"Chen Sheng","courtesyZh":"张楚王 · 大泽乡首义","courtesyEn":"Leader of Dazexiang Uprising","dynastyKey":"qin","span":[-240,-208],"spanUnknown":"birth","aliases":["陈涉","陈胜吴广"],"evCount":3},
+    {"key":"lvbu","zh":"吕布","en":"Lü Bu","courtesyZh":"温侯 · 字奉先 · 汉末猛将","courtesyEn":"Fierce Warlord of Late Han","dynastyKey":"donghan","span":[160,199],"spanUnknown":"birth","aliases":["奉先","吕奉先","Lu Bu","Lv Bu"],"evCount":3},
+    {"key":"yuanshao","zh":"袁绍","en":"Yuan Shao","courtesyZh":"冀州牧 · 字本初 · 四世三公","courtesyEn":"Warlord of Northern China","dynastyKey":"donghan","span":[154,202],"aliases":["本初","袁本初"],"evCount":3},
+    {"key":"zhaoyun","zh":"赵云","en":"Zhao Yun","courtesyZh":"顺平侯 · 字子龙 · 常山赵子龙","courtesyEn":"General of Shu Han","dynastyKey":"sanguo","eraRegimes":["蜀汉"],"span":[168,229],"spanUnknown":"birth","aliases":["赵子龙","子龙"],"evCount":3},
+    {"key":"jiangwei","zh":"姜维","en":"Jiang Wei","courtesyZh":"大将军 · 字伯约 · 九伐中原","courtesyEn":"Supreme General of Late Shu Han","dynastyKey":"sanguo","eraRegimes":["蜀汉"],"span":[202,264],"aliases":["姜伯约"],"evCount":4},
+    {"key":"dengai","zh":"邓艾","en":"Deng Ai","courtesyZh":"太尉 · 字士载 · 偷渡阴平灭蜀","courtesyEn":"Conqueror of Shu Han","dynastyKey":"sanguo","span":[197,264],"aliases":["邓士载"],"evCount":3},
+    {"key":"fujian","zh":"苻坚","en":"Fu Jian","courtesyZh":"前秦世祖天王 · 统一北方","courtesyEn":"Heavenly King of Former Qin","dynastyKey":"dongjin","span":[338,385],"aliases":["前秦苻坚"],"evCount":4},
+    {"key":"xiexuan","zh":"谢玄","en":"Xie Xuan","courtesyZh":"康乐公 · 北府兵统帅","courtesyEn":"Commander of Northern Garrison","dynastyKey":"dongjin","span":[343,388],"aliases":["谢幼度"],"evCount":3},
+    {"key":"anlushan","zh":"安禄山","en":"An Lushan","courtesyZh":"三镇节度使 · 燕帝","courtesyEn":"Instigator of An Lushan Rebellion","dynastyKey":"tang","span":[703,757],"aliases":["安史"],"evCount":3},
+    {"key":"huangchao","zh":"黄巢","en":"Huang Chao","courtesyZh":"冲天大将军 · 大齐皇帝","courtesyEn":"Leader of Late Tang Peasant War","dynastyKey":"tang","span":[820,884],"aliases":["冲天大将军"],"evCount":4},
+    {"key":"liyu_nt","zh":"李煜","en":"Li Yu","courtesyZh":"南唐后主 · 字重光 · 词人","courtesyEn":"Last Ruler of Southern Tang & Poet","dynastyKey":"wudai","span":[937,978],"aliases":["李后主","南唐后主","李重光"],"evCount":4},
+    {"key":"hanshizhong","zh":"韩世忠","en":"Han Shizhong","courtesyZh":"蕲王 · 字良臣 · 中兴四将","courtesyEn":"Loyalist General of Southern Song","dynastyKey":"nansong","span":[1089,1151],"aliases":["韩良臣","韩蕲王"],"evCount":3},
+    {"key":"xuda","zh":"徐达","en":"Xu Da","courtesyZh":"中山王 · 字天德 · 明开国将领","courtesyEn":"Chief Founding General of Ming","dynastyKey":"ming","span":[1332,1385],"aliases":["徐天德","中山王"],"evCount":3},
+    {"key":"nurhaci","zh":"努尔哈赤","en":"Nurhaci","courtesyZh":"清太祖 · 建立后金八旗","courtesyEn":"Founder of Later Jin (Qing)","dynastyKey":"qing","eraRegimes":["后金"],"span":[1559,1626],"aliases":["清太祖"],"evCount":4},
+    {"key":"hongxiuquan","zh":"洪秀全","en":"Hong Xiuquan","courtesyZh":"太平天国天王","courtesyEn":"Heavenly King of Taiping","dynastyKey":"qing","span":[1814,1864],"aliases":["天王洪秀全"],"evCount":4},
+    {"key":"xiaohe","zh":"萧何","en":"Xiao He","courtesyZh":"汉初三杰 · 开国丞相","courtesyEn":"Founding Chancellor of Han","dynastyKey":"xihan","span":[-257,-193],"spanUnknown":"birth","aliases":["酂侯","萧相国","萧丞相"],"evCount":4},
+    {"key":"suwu","zh":"苏武","en":"Su Wu","courtesyZh":"持节牧羊 · 字子卿","courtesyEn":"Han Envoy to the Xiongnu","dynastyKey":"xihan","span":[-140,-60],"aliases":["苏子卿","典属国苏武"],"evCount":3},
+    {"key":"lisi","zh":"李斯","en":"Li Si","courtesyZh":"秦朝丞相","courtesyEn":"Chancellor of Qin","dynastyKey":"qin","span":[-284,-208],"spanUnknown":"birth","aliases":["李丞相"],"evCount":4},
+    {"key":"weizheng","zh":"魏征","en":"Wei Zheng","courtesyZh":"贞观谏臣 · 字玄成","courtesyEn":"Remonstrating Minister of Zhenguan","dynastyKey":"tang","span":[580,643],"aliases":["魏徵","魏玄成","郑国公"],"evCount":3},
+    {"key":"direnjie","zh":"狄仁杰","en":"Di Renjie","courtesyZh":"武周名相 · 字怀英","courtesyEn":"Grand Chancellor of Wu Zhou","dynastyKey":"tang","span":[630,700],"aliases":["狄怀英","狄梁公","狄国老"],"evCount":4},
+    {"key":"kouzhun","zh":"寇准","en":"Kou Zhun","courtesyZh":"北宋名相 · 莱国公","courtesyEn":"Chancellor of Northern Song","dynastyKey":"beisong","span":[961,1023],"aliases":["寇莱公","寇平仲","莱国公"],"evCount":3},
+    {"key":"baozheng","zh":"包拯","en":"Bao Zheng","courtesyZh":"包青天 · 字希仁","courtesyEn":"Upright Prefect of Kaifeng","dynastyKey":"beisong","span":[999,1062],"aliases":["包公","包青天","包孝肃","包龙图","包希仁"],"evCount":4},
+    {"key":"yuanchonghuan","zh":"袁崇焕","en":"Yuan Chonghuan","courtesyZh":"蓟辽督师 · 字元素","courtesyEn":"Supreme Commander of Jizhou and Liaodong","dynastyKey":"ming","span":[1584,1630],"aliases":["袁督师","袁元素","袁自如"],"evCount":4},
+    {"key":"zuchongzhi","zh":"祖冲之","en":"Zu Chongzhi","courtesyZh":"文远 · 圆周率七位 · 大明历宗师","courtesyEn":"Wenyuan, Mathematician and Astronomer","dynastyKey":"nanbei","span":[429,500],"aliases":["祖文远","大明历","缀术"],"evCount":4},
+    {"key":"lidaoyuan","zh":"郦道元","en":"Li Daoyuan","courtesyZh":"善长 · 《水经注》地理巨匠","courtesyEn":"Shanchang, Geographer and Author of Shuijing Zhu","dynastyKey":"nanbei","eraRegimes":["北魏"],"span":[466,527],"aliases":["郦善长","水经注"],"evCount":4},
+    {"key":"yeluchucai","zh":"耶律楚材","en":"Yelu Chucai","courtesyZh":"晋卿 · 湛然居士 · 止杀定策","courtesyEn":"Jinqing, Khitan Chancellor of the Mongol Empire","dynastyKey":"yuan","eraRegimes":["蒙元"],"span":[1190,1244],"aliases":["耶律晋卿","湛然居士","吾图撒合里"],"evCount":4},
+    {"key":"sunce","zh":"孙策","en":"Sun Ce","courtesyZh":"江东小霸王 · 字伯符","courtesyEn":"Little Conqueror of Jiangdong","dynastyKey":"donghan","span":[175,200],"aliases":["孙伯符","小霸王"],"evCount":4},
+    {"key":"shile","zh":"石勒","en":"Shi Le","courtesyZh":"后赵明帝 · 字世龙","courtesyEn":"Founder of Later Zhao","dynastyKey":"dongjin","span":[274,333],"aliases":["石世龙","后赵明帝"],"evCount":4},
+    {"key":"wangmeng","zh":"王猛","en":"Wang Meng","courtesyZh":"字景略 · 前秦丞相","courtesyEn":"Chancellor of Former Qin","dynastyKey":"dongjin","span":[325,375],"aliases":["王景略"],"evCount":3},
+    {"key":"zhuxi","zh":"朱熹","en":"Zhu Xi","courtesyZh":"朱文公 · 字元晦 · 程朱理学集大成者","courtesyEn":"Master of Neo-Confucianism","dynastyKey":"nansong","span":[1130,1200],"aliases":["朱元晦","朱文公","朱子"],"evCount":3},
+    {"key":"changyuchun","zh":"常遇春","en":"Chang Yuchun","courtesyZh":"开平王 · 字伯仁 · 明初猛将","courtesyEn":"Prince of Kaiping, Ming General","dynastyKey":"ming","span":[1330,1369],"aliases":["常伯仁","开平王"],"evCount":3},
+    {"key":"zhangxianzhong","zh":"张献忠","en":"Zhang Xianzhong","courtesyZh":"八大王 · 大西皇帝","courtesyEn":"Founder of Great Western Regime","dynastyKey":"ming","span":[1606,1647],"aliases":["八大王","大西帝"],"evCount":3},
+    {"key":"wusangui","zh":"吴三桂","en":"Wu Sangui","courtesyZh":"平西王 · 字长伯","courtesyEn":"Prince of Pingxi","dynastyKey":"qing","span":[1612,1678],"aliases":["平西王","吴长伯"],"evCount":4},
+    {"key":"zhangzuolin","zh":"张作霖","en":"Zhang Zuolin","courtesyZh":"字雨亭 · 奉系军阀首领","courtesyEn":"Warlord of the Fengtian Clique","dynastyKey":"roc","span":[1875,1928],"aliases":["张雨亭","东北王"],"evCount":3}
+  ],
   "PERSON_DETAILS": {
     "mengzi": {"tokens":["孟子"]},
     "shangyang": {"tokens":["商鞅","卫鞅"]},
@@ -1543,6 +1609,15 @@
     for (const p of lore.POLITY_PROFILES) {
       const s = p && detail.POLITY_SUMMARIES[p.key];
       if (s) Object.assign(p, s);
+    }
+  }
+  if (Array.isArray(lore.PERSON_PROFILES) && Array.isArray(detail.PERSON_PROFILES_LAZY)) {
+    const seen = new Set(lore.PERSON_PROFILES.map((p) => p && p.key));
+    for (const p of detail.PERSON_PROFILES_LAZY) {
+      if (p && !seen.has(p.key)) {
+        lore.PERSON_PROFILES.push(p);
+        seen.add(p.key);
+      }
     }
   }
   if (Array.isArray(lore.PERSON_PROFILES) && detail.PERSON_DETAILS) {
