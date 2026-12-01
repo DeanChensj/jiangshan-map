@@ -3980,7 +3980,7 @@ async function runSearchRuntimeSuite(ctx) {
         }
         ctrl.closeGenealogyCard();
 
-        // Curated journey & Batch 1 standalone biographies & reusable #genealogy-lore person bio card
+        // Curated journey & Batch 1–2 standalone biographies & reusable #genealogy-lore person bio card
         const journeyBioKeys = ['zhangqian', 'zhugeliang', 'liuyu', 'xuanzang', 'libai', 'sushi', 'wangyangming'];
         const batch1BioKeys = [
           'shangyang', 'baiqi', 'wangjian', 'wangben', 'qinshihuang', 'xiangyu',
@@ -3988,11 +3988,21 @@ async function runSearchRuntimeSuite(ctx) {
           'liuxiu', 'banchao', 'caocao', 'hanxiandi', 'zhouyu',
           'liubei', 'sunquan', 'guanyu', 'simayi', 'zhangfei',
         ];
-        for (const pk of [...journeyBioKeys, ...batch1BioKeys]) {
+        const batch2BioKeys = [
+          'yanghu', 'duyu', 'zuti', 'liukun', 'huanwen',
+          'xiaoyan', 'gaohuan', 'yuwentai', 'yangjian', 'yangguang',
+          'lishimin', 'wuzetian', 'tangxuanzong', 'dufu', 'gaoshi', 'baijuyi',
+          'licunxu', 'chairong',
+        ];
+        for (const pk of [...journeyBioKeys, ...batch1BioKeys, ...batch2BioKeys]) {
           const prof = ctrl._resolvePersonProfile(pk);
           assert(
             prof && typeof prof.descZh === 'string' && prof.descZh.length >= 40 && typeof prof.descEn === 'string' && prof.descEn.length >= 40,
             `Person profile "${pk}" must expose hydrated descZh and descEn`
+          );
+          assert(
+            !/今|[（）()]/.test(prof.descZh) && !/[（）()]/.test(prof.descEn),
+            `Person profile "${pk}" biography must use ancient place names without 今 or parentheses`
           );
         }
         {
