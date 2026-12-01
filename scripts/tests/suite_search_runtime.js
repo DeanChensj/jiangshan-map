@@ -3980,13 +3980,19 @@ async function runSearchRuntimeSuite(ctx) {
         }
         ctrl.closeGenealogyCard();
 
-        // Curated journey biographies & reusable #genealogy-lore person bio card
+        // Curated journey & Batch 1 standalone biographies & reusable #genealogy-lore person bio card
         const journeyBioKeys = ['zhangqian', 'zhugeliang', 'liuyu', 'xuanzang', 'libai', 'sushi', 'wangyangming'];
-        for (const jk of journeyBioKeys) {
-          const jp = ctrl._resolvePersonProfile(jk);
+        const batch1BioKeys = [
+          'shangyang', 'baiqi', 'wangjian', 'wangben', 'qinshihuang', 'xiangyu',
+          'liubang', 'hanxin', 'zhangliang', 'hanwudi', 'huoqubing', 'simaqian', 'wangmang',
+          'liuxiu', 'banchao', 'caocao', 'hanxiandi', 'zhouyu',
+          'liubei', 'sunquan', 'guanyu', 'simayi', 'zhangfei',
+        ];
+        for (const pk of [...journeyBioKeys, ...batch1BioKeys]) {
+          const prof = ctrl._resolvePersonProfile(pk);
           assert(
-            jp && typeof jp.descZh === 'string' && jp.descZh.length >= 40 && typeof jp.descEn === 'string' && jp.descEn.length >= 40,
-            `Curated journey profile "${jk}" must expose hydrated descZh and descEn`
+            prof && typeof prof.descZh === 'string' && prof.descZh.length >= 40 && typeof prof.descEn === 'string' && prof.descEn.length >= 40,
+            `Person profile "${pk}" must expose hydrated descZh and descEn`
           );
         }
         {
@@ -4071,22 +4077,29 @@ async function runSearchRuntimeSuite(ctx) {
               bioLore.innerHTML.includes('pass-lore-desc') && bioLore.innerHTML.includes('凿空'),
               'personCardKey must invalidate when lore_detail finishes loading so preserveScroll=true refreshes bio'
             );
-            // Non-journey profile without descZh must stay clean; non-journey profile with descZh must reuse bio card
+            // Non-journey profile with descZh reuses bio card; clearing descZh/descEn must omit .pass-lore-desc
             ctrl.openPersonChronicle('caocao', -1);
-            assert(
-              !bioLore.innerHTML.includes('pass-lore-desc'),
-              'Non-journey person without descZh must not render an empty .pass-lore-desc box'
-            );
-            const ccProf = ctrl._resolvePersonProfile('caocao');
-            ccProf.descZh = '东汉末年政治家、军事家、文学家。';
-            ctrl._renderPersonChronicleCard(false);
             assert(
               bioLore.innerHTML.includes('人物小传') &&
                 bioLore.innerHTML.includes('pass-lore-desc') &&
-                bioLore.innerHTML.includes('东汉末年政治家'),
-              'Non-journey person carrying descZh must reuse .pass-lore-desc biography card'
+                bioLore.innerHTML.includes('官渡之战'),
+              'Non-journey person carrying descZh (caocao) must reuse .pass-lore-desc biography card'
             );
-            delete ccProf.descZh;
+            const ccProf = ctrl._resolvePersonProfile('caocao');
+            const origCcZh = ccProf.descZh;
+            const origCcEn = ccProf.descEn;
+            try {
+              ccProf.descZh = '';
+              ccProf.descEn = '';
+              ctrl._renderPersonChronicleCard(false);
+              assert(
+                !bioLore.innerHTML.includes('pass-lore-desc'),
+                'Non-journey person without descZh must not render an empty .pass-lore-desc box'
+              );
+            } finally {
+              ccProf.descZh = origCcZh;
+              ccProf.descEn = origCcEn;
+            }
           } finally {
             ctrl._id = prevId2;
             sandbox.document = prevDoc2;
