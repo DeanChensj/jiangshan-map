@@ -19,7 +19,7 @@
   "journey:xuanzang:629": [{ "w": "ciensizhuan", "loc": "卷2 健陀逻国 迦湿弥罗国 停留首尾二年", "url": "https://zh.wikisource.org/wiki/大唐大慈恩寺三藏法師傳/卷02" }, { "w": "xiyuji", "loc": "卷2 健驮逻国", "url": "https://zh.wikisource.org/wiki/大唐西域記/02" }],
   "journey:xuanzang:631": [{ "w": "ciensizhuan", "loc": "卷3 那烂陀寺 戒贤 凡经五岁", "url": "https://zh.wikisource.org/wiki/大唐大慈恩寺三藏法師傳/卷03" }, { "w": "xiyuji", "loc": "卷9 戒贤 那烂陀僧伽蓝", "url": "https://zh.wikisource.org/wiki/大唐西域記/09" }, { "w": "xugaosengzhuan", "loc": "卷4 京大慈恩寺释玄奘传 戒贤 年百六岁", "url": "https://zh.wikisource.org/wiki/續高僧傳/卷04" }],
   "journey:xuanzang:642": [{ "w": "ciensizhuan", "loc": "卷5 曲女城 十八国王 竟十八日无一人发论 大乘天", "url": "https://zh.wikisource.org/wiki/大唐大慈恩寺三藏法師傳/卷05" }, { "w": "xugaosengzhuan", "loc": "卷4 京大慈恩寺释玄奘传 曲女城", "url": "https://zh.wikisource.org/wiki/續高僧傳/卷04" }],
-  "journey:xuanzang:644": [{ "w": "ciensizhuan", "loc": "卷5 于阗 上表", "url": "https://zh.wikisource.org/wiki/大唐大慈恩寺三藏法師傳/卷05", "note": "“冒越宪章……一十七载”出于阗表，非《进西域记表》；表称贞观三年四月出境" }],
+  "journey:xuanzang:644": [{ "w": "ciensizhuan", "loc": "卷5 于阗 上表", "url": "https://zh.wikisource.org/wiki/大唐大慈恩寺三藏法師傳/卷05", "note": "表称贞观三年四月出境" }],
   "journey:xuanzang:645": [{ "w": "ciensizhuan", "loc": "卷6 贞观十九年春正月 六百五十七部", "url": "https://zh.wikisource.org/wiki/大唐大慈恩寺三藏法師傳/卷06" }, { "w": "xugaosengzhuan", "loc": "卷4 京大慈恩寺释玄奘传 贞观十九年正月二十四日", "url": "https://zh.wikisource.org/wiki/續高僧傳/卷04" }],
   "journey:zhangqian:-126": [{ "w": "shiji", "loc": "卷123 大宛列传第六十三" }],
   "journey:zhangqian:-127": [{ "w": "shiji", "loc": "卷123 大宛列传第六十三" }],
