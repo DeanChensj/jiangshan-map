@@ -2367,7 +2367,7 @@
       }
       this._id('gesture-guide').textContent = this.uiStr(
         'hint',
-        '滚轮缩放 · 拖拽平移 · 点击城名或双击任意处查沿革 · ← → 逐事件跳转（Shift+← → ±10年） · 空格播放'
+        '滚轮缩放地图或时间轴 · 拖拽平移 · 点击城名或双击查沿革 · ← → 逐事件（Shift ±10年） · 空格播放'
       );
       this._id('txt-seat-label').textContent = this.uiStr('capital_k', '都城');
       this._id('txt-milestones-heading').textContent = this.uiStr('events_h', '重大事件');
@@ -2397,6 +2397,11 @@
           'aria-label',
           this.locale === 'en' ? 'Year slider' : '年份滑块'
         );
+        scrubberTrack.title = this.embed
+          ? ''
+          : this.locale === 'en'
+            ? 'Scroll timeline to zoom, double-click to reset'
+            : this._zh('时间轴滚轮缩放，双击复原');
       }
       this._syncMobileYearEditorLocale();
       const chroniclePane = this._id('chronicle-pane');
@@ -7270,7 +7275,11 @@
             this.locale === 'en'
               ? `${this.dynastyName(d)} (${this.formatSpan(d)})`
               : `${this.dynastyName(d)}（${this.formatSpan(d)}）`;
-          cell.title = fullLabel;
+          cell.title = this.embed
+            ? fullLabel
+            : this.locale === 'en'
+              ? `${fullLabel} · Scroll to zoom, double-click to reset`
+              : `${fullLabel} · ${this._zh('滚轮缩放，双击复原')}`;
           cell.setAttribute('aria-label', fullLabel);
         }
         const tk = tickNodes[idx];
