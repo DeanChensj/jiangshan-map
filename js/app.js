@@ -2340,6 +2340,16 @@
         const el = this._id(id);
         if (el) el.textContent = this.locale === 'en' ? enTxt : this._zh(zhTxt);
       };
+      setMoreCopy('lbl-more-guide', 'About & Guide', '关于与玩法指南');
+      setMoreCopy('sub-more-guide', 'Guide · Shortcuts · Notices', '玩法 · 操作 · 声明');
+      const aboutHrefBase =
+        this.locale === 'en'
+          ? 'topics/about-en.html'
+          : this.locale === 'zh-tw'
+            ? 'topics/about.html?lang=zh-tw'
+            : 'topics/about.html';
+      const guideLink = this._id('lnk-more-guide');
+      if (guideLink) guideLink.href = aboutHrefBase;
       setMoreCopy('lbl-more-story', 'Making-Of Essay (ZH)', '创作手记 · 幕后故事');
       setMoreCopy('sub-more-story', 'From textbook maps to Jiangshan', '从课本插图到开源历史地图');
       setMoreCopy('lbl-more-about', 'About & More Projects', '作者博客 · 更多作品');
@@ -2375,6 +2385,12 @@
         'caveat',
         '历史疆域与政区为示意性近似，非精确测绘边界。地形晕渲据 SRTM、GMTED2010 公开高程数据。'
       );
+      const disclaimerAboutLink = this._id('lnk-disclaimer-about');
+      if (disclaimerAboutLink) {
+        disclaimerAboutLink.textContent =
+          this.locale === 'en' ? 'Sources & notices' : this._zh('数据源与声明');
+        disclaimerAboutLink.href = `${aboutHrefBase}#sec-disclaimer`;
+      }
       this._id('txt-year-suffix').textContent = this.uiStr('year_unit', '年');
       this._syncStepNavTooltips();
       const inpYear = this._id('inp-year');

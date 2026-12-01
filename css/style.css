@@ -2955,6 +2955,18 @@ html[lang="en"] .topic-inline-link {
   padding-top: 4px;
 }
 
+.disclaimer-about-link {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  margin-left: 4px;
+  white-space: nowrap;
+}
+
+.disclaimer-about-link:hover {
+  color: var(--vermilion);
+}
+
 /* Bottom Scrubber Timeline */
 #scrubber-dock {
   --scrubber-surface: rgba(235, 228, 214, 0.9);

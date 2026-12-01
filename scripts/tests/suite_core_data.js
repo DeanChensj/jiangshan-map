@@ -568,6 +568,8 @@ async function runCoreDataSuite(ctx) {
     'index.html',
     'persons.html',
     'places.html',
+    'about.html',
+    'about-en.html',
     ...dynasties.map((d) => `${d.key}.html`),
     ...(loreData.PERSON_PROFILES || []).filter((p) => p && p.isStory).map((s) => `story-${s.key}.html`),
     ...loreData.HISTORICAL_JOURNEYS.map((j) => `journey-${j.key}.html`),
@@ -595,6 +597,8 @@ async function runCoreDataSuite(ctx) {
         (tf === 'index.html' ||
           tf === 'persons.html' ||
           tf === 'places.html' ||
+          tf === 'about.html' ||
+          tf === 'about-en.html' ||
           tfHtml.includes('../?embed=1&')) &&
         !tfHtml.toLowerCase().includes('deanchensj.github.io') &&
         !tfHtml.includes('undefined') &&

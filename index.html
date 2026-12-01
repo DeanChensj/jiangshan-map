@@ -47,12 +47,12 @@
     })();
   </script>
   <title>江山时序 · 中国历史地图时间轴（战国至现代历代疆域、州郡政区与古今地名沿革）</title>
-  <link rel="stylesheet" href="css/style.css?v=2d685b73" />
+  <link rel="stylesheet" href="css/style.css?v=a3bb124c" />
   <script defer src="js/china_geo_data.js?v=9a794924"></script>
   <script defer src="js/atlas_boot.js?v=478c009f"></script>
   <script defer src="js/map_data.js?v=b90c5806"></script>
   <script defer src="js/lore_core.js?v=54849f42"></script>
-  <script defer id="atlas-app-script" src="js/app.js?v=7b9f71c0" data-v-snapshots="3fa62fa2" data-v-i18n="0c682dd9" data-v-lore="163c3e98" data-v-pinyin="a0df9a7b" data-v-hant="3afdab47" data-v-quiz="8b75346e" data-v-quiz-poster="864bc987" data-v-narrator="d9f546a1" data-v-sources="967b840e" data-v-person="05269340" data-v-genealogy="744b2814" data-v-feedback="17f36ed6"></script>
+  <script defer id="atlas-app-script" src="js/app.js?v=36527c82" data-v-snapshots="3fa62fa2" data-v-i18n="0c682dd9" data-v-lore="163c3e98" data-v-pinyin="a0df9a7b" data-v-hant="3afdab47" data-v-quiz="8b75346e" data-v-quiz-poster="864bc987" data-v-narrator="d9f546a1" data-v-sources="967b840e" data-v-person="05269340" data-v-genealogy="744b2814" data-v-feedback="17f36ed6"></script>
   <script defer src="js/atlas_search.js?v=c83540a5"></script>
   <script defer src="js/atlas_api.js?v=bb6adb1f"></script>
   <meta name="description" id="meta-description" content="交互式中国历史地图时间轴（公元前403年战国三家分晋至现代）：浏览18个朝代200+多阶段历史疆域、州郡道省政区、黄河改道水系、历代古城古今地名对照（点地溯源）、天下名关与青史人物行迹，支持现代省界对照、古地名挑战与简繁中英三语。" />
@@ -509,6 +509,13 @@
       </div>
 
       <div id="more-popover" class="more-popover is-hidden" role="menu" aria-label="创作手记与更多链接">
+        <a id="lnk-more-guide" class="more-pop-link" role="menuitem" href="topics/about.html" target="_blank" rel="noopener">
+          <svg class="btn-svg" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.35"/><line x1="8" y1="7.2" x2="8" y2="11.2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="4.9" r="0.9" fill="currentColor"/></svg>
+          <span class="more-link-text">
+            <span id="lbl-more-guide" class="more-link-title">关于与玩法指南</span>
+            <span id="sub-more-guide" class="more-link-sub">玩法 · 操作 · 声明</span>
+          </span>
+        </a>
         <a id="lnk-more-story" class="more-pop-link" role="menuitem" href="https://deanchen.me/history/atlas/2026/10/25/jiangshan-map-story.html" target="_blank" rel="noopener noreferrer">
           <svg class="btn-svg" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3.2 2.2h8.2a1.4 1.4 0 0 1 1.4 1.4v10.2l-2.6-1.6-2.5 1.6-2.5-1.6-2 1.2V3.6a1.4 1.4 0 0 1 1.4-1.4z" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/><line x1="5.3" y1="5.6" x2="10.5" y2="5.6" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/><line x1="5.3" y1="8.2" x2="9.4" y2="8.2" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/></svg>
           <span class="more-link-text">
@@ -763,8 +770,9 @@
           </ul>
         </div>
 
-        <div class="disclaimer-box" id="txt-disclaimer">
-          历史疆域与政区为示意性近似，非精确测绘边界。地形晕渲据 SRTM、GMTED2010 公开高程数据。
+        <div class="disclaimer-box">
+          <span id="txt-disclaimer">历史疆域与政区为示意性近似，非精确测绘边界。地形晕渲据 SRTM、GMTED2010 公开高程数据。</span>
+          <a id="lnk-disclaimer-about" class="disclaimer-about-link" href="topics/about.html#sec-disclaimer" target="_blank" rel="noopener">数据源与声明</a>
         </div>
       </aside>
     </main>
@@ -898,6 +906,8 @@
           <li><a href="https://deanchen.me/jiangshan-map/topics/index.html"><strong>江山时序专题图志总览（134篇静态历史地理百科目录）</strong></a></li>
           <li><a href="https://deanchen.me/jiangshan-map/topics/persons.html"><strong>江山时序历代人物志与国器流转总录（71篇独立人物图志）</strong></a></li>
           <li><a href="https://deanchen.me/jiangshan-map/topics/places.html"><strong>江山时序历代地区志与雄关总录（22篇核心名城沿革图志）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/about.html"><strong>关于江山时序 · 交互玩法指南、快捷操作、数据来源与授权声明</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/about-en.html"><strong>About Jiangshan Atlas · Interactive Guide, Controls &amp; Data Notices</strong></a></li>
           <li><a href="https://deanchen.me/jiangshan-map/topics/story-anshi.html"><strong>安史之乱历史地图（755—763年）双阵营始末沙盘图志（静态专题页）</strong></a></li>
           <li><a href="https://deanchen.me/jiangshan-map/topics/story-jingkang.html"><strong>靖康之变历史地图（1125—1142年）双阵营始末沙盘图志（静态专题页）</strong></a></li>
           <li><a href="https://deanchen.me/jiangshan-map/topics/story-qintongyi.html"><strong>秦灭六国历史地图（前238—前221年）双阵营始末沙盘图志（静态专题页）</strong></a></li>

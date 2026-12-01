@@ -145,7 +145,7 @@ function auditAllTopics(outputs = generateAllOutputs()) {
     featuredTopics.length +
     standalonePersons.length +
     (placesCatalog || []).length +
-    3;
+    5;
   if (htmlFiles.length !== expectedPageTotal) {
     fail('topics/', `Unexpected HTML file count: ${htmlFiles.length} (expected ${expectedPageTotal})`);
   }
@@ -175,7 +175,14 @@ function auditAllTopics(outputs = generateAllOutputs()) {
     if (!html.includes(expectedHantAttr)) fail(f, `Missing or stale data-v-hant hash (${expectedHantAttr})`);
     if (!html.includes(`rel="canonical" href="${BASE_URL}/topics/${f}"`)) fail(f, 'Missing or mismatched canonical link');
     if (!html.includes('application/ld+json')) fail(f, 'Missing JSON-LD structured data');
-    if (f !== 'index.html' && f !== 'persons.html' && f !== 'places.html' && !html.includes('../?embed=1&')) {
+    if (
+      f !== 'index.html' &&
+      f !== 'persons.html' &&
+      f !== 'places.html' &&
+      f !== 'about.html' &&
+      f !== 'about-en.html' &&
+      !html.includes('../?embed=1&')
+    ) {
       fail(f, 'Missing ?embed=1 preview iframe');
     }
 
