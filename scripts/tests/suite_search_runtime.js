@@ -4564,6 +4564,56 @@ async function runSearchRuntimeSuite(ctx) {
     );
     assert.deepStrictEqual(t.flush(), {}, 'Nothing is sent when nothing happened since the last flush');
 
+    // Browser-extension classes injected onto site elements or standalone controls must be ignored.
+    const extNoiseClasses = [
+      'sweezy-custom-cursor-hover',
+      'ucunnic',
+      'eye-protector-processed',
+      'custom-cursor-on-hover',
+    ];
+    for (const extCls of extNoiseClasses) {
+      t.click({ tagName: 'BUTTON', classList: [extCls] });
+    }
+    t.click({ tagName: 'BUTTON', classList: ['eye-protector-processed', 'key-entry'] });
+    t.click({ tagName: 'BUTTON', classList: ['sweezy-custom-cursor-hover', 'sr-cycle-btn'] });
+    t.click({
+      tagName: 'BUTTON',
+      classList: ['is-active', 'ucunnic', 'custom-cursor-on-hover', 'ep-person'],
+    });
+    t.click({ id: 'act-step-next', classList: ['sweezy-custom-cursor-hover'] });
+    t.click({ tagName: 'A', dataset: { track: 'lnk-person-topic' }, classList: ['ucunnic'] });
+    t.click({
+      tagName: 'LI',
+      classList: ['is-current', 'eye-protector-processed'],
+      parentElement: { closest: () => ({ id: 'milestone-list' }) },
+    });
+    t.click({
+      tagName: 'BUTTON',
+      classList: ['eye-protector-processed'],
+      parentElement: { closest: () => ({ id: 'genealogy-card' }) },
+    });
+    const extFlush = t.flush();
+    for (const extCls of extNoiseClasses) {
+      assert.strictEqual(
+        extFlush[`btn/c.${extCls}`],
+        undefined,
+        `atlas_track.js must filter browser-extension class ${extCls}`
+      );
+    }
+    assert.deepStrictEqual(
+      extFlush,
+      {
+        'btn/c.key-entry': 1,
+        'btn/c.sr-cycle-btn': 1,
+        'btn/c.ep-person': 1,
+        'btn/act-step-next': 1,
+        'btn/lnk-person-topic': 1,
+        'btn/li.milestone-list': 1,
+        'btn/button.genealogy-card': 1,
+      },
+      'atlas_track.js must preserve real site classes, ids, data-track, and host fallbacks when extension classes are present'
+    );
+
     for (const opts of [{ hostname: 'localhost' }, { hostname: '' }, { doNotTrack: '1' }]) {
       const off = bootTracker(opts);
       off.click({ id: 'act-music' });
