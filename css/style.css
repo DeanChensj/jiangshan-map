@@ -6468,6 +6468,57 @@ span.story-inline-person {
   pointer-events: none;
 }
 
+.jn-num.is-stack-pill-num {
+  font-size: 7.3px;
+  letter-spacing: -0.02em;
+}
+
+.jn-stack-cur-pill {
+  fill: #fbf4eb;
+  stroke: currentColor;
+  stroke-width: 1.45px;
+  filter: drop-shadow(0 1.2px 2.8px rgba(122, 28, 20, 0.28));
+}
+
+.jn-stack-cur-dot {
+  fill: currentColor;
+  stroke: none;
+  pointer-events: none;
+}
+
+.journey-node.is-current .jn-num.is-stack-cur-active {
+  fill: #fffaf2;
+  font-size: 7.8px;
+}
+
+.journey-node.is-current .jn-num.is-stack-cur-peer {
+  fill: currentColor;
+  opacity: 0.72;
+  font-size: 7.3px;
+}
+
+.jn-stack-count-bg {
+  fill: #fbf4eb;
+  stroke: currentColor;
+  stroke-width: 0.95px;
+  pointer-events: none;
+}
+
+.journey-node.is-current .jn-stack-count-bg {
+  fill: #fffaf2;
+  stroke: currentColor;
+}
+
+.jn-stack-count-txt {
+  font-family: var(--sans-stack);
+  font-size: 6.1px;
+  font-weight: 800;
+  text-anchor: middle;
+  dominant-baseline: central;
+  fill: currentColor;
+  pointer-events: none;
+}
+
 /* Multi-Person Co-Lifespan Ruler, Encounter Links & Simultaneous Peer Pins */
 .mp-span-chart {
   display: flex;
