@@ -69,6 +69,8 @@
           .forEach((el) => el.classList.remove('is-trace-city'));
       }
       this._syncTracedPrefecture();
+      const cardEl = this._id('genealogy-card');
+      if (cardEl && cardEl.classList) cardEl.classList.remove('is-person-step');
     }
 
     _syncTracedPrefecture() {
@@ -1238,7 +1240,11 @@
         });
       }
 
-      this._id('genealogy-card').classList.remove('is-hidden');
+      const genCardEl = this._id('genealogy-card');
+      if (genCardEl && genCardEl.classList) {
+        genCardEl.classList.remove('is-hidden');
+        genCardEl.classList.remove('is-person-step');
+      }
       const vf = this._id('viewport-frame');
       if (vf) vf.classList.add('has-active-genealogy');
       this._syncTracedPrefecture();
@@ -1269,17 +1275,22 @@
           identityModern,
           rowsData
         );
-        const capInfo =
-          capDynasties > 0
-            ? this.locale === 'en'
-              ? ` · Capital in ${capDynasties} mapped era${capDynasties > 1 ? 's' : ''}`
-              : ` · 图中 ${capDynasties} 朝建都`
-            : '';
-        const coordText = `${lng.toFixed(2)}°E, ${lat.toFixed(2)}°N${capInfo}${
-          totalEvents === 0
-            ? ' · ' + this.uiStr('trace_click_hint', '点击任一朝代可切换地图')
-            : ''
-        }`;
+        const hasPlaceIdentity = Boolean(matchedPass || identityModern || this.activeTraceLabel);
+        const subParts = [];
+        if (!hasPlaceIdentity) {
+          subParts.push(`${lng.toFixed(2)}°E, ${lat.toFixed(2)}°N`);
+        }
+        if (capDynasties > 0) {
+          subParts.push(
+            this.locale === 'en'
+              ? `Capital in ${capDynasties} mapped era${capDynasties > 1 ? 's' : ''}`
+              : `图中 ${capDynasties} 朝建都`
+          );
+        }
+        if (totalEvents === 0) {
+          subParts.push(this.uiStr('trace_click_hint', '点击任一朝代可切换地图'));
+        }
+        const subLeftText = subParts.join(' · ');
 
         const retP = this.activeReturnPerson;
         const retBtnHtml = retP
@@ -1313,8 +1324,9 @@
                   this.genealogyEventsOnly ? 'is-active' : ''
                 }">${btnLabel}</button>`
               : '';
+          if (subEl.classList) subEl.classList.toggle('is-actions-only', !subLeftText);
           subEl.innerHTML =
-            `<span>${coordText}</span>` +
+            (subLeftText ? `<span>${subLeftText}</span>` : '') +
             `<span class="person-sub-actions">${retBtnHtml}${placeTopicHtml}${filterHtml}</span>`;
           const retBtn = this._id('act-return-person');
           if (retBtn && retP) {
@@ -1332,7 +1344,8 @@
             });
           }
         } else {
-          subEl.textContent = coordText;
+          if (subEl.classList) subEl.classList.remove('is-actions-only');
+          subEl.textContent = subLeftText;
         }
 
         const loreEl = this._id('genealogy-lore');
@@ -1406,10 +1419,6 @@
             }
           }
           if (near) {
-            const distStr =
-              near.km < 25
-                ? this.uiStr('at_here', '即此地')
-                : `${Math.round(near.km)} km`;
             const rawNearAnc = this._settlementAncient(near.s, r.targetYear);
             const nearCityName =
               d.key === 'roc' || d.key === 'prc'
@@ -1419,21 +1428,30 @@
                   ? this.trModernCity(near.s.rawModern)
                   : this.trModernCity(rawNearAnc)
                 : this.trTerm(rawNearAnc);
-            const nearPrefix =
-              d.key === 'prc'
-                ? near.km < 25
+            if (near.km < 25) {
+              const directPrefix =
+                d.key === 'prc'
                   ? this.locale === 'en'
                     ? 'Modern city: '
                     : '现代城市：'
                   : this.locale === 'en'
+                    ? 'Ancient city: '
+                    : '古城：';
+              subParts.push(`${directPrefix}${nearCityName}`);
+            } else {
+              const distStr = `${Math.round(near.km)} km`;
+              const nearPrefix =
+                d.key === 'prc'
+                  ? this.locale === 'en'
                     ? 'Nearby city: '
                     : '邻近城市：'
-                : this.uiStr('near_city', '邻近古城：');
-            subParts.push(
-              this.locale === 'en'
-                ? `${nearPrefix}${nearCityName} (${distStr})`
-                : `${nearPrefix}${nearCityName}（${distStr}）`
-            );
+                  : this.uiStr('near_city', '邻近古城：');
+              subParts.push(
+                this.locale === 'en'
+                  ? `${nearPrefix}${nearCityName} (${distStr})`
+                  : `${nearPrefix}${nearCityName}（${distStr}）`
+              );
+            }
             const capUsedRemark =
               isCapHere && this.locale !== 'en' && near.s.remark && near.s.remark.length <= 6;
             if (near.km < 25 && near.s.remark && !capUsedRemark) {
