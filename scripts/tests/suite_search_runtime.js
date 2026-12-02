@@ -304,6 +304,30 @@ async function runSearchRuntimeSuite(ctx) {
       const m221 = qinDynForSeal.milestones.find((m) => m.year === -221);
       assert.strictEqual(ctrl._findRelicStopForMilestone(qinDynForSeal, m221), 1);
 
+      const qmProfile = ctrl._resolvePersonProfile('清明上河图');
+      assert(
+        qmProfile &&
+          qmProfile.isRelic &&
+          qmProfile.key === 'qingming' &&
+          ctrl._resolvePersonProfile('上河图') === qmProfile &&
+          ctrl._resolvePersonProfile('qingming') === qmProfile,
+        'Along the River During the Qingming Festival (清明上河图) must resolve by canonical name and aliases'
+      );
+      const qmEvs = ctrl._collectPersonEvents(qmProfile);
+      assert.strictEqual(qmEvs.length, 9, '清明上河图 must have 9 curated provenance stops (1101 to 1953)');
+      assert.strictEqual(qmEvs[0].year, 1101);
+      assert.strictEqual(qmEvs[8].year, 1953);
+      assert.strictEqual(
+        ctrl._formatPersonSpan(qmProfile.span, false, qmProfile.spanUnknown),
+        '（1101—今）',
+        'Ongoing relic qingming must display span as （1101—今）'
+      );
+      assert.strictEqual(
+        ctrl._resolvePersonProfile('玉玺'),
+        yuxiProfile,
+        'Searching 玉玺 must still resolve to yuxi and not qingming'
+      );
+
       // Multi-person unified chronicle & era-synchronized map rendering (no cross-era Tang+Song stitching)
       delete ctrl.selectPersonEvent;
       assert(

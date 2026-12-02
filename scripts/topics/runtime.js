@@ -19,12 +19,12 @@ function fmtYearZh(y) {
   return y < 0 ? `公元前${Math.abs(y)}年` : `公元${y}年`;
 }
 
-// "前332—前257", with "？" for a birth or death year the sources do not record.
+// "前332—前257", with "？" for unrecorded years or "今" for ongoing relics.
 function fmtPersonSpanZh(profile) {
   const span = Array.isArray(profile.span) ? profile.span : [0, 0];
   const u = profile.spanUnknown || '';
   const birth = u === 'birth' || u === 'both' ? '？' : fmtYearShortZh(span[0]);
-  const death = u === 'death' || u === 'both' ? '？' : fmtYearShortZh(span[1]);
+  const death = u === 'present' ? '今' : u === 'death' || u === 'both' ? '？' : fmtYearShortZh(span[1]);
   return `${birth}—${death}`;
 }
 

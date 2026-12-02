@@ -47,23 +47,26 @@
       this._syncDocumentSeoMeta();
     }
 
-    // `unknown` ('birth' | 'death' | 'both') marks years the sources do not record: the number
-    // stays in the data to place the person on the timeline, but is shown as a question mark.
+    // `unknown` ('birth' | 'death' | 'both' | 'present') marks unrecorded years ('?') or ongoing relics ('今'/'present').
     _formatPersonSpan(span, isAdhoc = false, unknown = '') {
       if (!span || isAdhoc || span.length < 2) return '';
       const [y0, y1] = span;
       if (y0 === undefined || y1 === undefined) return '';
       const noBirth = unknown === 'birth' || unknown === 'both';
       const noDeath = unknown === 'death' || unknown === 'both';
+      const isPresent = unknown === 'present';
       if (this.locale === 'en') {
         const b = noBirth ? '?' : Math.abs(y0);
+        if (isPresent) {
+          return y0 <= 0 ? ` (${b}${noBirth ? '' : ' BCE'} – present)` : ` (${b}–present)`;
+        }
         const d = noDeath ? '?' : Math.abs(y1);
         if (y0 <= 0 && y1 <= 0) return ` (${b}–${d} BCE)`;
         if (y0 <= 0 && y1 > 0) return ` (${b}${noBirth ? '' : ' BCE'} – ${d}${noDeath ? '' : ' CE'})`;
         return ` (${b}–${d})`;
       }
       const fZh = (y) => (y <= 0 ? `前${-y}` : `${y}`);
-      return `（${noBirth ? '？' : fZh(y0)}—${noDeath ? '？' : fZh(y1)}）`;
+      return `（${noBirth ? '？' : fZh(y0)}—${isPresent ? '今' : noDeath ? '？' : fZh(y1)}）`;
     }
 
     _tailorPersonEvent(profile, tokens, d, year, rawSite, rawSiteEn, rawCoord, textZh, textEn, src) {
