@@ -226,7 +226,7 @@
       this.stopAutoplay();
       if (typeof this._closeMobileYearEditor === 'function') this._closeMobileYearEditor();
       if (typeof this.stopNarrator === 'function') this.stopNarrator();
-      this.clearCustomRoute();
+      if (typeof this.clearCustomRoute === 'function') this.clearCustomRoute();
       this.closeMilestoneBalloon();
       this.closeGenealogyCard();
       const sb = this._id('map-search-box');

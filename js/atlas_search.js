@@ -1500,7 +1500,7 @@
 
     _selectSearchResult(item) {
       this.stopAutoplay();
-      this.clearCustomRoute();
+      if (typeof this.clearCustomRoute === 'function') this.clearCustomRoute();
       this._clearQuickSearchInput();
 
       if (item.kind === 'quiz') {
