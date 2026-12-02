@@ -66,7 +66,7 @@ function formatPersonSpan(profile) {
   const u = profile.spanUnknown || '';
   return {
     spanZh: fmtPersonSpanZh(profile),
-    spanEn: `${u === 'birth' || u === 'both' ? '?' : fmtYearEn(span[0])} – ${u === 'death' || u === 'both' ? '?' : fmtYearEn(span[1])}`,
+    spanEn: `${u === 'birth' || u === 'both' ? '?' : fmtYearEn(span[0])} – ${u === 'present' ? 'present' : u === 'death' || u === 'both' ? '?' : fmtYearEn(span[1])}`,
   };
 }
 

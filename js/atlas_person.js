@@ -26,7 +26,6 @@
       if (!this.activePerson) return;
       this.activePerson = null;
       this.activePersonEventIdx = -1;
-      this.personSharedOnly = false;
       this._returnMilestoneState = null;
       this._scheduleUrlSync();
       if (this.embed) this._syncEmbedBadge();
@@ -38,6 +37,8 @@
       }
       const vf = this._id('viewport-frame');
       if (vf) vf.classList.remove('has-active-person', 'has-person-overview-lines');
+      const cardEl = this._id('genealogy-card');
+      if (cardEl && cardEl.classList) cardEl.classList.remove('is-person-step');
       const kickerEl = this._id('txt-genealogy-kicker');
       if (kickerEl) {
         kickerEl.textContent = this.uiStr('trace_kicker', '点地溯源 · 古今政区沿革');
@@ -46,23 +47,26 @@
       this._syncDocumentSeoMeta();
     }
 
-    // `unknown` ('birth' | 'death' | 'both') marks years the sources do not record: the number
-    // stays in the data to place the person on the timeline, but is shown as a question mark.
+    // `unknown` ('birth' | 'death' | 'both' | 'present') marks unrecorded years ('?') or ongoing relics ('今'/'present').
     _formatPersonSpan(span, isAdhoc = false, unknown = '') {
       if (!span || isAdhoc || span.length < 2) return '';
       const [y0, y1] = span;
       if (y0 === undefined || y1 === undefined) return '';
       const noBirth = unknown === 'birth' || unknown === 'both';
       const noDeath = unknown === 'death' || unknown === 'both';
+      const isPresent = unknown === 'present';
       if (this.locale === 'en') {
         const b = noBirth ? '?' : Math.abs(y0);
+        if (isPresent) {
+          return y0 <= 0 ? ` (${b}${noBirth ? '' : ' BCE'} – present)` : ` (${b}–present)`;
+        }
         const d = noDeath ? '?' : Math.abs(y1);
         if (y0 <= 0 && y1 <= 0) return ` (${b}–${d} BCE)`;
         if (y0 <= 0 && y1 > 0) return ` (${b}${noBirth ? '' : ' BCE'} – ${d}${noDeath ? '' : ' CE'})`;
         return ` (${b}–${d})`;
       }
       const fZh = (y) => (y <= 0 ? `前${-y}` : `${y}`);
-      return `（${noBirth ? '？' : fZh(y0)}—${noDeath ? '？' : fZh(y1)}）`;
+      return `（${noBirth ? '？' : fZh(y0)}—${isPresent ? '今' : noDeath ? '？' : fZh(y1)}）`;
     }
 
     _tailorPersonEvent(profile, tokens, d, year, rawSite, rawSiteEn, rawCoord, textZh, textEn, src) {
@@ -172,7 +176,10 @@
           if (!hitPart) {
             let bestDist = Infinity;
             for (const sp of siteParts) {
-              const r = this.resolvePlace(this._stripPromptParenthetical(sp), year, d);
+              const r =
+                typeof this.resolvePlace === 'function'
+                  ? this.resolvePlace(this._stripPromptParenthetical(sp), year, d)
+                  : null;
               if (r && r.kind !== 'event_site') {
                 const dist = this.projector.greatCircleKm(rawCoord, [r.lng, r.lat]);
                 if (dist < bestDist) {
@@ -197,7 +204,7 @@
           };
           if (fallbackCoords[bareChosen]) {
             chosenCoord = fallbackCoords[bareChosen];
-          } else {
+          } else if (typeof this.resolvePlace === 'function') {
             const resolved = this.resolvePlace(bareChosen, year, d);
             if (resolved && resolved.kind !== 'event' && resolved.kind !== 'event_site') {
               chosenCoord = [resolved.lng, resolved.lat];
@@ -939,7 +946,7 @@
       this._dismissTraceOnboarding();
       this.stopAutoplay();
       if (this.challenge) this.stopChallenge(true);
-      this.clearCustomRoute();
+      if (typeof this.clearCustomRoute === 'function') this.clearCustomRoute();
       this.closeMilestoneBalloon();
       if (typeof this._clearActiveTrace === 'function') this._clearActiveTrace();
       if (this.ghostTimer) {
@@ -953,7 +960,6 @@
       }
 
       this.activePerson = state;
-      this.personSharedOnly = false;
       if (state.profile && state.profile.isStory) {
         this._returnStoryState = null;
         this._returnMilestoneState = null;
@@ -1118,13 +1124,7 @@
         this._renderPersonPinsOverlay();
         this._renderPersonChronicleCard(true);
         if (panCamera) {
-          const ovEvents =
-            this.activePerson.isMulti &&
-            this.personSharedOnly &&
-            this.activePerson.sameTimeCount > 0
-              ? events.filter((e) => e.isSharedEncounter)
-              : null;
-          this._framePersonOverview(ovEvents);
+          this._framePersonOverview(null);
         }
         return;
       }
@@ -1361,15 +1361,7 @@
 
     _getNavigablePersonEventIdxs() {
       if (!this.activePerson || !Array.isArray(this.activePerson.events)) return [];
-      const { events, isMulti, sameTimeCount } = this.activePerson;
-      if (isMulti && this.personSharedOnly && sameTimeCount > 0) {
-        const sharedIdxs = [];
-        events.forEach((ev, idx) => {
-          if (ev.isSharedEncounter) sharedIdxs.push(idx);
-        });
-        if (sharedIdxs.length) return sharedIdxs;
-      }
-      return events.map((_, idx) => idx);
+      return this.activePerson.events.map((_, idx) => idx);
     }
 
     stepPersonEvent(delta) {
@@ -2066,17 +2058,9 @@
         ) {
           continue;
         }
-        const isFilteredOutInOverview = Boolean(
-          isMulti &&
-            curIdx < 0 &&
-            this.personSharedOnly &&
-            this.activePerson.sameTimeCount > 0 &&
-            !isShared
-        );
         const dimmed =
           (!isShared && !isCur && !isPeerSync && isTrackDimmed(ev.personIdx)) ||
-          isOtherStep ||
-          isFilteredOutInOverview;
+          isOtherStep;
         const isPeerPassed =
           curIdx < 0 || dimmed || isStepOrigin || isPeerSync
             ? true
@@ -2118,7 +2102,7 @@
           this.grpJourney
         );
         g.style.color = pinColor;
-        if (dimmed) g.style.opacity = isOtherStep || isFilteredOutInOverview ? '0.24' : '0.36';
+        if (dimmed) g.style.opacity = isOtherStep ? '0.24' : '0.36';
 
         const inner = this._svgNode(
           'g',
@@ -2201,7 +2185,6 @@
         const showStartLbl = isMulti && (ev.personStepIdx === 0 || isStepOrigin) && !dimmed;
         if (
           !isOtherStep &&
-          !isFilteredOutInOverview &&
           (isPeerSync || labelOwnerByIdx.has(idx) || (isMulti && (isShared || isCur || showStartLbl)))
         ) {
           const fullLbl =
@@ -2271,16 +2254,17 @@
         isMulti,
         tracks,
         events,
-        sameTimeCount,
       } = this.activePerson;
       const curIdx = this.activePersonEventIdx;
+      const cardEl = this._id('genealogy-card');
+      if (cardEl && cardEl.classList) cardEl.classList.toggle('is-person-step', curIdx >= 0);
       const isEn = this.locale === 'en';
       const isAdhoc = String(profile.key || '').startsWith('adhoc_');
       const listEl = this._id('genealogy-timeline');
       const stateKey = (profiles || [profile]).map((p) => p.key).join(',');
       const personCardKey = `${stateKey}:${this._effectiveRenderedLocale()}:${events.length}:${Boolean(
-        this.personSharedOnly
-      )}:${Boolean(this._isLoreDetailLoaded())}`;
+        this._isLoreDetailLoaded()
+      )}`;
       if (
         preserveScroll &&
         this._lastPersonCardKey === personCardKey &&
@@ -2289,9 +2273,7 @@
         listEl.children.length > 0
       ) {
         const ovBtn = this._id('act-person-overview');
-        if (ovBtn) ovBtn.classList.toggle('is-active', curIdx < 0);
-        const shBtn = this._id('act-person-shared-only');
-        if (shBtn) shBtn.classList.toggle('is-active', Boolean(this.personSharedOnly));
+        if (ovBtn && ovBtn.classList) ovBtn.classList.toggle('is-hidden', curIdx < 0);
         this._renderPersonFooter(events, curIdx, isEn);
         if (this.locale === 'zh-tw') this._applyZhHantDom(this._id('genealogy-foot'));
         let activeLi = null;
@@ -2340,41 +2322,12 @@
               const name = escHtml(isEn ? tr.profile.en : tr.profile.zh);
               return (
                 `<span class="mp-title-person" style="--track-color:${tr.color}">` +
-                `<button type="button" class="mp-title-solo" data-solo-key="${escHtml(tr.profile.key)}" title="${
-                  isEn ? 'View solo chronicle' : '单独查看此人行迹'
-                }">` +
                 `<span class="mp-title-dot" style="background:${tr.color}"></span>` +
                 `<span>${name}</span>` +
-                `</button>` +
-                `<button type="button" class="mp-title-remove" data-remove-key="${escHtml(tr.profile.key)}" title="${
-                  isEn ? 'Remove' : '移除'
-                }">×</button>` +
                 `</span>`
               );
             })
             .join('<span class="mp-title-sep">×</span>');
-          headingEl.querySelectorAll('.mp-title-solo').forEach((btn) => {
-            btn.addEventListener('click', () => {
-              const soloKey = btn.dataset.soloKey;
-              const visTracks = this._getVisiblePersonTracks();
-              const isAlreadySoleOnMap =
-                visTracks.length === 1 && visTracks[0].profile && visTracks[0].profile.key === soloKey;
-              if (!isAlreadySoleOnMap && visTracks.every((t) => !t.profile || t.profile.key !== soloKey)) {
-                const firstIdx = events.findIndex((e) => e.personKey === soloKey);
-                if (firstIdx >= 0) {
-                  this.selectPersonEvent(firstIdx, true);
-                  return;
-                }
-              }
-              this.openPersonChronicle(soloKey, -1);
-            });
-          });
-          headingEl.querySelectorAll('.mp-title-remove').forEach((btn) => {
-            btn.addEventListener('click', () => {
-              const rem = profiles.filter((p) => p.key !== btn.dataset.removeKey);
-              if (rem.length) this.openPersonChronicle(rem, -1);
-            });
-          });
         } else {
           const spanStr = this._formatPersonSpan(profile.span, isAdhoc, profile.spanUnknown);
           headingEl.textContent = `${isEn ? profile.en : profile.zh}${spanStr}`;
@@ -2458,12 +2411,7 @@
               `<span class="mp-lore-lbl">${isEn ? 'Encounters:' : '际会：'}</span>` +
               sharedStops
                 .slice(0, 6)
-                .map(
-                  (st) =>
-                    `<button type="button" class="mp-inline-link is-shared-jump" data-jump-idx="${st.idx}">${escHtml(
-                      st.label
-                    )}</button>`
-                )
+                .map((st) => `<span class="mp-meet-stop">${escHtml(st.label)}</span>`)
                 .join('<span class="mp-dot-sep">·</span>') +
               `</div>`
             : '';
@@ -2473,12 +2421,6 @@
             ganttHtml +
             sharedLineHtml;
           loreEl.classList.remove('is-hidden');
-          loreEl.querySelectorAll('.is-shared-jump').forEach((btn) => {
-            btn.addEventListener('click', () => {
-              const jIdx = Number(btn.dataset.jumpIdx);
-              if (!Number.isNaN(jIdx)) this.selectPersonEvent(jIdx, true);
-            });
-          });
         } else {
           const subTitle = isEn ? profile.courtesyEn || '' : profile.courtesyZh || '';
           const badgeLabel = profile.isStory
@@ -2555,14 +2497,6 @@
                       )
                 )}</button>`
               : '';
-        const sharedFilterBtn =
-          isMulti && sameTimeCount > 0
-            ? `<button type="button" class="gen-filter-pill${
-                this.personSharedOnly ? ' is-active' : ''
-              }" id="act-person-shared-only" title="${
-                isEn ? 'Filter to shared encounters only' : '仅看多人同途交汇节点'
-              }">${isEn ? `Shared ${sameTimeCount}` : `同途 ${sameTimeCount}`}</button>`
-            : '';
         const tSlug = !isMulti
           ? profile.isStory
             ? `story-${profile.key}`
@@ -2576,15 +2510,15 @@
         const topicLinkBtn = tSlug
           ? `<a class="topic-inline-link" href="topics/${escHtml(tSlug)}.html" data-track="${topicTrack}" target="_blank" rel="noopener" title="${isEn ? 'Topic guide' : '查阅专题图志'}">${isEn ? 'Guide' : '图志'}</a>`
           : '';
+        if (subEl.classList) subEl.classList.remove('is-actions-only');
         subEl.innerHTML =
           `<span>${summaryTxt}</span>` +
           `<span class="person-sub-actions">` +
           `${returnStoryBtn}` +
-          `${sharedFilterBtn}` +
           `${topicLinkBtn}` +
           `<button type="button" class="gen-filter-pill${
-            curIdx < 0 ? ' is-active' : ''
-          }" id="act-person-overview">${isEn ? 'Overview' : '全图总览'}</button>` +
+            curIdx < 0 ? ' is-hidden' : ''
+          }" id="act-person-overview">${isEn ? '← Overview' : '← 全图总览'}</button>` +
           `</span>`;
 
         const retBtn = this._id('act-return-story');
@@ -2612,27 +2546,7 @@
             this._frameMilestoneAnchors(dyn, m, { isMapChange: true });
           });
         }
-        const shBtn = this._id('act-person-shared-only');
-        if (shBtn) {
-          shBtn.addEventListener('click', () => {
-            this.personSharedOnly = !this.personSharedOnly;
-            if (
-              this.personSharedOnly &&
-              this.activePersonEventIdx >= 0 &&
-              !events[this.activePersonEventIdx]?.isSharedEncounter
-            ) {
-              this.activePersonEventIdx = -1;
-              this._scheduleUrlSync();
-            }
-            this._renderPersonPinsOverlay();
-            this._renderPersonChronicleCard(false);
-            if (this.activePersonEventIdx < 0) {
-              this._framePersonOverview(
-                this.personSharedOnly ? events.filter((e) => e.isSharedEncounter) : null
-              );
-            }
-          });
-        }
+
         const ovBtn = this._id('act-person-overview');
         if (ovBtn) {
           ovBtn.addEventListener('click', () => {
@@ -2652,8 +2566,6 @@
         const isShared = Boolean(ev.isSharedEncounter);
         const li = document.createElement('li');
         const intersectRowCls = isShared ? ' is-intersect-row' : '';
-        const hiddenCls =
-          this.personSharedOnly && isMulti && sameTimeCount > 0 && !isShared ? ' is-hidden' : '';
         const actTitle = profile.isStory ? (isEn ? ev.actEn : ev.actZh) || '' : '';
         if (actTitle) {
           const actLi = document.createElement('li');
@@ -2661,7 +2573,7 @@
           actLi.innerHTML = `<span class="story-act-head">${escHtml(actTitle)}</span>`;
           listEl.appendChild(actLi);
         }
-        li.className = `person-ev-row${idx === curIdx ? ' is-current' : ''}${intersectRowCls}${hiddenCls}`;
+        li.className = `person-ev-row${idx === curIdx ? ' is-current' : ''}${intersectRowCls}`;
         if (profile.isStory && ev.campColor) {
           li.style.setProperty('--camp-color', ev.campColor);
         }
@@ -2829,7 +2741,7 @@
             : -1
           : navPos >= 0 && navPos + 1 < navIdxs.length
             ? navIdxs[navPos + 1]
-            : curIdx + 1 < events.length && !this.personSharedOnly
+            : curIdx + 1 < events.length
               ? curIdx + 1
               : -1;
       const next = nextIdx >= 0 ? events[nextIdx] : null;

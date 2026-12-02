@@ -33,7 +33,6 @@ const CONTROLLER_SCRIPTS = [
 const SYNC_CONTROLLER_SCRIPTS = [
   'js/app.js',
   'js/atlas_search.js',
-  'js/atlas_api.js',
 ];
 
 const STATIC_TAG_ASSETS = [
@@ -58,11 +57,17 @@ const LAZY_ATTR_ASSETS = [
   { attr: 'data-v-sources', datasetKey: 'vSources', relPath: 'js/milestone_sources.js' },
   { attr: 'data-v-person', datasetKey: 'vPerson', relPath: 'js/atlas_person.js' },
   { attr: 'data-v-genealogy', datasetKey: 'vGenealogy', relPath: 'js/atlas_genealogy.js' },
+  { attr: 'data-v-api', datasetKey: 'vApi', relPath: 'js/atlas_api.js' },
   { attr: 'data-v-feedback', datasetKey: 'vFeedback', relPath: 'js/atlas_feedback.js' },
 ];
 
 // Lazy bundles that index.html also preloads from an inline script (single-quoted URL).
-const PRELOADED_LAZY_ASSETS = ['js/i18n_dict.js', 'js/atlas_person.js', 'js/atlas_genealogy.js'];
+const PRELOADED_LAZY_ASSETS = [
+  'js/i18n_dict.js',
+  'js/atlas_person.js',
+  'js/atlas_genealogy.js',
+  'js/atlas_api.js',
+];
 const preloadRe = (relPath) => new RegExp(`('${escapeRegExp(relPath)}\\?v=)([0-9a-zA-Z_.-]+)(')`, 'g');
 
 function shortSha256(filePath) {

@@ -1635,7 +1635,7 @@ html.deeplink-boot #inp-year {
   position: absolute;
   top: 14px;
   right: 14px;
-  width: 336px;
+  width: 360px;
   max-height: calc(100% - 64px);
   display: flex;
   flex-direction: column;
@@ -1713,6 +1713,10 @@ html.deeplink-boot #inp-year {
   justify-content: space-between;
   gap: 6px;
   flex-wrap: wrap;
+}
+
+.genealogy-sub.is-actions-only {
+  justify-content: flex-end;
 }
 
 .gen-filter-pill {
@@ -3636,8 +3640,10 @@ html[lang="en"] .genealogy-list li {
     color: #fffaf2;
   }
   .genealogy-tag {
-    font-size: 9.8px;
-    line-height: 1.15;
+    display: none;
+  }
+  #genealogy-card.is-person-step #genealogy-lore {
+    display: none;
   }
   .genealogy-title {
     font-size: 15px;
@@ -5814,6 +5820,19 @@ html[lang="en"] .genealogy-list li.person-ev-row {
   flex-shrink: 0;
 }
 
+.person-ev-row:not(.is-current) .person-place-btn {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s;
+}
+
+.person-ev-row:hover .person-place-btn,
+.person-ev-row:focus-within .person-place-btn,
+.person-ev-row.is-current .person-place-btn {
+  opacity: 1;
+  pointer-events: auto;
+}
+
 .person-ev-copy {
   margin-top: 2px;
   font-family: var(--serif-stack);
@@ -5883,15 +5902,13 @@ html[lang="en"] .genealogy-list li.person-ev-row {
   text-underline-offset: 3px;
   text-decoration-thickness: 1px;
 }
-@media (min-width: 901px) {
-  #viewport-frame.has-active-person #genealogy-card {
-    width: 406px;
-  }
-}
 
 @media (max-width: 900px) {
   #viewport-frame.has-active-person #genealogy-card:not(.is-sheet-expanded) {
     max-height: min(50%, 360px);
+  }
+  .person-ev-row:not(.is-current) .person-place-btn {
+    display: none;
   }
 }
 
@@ -5955,51 +5972,12 @@ html[lang="en"] .genealogy-list li.person-ev-row {
   gap: 5px;
 }
 
-.mp-title-solo {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  border: 0;
-  background: none;
-  padding: 0;
-  font: inherit;
-  color: inherit;
-  cursor: pointer;
-}
-
-.mp-title-solo:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
 .mp-title-dot {
   width: 9px;
   height: 9px;
   border-radius: 50%;
   flex-shrink: 0;
   box-shadow: 0 0 0 1.5px rgba(255, 250, 242, 0.92);
-}
-
-.mp-title-remove {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 16px;
-  height: 16px;
-  margin-left: -1px;
-  border: 0;
-  border-radius: 50%;
-  background: rgba(90, 74, 58, 0.1);
-  color: var(--text-muted);
-  font-size: 11px;
-  line-height: 1;
-  cursor: pointer;
-  transition: all 0.14s;
-}
-
-.mp-title-remove:hover {
-  background: rgba(181, 69, 47, 0.16);
-  color: var(--vermilion);
 }
 
 .mp-title-sep {
@@ -6571,25 +6549,9 @@ html[lang="en"] .mp-lore-lbl {
   margin-right: 3.5px;
 }
 
-.mp-inline-link {
-  appearance: none;
-  border: none;
-  background: none;
-  padding: 0 1px;
-  margin: 0;
-  font: inherit;
+.mp-meet-stop {
   font-weight: 600;
   color: #5c3d28;
-  text-decoration: underline;
-  text-decoration-color: rgba(126, 76, 48, 0.34);
-  text-underline-offset: 2.5px;
-  cursor: pointer;
-  transition: color 0.14s ease, text-decoration-color 0.14s ease;
-}
-
-.mp-inline-link:hover {
-  color: var(--vermilion);
-  text-decoration-color: var(--vermilion);
 }
 
 .mp-dot-sep {

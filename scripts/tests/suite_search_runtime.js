@@ -304,6 +304,30 @@ async function runSearchRuntimeSuite(ctx) {
       const m221 = qinDynForSeal.milestones.find((m) => m.year === -221);
       assert.strictEqual(ctrl._findRelicStopForMilestone(qinDynForSeal, m221), 1);
 
+      const qmProfile = ctrl._resolvePersonProfile('清明上河图');
+      assert(
+        qmProfile &&
+          qmProfile.isRelic &&
+          qmProfile.key === 'qingming' &&
+          ctrl._resolvePersonProfile('上河图') === qmProfile &&
+          ctrl._resolvePersonProfile('qingming') === qmProfile,
+        'Along the River During the Qingming Festival (清明上河图) must resolve by canonical name and aliases'
+      );
+      const qmEvs = ctrl._collectPersonEvents(qmProfile);
+      assert.strictEqual(qmEvs.length, 9, '清明上河图 must have 9 curated provenance stops (1101 to 1953)');
+      assert.strictEqual(qmEvs[0].year, 1101);
+      assert.strictEqual(qmEvs[8].year, 1953);
+      assert.strictEqual(
+        ctrl._formatPersonSpan(qmProfile.span, false, qmProfile.spanUnknown),
+        '（1101—今）',
+        'Ongoing relic qingming must display span as （1101—今）'
+      );
+      assert.strictEqual(
+        ctrl._resolvePersonProfile('玉玺'),
+        yuxiProfile,
+        'Searching 玉玺 must still resolve to yuxi and not qingming'
+      );
+
       // Multi-person unified chronicle & era-synchronized map rendering (no cross-era Tang+Song stitching)
       delete ctrl.selectPersonEvent;
       assert(
@@ -2494,7 +2518,6 @@ async function runSearchRuntimeSuite(ctx) {
           'js/lore_core.js',
           'js/app.js',
           'js/atlas_search.js',
-          'js/atlas_api.js',
         ];
         for (const relPath of bootScriptTags) {
           const m = indexHtml.match(
@@ -2505,6 +2528,13 @@ async function runSearchRuntimeSuite(ctx) {
             `Boot script ${relPath} must be discovered in <head> via <script defer> before JSON-LD and atlas_track.js`
           );
         }
+        assert(
+          !/<script\b[^>]*\bsrc="js\/atlas_api\.js\?v=[^"]*"[^>]*><\/script>/.test(indexHtml) &&
+            indexHtml.includes('data-v-api="') &&
+            /\[?&\]\(\?:place\|lng\|hover\|route\)=/.test(indexHtml) &&
+            indexHtml.includes("'js/atlas_api.js?v="),
+          'index.html must lazy-load js/atlas_api.js via data-v-api and preload it only for place/lng/hover/route deep links'
+        );
         // _ensureSearchIndex must reuse precomputed p.evCount instead of sweeping _collectPersonEvents x144
         const savedSearchIdx = ctrl.searchIndex;
         const savedCollect = ctrl._collectPersonEvents;
@@ -3838,13 +3868,6 @@ async function runSearchRuntimeSuite(ctx) {
         ldgEvs.length,
         'By default _getNavigablePersonEventIdxs must include all multi-person events'
       );
-      ctrl.personSharedOnly = true;
-      assert.strictEqual(
-        ctrl._getNavigablePersonEventIdxs().length,
-        ctrl.activePerson.sameTimeCount,
-        'When personSharedOnly is active, _getNavigablePersonEventIdxs must step strictly across shared encounters'
-      );
-      ctrl.personSharedOnly = false;
       const prevSvgNode = ctrl._svgNode;
       const prevGrpJourney = ctrl.grpJourney;
       const prevTypo = ctrl._rescaleSvgTypography;
@@ -3905,6 +3928,8 @@ async function runSearchRuntimeSuite(ctx) {
 
         // Chronological tie-break: Liu Bang @ Xianyang (206 BCE, stop 4) must anchor Xiang Yu at prior Julu (207 BCE) rather than future Chenxian
         const prevId = ctrl._id;
+        const fakeHeading = { innerHTML: '', textContent: '' };
+        const fakeSub = { innerHTML: '' };
         const fakeLore = {
           innerHTML: '',
           classList: {
@@ -3943,6 +3968,8 @@ async function runSearchRuntimeSuite(ctx) {
             },
           };
           ctrl._id = (id) => {
+            if (id === 'genealogy-heading') return fakeHeading;
+            if (id === 'genealogy-sub') return fakeSub;
             if (id === 'genealogy-lore') return fakeLore;
             if (id === 'genealogy-timeline') return fakeTimeline;
             if (id === 'genealogy-body') return fakeBody;
@@ -3950,11 +3977,26 @@ async function runSearchRuntimeSuite(ctx) {
           };
           ctrl.openPersonChronicle(['liubang', 'xiangyu'], -1);
           assert(
+            fakeHeading.innerHTML.includes('mp-title-person') &&
+              !fakeHeading.innerHTML.includes('mp-title-solo') &&
+              !fakeHeading.innerHTML.includes('mp-title-remove'),
+            'Multi-person #genealogy-heading must render read-only person labels without solo/remove buttons'
+          );
+          assert(
+            fakeSub.innerHTML.includes('act-person-overview') &&
+              fakeSub.innerHTML.includes('is-hidden') &&
+              !fakeSub.innerHTML.includes('act-person-shared-only'),
+            'Multi-person #genealogy-sub must keep #act-person-overview hidden in overview mode and exclude act-person-shared-only'
+          );
+          assert(
             fakeLore.classList.hidden === false &&
               fakeLore.innerHTML.includes('同世交集') &&
               fakeLore.innerHTML.includes('mp-span-chart') &&
-              fakeLore.innerHTML.includes('际会：'),
-            'Multi-person #genealogy-lore must render Co-Lifespan ruler (同世交集) and inline encounter links (际会：)'
+              fakeLore.innerHTML.includes('际会：') &&
+              fakeLore.innerHTML.includes('mp-meet-stop') &&
+              !fakeLore.innerHTML.includes('mp-inline-link') &&
+              !fakeLore.innerHTML.includes('is-shared-jump'),
+            'Multi-person #genealogy-lore must render Co-Lifespan ruler (同世交集) and static encounter labels (际会：) without inline jump buttons'
           );
           assert.strictEqual(
             fakeBody.scrollTop,
@@ -4564,6 +4606,56 @@ async function runSearchRuntimeSuite(ctx) {
     );
     assert.deepStrictEqual(t.flush(), {}, 'Nothing is sent when nothing happened since the last flush');
 
+    // Browser-extension classes injected onto site elements or standalone controls must be ignored.
+    const extNoiseClasses = [
+      'sweezy-custom-cursor-hover',
+      'ucunnic',
+      'eye-protector-processed',
+      'custom-cursor-on-hover',
+    ];
+    for (const extCls of extNoiseClasses) {
+      t.click({ tagName: 'BUTTON', classList: [extCls] });
+    }
+    t.click({ tagName: 'BUTTON', classList: ['eye-protector-processed', 'key-entry'] });
+    t.click({ tagName: 'BUTTON', classList: ['sweezy-custom-cursor-hover', 'sr-cycle-btn'] });
+    t.click({
+      tagName: 'BUTTON',
+      classList: ['is-active', 'ucunnic', 'custom-cursor-on-hover', 'ep-person'],
+    });
+    t.click({ id: 'act-step-next', classList: ['sweezy-custom-cursor-hover'] });
+    t.click({ tagName: 'A', dataset: { track: 'lnk-person-topic' }, classList: ['ucunnic'] });
+    t.click({
+      tagName: 'LI',
+      classList: ['is-current', 'eye-protector-processed'],
+      parentElement: { closest: () => ({ id: 'milestone-list' }) },
+    });
+    t.click({
+      tagName: 'BUTTON',
+      classList: ['eye-protector-processed'],
+      parentElement: { closest: () => ({ id: 'genealogy-card' }) },
+    });
+    const extFlush = t.flush();
+    for (const extCls of extNoiseClasses) {
+      assert.strictEqual(
+        extFlush[`btn/c.${extCls}`],
+        undefined,
+        `atlas_track.js must filter browser-extension class ${extCls}`
+      );
+    }
+    assert.deepStrictEqual(
+      extFlush,
+      {
+        'btn/c.key-entry': 1,
+        'btn/c.sr-cycle-btn': 1,
+        'btn/c.ep-person': 1,
+        'btn/act-step-next': 1,
+        'btn/lnk-person-topic': 1,
+        'btn/li.milestone-list': 1,
+        'btn/button.genealogy-card': 1,
+      },
+      'atlas_track.js must preserve real site classes, ids, data-track, and host fallbacks when extension classes are present'
+    );
+
     for (const opts of [{ hostname: 'localhost' }, { hostname: '' }, { doNotTrack: '1' }]) {
       const off = bootTracker(opts);
       off.click({ id: 'act-music' });
@@ -4731,7 +4823,7 @@ async function runSearchRuntimeSuite(ctx) {
     );
   }
 
-  // Cold-boot behavior without lazy js/atlas_person.js or js/atlas_genealogy.js attached yet
+  // Cold-boot behavior without lazy js/atlas_person.js, js/atlas_genealogy.js, or js/atlas_api.js attached yet
   {
     const coldSandbox = {
       console,
@@ -4745,7 +4837,7 @@ async function runSearchRuntimeSuite(ctx) {
     };
     coldSandbox.window = coldSandbox;
     vm.createContext(coldSandbox);
-    for (const rel of ['js/app.js', 'js/atlas_search.js', 'js/atlas_api.js']) {
+    for (const rel of ['js/app.js', 'js/atlas_search.js']) {
       vm.runInContext(fs.readFileSync(path.join(ROOT, rel), 'utf8'), coldSandbox, {
         filename: path.basename(rel),
       });
@@ -4754,6 +4846,16 @@ async function runSearchRuntimeSuite(ctx) {
     assert.strictEqual(typeof ColdClass.prototype._buildPersonTracksAndEvents, 'undefined');
     assert.strictEqual(typeof ColdClass.prototype.openGenealogyAt, 'undefined');
     assert.strictEqual(typeof ColdClass.prototype.openPersonChronicle, 'undefined');
+    assert.strictEqual(typeof ColdClass.prototype.locate, 'undefined');
+    assert.strictEqual(typeof ColdClass.prototype.resolvePlace, 'undefined');
+    assert.strictEqual(typeof ColdClass.prototype.inspect, 'undefined');
+    assert.strictEqual(typeof ColdClass.prototype.clearCustomRoute, 'undefined');
+    assert.strictEqual(typeof ColdClass.prototype._registerWebMcpTools, 'undefined');
+    assert.strictEqual(typeof ColdClass.prototype._parseYearList, 'function');
+    assert.strictEqual(typeof ColdClass.prototype._matchPrefectureNames, 'function');
+    assert.strictEqual(typeof ColdClass.prototype._restoreFromQuery, 'function');
+    assert.strictEqual(typeof ColdClass.prototype._isApiLoaded, 'function');
+    assert.strictEqual(typeof ColdClass.prototype._ensureApi, 'function');
 
     const loadedScripts = [];
     let openedPersonArgs = null;
@@ -4765,11 +4867,14 @@ async function runSearchRuntimeSuite(ctx) {
       year: -221,
       activeCustomRoute: null,
       activeMilestone: null,
+      camera: { x: 0, y: 0, w: 1000, h: 700, zoom: 1 },
       _loreDetailLoaded: false,
       _id: () => null,
       _zh: (s) => s,
       _isLoreDetailLoaded: () => false,
       _syncMobileOverlayState: () => {},
+      _getDefaultCamera: () => ({ x: 0, y: 0, w: 1000, h: 700, zoom: 1 }),
+      _animateCameraTo: () => {},
       _lazyAssetUrl: (relPath, key) => `${relPath}?v=${key}`,
       _loadScriptOnce(url) {
         loadedScripts.push(url);
@@ -4783,10 +4888,24 @@ async function runSearchRuntimeSuite(ctx) {
             openedGenArgs = [lng, lat, label, opts];
             return true;
           };
+        } else if (url.startsWith('js/atlas_api.js')) {
+          ColdClass.prototype.locate = function (opts) {
+            return { located: opts };
+          };
+          ColdClass.prototype.resolvePlace = function (place, year) {
+            return { name: place, year };
+          };
+          ColdClass.prototype.inspect = function (opts) {
+            return { inspected: opts };
+          };
+          ColdClass.prototype.clearCustomRoute = function () {};
         }
         return Promise.resolve();
       },
     });
+    // Guarded clearCustomRoute() callers must not throw before atlas_api.js loads
+    coldCtrl.resetCamera();
+    assert.strictEqual(coldCtrl._isApiLoaded(), false);
     const coldPool = coldCtrl._getSearchShowcasePool();
     assert(
       Array.isArray(coldPool) && coldPool.length >= 10 && coldPool.some((x) => x.kind === 'multi_person'),
@@ -4799,6 +4918,8 @@ async function runSearchRuntimeSuite(ctx) {
       assert.strictEqual(ok, true, '_openPerson must resolve true after lazy loading atlas_person.js');
       assert.deepStrictEqual(openedPersonArgs, ['libai', 2]);
       assert(loadedScripts.some((u) => u.startsWith('js/atlas_person.js?')));
+      assert(loadedScripts.some((u) => u.startsWith('js/atlas_api.js?')));
+      assert.strictEqual(coldCtrl._isApiLoaded(), true);
     });
     const gDone = Promise.resolve(coldCtrl._openGenealogy(108.94, 34.26, '长安', { testFlag: 1 })).then((ok) => {
       assert.strictEqual(ok, true, '_openGenealogy must resolve true after lazy loading atlas_genealogy.js');
@@ -4806,6 +4927,259 @@ async function runSearchRuntimeSuite(ctx) {
       assert(loadedScripts.some((u) => u.startsWith('js/atlas_genealogy.js?')));
     });
     await Promise.all([pDone, gDone]);
+
+    // Cold-boot _restoreFromQuery & window.atlasAPI lazy-loading verification without atlas_api.js
+    const apiCode = fs.readFileSync(path.join(ROOT, 'js', 'atlas_api.js'), 'utf8');
+    const makeApiBootSandbox = (searchStr, userAgent = 'Mozilla/5.0 Chrome/120.0.0.0', hasModelContext = false) => {
+      const listeners = {};
+      const fetched = [];
+      let registeredTools = 0;
+      const sb = {
+        console,
+        URLSearchParams,
+        setTimeout,
+        clearTimeout,
+        location: { origin: 'https://deanchen.me', pathname: '/jiangshan-map/', search: searchStr, hash: '' },
+        navigator: hasModelContext
+          ? {
+              userAgent,
+              language: 'zh-CN',
+              modelContext: {
+                registerTool() {
+                  registeredTools++;
+                },
+              },
+            }
+          : { userAgent, language: 'zh-CN' },
+        addEventListener: (ev, fn) => {
+          (listeners[ev] = listeners[ev] || []).push(fn);
+        },
+        ATLAS_LORE_DATA: {
+          PERSON_PROFILES: loreData.PERSON_PROFILES,
+          CHINESE_ERA_SPANS: loreData.CHINESE_ERA_SPANS,
+          REGIONAL_ERA_TRACKS: loreData.REGIONAL_ERA_TRACKS,
+          PLACE_GAZETTEER: loreData.PLACE_GAZETTEER,
+        },
+      };
+      sb.window = sb;
+      vm.createContext(sb);
+      for (const rel of ['js/app.js', 'js/atlas_search.js']) {
+        vm.runInContext(fs.readFileSync(path.join(ROOT, rel), 'utf8'), sb, {
+          filename: path.basename(rel),
+        });
+      }
+      const Cls = sb.window.HistoricalAtlasController;
+      const origProto = Cls.prototype;
+      const protoCtrl = Object.assign(Object.create(origProto), {
+        locale: 'zh',
+        minYear: -403,
+        maxYear: 2026,
+        year: -403,
+        dynasties: ctrl.dynasties,
+        dynastyIdx: 0,
+        snapshots: ctrl.snapshots,
+        _fullSnapshotsLoaded: true,
+        _isLoreDetailLoaded: () => true,
+        _hasEnDict: () => true,
+        _hasZhHant: () => true,
+        _id: () => null,
+        _zh: (s) => s,
+        _armUrlSync: () => {},
+        jumpToYear: (y) => {
+          protoCtrl.year = y;
+        },
+        _lazyAssetUrl: (relPath, key) => `${relPath}?v=${key}`,
+        _loadScriptOnce(url) {
+          fetched.push(url);
+          if (url.startsWith('js/atlas_api.js')) {
+            vm.runInContext(apiCode, sb, { filename: 'atlas_api.js' });
+            origProto.locate = function (opts) {
+              return { okLocate: opts };
+            };
+            origProto.resolvePlace = function (place, year) {
+              return { name: place, year };
+            };
+            origProto.inspect = function (opts) {
+              return { okInspect: opts };
+            };
+            if (hasModelContext) {
+              const origReg = origProto._registerWebMcpTools;
+              origProto._registerWebMcpTools = function () {
+                const res = origReg.call(this);
+                return res;
+              };
+            }
+          }
+          return Promise.resolve();
+        },
+      });
+      return {
+        sb,
+        Cls,
+        protoCtrl,
+        fetched,
+        getRegisteredTools: () => registeredTools,
+      };
+    };
+
+    // 1) Normal ?year=741 browser boot must NOT fetch atlas_api.js
+    const yrBoot = makeApiBootSandbox('?year=741');
+    yrBoot.protoCtrl._restoreFromQuery();
+    await new Promise((r) => setTimeout(r, 60));
+    assert.strictEqual(
+      yrBoot.fetched.some((u) => u.startsWith('js/atlas_api.js')),
+      false,
+      'Normal browser ?year=741 must not lazy-load js/atlas_api.js'
+    );
+
+    // 2) ?year=763&place=剑外,巴峡 MUST lazy-load atlas_api.js
+    const placeBoot = makeApiBootSandbox('?year=763&place=%E5%89%91%E5%A4%96,%E5%B7%B4%E5%B3%A1');
+    placeBoot.protoCtrl._restoreFromQuery();
+    await new Promise((r) => setTimeout(r, 20));
+    assert(
+      placeBoot.fetched.some((u) => u.startsWith('js/atlas_api.js')),
+      '?place= deep-link must lazy-load js/atlas_api.js'
+    );
+
+    // 3) ?route=长安,洛阳 MUST lazy-load atlas_api.js
+    const routeBoot = makeApiBootSandbox('?route=%E9%95%BF%E5%AE%89,%E6%B4%9B%E9%98%B3');
+    routeBoot.protoCtrl._restoreFromQuery();
+    await new Promise((r) => setTimeout(r, 20));
+    assert(
+      routeBoot.fetched.some((u) => u.startsWith('js/atlas_api.js')),
+      '?route= deep-link must lazy-load js/atlas_api.js'
+    );
+
+    // 4) Headless UA on ?year=741 MUST lazy-load atlas_api.js for #atlas-inspect-json compatibility
+    const headlessBoot = makeApiBootSandbox('?year=741', 'HeadlessChrome/120.0.0.0');
+    headlessBoot.protoCtrl._restoreFromQuery();
+    await new Promise((r) => setTimeout(r, 60));
+    assert(
+      headlessBoot.fetched.some((u) => u.startsWith('js/atlas_api.js')),
+      'Headless Chrome ?year=741 must lazy-load js/atlas_api.js for #atlas-inspect-json'
+    );
+
+    // 5) window.atlasAPI stub on cold boot does not load atlas_api.js until called; WebMCP loads only with navigator.modelContext
+    const runBootAtlasApp = (hasModelContext) => {
+      const fetched = [];
+      let registered = 0;
+      const domListeners = {};
+      const sb = {
+        console,
+        URLSearchParams,
+        setTimeout,
+        clearTimeout,
+        DYNASTY_DATA: ctrl.dynasties,
+        ATLAS_SNAPSHOTS: ctrl.snapshots,
+        PROVINCE_OUTLINES: [],
+        HYDRO_DATA: { rivers: [], lakes: [] },
+        localStorage: { getItem: () => null, setItem: () => {} },
+        history: { replaceState: () => {} },
+        performance: { now: () => 0 },
+        requestAnimationFrame: () => {},
+        document: {
+          documentElement: { classList: { add: () => {}, remove: () => {} } },
+          getElementById: () => null,
+          querySelectorAll: () => [],
+          addEventListener: () => {},
+        },
+        location: { origin: 'https://deanchen.me', pathname: '/jiangshan-map/', search: '', hash: '' },
+        navigator: hasModelContext
+          ? {
+              userAgent: 'Mozilla/5.0',
+              language: 'zh-CN',
+              modelContext: {
+                registerTool() {
+                  registered++;
+                },
+              },
+            }
+          : { userAgent: 'Mozilla/5.0', language: 'zh-CN' },
+        addEventListener: (ev, fn) => {
+          (domListeners[ev] = domListeners[ev] || []).push(fn);
+        },
+        ATLAS_LORE_DATA: {
+          PERSON_PROFILES: loreData.PERSON_PROFILES,
+          CHINESE_ERA_SPANS: loreData.CHINESE_ERA_SPANS,
+          REGIONAL_ERA_TRACKS: loreData.REGIONAL_ERA_TRACKS,
+          PLACE_GAZETTEER: loreData.PLACE_GAZETTEER,
+        },
+      };
+      sb.window = sb;
+      vm.createContext(sb);
+      for (const rel of ['js/app.js', 'js/atlas_search.js']) {
+        vm.runInContext(fs.readFileSync(path.join(ROOT, rel), 'utf8'), sb, {
+          filename: path.basename(rel),
+        });
+      }
+      const Cls = sb.window.HistoricalAtlasController;
+      Object.assign(Cls.prototype, {
+        _bindDom() {
+          this.grpSettlements = { firstChild: true };
+          this.svg = { classList: { contains: () => false, add: () => {}, remove: () => {} } };
+        },
+        _applyCamera() {},
+        _rescaleSvgTypography() {},
+        _buildTerrainRivers() {},
+        _buildModernProvinces() {},
+        _buildNeighborCountries() {},
+        _buildScrubberBands() {},
+        _attachListeners() {},
+        applyLocale() {},
+        jumpToYear() {},
+        _holdDeferredLoads() {},
+        _releaseDeferredLoads() {},
+        _restoreFromQuery() {},
+        _isLoreDetailLoaded() {
+          return true;
+        },
+        _isPersonLoaded() {
+          return true;
+        },
+        _lazyAssetUrl: (relPath, key) => `${relPath}?v=${key}`,
+        _loadScriptOnce(url) {
+          fetched.push(url);
+          if (url.startsWith('js/atlas_api.js')) {
+            Cls.prototype.locate = (opts) => ({ okLocate: opts });
+            Cls.prototype.resolvePlace = (place, year) => ({ name: place, year });
+            Cls.prototype.inspect = (opts) => ({ okInspect: opts });
+            Cls.prototype._registerWebMcpTools = () => {
+              if (sb.navigator && sb.navigator.modelContext) sb.navigator.modelContext.registerTool({});
+              return [{}];
+            };
+          }
+          return Promise.resolve();
+        },
+      });
+      domListeners.DOMContentLoaded.forEach((fn) => fn());
+      if (sb.window.atlasApp) sb.window.atlasApp._fullSnapshotsLoaded = true;
+      return { sb, fetched, getRegistered: () => registered };
+    };
+
+    const coldApp = runBootAtlasApp(false);
+    assert.strictEqual(
+      coldApp.fetched.length,
+      0,
+      'bootAtlasApp() without navigator.modelContext must not fetch js/atlas_api.js'
+    );
+    assert.deepStrictEqual(
+      await coldApp.sb.window.atlasAPI.resolvePlace('长安', 741),
+      { name: '长安', year: 741 },
+      'window.atlasAPI.resolvePlace must lazy-load atlas_api.js and resolve cleanly'
+    );
+    assert(coldApp.fetched.some((u) => u.startsWith('js/atlas_api.js')));
+    assert.deepStrictEqual(
+      coldApp.sb.window.atlasAPI.inspect({ year: 741, place: '长安' }),
+      { okInspect: { year: 741, place: '长安' } },
+      'window.atlasAPI.inspect must run synchronously once atlas_api.js is loaded'
+    );
+
+    const webMcpApp = runBootAtlasApp(true);
+    await new Promise((r) => setTimeout(r, 20));
+    assert(
+      webMcpApp.fetched.some((u) => u.startsWith('js/atlas_api.js')) && webMcpApp.getRegistered() === 1,
+      'bootAtlasApp() with navigator.modelContext must lazy-load atlas_api.js and register WebMCP tools'
+    );
 
     // Offline resilience: failed lazy fetch shows retry card, cancels cleanly on close, and auto-recovers on 'online'.
     const onlineListeners = new Set();
@@ -4827,7 +5201,7 @@ async function runSearchRuntimeSuite(ctx) {
     };
     offlineSandbox.window = offlineSandbox;
     vm.createContext(offlineSandbox);
-    for (const rel of ['js/app.js', 'js/atlas_search.js', 'js/atlas_api.js']) {
+    for (const rel of ['js/app.js', 'js/atlas_search.js']) {
       vm.runInContext(fs.readFileSync(path.join(ROOT, rel), 'utf8'), offlineSandbox, {
         filename: path.basename(rel),
       });

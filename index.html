@@ -12,22 +12,29 @@
         var i18n = document.createElement('link');
         i18n.rel = 'preload';
         i18n.as = 'script';
-        i18n.href = 'js/i18n_dict.js?v=0c682dd9';
+        i18n.href = 'js/i18n_dict.js?v=9ea6fe73';
         document.head.appendChild(i18n);
       }
       if (/[?&](?:person|event|journey)=/.test(location.search)) {
         var ps = document.createElement('link');
         ps.rel = 'preload';
         ps.as = 'script';
-        ps.href = 'js/atlas_person.js?v=05269340';
+        ps.href = 'js/atlas_person.js?v=af4c32ee';
         document.head.appendChild(ps);
       }
       if (/[?&](?:place|lng|trace|quiz)=/.test(location.search)) {
         var gs = document.createElement('link');
         gs.rel = 'preload';
         gs.as = 'script';
-        gs.href = 'js/atlas_genealogy.js?v=744b2814';
+        gs.href = 'js/atlas_genealogy.js?v=dba3084f';
         document.head.appendChild(gs);
+      }
+      if (/[?&](?:place|lng|hover|route)=/.test(location.search)) {
+        var api = document.createElement('link');
+        api.rel = 'preload';
+        api.as = 'script';
+        api.href = 'js/atlas_api.js?v=10c0b676';
+        document.head.appendChild(api);
       }
       if (!/[?&](year|place|lng|person|event|journey|trace|q)=/.test(location.search)) {
         // Not a deep link: start the relief image now, as early as a plain <image href> would.
@@ -47,14 +54,13 @@
     })();
   </script>
   <title>江山时序 · 中国历史地图时间轴（战国至现代历代疆域、州郡政区与古今地名沿革）</title>
-  <link rel="stylesheet" href="css/style.css?v=a3bb124c" />
+  <link rel="stylesheet" href="css/style.css?v=726c6057" />
   <script defer src="js/china_geo_data.js?v=9a794924"></script>
   <script defer src="js/atlas_boot.js?v=478c009f"></script>
   <script defer src="js/map_data.js?v=b90c5806"></script>
-  <script defer src="js/lore_core.js?v=54849f42"></script>
-  <script defer id="atlas-app-script" src="js/app.js?v=c933757d" data-v-snapshots="4fe44018" data-v-i18n="0c682dd9" data-v-lore="0cbb2850" data-v-pinyin="a0df9a7b" data-v-hant="3afdab47" data-v-quiz="8b75346e" data-v-quiz-poster="864bc987" data-v-narrator="d9f546a1" data-v-sources="aa2bb020" data-v-person="05269340" data-v-genealogy="744b2814" data-v-feedback="17f36ed6"></script>
-  <script defer src="js/atlas_search.js?v=c83540a5"></script>
-  <script defer src="js/atlas_api.js?v=bb6adb1f"></script>
+  <script defer src="js/lore_core.js?v=7330bf83"></script>
+  <script defer id="atlas-app-script" src="js/app.js?v=45c4f38c" data-v-snapshots="6bfa7afe" data-v-i18n="9ea6fe73" data-v-lore="6450c8f1" data-v-pinyin="a0df9a7b" data-v-hant="3afdab47" data-v-quiz="95f802ce" data-v-quiz-poster="1f34533e" data-v-narrator="d9f546a1" data-v-sources="967b840e" data-v-person="af4c32ee" data-v-genealogy="dba3084f" data-v-api="10c0b676" data-v-feedback="17f36ed6"></script>
+  <script defer src="js/atlas_search.js?v=f6c07b9d"></script>
   <meta name="description" id="meta-description" content="交互式中国历史地图时间轴（公元前403年战国三家分晋至现代）：浏览18个朝代200+多阶段历史疆域、州郡道省政区、黄河改道水系、历代古城古今地名对照（点地溯源）、天下名关与青史人物行迹，支持现代省界对照、古地名挑战与简繁中英三语。" />
   <meta name="keywords" content="江山时序,江山时序历史地图,中国历史地图,历史地图时间轴,历代疆域变迁,中国历代地图,古今地名对照,政区沿革查询,点地溯源,古诗词路线地图,战国七雄地图,秦朝郡县地图,西汉地图,西域都护府,三国地图,东晋十六国地图,南北朝地图,唐朝地图,五代十国地图,燕云十六州,北宋地图,南宋地图,大理国地图,元朝行省地图,明朝地图,清朝地图,名关雄隘,函谷关,潼关,剑门关,雁门关,玉门关,山海关,张骞出使西域路线,诸葛亮北伐路线,玄奘西行路线,李白壮游路线,杜甫闻官军收河南河北路线,苏轼贬谪路线,文天祥过零丁洋路线,王阳明行迹,长平之战地图,赤壁之战地图,淝水之战地图,Historical Atlas of China,Chinese History Map Timeline,Jiangshan Atlas" />
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
@@ -414,7 +420,7 @@
   <link data-font-href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@400;500&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
   <link data-font-href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&text=%20%26%27CDEFHJKMNPQRSTWYabcdefghilmnoprstuvxy%E4%B8%89%E4%B8%9C%E4%B8%AD%E4%BA%94%E4%BA%BA%E4%BB%A3%E5%85%83%E5%85%AD%E5%85%B1%E5%8C%97%E5%8D%81%E5%8D%8E%E5%8D%97%E5%92%8C%E5%94%90%E5%9B%BD%E5%AE%8B%E5%B1%B1%E5%BA%8F%E6%88%98%E6%97%B6%E6%98%8E%E6%99%8B%E6%9C%9D%E6%B0%91%E6%B1%89%E6%B1%9F%E6%B8%85%E7%A7%A6%E8%A5%BF%E9%9A%8B&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
   <!-- Analytics: anonymous click counter (workers/stats); external beacons load post-paint so unreachable hosts never stall DOMContentLoaded -->
-  <script defer src="js/atlas_track.js?v=48c17a21"></script>
+  <script defer src="js/atlas_track.js?v=fca3e813"></script>
 </head>
 <body>
   <div id="atlas-shell">
@@ -903,8 +909,8 @@
       <section id="seo-static-topics-section">
         <h3>五、静态历史地理专题图志索引（Static Historical Geography Topic Pages）</h3>
         <ul>
-          <li><a href="https://deanchen.me/jiangshan-map/topics/index.html"><strong>江山时序专题图志总览（134篇静态历史地理百科目录）</strong></a></li>
-          <li><a href="https://deanchen.me/jiangshan-map/topics/persons.html"><strong>江山时序历代人物志与国器流转总录（71篇独立人物图志）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/index.html"><strong>江山时序专题图志总览（135篇静态历史地理百科目录）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/persons.html"><strong>江山时序历代人物志与国器流转总录（72篇独立人物图志）</strong></a></li>
           <li><a href="https://deanchen.me/jiangshan-map/topics/places.html"><strong>江山时序历代地区志与雄关总录（22篇核心名城沿革图志）</strong></a></li>
           <li><a href="https://deanchen.me/jiangshan-map/topics/about.html"><strong>关于江山时序 · 交互玩法指南、快捷操作、数据来源与授权声明</strong></a></li>
           <li><a href="https://deanchen.me/jiangshan-map/topics/about-en.html"><strong>About Jiangshan Atlas · Interactive Guide, Controls &amp; Data Notices</strong></a></li>
@@ -1018,6 +1024,7 @@
           <li><a href="https://deanchen.me/jiangshan-map/topics/person-liyuanhao.html"><strong>李元昊（1003—1048）时空轨迹与生平史事图志（静态专题页）</strong></a></li>
           <li><a href="https://deanchen.me/jiangshan-map/topics/person-simaguang.html"><strong>司马光（1019—1086）时空轨迹与生平史事图志（静态专题页）</strong></a></li>
           <li><a href="https://deanchen.me/jiangshan-map/topics/person-shenkuo.html"><strong>沈括（1031—1095）时空轨迹与生平史事图志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/person-qingming.html"><strong>清明上河图（1101—今）时空轨迹与生平史事图志（静态专题页）</strong></a></li>
           <li><a href="https://deanchen.me/jiangshan-map/topics/person-yuefei.html"><strong>岳飞（1103—1142）时空轨迹与生平史事图志（静态专题页）</strong></a></li>
           <li><a href="https://deanchen.me/jiangshan-map/topics/person-zhaogou.html"><strong>宋高宗（1107—1187）时空轨迹与生平史事图志（静态专题页）</strong></a></li>
           <li><a href="https://deanchen.me/jiangshan-map/topics/person-xinqiji.html"><strong>辛弃疾（1140—1207）时空轨迹与生平史事图志（静态专题页）</strong></a></li>

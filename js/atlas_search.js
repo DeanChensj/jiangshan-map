@@ -463,7 +463,7 @@
           subZh,
           titleEn: p.en,
           subEn,
-          keywords: `${p.zh} ${p.en} ${p.courtesyZh || ''} ${p.courtesyEn || ''} ${aliases.join(' ')} ${eraNames.join(' ')} ${p.isRelic ? '国器 宝物 传国玉玺 传国玺 玉玺 和氏璧 relic seal' : '人物 生平 事迹 行迹'}`.toLowerCase(),
+          keywords: `${p.zh} ${p.en} ${p.courtesyZh || ''} ${p.courtesyEn || ''} ${aliases.join(' ')} ${eraNames.join(' ')} ${p.isRelic ? '国器 文物 宝物 relic treasure' : '人物 生平 事迹 行迹'}`.toLowerCase(),
         });
       }
 
@@ -1500,7 +1500,7 @@
 
     _selectSearchResult(item) {
       this.stopAutoplay();
-      this.clearCustomRoute();
+      if (typeof this.clearCustomRoute === 'function') this.clearCustomRoute();
       this._clearQuickSearchInput();
 
       if (item.kind === 'quiz') {
