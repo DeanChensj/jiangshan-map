@@ -3844,13 +3844,6 @@ async function runSearchRuntimeSuite(ctx) {
         ldgEvs.length,
         'By default _getNavigablePersonEventIdxs must include all multi-person events'
       );
-      ctrl.personSharedOnly = true;
-      assert.strictEqual(
-        ctrl._getNavigablePersonEventIdxs().length,
-        ctrl.activePerson.sameTimeCount,
-        'When personSharedOnly is active, _getNavigablePersonEventIdxs must step strictly across shared encounters'
-      );
-      ctrl.personSharedOnly = false;
       const prevSvgNode = ctrl._svgNode;
       const prevGrpJourney = ctrl.grpJourney;
       const prevTypo = ctrl._rescaleSvgTypography;
@@ -3911,6 +3904,8 @@ async function runSearchRuntimeSuite(ctx) {
 
         // Chronological tie-break: Liu Bang @ Xianyang (206 BCE, stop 4) must anchor Xiang Yu at prior Julu (207 BCE) rather than future Chenxian
         const prevId = ctrl._id;
+        const fakeHeading = { innerHTML: '', textContent: '' };
+        const fakeSub = { innerHTML: '' };
         const fakeLore = {
           innerHTML: '',
           classList: {
@@ -3949,6 +3944,8 @@ async function runSearchRuntimeSuite(ctx) {
             },
           };
           ctrl._id = (id) => {
+            if (id === 'genealogy-heading') return fakeHeading;
+            if (id === 'genealogy-sub') return fakeSub;
             if (id === 'genealogy-lore') return fakeLore;
             if (id === 'genealogy-timeline') return fakeTimeline;
             if (id === 'genealogy-body') return fakeBody;
@@ -3956,11 +3953,25 @@ async function runSearchRuntimeSuite(ctx) {
           };
           ctrl.openPersonChronicle(['liubang', 'xiangyu'], -1);
           assert(
+            fakeHeading.innerHTML.includes('mp-title-person') &&
+              !fakeHeading.innerHTML.includes('mp-title-solo') &&
+              !fakeHeading.innerHTML.includes('mp-title-remove'),
+            'Multi-person #genealogy-heading must render read-only person labels without solo/remove buttons'
+          );
+          assert(
+            fakeSub.innerHTML.includes('act-person-overview') &&
+              !fakeSub.innerHTML.includes('act-person-shared-only'),
+            'Multi-person #genealogy-sub must retain Overview without act-person-shared-only filter'
+          );
+          assert(
             fakeLore.classList.hidden === false &&
               fakeLore.innerHTML.includes('同世交集') &&
               fakeLore.innerHTML.includes('mp-span-chart') &&
-              fakeLore.innerHTML.includes('际会：'),
-            'Multi-person #genealogy-lore must render Co-Lifespan ruler (同世交集) and inline encounter links (际会：)'
+              fakeLore.innerHTML.includes('际会：') &&
+              fakeLore.innerHTML.includes('mp-meet-stop') &&
+              !fakeLore.innerHTML.includes('mp-inline-link') &&
+              !fakeLore.innerHTML.includes('is-shared-jump'),
+            'Multi-person #genealogy-lore must render Co-Lifespan ruler (同世交集) and static encounter labels (际会：) without inline jump buttons'
           );
           assert.strictEqual(
             fakeBody.scrollTop,
