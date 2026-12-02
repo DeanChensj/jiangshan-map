@@ -1715,6 +1715,10 @@ html.deeplink-boot #inp-year {
   flex-wrap: wrap;
 }
 
+.genealogy-sub.is-actions-only {
+  justify-content: flex-end;
+}
+
 .gen-filter-pill {
   border: 1px solid rgba(181, 69, 47, 0.28);
   background: rgba(181, 69, 47, 0.08);
@@ -3636,8 +3640,10 @@ html[lang="en"] .genealogy-list li {
     color: #fffaf2;
   }
   .genealogy-tag {
-    font-size: 9.8px;
-    line-height: 1.15;
+    display: none;
+  }
+  #genealogy-card.is-person-step #genealogy-lore {
+    display: none;
   }
   .genealogy-title {
     font-size: 15px;
@@ -5814,6 +5820,19 @@ html[lang="en"] .genealogy-list li.person-ev-row {
   flex-shrink: 0;
 }
 
+.person-ev-row:not(.is-current) .person-place-btn {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s;
+}
+
+.person-ev-row:hover .person-place-btn,
+.person-ev-row:focus-within .person-place-btn,
+.person-ev-row.is-current .person-place-btn {
+  opacity: 1;
+  pointer-events: auto;
+}
+
 .person-ev-copy {
   margin-top: 2px;
   font-family: var(--serif-stack);
@@ -5892,6 +5911,9 @@ html[lang="en"] .genealogy-list li.person-ev-row {
 @media (max-width: 900px) {
   #viewport-frame.has-active-person #genealogy-card:not(.is-sheet-expanded) {
     max-height: min(50%, 360px);
+  }
+  .person-ev-row:not(.is-current) .person-place-btn {
+    display: none;
   }
 }
 

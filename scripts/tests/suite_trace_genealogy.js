@@ -285,23 +285,29 @@ async function runTraceGenealogySuite(ctx) {
       mockLoreEl.innerHTML.includes('洞庭湖口 · 江湖锁钥'),
     `Expected #genealogy-lore at Yueyang to render curated city lore banner, got ${mockLoreEl.innerHTML}`
   );
+  assert(
+    !mockSubEl.innerHTML.includes('°E') && !mockSubEl.innerHTML.includes('°N'),
+    `Expected named city #genealogy-sub to omit raw coordinates, got ${mockSubEl.innerHTML}`
+  );
   const tangRowHtml = mockTimelineItems[9].innerHTML;
   const rocRowHtml = mockTimelineItems[16].innerHTML;
   const prcRowHtml = mockTimelineItems[17].innerHTML;
   assert(
-    tangRowHtml.includes('邻近古城：岳州（即此地）') &&
+    tangRowHtml.includes('古城：岳州') &&
+      !tangRowHtml.includes('（即此地）') &&
       tangRowHtml.includes('开元四年张说谪守岳州，始建岳阳楼'),
-    `Expected Tang row at Yueyang to surface per-dynasty settlement remark 开元四年张说谪守岳州，始建岳阳楼, got ${tangRowHtml}`
+    `Expected Tang row at Yueyang to surface 古城：岳州 and settlement remark 开元四年张说谪守岳州，始建岳阳楼, got ${tangRowHtml}`
   );
   assert(
-    rocRowHtml.includes('中华民国') && rocRowHtml.includes('邻近古城：岳阳（即此地）'),
-    `Expected ROC row at Yueyang to resolve 邻近古城：岳阳（即此地）, got ${rocRowHtml}`
+    rocRowHtml.includes('中华民国') && rocRowHtml.includes('古城：岳阳'),
+    `Expected ROC row at Yueyang to resolve 古城：岳阳, got ${rocRowHtml}`
   );
   assert(
     prcRowHtml.includes('中华人民共和国') &&
       prcRowHtml.includes('湖南省 · 岳阳') &&
-      prcRowHtml.includes('现代城市：岳阳（即此地）'),
-    `Expected PRC row at Yueyang to display 湖南省 · 岳阳 and 现代城市：岳阳（即此地）, got ${prcRowHtml}`
+      prcRowHtml.includes('现代城市：岳阳') &&
+      !prcRowHtml.includes('（即此地）'),
+    `Expected PRC row at Yueyang to display 湖南省 · 岳阳 and 现代城市：岳阳, got ${prcRowHtml}`
   );
   ctrl.openGenealogyAt(112.24, 30.33, null, { fromYearSync: true });
   assert.strictEqual(mockTimelineItems.length, 18, 'Expected 18 rows at Jingzhou (江陵)');
@@ -319,10 +325,10 @@ async function runTraceGenealogySuite(ctx) {
     `Expected Qing row at Jingzhou not to show misleading 100 km neighbor 宜昌府, got ${jzQingHtml}`
   );
   assert(
-    jzRocHtml.includes('邻近古城：荆州（即此地）') &&
+    jzRocHtml.includes('古城：荆州') &&
       jzPrcHtml.includes('湖北省 · 荆州') &&
-      jzPrcHtml.includes('现代城市：荆州（即此地）'),
-    `Expected ROC and PRC rows at Jingzhou to resolve 荆州（即此地）, got ROC=${jzRocHtml} PRC=${jzPrcHtml}`
+      jzPrcHtml.includes('现代城市：荆州'),
+    `Expected ROC and PRC rows at Jingzhou to resolve 荆州, got ROC=${jzRocHtml} PRC=${jzPrcHtml}`
   );
   ctrl.openGenealogyAt(113.38, 31.69, null, { fromYearSync: true });
   assert(
@@ -337,13 +343,22 @@ async function runTraceGenealogySuite(ctx) {
       mockLoreEl.innerHTML.includes('雄关形胜'),
     `Expected #genealogy-lore at Hangu Pass to render Strategic Pass banner, got ${mockLoreEl.innerHTML}`
   );
+  // Unnamed open-sea point still includes raw coordinates in #genealogy-sub
+  mockSubEl.innerHTML = '';
+  mockSubEl.textContent = '';
+  ctrl.openGenealogyAt(126.5, 29.5, null, { fromYearSync: true });
+  const unnamedSubText = mockSubEl.innerHTML || mockSubEl.textContent || '';
+  assert(
+    unnamedSubText.includes('126.50°E') && unnamedSubText.includes('29.50°N'),
+    `Expected unnamed open-sea point to retain raw coordinates in #genealogy-sub, got ${unnamedSubText}`
+  );
   // A site with one entry per name (江宁 → 天京 → 江宁, 承天府 → 台湾府) shows the entry on the map that year.
   const prevYearGen = ctrl.year;
   const prevDynastyIdxGen = ctrl.dynastyIdx;
   for (const [yr, lng, lat, shown, hidden] of [
-    [1860, 118.801, 32.061, '邻近古城：天京（即此地）', '邻近古城：江宁'],
+    [1860, 118.801, 32.061, '古城：天京', '古城：江宁'],
     [1870, 118.801, 32.061, '1864 年湘军攻克天京复置', '1853 年太平军攻占改称天京'],
-    [1670, 120.211, 23.001, '邻近古城：承天府（即此地）', '台湾府（即此地）'],
+    [1670, 120.211, 23.001, '古城：承天府', '古城：台湾府'],
   ]) {
     ctrl.year = yr;
     ctrl.dynastyIdx = ctrl._findDynastyIndex(yr);

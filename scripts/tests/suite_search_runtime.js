@@ -3960,8 +3960,9 @@ async function runSearchRuntimeSuite(ctx) {
           );
           assert(
             fakeSub.innerHTML.includes('act-person-overview') &&
+              fakeSub.innerHTML.includes('is-hidden') &&
               !fakeSub.innerHTML.includes('act-person-shared-only'),
-            'Multi-person #genealogy-sub must retain Overview without act-person-shared-only filter'
+            'Multi-person #genealogy-sub must keep #act-person-overview hidden in overview mode and exclude act-person-shared-only'
           );
           assert(
             fakeLore.classList.hidden === false &&
