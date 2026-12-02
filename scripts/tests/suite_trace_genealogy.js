@@ -2028,6 +2028,99 @@ async function runTraceGenealogySuite(ctx) {
     }
   }
 
+  // Mobile Place Genealogy suspend/restore when opening an event balloon from a genealogy card
+  {
+    const prevInnerWidth = sandbox.window.innerWidth;
+    const prevIdFn = ctrl._id;
+    const prevOpenGenealogy = ctrl._openGenealogy;
+    const tangD = dynasties.find((d) => d.key === 'tang');
+    const tangMs = tangD && tangD.milestones && tangD.milestones.find((m) => m.year === 755);
+    assert(tangD && tangMs, 'Expected tang:755 milestone for mobile genealogy restore test');
+
+    let cardHidden = false;
+    const mockGenCard = {
+      classList: {
+        add(c) {
+          if (c === 'is-hidden') cardHidden = true;
+        },
+        remove(c) {
+          if (c === 'is-hidden') cardHidden = false;
+        },
+        contains(c) {
+          return c === 'is-hidden' ? cardHidden : false;
+        },
+        toggle() {},
+      },
+    };
+    const mockGenBody = { scrollTop: 0 };
+    const restoredCalls = [];
+    try {
+      sandbox.window.innerWidth = 375;
+      ctrl._id = (id) => {
+        if (id === 'genealogy-card') return mockGenCard;
+        if (id === 'genealogy-body') return mockGenBody;
+        return prevIdFn.call(ctrl, id);
+      };
+      ctrl.jumpToYear(741);
+      const stubReturnPerson = { labelZh: '杜甫', labelEn: 'Du Fu', profile: { zh: '杜甫', en: 'Du Fu' }, eventIdx: 2 };
+      ctrl.activeTrace = [108.94, 34.27];
+      ctrl.activeTraceLabel = '长安';
+      ctrl.genealogyEventsOnly = true;
+      ctrl.activeReturnPerson = stubReturnPerson;
+      cardHidden = false;
+
+      ctrl._openGenealogy = (lng, lat, label, opts) => {
+        restoredCalls.push({ lng, lat, label, opts });
+        ctrl.activeTrace = [lng, lat];
+        ctrl.activeTraceLabel = label || '';
+        ctrl.genealogyEventsOnly = Boolean(opts && opts.eventsOnly);
+        ctrl.activeReturnPerson = (opts && opts.returnPerson) || null;
+        cardHidden = false;
+        if (opts && typeof opts.restoreScrollTop === 'number') {
+          mockGenBody.scrollTop = opts.restoreScrollTop;
+        }
+      };
+
+      const suspended = {
+        lng: 108.94,
+        lat: 34.27,
+        label: '长安',
+        returnPerson: stubReturnPerson,
+        eventsOnly: true,
+        scrollTop: 215,
+      };
+      ctrl.openMilestoneBalloon(tangD, tangMs, { suspendedGenealogy: suspended });
+      assert.strictEqual(ctrl.activeTrace, null, 'Mobile openMilestoneBalloon should close genealogy card');
+      assert.strictEqual(cardHidden, true, 'Mobile openMilestoneBalloon should hide genealogy card');
+      assert(
+        ctrl._suspendedGenealogy && ctrl._suspendedGenealogy.scrollTop === 215,
+        'Mobile openMilestoneBalloon should preserve suspendedGenealogy state'
+      );
+
+      ctrl.closeMilestoneBalloon({ userDismiss: true });
+      assert.strictEqual(restoredCalls.length, 1, 'User dismissing balloon must restore suspended genealogy card');
+      assert.strictEqual(restoredCalls[0].label, '长安');
+      assert.strictEqual(restoredCalls[0].opts.eventsOnly, true);
+      assert.strictEqual(restoredCalls[0].opts.restoreScrollTop, 215);
+      assert.strictEqual(restoredCalls[0].opts.returnPerson, stubReturnPerson);
+      assert.strictEqual(mockGenBody.scrollTop, 215);
+      assert.strictEqual(ctrl._suspendedGenealogy, null, '_suspendedGenealogy must clear after restore');
+
+      // Non-user close (e.g., timeline scrub or opening another view) must NOT resurrect the card
+      cardHidden = false;
+      ctrl.openMilestoneBalloon(tangD, tangMs, { suspendedGenealogy: suspended });
+      ctrl.closeMilestoneBalloon();
+      assert.strictEqual(restoredCalls.length, 1, 'Non-user closeMilestoneBalloon must not restore genealogy card');
+      assert.strictEqual(ctrl._suspendedGenealogy, null, 'Non-user closeMilestoneBalloon must clear suspended state');
+    } finally {
+      ctrl._id = prevIdFn;
+      ctrl._openGenealogy = prevOpenGenealogy;
+      sandbox.window.innerWidth = prevInnerWidth;
+      ctrl.closeMilestoneBalloon();
+      ctrl.closeGenealogyCard();
+    }
+  }
+
 }
 
 module.exports = { runTraceGenealogySuite };

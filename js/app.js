@@ -4929,17 +4929,24 @@
 
     openMilestoneBalloon(dynasty, m, opts = {}) {
       const isAuto = Boolean(opts && opts.isAuto);
+      const nextSuspended = (opts && opts.suspendedGenealogy) || null;
       if (!isAuto && this.hoverTip) {
         this.hoverTip.classList.add('is-hidden');
         this.hoverTip.classList.remove('is-interactive');
       }
+      const genCardEl = this._id('genealogy-card');
       if (
         !isAuto &&
         typeof window !== 'undefined' &&
         window.innerWidth <= 900 &&
-        !this._id('genealogy-card').classList.contains('is-hidden')
+        genCardEl &&
+        genCardEl.classList &&
+        !genCardEl.classList.contains('is-hidden')
       ) {
         this.closeGenealogyCard();
+      }
+      if (!isAuto) {
+        this._suspendedGenealogy = nextSuspended;
       }
       const mIdx = (dynasty.milestones || []).indexOf(m);
       if (!isAuto && this.dismissedCalloutIds && mIdx >= 0) {
@@ -5014,7 +5021,7 @@
           if (this.dismissedCalloutIds && mIdx >= 0) {
             this.dismissedCalloutIds.add(`${dynasty.key}:${mIdx}`);
           }
-          this.closeMilestoneBalloon();
+          this.closeMilestoneBalloon({ userDismiss: true });
         });
       }
       this.milestoneBalloon.classList.remove('is-hidden', 'is-offscreen');
@@ -5364,7 +5371,9 @@
       this.milestoneBalloon.style.top = `${Math.round(top)}px`;
     }
 
-    closeMilestoneBalloon() {
+    closeMilestoneBalloon(opts = {}) {
+      const suspended = this._suspendedGenealogy || null;
+      this._suspendedGenealogy = null;
       this.activeMilestone = null;
       this.milestoneBalloon.classList.add('is-hidden');
       this.milestoneBalloon.classList.remove('is-offscreen');
@@ -5374,6 +5383,21 @@
         .querySelectorAll('.milestone-pin.is-active')
         .forEach((n) => n.classList.remove('is-active'));
       this._syncMobileChroniclePeek(null, null);
+      if (
+        opts &&
+        opts.userDismiss &&
+        suspended &&
+        !this.activePerson &&
+        !this.activeTrace &&
+        !this.challenge &&
+        typeof this._openGenealogy === 'function'
+      ) {
+        this._openGenealogy(suspended.lng, suspended.lat, suspended.label, {
+          returnPerson: suspended.returnPerson,
+          eventsOnly: suspended.eventsOnly,
+          restoreScrollTop: suspended.scrollTop,
+        });
+      }
     }
 
     _setPolityFocus(targetTitle) {
@@ -10329,7 +10353,7 @@
         this.milestoneBalloon &&
         !this.milestoneBalloon.classList.contains('is-hidden')
       ) {
-        this.closeMilestoneBalloon();
+        this.closeMilestoneBalloon({ userDismiss: true });
         return true;
       }
       if (this.activePolity) {
