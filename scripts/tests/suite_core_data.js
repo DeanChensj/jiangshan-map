@@ -805,7 +805,6 @@ async function runCoreDataSuite(ctx) {
     'stepCustomRoute',
     '_renderCustomRouteCard',
     '_parsePlaceList',
-    '_parseYearList',
     '_parsePlaceTokens',
     'resolvePlace',
     '_resolvePlaceUncached',
@@ -814,7 +813,6 @@ async function runCoreDataSuite(ctx) {
     '_renderCustomRoute',
     'inspect',
     'locate',
-    '_restoreFromQuery',
     '_registerWebMcpTools',
   ];
   const QUIZ_METHODS = [
@@ -945,6 +943,19 @@ async function runCoreDataSuite(ctx) {
         Object.prototype.hasOwnProperty.call(BaseClass.prototype, m),
         false,
         `Method ${m} must live in its dedicated mixin module, not in js/app.js`
+      );
+    }
+    for (const coreApiBootMethod of [
+      '_parseYearList',
+      '_matchPrefectureNames',
+      '_restoreFromQuery',
+      '_isApiLoaded',
+      '_ensureApi',
+    ]) {
+      assert.strictEqual(
+        typeof BaseClass.prototype[coreApiBootMethod],
+        'function',
+        `Method ${coreApiBootMethod} must live in js/app.js for fast deep-link boot without atlas_api.js`
       );
     }
 

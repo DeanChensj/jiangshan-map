@@ -172,7 +172,10 @@
           if (!hitPart) {
             let bestDist = Infinity;
             for (const sp of siteParts) {
-              const r = this.resolvePlace(this._stripPromptParenthetical(sp), year, d);
+              const r =
+                typeof this.resolvePlace === 'function'
+                  ? this.resolvePlace(this._stripPromptParenthetical(sp), year, d)
+                  : null;
               if (r && r.kind !== 'event_site') {
                 const dist = this.projector.greatCircleKm(rawCoord, [r.lng, r.lat]);
                 if (dist < bestDist) {
@@ -197,7 +200,7 @@
           };
           if (fallbackCoords[bareChosen]) {
             chosenCoord = fallbackCoords[bareChosen];
-          } else {
+          } else if (typeof this.resolvePlace === 'function') {
             const resolved = this.resolvePlace(bareChosen, year, d);
             if (resolved && resolved.kind !== 'event' && resolved.kind !== 'event_site') {
               chosenCoord = [resolved.lng, resolved.lat];
@@ -939,7 +942,7 @@
       this._dismissTraceOnboarding();
       this.stopAutoplay();
       if (this.challenge) this.stopChallenge(true);
-      this.clearCustomRoute();
+      if (typeof this.clearCustomRoute === 'function') this.clearCustomRoute();
       this.closeMilestoneBalloon();
       if (typeof this._clearActiveTrace === 'function') this._clearActiveTrace();
       if (this.ghostTimer) {
