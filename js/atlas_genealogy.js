@@ -1031,8 +1031,11 @@
     }
 
     openGenealogyAt(lng, lat, customLabel = null, opts = {}) {
+      this._suspendedGenealogy = null;
       const fromYearSync = Boolean(opts && opts.fromYearSync);
       const preserveScroll = Boolean(opts && opts.preserveScroll);
+      let pendingRestoreScrollTop =
+        opts && typeof opts.restoreScrollTop === 'number' ? opts.restoreScrollTop : null;
       const isSamePlace =
         this.activeTrace &&
         Math.hypot(this.activeTrace[0] - lng, this.activeTrace[1] - lat) < 0.01;
@@ -1077,6 +1080,9 @@
       }
       if (!isSamePlace) {
         this.genealogyEventsOnly = false;
+      }
+      if (opts && typeof opts.eventsOnly === 'boolean') {
+        this.genealogyEventsOnly = opts.eventsOnly;
       }
       this.activeTrace = [lng, lat];
       this._scheduleUrlSync();
@@ -1492,7 +1498,22 @@
               const targetY = this._clampYearToDynasty(d, ev.year);
               this.jumpToYear(targetY);
               if (ev.milestone) {
-                this.openMilestoneBalloon(d, ev.milestone);
+                const suspended =
+                  typeof window !== 'undefined' && window.innerWidth <= 900 && this.activeTrace
+                    ? {
+                        lng: this.activeTrace[0],
+                        lat: this.activeTrace[1],
+                        label: this.activeTraceLabel || null,
+                        returnPerson: this.activeReturnPerson || null,
+                        eventsOnly: Boolean(this.genealogyEventsOnly),
+                        scrollTop: scrollEl ? scrollEl.scrollTop : 0,
+                      }
+                    : null;
+                this.openMilestoneBalloon(
+                  d,
+                  ev.milestone,
+                  suspended ? { suspendedGenealogy: suspended } : {}
+                );
               }
             });
           });
@@ -1506,7 +1527,10 @@
         }
 
         const curLi = listEl.querySelector('li.is-current');
-        if (curLi && scrollEl.scrollHeight > scrollEl.clientHeight) {
+        if (typeof pendingRestoreScrollTop === 'number' && scrollEl) {
+          scrollEl.scrollTop = Math.max(0, pendingRestoreScrollTop);
+          pendingRestoreScrollTop = null;
+        } else if (curLi && scrollEl.scrollHeight > scrollEl.clientHeight) {
           const liTop = curLi.offsetTop - (scrollEl === listEl ? listEl.offsetTop : 0);
           const liBottom = liTop + curLi.offsetHeight;
           const alreadyVisible =
