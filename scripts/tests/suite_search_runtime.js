@@ -318,6 +318,11 @@ async function runSearchRuntimeSuite(ctx) {
       assert.strictEqual(qmEvs[0].year, 1101);
       assert.strictEqual(qmEvs[8].year, 1953);
       assert.strictEqual(
+        ctrl._formatPersonSpan(qmProfile.span, false, qmProfile.spanUnknown),
+        '（1101—今）',
+        'Ongoing relic qingming must display span as （1101—今）'
+      );
+      assert.strictEqual(
         ctrl._resolvePersonProfile('玉玺'),
         yuxiProfile,
         'Searching 玉玺 must still resolve to yuxi and not qingming'
