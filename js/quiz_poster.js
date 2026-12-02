@@ -9,7 +9,6 @@
   const POSTER_W = 750;
   const POSTER_H = 1000;
   const SHARE_URL_DISPLAY = 'deanchen.me/jiangshan-map/?quiz=locate';
-  const SHARE_URL_FULL = 'https://deanchen.me/jiangshan-map/?quiz=locate';
   const TERRAIN_ASSET_PATH = 'assets/terrain_relief_mobile.webp';
   const POSTER_RIVER_NAMES = new Set([
     'Jinsha',
@@ -1099,7 +1098,6 @@
       '    <div class="quiz-poster-actions">' +
       '      <button id="act-poster-download" class="action-btn accent" type="button"></button>' +
       '      <button id="act-poster-copy" class="action-btn subtle is-hidden" type="button"></button>' +
-      '      <button id="act-poster-share" class="action-btn subtle is-hidden" type="button"></button>' +
       '    </div>' +
       '    <div id="quiz-poster-hint" class="quiz-poster-hint"></div>' +
       '  </div>' +
@@ -1115,7 +1113,6 @@
       preview: root.querySelector('#quiz-poster-preview'),
       dlBtn: root.querySelector('#act-poster-download'),
       copyBtn: root.querySelector('#act-poster-copy'),
-      shareBtn: root.querySelector('#act-poster-share'),
       hint: root.querySelector('#quiz-poster-hint'),
     };
 
@@ -1155,25 +1152,6 @@
       } catch (_) {}
     });
 
-    modalRefs.shareBtn.addEventListener('click', () => {
-      if (!lastRenderState || !lastRenderState.canvas || typeof navigator.share !== 'function') return;
-      canvasToBlob(lastRenderState.canvas).then((blob) => {
-        if (!blob || typeof File !== 'function') return;
-        const filename = `jiangshan-quiz-${lastRenderState.data.total}.png`;
-        const file = new File([blob], filename, { type: 'image/png' });
-        if (typeof navigator.canShare === 'function' && !navigator.canShare({ files: [file] })) {
-          return;
-        }
-        navigator
-          .share({
-            files: [file],
-            title: uiLabel(modalCtrlRef, 'quiz_poster_title', '舆图寻址战绩图'),
-            url: SHARE_URL_FULL,
-          })
-          .catch(() => {});
-      });
-    });
-
     if (!escListenerAttached && typeof document.addEventListener === 'function') {
       escListenerAttached = true;
       document.addEventListener('keydown', (e) => {
@@ -1195,7 +1173,6 @@
     refs.preview.alt = uiLabel(ctrl, 'quiz_poster_title', '舆图寻址战绩图');
     refs.dlBtn.textContent = uiLabel(ctrl, 'quiz_poster_save', '保存图片');
     refs.copyBtn.textContent = uiLabel(ctrl, 'quiz_poster_copy', '复制图片');
-    refs.shareBtn.textContent = uiLabel(ctrl, 'quiz_poster_share', '系统分享…');
     refs.hint.textContent = uiLabel(ctrl, 'quiz_poster_hint', '手机端也可长按图片直接保存');
 
     const canCopy =
@@ -1204,28 +1181,6 @@
       typeof window !== 'undefined' &&
       typeof window.ClipboardItem === 'function';
     refs.copyBtn.classList.toggle('is-hidden', !canCopy);
-
-    refs.shareBtn.classList.add('is-hidden');
-    if (
-      typeof navigator !== 'undefined' &&
-      typeof navigator.share === 'function' &&
-      typeof navigator.canShare === 'function' &&
-      typeof File === 'function' &&
-      lastRenderState &&
-      lastRenderState.canvas
-    ) {
-      canvasToBlob(lastRenderState.canvas).then((blob) => {
-        if (!blob || !refs || !refs.shareBtn) return;
-        const testFile = new File([blob], `jiangshan-quiz-${data.total}.png`, {
-          type: 'image/png',
-        });
-        try {
-          if (navigator.canShare({ files: [testFile] })) {
-            refs.shareBtn.classList.remove('is-hidden');
-          }
-        } catch (_) {}
-      });
-    }
 
     if (ctrl && ctrl.locale === 'zh-tw' && typeof ctrl._applyZhHantDom === 'function') {
       ctrl._applyZhHantDom(refs.root);

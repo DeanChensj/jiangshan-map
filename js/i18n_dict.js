@@ -55,7 +55,6 @@ window.EN_LOCALE = {
     "quiz_poster_save": "Save PNG",
     "quiz_poster_copy": "Copy Image",
     "quiz_poster_copied": "Copied ✓",
-    "quiz_poster_share": "Share…",
     "quiz_poster_close": "Close",
     "quiz_poster_cta": "How well do you know ancient China?",
     "quiz_poster_sub": "Scan to play the 5-round Locate Quiz",
