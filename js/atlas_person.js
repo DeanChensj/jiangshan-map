@@ -2172,14 +2172,137 @@
           numTxt.textContent = String(idx + 1);
         } else {
           const rDisc = isCur ? 7.4 : isMulti ? 5.4 : 5.6;
-          if (isCur) {
-            this._svgNode('circle', { class: 'jn-pulse', r: 11.4 }, inner);
-          } else if (!isStory && cl.stackCount > 1 && !dimmed) {
-            this._svgNode('circle', { class: 'jn-stack-ring', r: (rDisc + 2.1).toFixed(1) }, inner);
+          const curStepNum = isMulti ? idx + 1 : ev.personStepNum || idx + 1;
+          const stackNums =
+            !isMulti && !isStory && cl.stackCount > 1
+              ? (cl.stackPeers || [idx])
+                  .map((pIdx) => events[pIdx]?.personStepNum || pIdx + 1)
+                  .sort((a, b) => a - b)
+              : null;
+          const compactStackLabel = stackNums ? stackNums.join('·') : '';
+          const useStackPill = Boolean(
+            stackNums &&
+              (stackNums.length === 2 ||
+                (stackNums.length === 3 && compactStackLabel.length <= 5))
+          );
+          if (useStackPill && isCur) {
+            const pillH = 14.4;
+            const slotW = stackNums.some((n) => n >= 10) ? 12.6 : 11.2;
+            const pillW = slotW * stackNums.length + 3.6;
+            this._svgNode(
+              'rect',
+              {
+                class: 'jn-pulse jn-pulse-pill',
+                x: (-pillW * 0.5 - 2.4).toFixed(1),
+                y: (-pillH * 0.5 - 2.4).toFixed(1),
+                width: (pillW + 4.8).toFixed(1),
+                height: (pillH + 4.8).toFixed(1),
+                rx: (pillH * 0.5 + 2.4).toFixed(1),
+              },
+              inner
+            );
+            this._svgNode(
+              'rect',
+              {
+                class: 'jn-stack-cur-pill',
+                x: (-pillW * 0.5).toFixed(1),
+                y: (-pillH * 0.5).toFixed(1),
+                width: pillW.toFixed(1),
+                height: pillH.toFixed(1),
+                rx: (pillH * 0.5).toFixed(1),
+              },
+              inner
+            );
+            stackNums.forEach((num, k) => {
+              const cx = (k - (stackNums.length - 1) * 0.5) * slotW;
+              if (num === curStepNum) {
+                this._svgNode(
+                  'circle',
+                  { class: 'jn-stack-cur-dot', cx: cx.toFixed(1), cy: '0', r: '5.7' },
+                  inner
+                );
+              }
+              const numTxt = this._svgNode(
+                'text',
+                {
+                  class: `jn-num ${num === curStepNum ? 'is-stack-cur-active' : 'is-stack-cur-peer'}`,
+                  x: cx.toFixed(1),
+                  y: '0.5',
+                },
+                inner
+              );
+              numTxt.textContent = String(num);
+            });
+          } else if (useStackPill) {
+            const pillH = rDisc * 2;
+            const pillW =
+              compactStackLabel.length <= 3
+                ? 21.6
+                : compactStackLabel.length === 4
+                  ? 25.6
+                  : 29.6;
+            this._svgNode(
+              'rect',
+              {
+                class: 'jn-disc is-stack-pill',
+                x: (-pillW * 0.5).toFixed(1),
+                y: (-pillH * 0.5).toFixed(1),
+                width: pillW.toFixed(1),
+                height: pillH.toFixed(1),
+                rx: (pillH * 0.5).toFixed(1),
+              },
+              inner
+            );
+            const numTxt = this._svgNode(
+              'text',
+              { class: 'jn-num is-stack-pill-num', y: '0.5' },
+              inner
+            );
+            numTxt.textContent = compactStackLabel;
+          } else {
+            if (isCur) {
+              this._svgNode('circle', { class: 'jn-pulse', r: 11.4 }, inner);
+            } else if (!isStory && cl.stackCount > 1 && !dimmed) {
+              this._svgNode('circle', { class: 'jn-stack-ring', r: (rDisc + 2.1).toFixed(1) }, inner);
+            }
+            this._svgNode('circle', { class: 'jn-disc', r: rDisc }, inner);
+            const numTxt = this._svgNode('text', { class: 'jn-num', y: '0.5' }, inner);
+            numTxt.textContent = String(curStepNum);
+            if (stackNums && stackNums.length >= 3 && !dimmed) {
+              const badgeTxt = `×${stackNums.length}`;
+              const bw = badgeTxt.length >= 3 ? 14.4 : 11.8;
+              const bh = 8.4;
+              const bx = rDisc + 3.2;
+              const by = -rDisc * 0.78;
+              this._svgNode(
+                'rect',
+                {
+                  class: 'jn-stack-count-bg',
+                  x: (bx - bw * 0.5).toFixed(1),
+                  y: (by - bh * 0.5).toFixed(1),
+                  width: bw.toFixed(1),
+                  height: bh.toFixed(1),
+                  rx: (bh * 0.5).toFixed(1),
+                },
+                inner
+              );
+              const cntEl = this._svgNode(
+                'text',
+                { class: 'jn-stack-count-txt', x: bx.toFixed(1), y: (by + 0.35).toFixed(1) },
+                inner
+              );
+              cntEl.textContent = badgeTxt;
+            }
           }
-          this._svgNode('circle', { class: 'jn-disc', r: rDisc }, inner);
-          const numTxt = this._svgNode('text', { class: 'jn-num', y: '0.5' }, inner);
-          numTxt.textContent = String(isMulti ? idx + 1 : ev.personStepNum || idx + 1);
+          if (stackNums && stackNums.length > 1) {
+            const tipSite =
+              this.locale === 'en' ? ev.siteEn || this.trTerm(ev.siteZh) : this._zh(ev.siteZh);
+            const tip = this._svgNode('title', {}, g);
+            tip.textContent =
+              this.locale === 'en'
+                ? `${tipSite} (Stops ${stackNums.join(', ')} — click to cycle)`
+                : this._zh(`${tipSite}（第 ${stackNums.join('、')} 站，点击切换）`);
+          }
         }
 
         const showStartLbl = isMulti && (ev.personStepIdx === 0 || isStepOrigin) && !dimmed;
