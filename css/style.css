@@ -1635,7 +1635,7 @@ html.deeplink-boot #inp-year {
   position: absolute;
   top: 14px;
   right: 14px;
-  width: 336px;
+  width: 360px;
   max-height: calc(100% - 64px);
   display: flex;
   flex-direction: column;
@@ -5901,11 +5901,6 @@ html[lang="en"] .genealogy-list li.person-ev-row {
   text-decoration: underline;
   text-underline-offset: 3px;
   text-decoration-thickness: 1px;
-}
-@media (min-width: 901px) {
-  #viewport-frame.has-active-person #genealogy-card {
-    width: 406px;
-  }
 }
 
 @media (max-width: 900px) {
