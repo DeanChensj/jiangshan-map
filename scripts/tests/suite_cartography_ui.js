@@ -3893,10 +3893,10 @@ async function runCartographyUiSuite(ctx) {
     }
     assert(
       hasPolPt('s_zhanguo_a', '魏', 110.44, 35.48) &&
-        hasPolPt('s_zhanguo_a', '韩', 110.92, 34.63) &&
+        hasPolPt('s_zhanguo_a', '秦', 110.92, 34.63) &&
         hasPolPt('s_zhanguo_a2', '秦', 110.44, 35.48) &&
         hasPolPt('s_zhanguo_a2', '秦', 110.92, 34.63),
-      'Shaoliang (Hexi Commandery) must belong to 魏 in s_zhanguo_a (-403..-331 BCE) and transfer with Hangu Pass to 秦 in s_zhanguo_a2 (-330 BCE)'
+      'Shaoliang (Hexi Commandery) must belong to 魏 in s_zhanguo_a (-403..-331 BCE) and transfer to 秦 in s_zhanguo_a2 (-330 BCE), while Hangu Pass ([110.92, 34.63]) is held by 秦 as its eastern gate from s_zhanguo_a onward'
     );
     for (const sk of ['s_zhanguo_a', 's_zhanguo_a2', 's_zhanguo_b0', 's_zhanguo_b1', 's_zhanguo_b']) {
       assert(
@@ -3924,16 +3924,30 @@ async function runCartographyUiSuite(ctx) {
         !hasPolPt('s_zhanguo_e4', '秦', 114.881, 33.781),
       's_zhanguo_e4 (-225 BCE fall of Wei) must transfer Daliang & Shangqiu to 秦 while keeping Chenying & Pengcheng in 楚'
     );
-    for (const sk of ['s_zhanguo_a', 's_zhanguo_a2', 's_zhanguo_b0']) {
-      assert(hasPolPt(sk, '越', 119.98, 35.65), `${sk} must include Langya ([119.98, 35.65]) inside 越`);
+    assert(hasPolPt('s_zhanguo_a', '越', 119.98, 35.65), 's_zhanguo_a must include Langya ([119.98, 35.65]) inside 越');
+    for (const sk of [
+      's_zhanguo_a2',
+      's_zhanguo_b0',
+      's_zhanguo_b1',
+      's_zhanguo_b',
+      's_zhanguo_b2',
+      's_zhanguo_c',
+      's_zhanguo_c2',
+      's_zhanguo_c3',
+      's_zhanguo_d',
+      's_zhanguo_e1',
+      's_zhanguo_e2',
+      's_zhanguo_e3',
+      's_zhanguo_e4',
+      's_zhanguo_e5',
+      's_zhanguo_e6',
+    ]) {
+      assert(
+        hasPolPt(sk, '齐', 119.98, 35.65) && !hasPolPt(sk, '楚', 119.98, 35.65),
+        `${sk} (-330..-222 BCE) must place Langya ([119.98, 35.65]) inside 齐 rather than 楚`
+      );
     }
-    for (const sk of ['s_zhanguo_b1', 's_zhanguo_b', 's_zhanguo_b2', 's_zhanguo_c', 's_zhanguo_c2', 's_zhanguo_d', 's_zhanguo_e1', 's_zhanguo_e2', 's_zhanguo_e3', 's_zhanguo_e4']) {
-      assert(hasPolPt(sk, '楚', 119.98, 35.65), `${sk} must include Langya ([119.98, 35.65]) inside 楚`);
-    }
-    for (const sk of ['s_zhanguo_e5', 's_zhanguo_e6']) {
-      assert(hasPolPt(sk, '秦', 119.98, 35.65), `${sk} must include Langya ([119.98, 35.65]) inside 秦`);
-    }
-    for (const sk of ['s_zhanguo_b', 's_zhanguo_b2', 's_zhanguo_c', 's_zhanguo_c2', 's_zhanguo_d', 's_zhanguo_e1']) {
+    for (const sk of ['s_zhanguo_b', 's_zhanguo_b2', 's_zhanguo_c', 's_zhanguo_c2', 's_zhanguo_c3', 's_zhanguo_d', 's_zhanguo_e1']) {
       assert(
         hasPolPt(sk, '赵', 111.201, 40.251) && hasPolPt(sk, '赵', 114.551, 40.151),
         `${sk} (-300..-229 BCE) must include both Yunzhong and Dai inside 赵`
@@ -3941,10 +3955,10 @@ async function runCartographyUiSuite(ctx) {
     }
     for (const sk of ['s_zhanguo_e2', 's_zhanguo_e3', 's_zhanguo_e4', 's_zhanguo_e5']) {
       assert(
-        hasPolPt(sk, '秦', 111.201, 40.251) &&
+        hasPolPt(sk, '代', 111.201, 40.251) &&
           hasPolPt(sk, '代', 114.551, 40.151) &&
-          !hasPolPt(sk, '代', 111.201, 40.251),
-        `${sk} (-228..-223 BCE) must place Yunzhong in 秦 and Dai ([114.551, 40.151]) in 代`
+          !hasPolPt(sk, '秦', 111.201, 40.251),
+        `${sk} (-228..-223 BCE) must keep both Yunzhong and Dai ([114.551, 40.151]) in 代 along the Yinshan corridor`
       );
     }
     assert(
@@ -3956,10 +3970,11 @@ async function runCartographyUiSuite(ctx) {
     );
     assert(
       hasPolPt('s_zhanguo_e6', '秦', 116.78, 32.58) &&
+        hasPolPt('s_zhanguo_e6', '秦', 111.201, 40.251) &&
         hasPolPt('s_zhanguo_e6', '秦', 114.551, 40.151) &&
         hasPolPt('s_zhanguo_e6', '秦', 123.17, 41.27) &&
         !snapshots.s_zhanguo_e6.polities.some((p) => ['楚', '代', '燕'].includes(p.title)),
-      's_zhanguo_e6 (-222 BCE fall of Yan & Dai) must absorb 燕 and 代 into 秦'
+      's_zhanguo_e6 (-222 BCE fall of Yan & Dai) must absorb 燕 and 代 (including Yunzhong) into 秦'
     );
     for (const sk of ['s_qin_a', 's_qin_b', 's_qin', 's_xihan_a', 's_xihan_a2', 's_xihan_b1', 's_xihan_b2', 's_xihan_b3a', 's_xihan_b3b', 's_xihan_b3', 's_xihan_b', 's_xihan_c', 's_xihan_d']) {
       const mainPol = snapshots[sk].polities[0];
