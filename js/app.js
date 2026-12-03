@@ -7916,6 +7916,20 @@
           ? 'Pause timeline autoplay (Space)'
           : '暂停时间轴播放（空格）'
         : this.uiStr('play_title', '自动播放 / 暂停（空格）');
+      const personPlayBtn = this._id('act-person-play');
+      if (personPlayBtn) {
+        const pPlaying = Boolean(this.personTimer);
+        const pLabel = pPlaying
+          ? this.locale === 'en'
+            ? 'Pause'
+            : this._zh('暂停')
+          : this.locale === 'en'
+            ? 'Autoplay'
+            : this._zh('自动播放');
+        personPlayBtn.classList.toggle('is-playing', pPlaying);
+        personPlayBtn.setAttribute('aria-pressed', String(pPlaying));
+        personPlayBtn.innerHTML = `${pPlaying ? SVG_ICONS.pause : SVG_ICONS.play}<span>${pLabel}</span>`;
+      }
     }
 
     startAutoplay() {

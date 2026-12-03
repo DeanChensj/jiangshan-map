@@ -1131,6 +1131,17 @@
       const clamped = Math.max(0, Math.min(events.length - 1, idx));
       this.activePersonEventIdx = clamped;
       const ev = events[clamped];
+      if (typeof window !== 'undefined' && window.innerWidth <= 900) {
+        const cardEl = this._id('genealogy-card');
+        if (
+          cardEl &&
+          cardEl.classList &&
+          cardEl.classList.contains('is-sheet-expanded') &&
+          typeof this.toggleGenealogySheetExpand === 'function'
+        ) {
+          this.toggleGenealogySheetExpand(false);
+        }
+      }
       this.closeMilestoneBalloon();
       this._inPersonSync = true;
       this._runWithDeferredTypography(() => {
@@ -2887,9 +2898,24 @@
       } else {
         nextLabel = isEn ? 'Back to overview' : '回到全图总览';
       }
+      const isPlaying = Boolean(this.personTimer);
+      const playLabel = isPlaying
+        ? isEn
+          ? 'Pause'
+          : this._zh('暂停')
+        : isEn
+          ? 'Autoplay'
+          : this._zh('自动播放');
       footEl.innerHTML =
+        `<button type="button" class="gen-foot-play${isPlaying ? ' is-playing' : ''}" id="act-person-play" aria-pressed="${isPlaying}">${
+          isPlaying ? SVG_ICONS.pause : SVG_ICONS.play
+        }<span>${playLabel}</span></button>` +
         `<button type="button" class="gen-foot-next" id="act-person-next"><span>${nextLabel}</span>${SVG_ICONS.arrowRight}</button>`;
       footEl.classList.remove('is-hidden');
+      const playBtn = footEl.querySelector('#act-person-play');
+      if (playBtn) {
+        playBtn.addEventListener('click', () => this.togglePersonAutoplay());
+      }
       const nextBtn = footEl.querySelector('#act-person-next');
       if (nextBtn) {
         nextBtn.addEventListener('click', () => this.selectPersonEvent(next ? nextIdx : -1, true));
