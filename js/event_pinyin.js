@@ -128,7 +128,7 @@ window.ATLAS_EVENT_PINYIN = {
       ["tongguanzhizhan","caocaoduweilijiandapomachao","hansui","pingdingguanlong","tongguanzhizhancaocaoduweilijiandapomachaohansuipingdingguanlong","tongguan"],
       ["liubeiruchengdupoxiangliuzhang","kuayoujing","yierzhou","liubeiruchengdupoxiangliuzhangkuayoujingyierzhou","chengdu"],
       ["caocaoxizhengyangpingguanxianghanzhongzhanglu","sunliuxiangshuihuajiefenjingzhou","zhangliaoweizhenxiaoyaojin","caocaoxizhengyangpingguanxianghanzhongzhanglusunliuxiangshuihuajiefenjingzhouzhangliaoweizhenxiaoyaojin","nanzheng","linxiang","hefei"],
-      ["caocaoyuyechengjinjue","weiwang","jifengweigongjiajiuxihoudaihanjiyecheng","caocaoyuyechengjinjueweiwangjifengweigongjiajiuxihoudaihanjiyecheng","ye","xu"],
+      ["caocaojinjueweiwang","chehetaosijunbingliuhuchuquan","fennanxiongnuwubuneiqianbingzhou","caocaojinjueweiwangchehetaosijunbingliuhuchuquanfennanxiongnuwubuneiqianbingzhou","ye","bingzhou"],
       ["liubeiyumianyangziliweihanzhongwang","donglvmengbaiyidujiangxijingzhou","guanyubaiwang","liubeiyumianyangziliweihanzhongwangdonglvmengbaiyidujiangxijingzhouguanyubaiwang","hanzhong","maicheng"]
     ],
     "sanguo": [
@@ -1113,6 +1113,7 @@ window.ATLAS_EVENT_PINYIN = {
     ["dufukejuzizhouwenguanjunshoufuhenanhebei","kuangxifu","bianxiaxiangyangxiangluoyang","dufukejuzizhouwenguanjunshoufuhenanhebeikuangxifubianxiaxiangyangxiangluoyang","zizhou","santai"],
     ["guanyuzhanyanliangbaocao","jinfengsuocibaishugaoci","beibenyuanyingxunguzhu","guanyuzhanyanliangbaocaojinfengsuocibaishugaocibeibenyuanyingxunguzhu","xudu","xuchang"],
     ["lusuyaoguanyuyuyiyang","dandaojuhui","zhengjingzhou","xuansunliuyixiangshuiweijie","lusuyaoguanyuyuyiyangdandaojuhuizhengjingzhouxuansunliuyixiangshuiweijie","yiyang"],
+    ["caocaoliuhuchuquanchanyuyuye","fennanxiongnuweiwubuneiqianbingzhou","qianyifeihetaosijun","caocaoliuhuchuquanchanyuyuyefennanxiongnuweiwubuneiqianbingzhouqianyifeihetaosijun","bingzhou","jinyang","yecheng"],
     ["zhangfeisujiangpojiangzhou","shengqinyanyan","ganqi","duantoujiangjun","zhijieshiweibinke","zhangfeisujiangpojiangzhoushengqinyanyanganqiduantoujiangjunzhijieshiweibinke","jiangzhou","chongqing"],
     ["zhangfeijiangshuaiwanrenzilangzhongdongfasunwu","linfaweizhangxiazhangda","fanqiangsuohai","zhangfeijiangshuaiwanrenzilangzhongdongfasunwulinfaweizhangxiazhangdafanqiangsuohai","langzhong"],
     ["zhouyushuaibingziliangyingsunceyuliyang","zhuqidujiangliankemoling","qua","zhouyushuaibingziliangyingsunceyuliyangzhuqidujiangliankemolingqua","liyang","hexian"],
