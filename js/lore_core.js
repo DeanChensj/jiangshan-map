@@ -854,7 +854,7 @@ window.ATLAS_LORE_DATA = Object.assign(window.ATLAS_LORE_DATA || {}, {
     {"key":"wangmang","zh":"王莽","en":"Wang Mang","courtesyZh":"新朝皇帝 · 字巨君","courtesyEn":"Founder of Xin Dynasty","dynastyKey":"xihan","span":[-45,23],"aliases":["新莽"],"evCount":7},
     {"key":"liuxiu","zh":"刘秀","en":"Liu Xiu","courtesyZh":"汉光武帝 · 字文叔","courtesyEn":"Emperor Guangwu of Han","dynastyKey":"donghan","span":[-5,57],"aliases":["汉光武帝","光武帝","刘文叔","萧王"],"evCount":7},
     {"key":"banchao","zh":"班超","en":"Ban Chao","courtesyZh":"定远侯 · 字仲升","courtesyEn":"Protector-General of Western Regions","dynastyKey":"donghan","span":[32,102],"aliases":["定远侯","班仲升"],"evCount":5},
-    {"key":"caocao","zh":"曹操","en":"Cao Cao","courtesyZh":"魏武帝 · 字孟德","courtesyEn":"King Wu of Wei","dynastyKey":"donghan","span":[155,220],"aliases":["魏武帝","孟德","曹孟德","阿瞒","曹阿瞒","曹公"],"evCount":17},
+    {"key":"caocao","zh":"曹操","en":"Cao Cao","courtesyZh":"魏武帝 · 字孟德","courtesyEn":"King Wu of Wei","dynastyKey":"donghan","span":[155,220],"aliases":["魏武帝","孟德","曹孟德","阿瞒","曹阿瞒","曹公"],"evCount":18},
     {"key":"hanxiandi","zh":"汉献帝","en":"Emperor Xian of Han","courtesyZh":"刘协 · 东汉末帝","courtesyEn":"Liu Xie, last emperor of Eastern Han","dynastyKey":"donghan","span":[181,234],"aliases":["刘协","献帝"],"evCount":6},
     {"key":"liubei","zh":"刘备","en":"Liu Bei","courtesyZh":"汉昭烈帝 · 字玄德","courtesyEn":"Emperor Zhaolie of Shu Han","dynastyKey":"sanguo","eraRegimes":["蜀汉"],"span":[161,223],"aliases":["玄德","刘玄德","汉昭烈帝","昭烈帝","先主"],"evCount":14},
     {"key":"sunquan","zh":"孙权","en":"Sun Quan","courtesyZh":"吴大帝 · 字仲谋","courtesyEn":"Emperor Da of Eastern Wu","dynastyKey":"sanguo","eraRegimes":["孙吴"],"span":[182,252],"aliases":["仲谋","孙仲谋","吴大帝"],"evCount":10},

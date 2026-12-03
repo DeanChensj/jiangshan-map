@@ -482,7 +482,8 @@ async function runCartographyUiSuite(ctx) {
       }
       // 2) Post-215 CE Hetao & Alashan contraction (Jian'an 20): Jiuyuan/Wuyuan ([108.27, 41.10]), Shengle ([111.82, 40.48]), Alashan ([105.60, 39.50]), & Gobi north of Yinshan ([108.50, 42.00]) in Xianbei; Zhongwei ([105.19, 37.51]) & Xinzhou ([112.73, 38.42]) kept
       for (const [sk, coreTitle] of [
-        ['s_donghan_e', '曹操'],
+        ['s_donghan_e2', '曹操'],
+        ['s_donghan_f', '曹操'],
         ['s_sanguo', '魏'],
         ['s_xijin_a', '晋'],
       ]) {
@@ -499,6 +500,11 @@ async function runCartographyUiSuite(ctx) {
           `${sk}: Wuyuan, Shengle, Alashan, & Yinshan-north must belong to 鲜卑 after 215 CE while Zhongwei & Xinzhou remain in ${coreTitle}`
         );
       }
+      assert(
+        snapshots.s_donghan_e.polities.some((p) => p.title === '南匈奴（内附）') &&
+          !snapshots.s_donghan_e2.polities.some((p) => p.title === '南匈奴（内附）'),
+        's_donghan_e (214 CE) must retain 南匈奴（内附） while s_donghan_e2 (215-218 CE) removes it'
+      );
       // 3) 306-311 CE (s_xijin_a2): Ye in 汉赵, Luoyang/Jinyang in 晋; 311-316 CE (s_xijin_b): Luoyang in 汉赵 while Chang'an (313-316 capital) stays in 晋; 350 CE (s_dongjin_350): Chang'an in 前秦, Ye in 冉魏
       assert(
         hasPolAt('s_xijin_a2', '汉赵', 114.39, 36.1) &&
