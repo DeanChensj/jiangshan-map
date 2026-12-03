@@ -5292,6 +5292,308 @@ async function runSearchRuntimeSuite(ctx) {
       'Reconnecting online must automatically retry and open the deferred genealogy view'
     );
   }
+
+  // CUJ: Quick Search Enter/Arrow debounce flush & timer cancellation (Issue #677)
+  {
+    let nextTimerId = 1;
+    const pendingTimers = new Map();
+    const fakeSetTimeout = (fn, delay) => {
+      const id = nextTimerId++;
+      pendingTimers.set(id, { fn, delay });
+      return id;
+    };
+    const fakeClearTimeout = (id) => {
+      if (id !== null && id !== undefined) pendingTimers.delete(id);
+    };
+    const flushAllTimers = () => {
+      const entries = Array.from(pendingTimers.entries());
+      pendingTimers.clear();
+      for (const [, entry] of entries) entry.fn();
+    };
+    const pendingDebounceCount = () =>
+      Array.from(pendingTimers.values()).filter((t) => t.delay === 75).length;
+
+    const makeElement = (initialHidden = false) => {
+      const classes = new Set(initialHidden ? ['is-hidden'] : []);
+      const listeners = {};
+      const children = [];
+      let html = '';
+      const el = {
+        value: '',
+        placeholder: '',
+        title: '',
+        style: {
+          setProperty: () => {},
+          removeProperty: () => {},
+        },
+        get innerHTML() {
+          return html;
+        },
+        set innerHTML(v) {
+          html = String(v);
+          children.length = 0;
+        },
+        appendChild: (child) => {
+          children.push(child);
+          return child;
+        },
+        querySelectorAll: (sel) => {
+          if (sel === 'li:not(.sr-section-head):not(.sr-search-guide)') {
+            return children.filter(
+              (c) =>
+                !c.classList.contains('sr-section-head') &&
+                !c.classList.contains('sr-search-guide')
+            );
+          }
+          return [];
+        },
+        contains: (target) => target === el || children.includes(target),
+        setAttribute: () => {},
+        scrollIntoView: () => {},
+        classList: {
+          add: (...c) => c.forEach((x) => classes.add(x)),
+          remove: (...c) => c.forEach((x) => classes.delete(x)),
+          toggle: (c, force) => {
+            if (force === undefined) {
+              if (classes.has(c)) classes.delete(c);
+              else classes.add(c);
+              return classes.has(c);
+            }
+            if (force) classes.add(c);
+            else classes.delete(c);
+            return Boolean(force);
+          },
+          contains: (c) => classes.has(c),
+        },
+        addEventListener: (ev, fn) => {
+          (listeners[ev] = listeners[ev] || []).push(fn);
+        },
+        dispatch: (ev, eventObj = {}) => {
+          let prevented = false;
+          const payload = Object.assign(
+            {
+              preventDefault: () => {
+                prevented = true;
+              },
+              stopPropagation: () => {},
+            },
+            eventObj
+          );
+          for (const fn of listeners[ev] || []) fn(payload);
+          return prevented;
+        },
+        _children: children,
+      };
+      return el;
+    };
+
+    const docListeners = {};
+    const searchInp = makeElement(false);
+    const searchList = makeElement(true);
+    const searchBox = makeElement(false);
+    const clearSearchBtn = makeElement(true);
+    const atlasShell = makeElement(false);
+    const domById = {
+      'inp-map-search': searchInp,
+      'map-search-results': searchList,
+      'map-search-box': searchBox,
+      'act-clear-search': clearSearchBtn,
+      'atlas-shell': atlasShell,
+    };
+    const fakeDoc = {
+      activeElement: null,
+      createElement: () => makeElement(false),
+      addEventListener: (ev, fn) => {
+        (docListeners[ev] = docListeners[ev] || []).push(fn);
+      },
+    };
+    searchInp.focus = () => {
+      const wasFocused = fakeDoc.activeElement === searchInp;
+      fakeDoc.activeElement = searchInp;
+      if (!wasFocused) searchInp.dispatch('focus');
+    };
+    searchInp.blur = () => {
+      if (fakeDoc.activeElement === searchInp) {
+        fakeDoc.activeElement = null;
+        searchInp.dispatch('blur');
+      }
+    };
+
+    const qsSandbox = {
+      console,
+      innerWidth: 1280,
+      document: fakeDoc,
+      setTimeout: fakeSetTimeout,
+      clearTimeout: fakeClearTimeout,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      ATLAS_EVENT_PINYIN: {},
+      ATLAS_LORE_DATA: {
+        PERSON_PROFILES: loreData.PERSON_PROFILES,
+        CHINESE_ERA_SPANS: loreData.CHINESE_ERA_SPANS,
+        REGIONAL_ERA_TRACKS: loreData.REGIONAL_ERA_TRACKS,
+        PLACE_GAZETTEER: loreData.PLACE_GAZETTEER,
+      },
+    };
+    qsSandbox.window = qsSandbox;
+    vm.createContext(qsSandbox);
+    for (const rel of ['js/app.js', 'js/atlas_search.js']) {
+      vm.runInContext(fs.readFileSync(path.join(ROOT, rel), 'utf8'), qsSandbox, {
+        filename: path.basename(rel),
+      });
+    }
+    const QsClass = qsSandbox.window.HistoricalAtlasController;
+    const selectedItems = [];
+    const qsCtrl = Object.assign(Object.create(QsClass.prototype), {
+      locale: 'zh',
+      _id: (id) => domById[id] || null,
+      _zh: (s) => s,
+      _closeLayersPopover: () => {},
+      _closeMorePopover: () => {},
+      _closeLocalePopover: () => {},
+      _scheduleSearchWarmup: () => {},
+      _hasEnDict: () => true,
+      _isLoreDetailLoaded: () => true,
+      _isPersonLoaded: () => true,
+      _hasZhHant: () => true,
+      _canMatchEventPinyin: () => false,
+      _getSearchShowcasePool: () => ctrl._getSearchShowcasePool(),
+      _getSearchSampleQueries: () => ctrl._getSearchSampleQueries(),
+      _queryQuickSearch: (q) => ctrl._queryQuickSearch(q),
+      _selectSearchResult: (item) => {
+        selectedItems.push(item);
+        qsCtrl._clearQuickSearchInput();
+      },
+    });
+    qsCtrl._attachQuickSearchListeners();
+
+    // 1. Issue #677 exact repro: 贞观元年 rendered, paste 开元元年 and press Enter within 75ms
+    searchInp.focus();
+    searchInp.value = '贞观元年';
+    searchInp.dispatch('input');
+    assert.strictEqual(pendingDebounceCount(), 1, 'input should schedule 75ms debounce timer');
+    flushAllTimers();
+    assert(
+      searchList._children.some((li) => li.innerHTML.includes('贞观')),
+      '贞观元年 search results should render after 75ms'
+    );
+
+    searchInp.value = '开元元年';
+    searchInp.dispatch('input');
+    assert.strictEqual(pendingDebounceCount(), 1, 'new input should schedule pending 75ms debounce timer');
+    const enterPrevented = searchInp.dispatch('keydown', { key: 'Enter' });
+    assert.strictEqual(enterPrevented, true, 'Enter on valid pending query must call preventDefault');
+    assert.strictEqual(selectedItems.length, 1, 'Enter within 75ms must select the new query result');
+    assert.strictEqual(
+      selectedItems[0].year,
+      713,
+      `Immediate Enter after pasting 开元元年 must jump to 713 CE, got ${selectedItems[0].year}`
+    );
+    assert.strictEqual(
+      pendingDebounceCount(),
+      0,
+      'Selecting via Enter must cancel pending search debounce timer'
+    );
+    assert.strictEqual(qsCtrl._searchInputTimer, null);
+    flushAllTimers();
+    assert.strictEqual(
+      searchList.classList.contains('is-hidden'),
+      true,
+      'Dropdown must remain hidden after flushing timers post-selection'
+    );
+
+    // 2. Empty-to-valid immediate Enter
+    selectedItems.length = 0;
+    searchInp.focus();
+    searchInp.value = '不存在的年号xyz';
+    searchInp.dispatch('input');
+    flushAllTimers();
+    searchInp.value = '开元元年';
+    searchInp.dispatch('input');
+    searchInp.dispatch('keydown', { key: 'Enter' });
+    assert.strictEqual(selectedItems.length, 1, 'Empty-to-valid immediate Enter must select new result');
+    assert.strictEqual(selectedItems[0].year, 713);
+
+    // 3. Valid-to-empty immediate Enter must NOT select stale result
+    selectedItems.length = 0;
+    searchInp.focus();
+    searchInp.value = '贞观元年';
+    searchInp.dispatch('input');
+    flushAllTimers();
+    searchInp.value = '不存在的年号xyz';
+    searchInp.dispatch('input');
+    searchInp.dispatch('keydown', { key: 'Enter' });
+    assert.strictEqual(
+      selectedItems.length,
+      0,
+      'Valid-to-empty immediate Enter must not select stale previous result'
+    );
+    flushAllTimers();
+
+    // 4. Immediate ArrowDown within 75ms operates on flushed new results
+    selectedItems.length = 0;
+    const changanHits = ctrl._queryQuickSearch('长安');
+    assert(changanHits.length >= 2, 'Test fixture 长安 must return at least 2 hits');
+    searchInp.focus();
+    searchInp.value = '贞观元年';
+    searchInp.dispatch('input');
+    flushAllTimers();
+    searchInp.value = '长安';
+    searchInp.dispatch('input');
+    searchInp.dispatch('keydown', { key: 'ArrowDown' });
+    searchInp.dispatch('keydown', { key: 'Enter' });
+    assert.strictEqual(selectedItems.length, 1);
+    assert.strictEqual(
+      `${selectedItems[0].kind}:${selectedItems[0].titleZh}:${selectedItems[0].year}`,
+      `${changanHits[1].kind}:${changanHits[1].titleZh}:${changanHits[1].year}`,
+      'ArrowDown + Enter within 75ms must select index 1 of new query results'
+    );
+
+    // 5. Already-rendered ArrowDown + Enter preserves activeSearchIdx
+    selectedItems.length = 0;
+    searchInp.focus();
+    searchInp.value = '长安';
+    searchInp.dispatch('input');
+    flushAllTimers();
+    searchInp.dispatch('keydown', { key: 'ArrowDown' });
+    searchInp.dispatch('keydown', { key: 'Enter' });
+    assert.strictEqual(selectedItems.length, 1);
+    assert.strictEqual(
+      `${selectedItems[0].kind}:${selectedItems[0].titleZh}:${selectedItems[0].year}`,
+      `${changanHits[1].kind}:${changanHits[1].titleZh}:${changanHits[1].year}`,
+      'Already-rendered ArrowDown + Enter must preserve index 1 selection'
+    );
+
+    // 6. Escape within 75ms cancels pending timer so dropdown does not reopen
+    searchInp.focus();
+    searchInp.value = '开元元年';
+    searchInp.dispatch('input');
+    assert.strictEqual(pendingDebounceCount(), 1);
+    searchInp.dispatch('keydown', { key: 'Escape' });
+    assert.strictEqual(pendingDebounceCount(), 0, 'Escape must cancel pending 75ms debounce timer');
+    assert.strictEqual(qsCtrl._searchInputTimer, null);
+    assert.strictEqual(searchList.classList.contains('is-hidden'), true);
+    flushAllTimers();
+    assert.strictEqual(
+      searchList.classList.contains('is-hidden'),
+      true,
+      'Dropdown must stay hidden after Escape even if timers flush'
+    );
+
+    // 7. IME composition guard: Enter with isComposing or keyCode 229 must not flush or select
+    selectedItems.length = 0;
+    searchInp.focus();
+    searchInp.value = '开元元年';
+    searchInp.dispatch('input');
+    assert.strictEqual(pendingDebounceCount(), 1);
+    searchInp.dispatch('keydown', { key: 'Enter', isComposing: true });
+    searchInp.dispatch('keydown', { key: 'Enter', keyCode: 229 });
+    assert.strictEqual(selectedItems.length, 0, 'IME composing Enter must not trigger search selection');
+    assert.strictEqual(pendingDebounceCount(), 1, 'IME composing Enter must leave debounce timer intact');
+    qsCtrl._closeQuickSearch();
+    assert.strictEqual(pendingDebounceCount(), 0);
+    assert.strictEqual(qsCtrl._searchInputTimer, null);
+  }
 }
 
 module.exports = { runSearchRuntimeSuite };

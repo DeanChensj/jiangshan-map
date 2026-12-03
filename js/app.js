@@ -7561,6 +7561,7 @@
     }
 
     _clearQuickSearchInput() {
+      this._cancelSearchInputTimer();
       const searchInp = this._id('inp-map-search');
       if (searchInp) {
         if (searchInp.value) searchInp.value = '';
@@ -10223,7 +10224,15 @@
       }
     }
 
+    _cancelSearchInputTimer() {
+      if (this._searchInputTimer) {
+        clearTimeout(this._searchInputTimer);
+        this._searchInputTimer = null;
+      }
+    }
+
     _closeQuickSearch() {
+      this._cancelSearchInputTimer();
       const searchInp = this._id('inp-map-search');
       const searchList = this._id('map-search-results');
       const searchBox = this._id('map-search-box');
@@ -10368,8 +10377,7 @@
     }
 
     // ---------------- Event Listeners ----------------
-    _attachListeners() {
-      // Quick Search box
+    _attachQuickSearchListeners() {
       const searchInp = this._id('inp-map-search');
       const searchList = this._id('map-search-results');
       let activeSearchIdx = -1;
@@ -10377,11 +10385,14 @@
       let showcaseIdx = -1;
       let storyShowcaseIdx = -1;
       let isComposingSearch = false;
-      let searchInputTimer = null;
+      let renderedQuery = null;
+      this._searchInputTimer = null;
 
       const renderSearchDropdown = (opts = null) => {
+        this._cancelSearchInputTimer();
         if (!searchInp || !searchList) return;
         const q = searchInp.value.trim();
+        renderedQuery = q;
         this._syncSearchClearBtn();
         const kindLabel = {
           multi_person: this.locale === 'en' ? 'Intersect' : '交汇',
@@ -10442,6 +10453,7 @@
               setTimeout(() => {
                 samplePicked = false;
               }, 250);
+              this._cancelSearchInputTimer();
               searchList.classList.add('is-hidden');
               this._selectSearchResult(sampleItem);
               searchInp.blur();
@@ -10576,6 +10588,7 @@
             setTimeout(() => {
               itemPicked = false;
             }, 250);
+            this._cancelSearchInputTimer();
             searchList.classList.add('is-hidden');
             this._selectSearchResult(item);
             searchInp.blur();
@@ -10585,6 +10598,14 @@
           searchList.appendChild(li);
         });
         searchList.classList.remove('is-hidden');
+      };
+
+      const flushPendingSearch = () => {
+        if (!searchInp) return;
+        const q = searchInp.value.trim();
+        if (this._searchInputTimer || renderedQuery !== q) {
+          renderSearchDropdown();
+        }
       };
 
       if (searchInp && searchList) {
@@ -10616,7 +10637,7 @@
           clearSearchBtn.addEventListener('click', (e) => {
             e.preventDefault();
             e.stopPropagation();
-            clearTimeout(searchInputTimer);
+            this._cancelSearchInputTimer();
             if (searchInp.value.trim()) {
               searchInp.value = '';
               renderSearchDropdown();
@@ -10638,18 +10659,21 @@
         });
         searchInp.addEventListener('compositionend', () => {
           isComposingSearch = false;
-          clearTimeout(searchInputTimer);
+          this._cancelSearchInputTimer();
           renderSearchDropdown();
         });
         searchInp.addEventListener('input', (e) => {
           this._syncSearchClearBtn();
           if (isComposingSearch || (e && e.isComposing)) return;
-          clearTimeout(searchInputTimer);
+          this._cancelSearchInputTimer();
           if (!searchInp.value.trim()) {
             renderSearchDropdown();
             return;
           }
-          searchInputTimer = setTimeout(renderSearchDropdown, 75);
+          this._searchInputTimer = setTimeout(() => {
+            this._searchInputTimer = null;
+            renderSearchDropdown();
+          }, 75);
         });
         searchInp.addEventListener('focus', () => {
           closeTopPopovers();
@@ -10675,7 +10699,9 @@
         });
         searchInp.addEventListener('keydown', (e) => {
           if (e.isComposing || e.keyCode === 229) return;
-          if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && currentResults.length) {
+          if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+            flushPendingSearch();
+            if (!currentResults.length) return;
             e.preventDefault();
             const step = e.key === 'ArrowDown' ? 1 : -1;
             activeSearchIdx = (activeSearchIdx + step + currentResults.length) % currentResults.length;
@@ -10688,7 +10714,9 @@
                 el.scrollIntoView({ block: 'nearest' });
               }
             });
-          } else if (e.key === 'Enter' && currentResults.length) {
+          } else if (e.key === 'Enter') {
+            flushPendingSearch();
+            if (!currentResults.length) return;
             e.preventDefault();
             const pick = currentResults[Math.max(0, activeSearchIdx)];
             if (pick) {
@@ -10706,6 +10734,10 @@
           }
         });
       }
+    }
+
+    _attachListeners() {
+      this._attachQuickSearchListeners();
 
       const chalBtn = this._id('act-challenge');
       if (chalBtn) {
