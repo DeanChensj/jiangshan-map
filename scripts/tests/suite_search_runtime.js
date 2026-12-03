@@ -3839,9 +3839,17 @@ async function runSearchRuntimeSuite(ctx) {
       );
       ctrl.closeGenealogyCard();
 
-      ctrl.openPersonChronicle(['libai', 'dufu', 'gaoshi'], 9);
+      ctrl.openPersonChronicle(['libai', 'dufu', 'gaoshi'], -1);
       const ldgEvs = ctrl.activePerson.events;
-      const luoyangLegs = ctrl._getMultiStepLegs(ctrl.activePerson, 9, ldgEvs[9]);
+      const luoyangIdx = ldgEvs.findIndex(
+        (e) => e.isSharedEncounter && e.year === 744 && e.siteZh === '洛阳'
+      );
+      const suiyangIdx = ldgEvs.findIndex(
+        (e) => e.isSharedEncounter && e.year === 744 && e.siteZh === '睢阳'
+      );
+      assert(luoyangIdx >= 0 && suiyangIdx >= 0, 'Must locate 744 Luoyang and 744 Suiyang encounters');
+      ctrl.selectPersonEvent(luoyangIdx, false);
+      const luoyangLegs = ctrl._getMultiStepLegs(ctrl.activePerson, luoyangIdx, ldgEvs[luoyangIdx]);
       assert.strictEqual(
         luoyangLegs.length,
         2,
@@ -3853,7 +3861,7 @@ async function runSearchRuntimeSuite(ctx) {
           ldgEvs[luoyangLegs[0].originIdx].personKey === 'libai',
         'Li Bai leg into 744 Luoyang must anchor to his solo 742 Chang’an pin rather than the later 752 Du Fu x Gao Shi shared pin'
       );
-      const suiyangLegs = ctrl._getMultiStepLegs(ctrl.activePerson, 10, ldgEvs[10]);
+      const suiyangLegs = ctrl._getMultiStepLegs(ctrl.activePerson, suiyangIdx, ldgEvs[suiyangIdx]);
       assert.strictEqual(
         suiyangLegs.length,
         3,
@@ -3906,11 +3914,13 @@ async function runSearchRuntimeSuite(ctx) {
 
         // Simultaneous peer coordinate anchors on multi-person single step (e.g. Du Fu 759 Qinzhou -> Li Bai @ Baidicheng)
         recordedSvg.length = 0;
-        ctrl.selectPersonEvent(17, false);
+        const qinzhouIdx = ldgEvs.findIndex((e) => e.year === 759 && e.siteZh === '秦州');
+        assert(qinzhouIdx >= 0, 'Must locate 759 Qinzhou stop in Li Bai x Du Fu x Gao Shi');
+        ctrl.selectPersonEvent(qinzhouIdx, false);
         const ldgSyncAnchors = ctrl._getSimultaneousPeerAnchors(
           ctrl.activePerson,
-          17,
-          ctrl.activePerson.events[17]
+          qinzhouIdx,
+          ctrl.activePerson.events[qinzhouIdx]
         );
         assert(
           ldgSyncAnchors.some((a) => a.profile.key === 'libai' && a.ev.siteZh.includes('白帝')) &&

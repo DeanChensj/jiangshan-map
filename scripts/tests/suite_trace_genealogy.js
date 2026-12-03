@@ -1899,7 +1899,7 @@ async function runTraceGenealogySuite(ctx) {
     ctrl.locale = 'zh';
 
     const heroSpecs = [
-      ['huoqubing', [-123, -121, -121, -119, -117], 'Huo Qubing'],
+      ['huoqubing', [-123, -123, -121, -121, -121, -121, -119, -117], 'Huo Qubing'],
       ['simayi', [208, 228, 234, 238, 241, 249], 'Sima Yi'],
       ['yuefei', [1122, 1130, 1133, 1134, 1134, 1136, 1140, 1142], 'Yue'],
       ['xinqiji', [1161, 1162, 1180, 1188, 1196, 1205], 'Xin Qiji'],
