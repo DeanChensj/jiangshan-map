@@ -1913,7 +1913,7 @@ async function runSearchRuntimeSuite(ctx) {
         for (const [title, dk, expMain] of [
           ['唐', 'tang', true],
           ['宋', 'beisong', true],
-          ['汉（郡国并行）', 'xihan', true],
+          ['汉', 'xihan', true],
           ['东晋', 'dongjin', true],
           ['南宋（闽广行朝）', 'nansong', true],
           ['中华民国', 'roc', true],

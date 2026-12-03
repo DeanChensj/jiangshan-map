@@ -2560,7 +2560,6 @@ window.EN_LOCALE = {
     "越南": "Vietnam",
     "秦": "Qin",
     "汉": "Han",
-    "汉（郡国并行）": "Han (Commanderies & Kingdoms)",
     "西汉": "Western Han",
     "东汉": "Eastern Han",
     "魏": "Wei",
