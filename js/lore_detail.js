@@ -881,7 +881,13 @@
     {"id":"beisong:1059","dynastyKey":"beisong","year":1059,"coord":[118.65,24.93],"site":"泉州万安渡","siteEn":"Luoyang Estuary, Quanzhou","zh":"泉州太守蔡襄建成跨海石桥万安桥（洛阳桥），创筏形基础与种蛎固基法","en":"Prefect Cai Xiang completes the cross-bay Luoyang (Wan'an) Bridge in Quanzhou using oyster-raft piers"},
     {"id":"nansong:1179b","dynastyKey":"nansong","year":1179,"coord":[105.79,29.75],"site":"昌州大足宝顶山","siteEn":"Mount Baoding, Dazu","zh":"蜀僧赵智凤于昌州大足宝顶山主持开凿大佛湾摩崖造像，融汇三教世俗教化","en":"Monk Zhao Zhifeng initiates the monumental Mount Baoding cliffside rock carvings at Dazu"},
     {"id":"nansong:1262","dynastyKey":"nansong","year":1262,"coord":[110.52,34.72],"site":"河中府永乐镇（芮城）","siteEn":"Yongle, Hezhong (Ruicheng)","zh":"全真教于芮城建大纯阳万寿宫（永乐宫），三清殿《朝元图》壁画冠绝元代","en":"Quanzhen Daoists build Yongle Palace in Ruicheng, famed for its Court of the Yuan-Origin murals"},
-    {"id":"qing:1645c","dynastyKey":"qing","year":1645,"coord":[91.111,29.651],"site":"拉萨红山","siteEn":"Red Hill, Lhasa","zh":"五世达赖喇嘛于拉萨松赞干布红山宫旧址重建布达拉宫白宫，奠定雪域宫堡","en":"The Fifth Dalai Lama rebuilds the White Palace of the Potala on Red Hill in Lhasa"}
+    {"id":"qing:1645c","dynastyKey":"qing","year":1645,"coord":[91.111,29.651],"site":"拉萨红山","siteEn":"Red Hill, Lhasa","zh":"五世达赖喇嘛于拉萨松赞干布红山宫旧址重建布达拉宫白宫，奠定雪域宫堡","en":"The Fifth Dalai Lama rebuilds the White Palace of the Potala on Red Hill in Lhasa"},
+    {"id":"zhanguo:-239","dynastyKey":"zhanguo","year":-239,"coord":[108.71,34.33],"site":"咸阳","siteEn":"Xianyang","zh":"秦相吕不韦集门客编成《吕氏春秋》，融汇先秦百家思想","en":"Lu Buwei compiles Master Lu's Spring and Autumn Annals in Xianyang, synthesizing pre-Qin thought"},
+    {"id":"sanguo:270","dynastyKey":"sanguo","year":270,"coord":[112.45,34.62],"site":"洛阳","siteEn":"Luoyang","zh":"西晋司空裴秀撰《禹贡地域图》，提出“制图六体”奠定中国传统地图学","en":"Pei Xiu compiles the Regional Atlas of Yu's Tribute in Luoyang, formulating six cartographic rules"},
+    {"id":"tang:724","dynastyKey":"tang","year":724,"coord":[113.14,34.4],"site":"阳城（登封）","siteEn":"Yangcheng (Dengfeng)","zh":"僧一行主持全国天文大地测量，于阳城等地首次实测地球子午线长度","en":"Monk Yi Xing directs a Tang survey from Yangcheng, first measuring Earth's meridian arc empirically"},
+    {"id":"nansong:1190","dynastyKey":"nansong","year":1190,"coord":[117.65,24.51],"site":"漳州","siteEn":"Zhangzhou","zh":"朱熹知漳州时刊刻《四书章句集注》，程朱理学体系正式定型","en":"In Zhangzhou, Zhu Xi prints Collected Commentaries on the Four Books, codifying Neo-Confucianism"},
+    {"id":"ming:1522","dynastyKey":"ming","year":1522,"coord":[118.78,32.06],"site":"南京","siteEn":"Nanjing","zh":"嘉靖元年《三国志通俗演义》壬午本刊行，为现存最早《三国演义》刻本","en":"The 1522 Jiajing Renwu edition of Romance of the Three Kingdoms is printed, earliest extant text"},
+    {"id":"ming:1592","dynastyKey":"ming","year":1592,"coord":[118.78,32.06],"site":"南京","siteEn":"Nanjing","zh":"金陵世德堂刊行百回本《西游记》，为现存最早完整刻本","en":"Shidetang in Nanjing prints the 100-chapter Journey to the West, earliest extant full edition"}
   ],
   "HISTORICAL_JOURNEYS": [
     {
@@ -1319,7 +1325,7 @@
     {"key":"sunce","zh":"孙策","en":"Sun Ce","courtesyZh":"江东小霸王 · 字伯符","courtesyEn":"Little Conqueror of Jiangdong","dynastyKey":"donghan","span":[175,200],"aliases":["孙伯符","小霸王"],"evCount":4},
     {"key":"shile","zh":"石勒","en":"Shi Le","courtesyZh":"后赵明帝 · 字世龙","courtesyEn":"Founder of Later Zhao","dynastyKey":"dongjin","span":[274,333],"aliases":["石世龙","后赵明帝"],"evCount":4},
     {"key":"wangmeng","zh":"王猛","en":"Wang Meng","courtesyZh":"字景略 · 前秦丞相","courtesyEn":"Chancellor of Former Qin","dynastyKey":"dongjin","span":[325,375],"aliases":["王景略"],"evCount":3},
-    {"key":"zhuxi","zh":"朱熹","en":"Zhu Xi","courtesyZh":"朱文公 · 字元晦 · 程朱理学集大成者","courtesyEn":"Master of Neo-Confucianism","dynastyKey":"nansong","span":[1130,1200],"aliases":["朱元晦","朱文公","朱子"],"evCount":3},
+    {"key":"zhuxi","zh":"朱熹","en":"Zhu Xi","courtesyZh":"朱文公 · 字元晦 · 程朱理学集大成者","courtesyEn":"Master of Neo-Confucianism","dynastyKey":"nansong","span":[1130,1200],"aliases":["朱元晦","朱文公","朱子"],"evCount":4},
     {"key":"changyuchun","zh":"常遇春","en":"Chang Yuchun","courtesyZh":"开平王 · 字伯仁 · 明初猛将","courtesyEn":"Prince of Kaiping, Ming General","dynastyKey":"ming","span":[1330,1369],"aliases":["常伯仁","开平王"],"evCount":3},
     {"key":"zhangxianzhong","zh":"张献忠","en":"Zhang Xianzhong","courtesyZh":"八大王 · 大西皇帝","courtesyEn":"Founder of Great Western Regime","dynastyKey":"ming","span":[1606,1647],"aliases":["八大王","大西帝"],"evCount":3},
     {"key":"wusangui","zh":"吴三桂","en":"Wu Sangui","courtesyZh":"平西王 · 字长伯","courtesyEn":"Prince of Pingxi","dynastyKey":"qing","span":[1612,1678],"aliases":["平西王","吴长伯"],"evCount":4},

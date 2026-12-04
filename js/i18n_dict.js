@@ -228,6 +228,10 @@ window.EN_LOCALE = {
       "Emperor Wu conquers Wiman Joseon and establishes Lelang, Xuantu, and two other commanderies",
       "Wanggeom-seong (Lelang)"
     ],
+    "xihan:-104": [
+      "Emperor Wu promulgates the Taichu Calendar, setting the first lunar month as New Year",
+      "Chang'an"
+    ],
     "xihan:-60": [
       "Emperor Xuan establishes the Protectorate of the Western Regions under Zheng Ji at Wulei",
       "Wulei (Luntai)"
@@ -703,6 +707,10 @@ window.EN_LOCALE = {
     "beisong:1044": [
       "Song and Western Xia sign the Qingli Peace Accord: Yuanhao submits in return for annual gifts",
       "Xingqingfu"
+    ],
+    "beisong:1045": [
+      "Commoner Bi Sheng invents ceramic movable-type printing during the Qingli era",
+      "Kaifeng"
     ],
     "beisong:1069": [
       "Emperor Shenzong appoints Wang Anshi to enact the Xining New Policies",
@@ -1696,6 +1704,10 @@ window.EN_LOCALE = {
       "After Shenzong dies, Empress Dowager Gao appoints Sima Guang to repeal reforms (Yuanyou)",
       "Kaifeng"
     ],
+    "beisong:1088": [
+      "Shen Kuo writes Dream Pool Essays in Runzhou, recording the magnetic compass",
+      "Runzhou (Zhenjiang)"
+    ],
     "beisong:1094": [
       "Emperor Zhezong revives the New Policies under Zhang Dun and banishes Su Shi's faction",
       "Kaifeng"
@@ -1964,12 +1976,20 @@ window.EN_LOCALE = {
       "Ming forces crush the Bozhou Tusi rebellion, replacing hereditary rule with two prefectures",
       "Bozhou (Zunyi)"
     ],
+    "ming:1607": [
+      "Xu Guangqi and Matteo Ricci translate Euclid's Elements, opening Western science exchange",
+      "Beijing"
+    ],
     "qing:1696": [
       "Emperor Kangxi personally leads campaigns into Outer Mongolia, routing Galdan at Jao Modo",
       "Jao Modo (Ulaanbaatar)"
     ],
     "qing:1712": [
       "Kangxi freezes the head-tax quota at 1711 levels, exempting all future population growth",
+      "Beijing"
+    ],
+    "qing:1718": [
+      "Kangxi completes the ten-year Kangxi Atlas, China's first nationwide latitude-longitude survey",
       "Beijing"
     ],
     "qing:1729": [
@@ -1987,6 +2007,10 @@ window.EN_LOCALE = {
     "qing:1787": [
       "Fuk'anggan suppresses Lin Shuangwen in Taiwan; Qianlong renames Zhuluo to Jiayi",
       "Jiayi (Zhuluo)"
+    ],
+    "qing:1791": [
+      "Cheng Weiyuan and Gao E print the 120-chapter Dream of the Red Chamber by movable type",
+      "Beijing"
     ],
     "qing:1826": [
       "Jahangir Khoja seizes Kashgar; General Changling marches west and restores Qing rule",
