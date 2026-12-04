@@ -257,7 +257,7 @@ window.EN_LOCALE = {
       "Meiji (Ordos)"
     ],
     "donghan:73": [
-      "Ban Chao sent to the Western Regions, reopening the Silk Road",
+      "Dou Gu reopens the Western Regions as Ban Chao wins over Shanshan and Khotan",
       "Shanshan"
     ],
     "donghan:89": [
@@ -273,7 +273,7 @@ window.EN_LOCALE = {
       "Luoyang"
     ],
     "donghan:184": [
-      "Zhang Jue launches the Yellow Turban Rebellion across eight provinces",
+      "Zhang Jue launches the Yellow Turban Rebellion; regional governors soon gain power",
       "Julu"
     ],
     "donghan:189": [
@@ -428,12 +428,16 @@ window.EN_LOCALE = {
       "Huan Wen's second northern expedition recovers Luoyang and repairs imperial tombs",
       "Luoyang"
     ],
+    "dongjin:357": [
+      "Fu Jian ascends as Former Qin ruler and appoints Wang Meng to reform Guanzhong",
+      "Chang'an"
+    ],
     "dongjin:369": [
       "Battle of Fangtou: Murong Chui defeats Huan Wen before fleeing to Qin",
       "Fangtou (Xunxian)"
     ],
     "dongjin:370": [
-      "Under Former Qin ruler Fu Jian, Wang Meng routs Former Yan and takes Ye, ending Former Yan",
+      "Wang Meng routs Former Yan at Luchuan and captures Ye, destroying Former Yan",
       "Ye"
     ],
     "dongjin:373": [
@@ -509,7 +513,7 @@ window.EN_LOCALE = {
       "Tongwancheng · Jiankang"
     ],
     "nanbei:436": [
-      "Northern Wei marches into Longcheng, ending Northern Yan",
+      "Northern Wei captures Longcheng as Feng Hong flees to Goguryeo, ending Northern Yan",
       "Longcheng (Chaoyang)"
     ],
     "nanbei:439": [
@@ -741,7 +745,7 @@ window.EN_LOCALE = {
       "Caizhou · Kaifeng"
     ],
     "nansong:1253": [
-      "Kublai leads Mongol forces across the Jinsha River to conquer Dali",
+      "Kublai crosses the Jinsha on inflated skins to conquer Dali, outflanking Southern Song",
       "Dali"
     ],
     "nansong:1264": [
@@ -885,11 +889,11 @@ window.EN_LOCALE = {
       "Nerchinsk"
     ],
     "qing:1691": [
-      "Dolon Nor Assembly brings the Khalkha Mongols into the Qing realm",
+      "Fleeing Galdan, Khalkha Mongols submit to Kangxi at the Dolon Nor Assembly",
       "Dolon Nor"
     ],
     "qing:1724": [
-      "Nian Gengyao suppresses Lobzang Danjin’s revolt in Qinghai",
+      "Nian Gengyao and Yue Zhongqi crush Lobzang Danjin in Qinghai; Xining Amban follows",
       "Xining"
     ],
     "qing:1727": [
@@ -1033,7 +1037,7 @@ window.EN_LOCALE = {
       "Luoyang"
     ],
     "donghan:97": [
-      "Ban Chao dispatches Gan Ying toward Daqin (Roman Empire)",
+      "Ban Chao sends envoy Gan Ying toward Daqin (Rome), reaching the Persian Gulf",
       "Shule (Kashgar)"
     ],
     "donghan:132": [
@@ -1053,11 +1057,11 @@ window.EN_LOCALE = {
       "Yiling (Yichang)"
     ],
     "sanguo:225": [
-      "Zhuge Liang's Southern Campaign pacifies Nanzhong",
+      "Zhuge Liang subdues Meng Huo in Nanzhong, securing Shu Han's southern rear",
       "Nanzhong (Dianchi)"
     ],
     "sanguo:228": [
-      "Zhuge Liang's First Northern Expedition; loss of Jieting",
+      "Zhuge Liang's first Qishan campaign stalls after Ma Su loses Jieting; Shu retreats",
       "Jieting (Qin'an)"
     ],
     "sanguo:230": [
@@ -1153,7 +1157,7 @@ window.EN_LOCALE = {
       "Pyongyang"
     ],
     "tang:676": [
-      "Andong Protectorate relocated from Pyongyang to Liaodong",
+      "Silla drives Tang north of the Taedong River; Andong Protectorate pulls back to Liaodong",
       "Liaodong (Liaoyang)"
     ],
     "tang:679": [
@@ -1203,6 +1207,10 @@ window.EN_LOCALE = {
     "tang:848": [
       "Zhang Yichao's Guiyi Circuit recovers Dunhuang, Guazhou and eleven Hexi prefectures",
       "Shazhou · Guazhou"
+    ],
+    "tang:859": [
+      "Emperor Xuanzong dies, ending Dazhong stability; Qiu Fu's revolt erupts in eastern Zhejiang",
+      "Chang'an · Yuezhou"
     ],
     "wudai:909": [
       "Later Liang invests Wang Shenzhi as King of Min at Fuzhou",
@@ -1265,7 +1273,7 @@ window.EN_LOCALE = {
       "Huining (Acheng)"
     ],
     "nansong:1130": [
-      "Han Shizhong blocks Wuzhu's Jin fleet at Huangtiandang",
+      "Han Shizhong traps Jin Wuzhu's fleet at Huangtiandang for 48 days, deterring crossings",
       "Huangtiandang (Zhenjiang)"
     ],
     "nansong:1138": [
@@ -1277,7 +1285,7 @@ window.EN_LOCALE = {
       "Yancheng · Zhuxianzhen"
     ],
     "nansong:1161": [
-      "Yu Yunwen defeats Jin Emperor Wanyan Liang at the Battle of Caishi",
+      "Yu Yunwen repels Jin Emperor Hailing at Caishi; Wanyan Liang is slain and Jin retreats",
       "Caishi (Ma'anshan)"
     ],
     "nansong:1163": [
@@ -1359,6 +1367,10 @@ window.EN_LOCALE = {
     "qing:1735": [
       "Qianlong Emperor ascends; northwest campaigns prepared",
       "Beijing"
+    ],
+    "qing:1750": [
+      "Qing quells Gyurme Namgyal's revolt; Ambans and the Dalai Lama jointly govern Tibet",
+      "Lhasa"
     ],
     "qing:1771": [
       "Torghut Mongols under Ubashi Khan return from the Volga to Ili",
@@ -1535,6 +1547,10 @@ window.EN_LOCALE = {
     "ming:1519": [
       "Wang Yangming suppresses the Prince of Ning (Zhu Chenhao) Rebellion at Nanchang in 35 days",
       "Nanchang-fu"
+    ],
+    "ming:1523": [
+      "Ningbo tribute clash prompts Ming to close trade offices and tighten maritime bans",
+      "Ningbo"
     ],
     "zhanguo:-403": [
       "King Weilie of Zhou recognizes Wei, Zhao, and Han as feudal lords (Partition of Jin)",
