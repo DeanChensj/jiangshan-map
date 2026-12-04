@@ -91,6 +91,45 @@ async function runApiSearchSuite(ctx) {
   const yearZeroNorm = ctrl.inspect({ year: 0, place: '长安' });
   assert.strictEqual(yearZeroNorm.year, 1, 'Year 0 must normalize to 1 CE');
 
+  // Public person spans must not expose chronology placeholders as known life dates.
+  const originalLocale = ctrl.locale;
+  try {
+    for (const locale of ['zh', 'zh-tw', 'en']) {
+      ctrl.locale = locale;
+      for (const [key, expected] of [
+        ['hanxin', [null, -196]],
+        ['simaqian', [-145, null]],
+        ['sunbin', [null, null]],
+        ['liubang', [-256, -195]],
+        ['qinshihuang', [-259, -210]],
+      ]) {
+        const profile = ctrl._resolvePersonProfile(key);
+        const storedSpan = JSON.stringify(profile.span);
+        const result = ctrl.inspect({ person: key }).person;
+        assert(result && result.events.length, `Missing person inspection for ${key}`);
+        assert.strictEqual(JSON.stringify(result.span), JSON.stringify(expected),
+          `${locale} inspect(${key}) must preserve known dates and return null for unknown endpoints`);
+        result.span[0] = 9999;
+        assert.strictEqual(JSON.stringify(profile.span), storedSpan,
+          'Changing public span results must not mutate stored chronology bounds');
+      }
+      const mixed = ctrl.inspect({ person: 'liubang,hanxin,simaqian' }).person;
+      assert.strictEqual(JSON.stringify(mixed.profiles.map((p) => p.span)),
+        JSON.stringify([[-256, -195], [null, -196], [-145, null]]),
+        'Multi-person inspection must apply the same endpoint semantics');
+      const monarch = ctrl.inspect({ person: '周威烈王' }).person;
+      assert(monarch && monarch.key.startsWith('adhoc_'));
+      assert.strictEqual(JSON.stringify(monarch.span), '[null,null]',
+        'Derived monarch event windows must not be exposed as birth/death dates');
+      assert.strictEqual(JSON.stringify(ctrl.inspect({ person: 'anshi' }).person.span), '[755,763]',
+        'Storyline date ranges must remain unchanged');
+      assert.strictEqual(JSON.stringify(ctrl.inspect({ person: 'yuxi' }).person.span), '[-283,936]',
+        'Relic provenance ranges must remain unchanged');
+    }
+  } finally {
+    ctrl.locale = originalLocale;
+  }
+
   // CUJ 9e: 100% Gazetteer & Alias Resolution Coverage
   for (let gIdx = 0; gIdx < loreData.PLACE_GAZETTEER.length; gIdx++) {
     const g = loreData.PLACE_GAZETTEER[gIdx];

@@ -82,6 +82,8 @@ For browser agents, Playwright scripts, WebMCP browsers, or desktop MCP clients 
 - `window.atlasAPI.openPerson(person, stop?)` & `window.atlasAPI.search(query)`:
   Opens a figure's Person Chronicle on the map or searches across all cities, passes, landmarks, figures, eras, and events.
 
+For person inspections, `person.span` (solo) and `person.profiles[].span` (multi-person) are `[birthYear, deathYear]` with negative years for BCE and explicit `null` for unrecorded endpoints. For example, Han Xin is `[null, -196]`; a dynamically resolved monarch with only an inferred event window is `[null, null]`. Internal chronology placeholders are not public life dates. Storyline and relic date ranges retain their existing meaning. The CLI `--person ... --inspect` and MCP `inspect_person` return these same fields.
+
 ## 3. Dynasty Timeline Coverage (`-403` to `2026`)
 
 | Key | Period (ZH / EN) | Year Span | Capital / Seat |

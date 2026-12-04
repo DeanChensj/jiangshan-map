@@ -1188,6 +1188,16 @@
       this._applyCamera(true);
     }
 
+    _inspectPersonSpan(profile) {
+      const unknown = String(profile.key || '').startsWith('adhoc_')
+        ? 'both' : profile.spanUnknown;
+      return [0, 1].map((i) => {
+        const year = profile.span && profile.span[i];
+        return unknown === 'both' || unknown === (i ? 'death' : 'birth') || !Number.isFinite(year)
+          ? null : year;
+      });
+    }
+
     inspect({ year, place, lng, lat, zoom, person, stop } = {}) {
       const isEn = this.locale === 'en';
       const personProfiles = person ? this._resolvePersonProfiles(person) : [];
@@ -1222,7 +1232,7 @@
                 key: p.key,
                 zh: this._zh(p.zh),
                 en: p.en,
-                span: p.span,
+                span: this._inspectPersonSpan(p),
               })),
               stop: stopIdx,
               totalEvents: personEvents.length,
@@ -1279,7 +1289,7 @@
                 en: personProfile.en,
                 courtesyZh: this._zh(personProfile.courtesyZh || ''),
                 courtesyEn: personProfile.courtesyEn || '',
-                span: personProfile.span,
+                span: this._inspectPersonSpan(personProfile),
                 stop: stopIdx,
                 totalEvents: personEvents.length,
                 events: personEvents.map((ev, i) => ({
