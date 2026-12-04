@@ -905,13 +905,13 @@ async function runCartographyUiSuite(ctx) {
       assert(findSt(suiDyn, w), `sui: must include late Sui warlord center ${w}`);
     }
 
-    // Sui 6 phase-change milestones (581, 587, 589, 609, 617, 618)
-    const expectedSuiMapChanges = [581, 587, 589, 609, 617, 618];
+    // Sui 5 phase-change milestones (581, 587, 589, 609, 617; 618 merged into tang:618)
+    const expectedSuiMapChanges = [581, 587, 589, 609, 617];
     const actualSuiMapChanges = (suiDyn.milestones || []).filter((m) => ctrl._isPhaseChangeYear(suiDyn, m.year)).map((m) => m.year);
     assert.strictEqual(
       JSON.stringify(actualSuiMapChanges),
       JSON.stringify(expectedSuiMapChanges),
-      'sui: 6 map change milestone years must match'
+      'sui: 5 map change milestone years must match'
     );
 
     // Tang capitals & periods
@@ -953,13 +953,13 @@ async function runCartographyUiSuite(ctx) {
       assert(findSt(tangDyn, w), `tang: must include warlord settlement ${w}`);
     }
 
-    // Tang 32 phase-change milestones derived from phases
-    const expectedTangMapChanges = [618, 621, 624, 630, 635, 640, 648, 657, 663, 668, 670, 676, 679, 686, 690, 692, 698, 702, 705, 713, 726, 738, 755, 757, 763, 764, 790, 840, 848, 881, 885, 907];
+    // Tang 31 phase-change milestones derived from phases (907 merged into wudai:907)
+    const expectedTangMapChanges = [618, 621, 624, 630, 635, 640, 648, 657, 663, 668, 670, 676, 679, 686, 690, 692, 698, 702, 705, 713, 726, 738, 755, 757, 763, 764, 790, 840, 848, 881, 885];
     const actualTangMapChanges = (tangDyn.milestones || []).filter((m) => ctrl._isPhaseChangeYear(tangDyn, m.year)).map((m) => m.year);
     assert.strictEqual(
       JSON.stringify(actualTangMapChanges),
       JSON.stringify(expectedTangMapChanges),
-      'tang: 32 map change milestone years must match'
+      'tang: 31 map change milestone years must match'
     );
 
     // Spatial checks: s_sui_d and s_tang_0 warlords
@@ -1556,7 +1556,7 @@ async function runCartographyUiSuite(ctx) {
       ['nansong', 1275, '马可·波罗', '元世祖·至元十二年'],
       ['sanguo', 230, '夷洲', '吴大帝·黄龙二年'],
       ['sanguo', 279, '王濬楼船', '西晋武帝·咸宁五年'],
-      ['sanguo', 280, '西晋灭吴', '西晋武帝·太康元年'],
+      ['xijin', 280, '西晋灭吴', '西晋武帝·太康元年'],
       ['nanbei', 529, '陈庆之', '南朝梁武帝·中大通元年'],
       ['beisong', 986, '雍熙北伐', '北宋太宗·雍熙三年'],
       ['beisong', 1123, '燕山府路', '北宋徽宗·宣和五年'],

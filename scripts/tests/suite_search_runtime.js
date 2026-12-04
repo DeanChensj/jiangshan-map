@@ -3637,9 +3637,9 @@ async function runSearchRuntimeSuite(ctx) {
       ['wudai', 942, '称孙不称臣', 1],
       ['wudai', 947, '石重贵', 2],
       ['wudai', 951, '后汉隐帝', 3],
-      ['nansong', 1141, '岳武穆', 1],
+      ['nansong', 1141, '岳飞', 1],
       ['nansong', 1271, '阿里不哥', 1],
-      ['nansong', 1279, '陆秀夫', 1],
+      ['yuan', 1279, '陆秀夫', 1],
     ]) {
       const d = dynasties.find((x) => x.key === dk);
       const m = d && d.milestones.find((x) => x.year === yr);
@@ -3694,9 +3694,9 @@ async function runSearchRuntimeSuite(ctx) {
         'tang:686 plain-text source preserves full work list for hover tooltip'
       );
       assert.strictEqual(
-        ctrl._milestoneSourceHtml(data['sanguo:280']).replace(/<[^>]+>/g, ''),
-        '据《晋书》卷3、42 《三国志》卷48 等',
-        'sanguo:280 source line caps display to 2 works with trailing 等'
+        ctrl._milestoneSourceHtml(data['xijin:280']).replace(/<[^>]+>/g, ''),
+        '据《资治通鉴》卷81 《晋书》卷3、26、42、43 等',
+        'xijin:280 source line caps display to 2 works with trailing 等'
       );
 
       const xijin = dynasties.find((d) => d.key === 'xijin');
