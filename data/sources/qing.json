@@ -27,6 +27,8 @@
   "event:qing:1910": [{ "w": "wuliande", "loc": "1910年12月—1911年4月 哈尔滨傅家甸肺鼠疫防疫实录" }, { "w": "qingshigao", "loc": "卷25 宣统本纪 宣统二年冬东三省疫作" }],
   "milestone:qing:1652": [{ "w": "qingshigao", "loc": "卷5 本纪五 世祖二 顺治九年七月李定国陷桂林、孔有德自焚死；十一月尼堪战殁于衡州", "url": "https://zh.wikisource.org/wiki/清史稿/卷5" }],
   "milestone:qing:1712": [{ "w": "qingshigao", "loc": "卷8 本纪八 圣祖三 康熙五十一年二月壬午诏：嗣后滋生人丁，永不加赋", "url": "https://zh.wikisource.org/wiki/清史稿/卷8" }, { "w": "qingshigao", "loc": "卷121 志九十六 食货二 户口 康熙五十一年以五十年丁册定为常额", "url": "https://zh.wikisource.org/wiki/清史稿/卷121" }],
+  "milestone:qing:1718": [{ "w": "qingshigao", "loc": "卷8 本纪八 圣祖三 康熙五十七年《皇舆全览图》成", "url": "https://zh.wikisource.org/wiki/清史稿/卷8" }],
   "milestone:qing:1750": [{ "w": "qingshigao", "loc": "卷11 本纪十一 高宗二 乾隆十五年十月珠尔默特那木扎勒叛，旋平定；定驻藏大臣与达赖共理藏政", "url": "https://zh.wikisource.org/wiki/清史稿/卷11" }],
+  "milestone:qing:1791": [{ "w": "chengweiyuan_xu", "loc": "乾隆五十六年（1791）辛亥萃文书屋木活字本程伟元序" }],
   "milestone:qing:1853": [{ "w": "qingshigao", "loc": "卷20 文宗本纪 咸丰三年二月乙酉 太平军克江宁", "url": "https://zh.wikisource.org/wiki/清史稿/卷20" }]
 }
