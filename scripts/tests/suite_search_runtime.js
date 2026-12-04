@@ -1525,7 +1525,7 @@ async function runSearchRuntimeSuite(ctx) {
           '_getSearchShowcasePool() must stay lightweight and avoid synchronously building searchIndex'
         );
         const allStoryProfiles = loreData.PERSON_PROFILES.filter((p) => p.isStory);
-        const expectedPoolLen = 26 + allStoryProfiles.length;
+        const expectedPoolLen = 29 + allStoryProfiles.length;
         assert(
           scPool.length === expectedPoolLen && scPool[0].kind === 'person' && scPool[0].personKey === 'sushi',
           `Showcase pool must keep solo Su Shi at index 0 and auto-include all ${allStoryProfiles.length} stories (expected ${expectedPoolLen}, got ${scPool.length})`
@@ -1551,6 +1551,7 @@ async function runSearchRuntimeSuite(ctx) {
           'maozedong',
           'zhangqian',
           'dufu',
+          'xuxiake',
         ]) {
           const soloHit = scPool.find((item) => item.kind === 'person' && item.personKey === soloKey);
           assert(soloHit, `Showcase pool must include solo figure "${soloKey}"`);
@@ -1605,10 +1606,20 @@ async function runSearchRuntimeSuite(ctx) {
           loreData.PERSON_PROFILES.pop();
           ctrl._showcasePoolCache = savedPoolCache;
         }
-        assert(
-          scPool.every((item) => !(item.personProfile && item.personProfile.isRelic) && item.personKey !== 'yuxi'),
-          'Showcase pool must not include relics such as yuxi'
-        );
+        for (const relicKey of ['qingming', 'yuxi']) {
+          const rHit = scPool.find((item) => item.kind === 'person' && item.personKey === relicKey);
+          assert(rHit && rHit.subZh && rHit.subEn, `Showcase pool must include relic "${relicKey}"`);
+          assert(
+            !/[\u4e00-\u9fff]/.test(rHit.titleEn) && !/[\u4e00-\u9fff]/.test(rHit.subEn),
+            `Relic showcase "${relicKey}" must have CJK-free English strings: ${rHit.titleEn} / ${rHit.subEn}`
+          );
+          if (relicKey === 'qingming') {
+            assert(
+              !rHit.subZh.includes('历 10 朝') && !rHit.subEn.includes('Heshi Bi Jade'),
+              `Qingming Scroll subtitle must not leak yuxi-specific metadata: ${rHit.subZh} / ${rHit.subEn}`
+            );
+          }
+        }
         const qinStoryHit = scPool.find((item) => item.kind === 'story' && item.storyKey === 'qintongyi');
         assert(
           qinStoryHit.subZh.includes('前238—前221') && qinStoryHit.subEn.includes('238–221 BCE'),
