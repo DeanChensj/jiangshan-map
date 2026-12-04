@@ -1478,6 +1478,13 @@ window.ATLAS_EVENT_PINYIN = {
     ["sengyihangzhuchiquanguotianwendadiceliang","yuyangchengdengdishoucishicediqiuziwuxianchangdu","sengyihangzhuchiquanguotianwendadiceliangyuyangchengdengdishoucishicediqiuziwuxianchangdu","yangcheng","dengfeng"],
     ["zhuxizhizhangzhoushikanke","sishuzhangjujizhu","chengzhulixuetixizhengshidingxing","zhuxizhizhangzhoushikankesishuzhangjujizhuchengzhulixuetixizhengshidingxing","zhangzhou"],
     ["jiajingyuannian","sanguozhitongsuyanyi","renwubenkanxing","weixiancunzuizao","sanguoyanyi","keben","jiajingyuanniansanguozhitongsuyanyirenwubenkanxingweixiancunzuizaosanguoyanyikeben","nanjing"],
-    ["jinlingshidetangkanxingbaihuiben","xiyouji","weixiancunzuizaowanzhengkeben","jinlingshidetangkanxingbaihuibenxiyoujiweixiancunzuizaowanzhengkeben","nanjing"]
+    ["jinlingshidetangkanxingbaihuiben","xiyouji","weixiancunzuizaowanzhengkeben","jinlingshidetangkanxingbaihuibenxiyoujiweixiancunzuizaowanzhengkeben","nanjing"],
+    ["lvbuweiyuhandanzisongqinzhiziyirenguiqin","diandingruqinbaixiangzhiji","lvbuweiyuhandanzisongqinzhiziyirenguiqindiandingruqinbaixiangzhiji","handan"],
+    ["weiwendicaopinanzhengsunwuzhiguanglinglinjiangguanbing","tanchangjiangtianxianxiannanbei","weiwendicaopinanzhengsunwuzhiguanglinglinjiangguanbingtanchangjiangtianxianxiannanbei","guangling","yangzhou"],
+    ["houyanzhumurongchuiqinzhengbeiweixikepingcheng","xuanyuhuishituzhongbingshishanggu","houyanzhumurongchuiqinzhengbeiweixikepingchengxuanyuhuishituzhongbingshishanggu","pingcheng","datong"],
+    ["jianzhendongduyufengpiaozhizhedong","zhuliumingzhouayuwangsijianglvchuanjie","jianzhendongduyufengpiaozhizhedongzhuliumingzhouayuwangsijianglvchuanjie","mingzhou","ningbo"],
+    ["guiyijunjiedushizhangyichaoruchaochangan","tangyizongshouyoushenwutongjunbingcidi","guiyijunjiedushizhangyichaoruchaochangantangyizongshouyoushenwutongjunbingcidi","changan"],
+    ["chenyoulianggongkelongxing","jiangzhou","zichenghanwangbingqiantianwanduchengyujiangzhou","chenyoulianggongkelongxingjiangzhouzichenghanwangbingqiantianwanduchengyujiangzhou","jiujiang"],
+    ["shezhengwangduoergunyingshunzhidiruzhubeijingzijincheng","qingchaozhengshidingdingzhongyuan","shezhengwangduoergunyingshunzhidiruzhubeijingzijinchengqingchaozhengshidingdingzhongyuan","beijing"]
   ]
 };
