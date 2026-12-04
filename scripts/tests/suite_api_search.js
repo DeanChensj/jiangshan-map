@@ -2307,15 +2307,15 @@ async function runApiSearchSuite(ctx) {
       openedArgs &&
         openedArgs.who === 'liubei' &&
         openedArgs.idx &&
-        openedArgs.idx.nearYear === 208 &&
+        openedArgs.idx.nearYear === undefined &&
         openedArgs.idx.returnMilestone &&
         openedArgs.idx.returnMilestone.dynastyKey === 'donghan' &&
         openedArgs.idx.returnMilestone.year === 208,
-      `Clicking liubei on donghan:208 must invoke _openPerson with nearYear=208 and returnMilestone, got ${JSON.stringify(openedArgs)}`
+      `Clicking liubei on donghan:208 must invoke _openPerson in overview mode (without nearYear) and returnMilestone, got ${JSON.stringify(openedArgs)}`
     );
     ctrl._openPerson = prevOpenPerson;
 
-    // Verify openPersonChronicle({ nearYear, returnMilestone }) lands on 208 stop and renders return pill
+    // Verify openPersonChronicle({ returnMilestone }) lands in overview (-1) so bio stays visible and renders return pill
     const m208Idx = dh.milestones.indexOf(m208);
     {
       const prevIdSub = ctrl._id;
@@ -2333,16 +2333,13 @@ async function runApiSearchSuite(ctx) {
       };
       assert(
         ctrl.openPersonChronicle('liubei', {
-          nearYear: 208,
           returnMilestone: { dynastyKey: 'donghan', year: 208, mIdx: m208Idx },
         }),
-        'openPersonChronicle must accept { nearYear, returnMilestone }'
+        'openPersonChronicle must accept { returnMilestone }'
       );
       assert(
-        ctrl.activePerson &&
-          ctrl.activePersonEventIdx >= 0 &&
-          Math.abs(ctrl.activePerson.events[ctrl.activePersonEventIdx].year - 208) <= 2,
-        `Expected liubei { nearYear: 208 } to land on 208 stop, got idx=${ctrl.activePersonEventIdx} year=${ctrl.activePerson && ctrl.activePerson.events[ctrl.activePersonEventIdx] && ctrl.activePerson.events[ctrl.activePersonEventIdx].year}`
+        ctrl.activePerson && ctrl.activePersonEventIdx === -1,
+        `Expected liubei { returnMilestone } to open in overview (-1), got idx=${ctrl.activePersonEventIdx}`
       );
       assert(
         mockSub.innerHTML.includes('id="act-return-milestone"') &&
@@ -2360,6 +2357,21 @@ async function runApiSearchSuite(ctx) {
           ctrl.activeMilestone.milestone === m208 &&
           !ctrl.milestoneBalloon.classList.contains('is-hidden'),
         `Clicking #act-return-milestone must restore visible donghan:208 milestone, got year=${ctrl.year}, activePerson=${Boolean(ctrl.activePerson)}`
+      );
+
+      // Explicit { nearYear, returnMilestone } still resolves to the closest stop when requested
+      assert(
+        ctrl.openPersonChronicle('liubei', {
+          nearYear: 208,
+          returnMilestone: { dynastyKey: 'donghan', year: 208, mIdx: m208Idx },
+        }),
+        'openPersonChronicle must still accept explicit { nearYear, returnMilestone }'
+      );
+      assert(
+        ctrl.activePerson &&
+          ctrl.activePersonEventIdx >= 0 &&
+          Math.abs(ctrl.activePerson.events[ctrl.activePersonEventIdx].year - 208) <= 2,
+        `Expected explicit liubei { nearYear: 208 } to land on 208 stop, got idx=${ctrl.activePersonEventIdx} year=${ctrl.activePerson && ctrl.activePerson.events[ctrl.activePersonEventIdx] && ctrl.activePerson.events[ctrl.activePersonEventIdx].year}`
       );
 
       // Direct openPersonChronicle without returnMilestone must not show stale return pill;

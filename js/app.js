@@ -5148,7 +5148,6 @@
           const key = btn.dataset && btn.dataset.personKey;
           if (!key) return;
           this._openPerson(key, {
-            nearYear: m.year,
             returnMilestone: {
               dynastyKey: dynasty.key,
               year: m.year,
