@@ -195,10 +195,14 @@
       const rawFirstEn = (p.courtesyEn || d.title).split(/\s*(?:·|,)\s*/)[0];
       const briefCourtesyEn = rawFirstEn.length <= 14 ? rawFirstEn : '';
       const subZh = p.isRelic
-        ? `${briefCourtesyZh} · 历 10 朝 ${evCount} 站流转`
+        ? p.key === 'yuxi'
+          ? `${briefCourtesyZh} · 历 10 朝 ${evCount} 站流转`
+          : `${briefCourtesyZh} · ${evCount} 站流转`
         : `${briefCourtesyZh} · 共 ${evCount} 处史事`;
       const subEn = p.isRelic
-        ? `${briefCourtesyEn || 'Heshi Bi Jade'} · ${evCount} stops across 10 eras`
+        ? p.key === 'yuxi'
+          ? `${briefCourtesyEn || 'Heshi Bi Jade'} · ${evCount} stops across 10 eras`
+          : `${briefCourtesyEn || 'Imperial Relic'} · ${evCount} stops`
         : briefCourtesyEn
           ? `${briefCourtesyEn} · ${evCount} events`
           : `${evCount} chronicle events`;
@@ -252,12 +256,14 @@
         'changzheng',
         'lishimin',
         'huoqubing',
+        'qingming',
         ['caocao', 'liubei', 'sunquan'],
         'qintongyi',
         'qinshihuang',
         'libai',
         ['yanghu', 'duyu'],
         'jingkang',
+        'yuxi',
         'yuefei',
         'caocao',
         ['zhugeliang', 'simayi'],
@@ -276,6 +282,7 @@
         'maozedong',
         'zhangqian',
         'dufu',
+        'xuxiake',
       ];
       const listedKeys = new Set(showcaseSpecs.filter((s) => typeof s === 'string'));
       for (const p of HistoricalAtlasController.PERSON_PROFILES) {
