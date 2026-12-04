@@ -28,6 +28,7 @@ const CONTROLLER_SCRIPTS = [
   'js/atlas_quiz.js',
   'js/atlas_narrator.js',
   'js/atlas_feedback.js',
+  'js/atlas_annotate.js',
 ];
 
 const SYNC_CONTROLLER_SCRIPTS = [
@@ -59,6 +60,7 @@ const LAZY_ATTR_ASSETS = [
   { attr: 'data-v-genealogy', datasetKey: 'vGenealogy', relPath: 'js/atlas_genealogy.js' },
   { attr: 'data-v-api', datasetKey: 'vApi', relPath: 'js/atlas_api.js' },
   { attr: 'data-v-feedback', datasetKey: 'vFeedback', relPath: 'js/atlas_feedback.js' },
+  { attr: 'data-v-annotate', datasetKey: 'vAnnotate', relPath: 'js/atlas_annotate.js' },
 ];
 
 // Lazy bundles that index.html also preloads from an inline script (single-quoted URL).
