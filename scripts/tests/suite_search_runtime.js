@@ -4026,7 +4026,75 @@ async function runSearchRuntimeSuite(ctx) {
             xyAnchors.length === 1 && xyAnchors[0].ev.siteZh.includes('巨鹿'),
             'At Liu Bang’s entry into Xianyang (206 BCE), Xiang Yu’s simultaneous anchor must be prior Julu (207 BCE) rather than future Chenxian'
           );
+
+          // 1. 2-person incomplete (Liu Bang × Han Xin): no overlap/Gantt, preserve Liu Bang's known dates + Han Xin's ?—前196 + encounters
+          ctrl.openPersonChronicle(['liubang', 'hanxin'], -1);
+          assert(
+            fakeLore.innerHTML.includes('生卒并观') &&
+              fakeLore.innerHTML.includes('刘邦') &&
+              fakeLore.innerHTML.includes('前256—前195') &&
+              fakeLore.innerHTML.includes('韩信') &&
+              fakeLore.innerHTML.includes('？—前196') &&
+              fakeLore.innerHTML.includes('际会：'),
+            'Incomplete-date comparison must show concise Lifespans header preserving available dates for all compared people and attested encounters'
+          );
+          assert(
+            !fakeLore.innerHTML.includes('共处 ') &&
+              !fakeLore.innerHTML.includes('不计算共处年数') &&
+              !fakeLore.innerHTML.includes('mp-span-overlap') &&
+              !fakeLore.innerHTML.includes('mp-span-chart'),
+            'Incomplete-date comparison must not compute exact overlap, render verbose notice, or render a Gantt chart'
+          );
+          ctrl.locale = 'en';
+          ctrl._renderPersonChronicleCard(false);
+          assert(
+            fakeLore.innerHTML.includes('Lifespans') &&
+              fakeLore.innerHTML.includes('256–195 BCE') &&
+              fakeLore.innerHTML.includes('?–196 BCE') &&
+              !fakeLore.innerHTML.includes(' yrs (') &&
+              !fakeLore.innerHTML.includes('mp-span-overlap') &&
+              !fakeLore.innerHTML.includes('mp-span-chart'),
+            'English incomplete-date comparison must preserve available dates and omit exact overlap/Gantt chart'
+          );
+          ctrl.locale = 'zh';
+
+          // 2. 3-person mixed (Liu Bang × Xiang Yu × Han Xin): skip partial Gantt chart and list all three
+          ctrl.openPersonChronicle(['liubang', 'xiangyu', 'hanxin'], -1);
+          assert(
+            !fakeLore.innerHTML.includes('mp-span-chart') &&
+              !fakeLore.innerHTML.includes('mp-span-overlap') &&
+              fakeLore.innerHTML.includes('前256—前195') &&
+              fakeLore.innerHTML.includes('前232—前202') &&
+              fakeLore.innerHTML.includes('？—前196'),
+            'Mixed 3-person comparison must skip partial Gantt chart and show all three date spans in compact text'
+          );
+
+          // 3. Adhoc monarch fallback (Liu Bang × 汉明帝): adhoc monarch must show explicit fallback label instead of bare name
+          const adhocMonarch = ctrl._resolvePersonProfile('汉明帝');
+          assert(
+            adhocMonarch && String(adhocMonarch.key || '').startsWith('adhoc_'),
+            'Expected 汉明帝 to resolve as an adhoc_ monarch profile'
+          );
+          ctrl.openPersonChronicle(['liubang', '汉明帝'], -1);
+          assert(
+            !fakeLore.innerHTML.includes('mp-span-chart') &&
+              !fakeLore.innerHTML.includes('mp-span-overlap') &&
+              fakeLore.innerHTML.includes('前256—前195') &&
+              fakeLore.innerHTML.includes('汉明帝') &&
+              fakeLore.innerHTML.includes('（？—？）'),
+            'Adhoc monarch comparison must exclude synthetic reign window and show explicit （？—？） fallback'
+          );
+          ctrl.locale = 'en';
+          ctrl._renderPersonChronicleCard(false);
+          assert(
+            fakeLore.innerHTML.includes(' (?–?)') &&
+              fakeLore.innerHTML.includes('256–195 BCE') &&
+              !fakeLore.innerHTML.includes('mp-span-chart'),
+            'English adhoc monarch comparison must show explicit (?–?) fallback'
+          );
+          ctrl.locale = 'zh';
         } finally {
+          ctrl.locale = 'zh';
           ctrl._id = prevId;
           sandbox.document = prevDoc;
         }
