@@ -4801,6 +4801,17 @@ async function runSearchRuntimeSuite(ctx) {
     app._finishChallenge();
     app.challenge = null;
 
+    assert.strictEqual(typeof app.openAnnotateBar, 'undefined', 'A hook must not make unloaded annotate methods look present');
+    t.FakeApp.prototype.openAnnotateBar = function () {};
+    t.FakeApp.prototype._createPinItem = function () {};
+    t.FakeApp.prototype._createTextItem = function () {};
+    app.openAnnotateBar();
+    app._annot = { markerStyle: 'flag' };
+    app._createPinItem();
+    app._annot.markerStyle = 'drop';
+    app._createPinItem();
+    app._createTextItem();
+
     app.openPersonChronicle([{ key: 'sushi' }]);
     // Opening a place card from a chronicle clears it; the return button brings it back.
     app.activePerson = null;
@@ -4853,7 +4864,7 @@ async function runSearchRuntimeSuite(ctx) {
     t.click({ id: 'act-step-next' });
     t.click({ tagName: 'DIV', classList: ['is-active', 'key-entry'] });
     // Ignored close/clear/duplicate buttons and clicks outside app containers must be dropped.
-    for (const ignoredId of ['act-close-genealogy', 'act-challenge', 'act-clear-search']) {
+    for (const ignoredId of ['act-close-genealogy', 'act-challenge', 'act-annotate', 'act-annot-close', 'act-clear-search']) {
       t.click({ id: ignoredId });
     }
     for (const ignoredCls of ['band-cell', 'ep-close', 'tt-trace-btn']) {
@@ -4881,6 +4892,10 @@ async function runSearchRuntimeSuite(ctx) {
         'feat/place_card': 3,
         'feat/quiz_start': 1,
         'feat/quiz_finish': 1,
+        'feat/annot:open': 1,
+        'feat/annot:flag': 1,
+        'feat/annot:drop': 1,
+        'feat/annot:text': 1,
         'feat/person:sushi': 1,
         'feat/multi:dufu.libai': 1,
         'feat/story:anshi': 1,
