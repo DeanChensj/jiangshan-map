@@ -1296,7 +1296,7 @@
     {"key":"zhaoyun","zh":"赵云","en":"Zhao Yun","courtesyZh":"顺平侯 · 字子龙 · 常山赵子龙","courtesyEn":"General of Shu Han","dynastyKey":"sanguo","eraRegimes":["蜀汉"],"span":[168,229],"spanUnknown":"birth","aliases":["赵子龙","子龙"],"evCount":3},
     {"key":"jiangwei","zh":"姜维","en":"Jiang Wei","courtesyZh":"大将军 · 字伯约 · 九伐中原","courtesyEn":"Supreme General of Late Shu Han","dynastyKey":"sanguo","eraRegimes":["蜀汉"],"span":[202,264],"aliases":["姜伯约"],"evCount":4},
     {"key":"dengai","zh":"邓艾","en":"Deng Ai","courtesyZh":"太尉 · 字士载 · 偷渡阴平灭蜀","courtesyEn":"Conqueror of Shu Han","dynastyKey":"sanguo","span":[197,264],"aliases":["邓士载"],"evCount":3},
-    {"key":"fujian","zh":"苻坚","en":"Fu Jian","courtesyZh":"前秦世祖天王 · 统一北方","courtesyEn":"Heavenly King of Former Qin","dynastyKey":"dongjin","span":[338,385],"aliases":["前秦苻坚"],"evCount":4},
+    {"key":"fujian","zh":"苻坚","en":"Fu Jian","courtesyZh":"前秦世祖天王 · 统一北方","courtesyEn":"Heavenly King of Former Qin","dynastyKey":"dongjin","span":[338,385],"aliases":["前秦苻坚"],"evCount":5},
     {"key":"xiexuan","zh":"谢玄","en":"Xie Xuan","courtesyZh":"康乐公 · 北府兵统帅","courtesyEn":"Commander of Northern Garrison","dynastyKey":"dongjin","span":[343,388],"aliases":["谢幼度"],"evCount":3},
     {"key":"anlushan","zh":"安禄山","en":"An Lushan","courtesyZh":"三镇节度使 · 燕帝","courtesyEn":"Instigator of An Lushan Rebellion","dynastyKey":"tang","span":[703,757],"aliases":["安史"],"evCount":3},
     {"key":"huangchao","zh":"黄巢","en":"Huang Chao","courtesyZh":"冲天大将军 · 大齐皇帝","courtesyEn":"Leader of Late Tang Peasant War","dynastyKey":"tang","span":[820,884],"aliases":["冲天大将军"],"evCount":4},

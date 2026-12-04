@@ -1813,7 +1813,7 @@ async function runTraceGenealogySuite(ctx) {
       ['beisong', 1121, '方腊'],
       ['nansong', 1207, '开禧北伐'],
       ['nansong', 1247, '凉州会盟'],
-      ['yuan', 1368, '大都'],
+      ['ming', 1368, '大都'],
       ['ming', 1393, '蓝玉案'],
       ['ming', 1402, '靖难'],
       ['ming', 1626, '宁远大捷'],

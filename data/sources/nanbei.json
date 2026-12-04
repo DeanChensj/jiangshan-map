@@ -8,6 +8,7 @@
   "event:nanbei:504": [{ "w": "zztj", "loc": "卷145 梁纪一 天监三年八月魏元英克义阳及三关" }],
   "event:nanbei:516": [{ "w": "luoyangqielanji", "loc": "卷1 城内 永宁寺 熙平元年", "url": "https://zh.wikisource.org/wiki/洛陽伽藍記/卷一" }, { "w": "weishu", "loc": "卷114 释老志 熙平中 永宁寺 佛图九层", "url": "https://zh.wikisource.org/wiki/魏書/卷114" }],
   "event:nanbei:547": [{ "w": "luoyangqielanji", "loc": "序 武定五年", "url": "https://zh.wikisource.org/wiki/洛陽伽藍記/序" }],
+  "milestone:nanbei:420": [{ "w": "zztj", "loc": "卷118 晋纪四十 义熙十四年十二月", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷118", "note": "刘裕使王韶之缢杀晋安帝司马德宗，立恭帝司马德文" }, { "w": "zztj", "loc": "卷119 宋纪一 永初元年六月；永初二年九月", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷119", "note": "永初元年受禅代晋建宋；二年九月复遣兵以被掩杀零陵王司马德文" }],
   "milestone:nanbei:446": [{ "w": "weishu", "loc": "卷114 释老志 真君七年三月；高宗践极下诏复佛", "url": "https://zh.wikisource.org/wiki/魏書/卷114" }, { "w": "zztj", "loc": "卷124 宋纪六 元嘉二十三年", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷124" }],
   "milestone:nanbei:523": [{ "w": "zztj", "loc": "卷149 梁纪五 普通四年四月", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷149" }],
   "milestone:nanbei:534": [{ "w": "zztj", "loc": "卷156 梁纪十二 中大通六年二月、七月、十月", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷156" }],
