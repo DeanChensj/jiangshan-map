@@ -355,6 +355,18 @@
     <priority>0.94</priority>
   </url>
   <url>
+    <loc>https://deanchen.me/jiangshan-map/topics/about.html</loc>
+    <lastmod>2026-11-18</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.92</priority>
+  </url>
+  <url>
+    <loc>https://deanchen.me/jiangshan-map/topics/about-en.html</loc>
+    <lastmod>2026-11-18</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.91</priority>
+  </url>
+  <url>
     <loc>https://deanchen.me/jiangshan-map/topics/story-anshi.html</loc>
     <lastmod>2026-11-18</lastmod>
     <changefreq>monthly</changefreq>
@@ -601,6 +613,24 @@
     <priority>0.9</priority>
   </url>
   <url>
+    <loc>https://deanchen.me/jiangshan-map/topics/journey-dufu.html</loc>
+    <lastmod>2026-11-18</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://deanchen.me/jiangshan-map/topics/journey-huoqubing.html</loc>
+    <lastmod>2026-11-18</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://deanchen.me/jiangshan-map/topics/journey-xuxiake.html</loc>
+    <lastmod>2026-11-18</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
     <loc>https://deanchen.me/jiangshan-map/topics/place-xian.html</loc>
     <lastmod>2026-11-18</lastmod>
     <changefreq>monthly</changefreq>
@@ -757,6 +787,12 @@
     <priority>0.88</priority>
   </url>
   <url>
+    <loc>https://deanchen.me/jiangshan-map/topics/person-wangben.html</loc>
+    <lastmod>2026-11-18</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.88</priority>
+  </url>
+  <url>
     <loc>https://deanchen.me/jiangshan-map/topics/person-qinshihuang.html</loc>
     <lastmod>2026-11-18</lastmod>
     <changefreq>monthly</changefreq>
@@ -794,12 +830,6 @@
   </url>
   <url>
     <loc>https://deanchen.me/jiangshan-map/topics/person-simaqian.html</loc>
-    <lastmod>2026-11-18</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.88</priority>
-  </url>
-  <url>
-    <loc>https://deanchen.me/jiangshan-map/topics/person-huoqubing.html</loc>
     <lastmod>2026-11-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.88</priority>
@@ -854,6 +884,12 @@
   </url>
   <url>
     <loc>https://deanchen.me/jiangshan-map/topics/person-simayi.html</loc>
+    <lastmod>2026-11-18</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.88</priority>
+  </url>
+  <url>
+    <loc>https://deanchen.me/jiangshan-map/topics/person-hanxiandi.html</loc>
     <lastmod>2026-11-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.88</priority>
@@ -949,12 +985,6 @@
     <priority>0.88</priority>
   </url>
   <url>
-    <loc>https://deanchen.me/jiangshan-map/topics/person-dufu.html</loc>
-    <lastmod>2026-11-18</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.88</priority>
-  </url>
-  <url>
     <loc>https://deanchen.me/jiangshan-map/topics/person-baijuyi.html</loc>
     <lastmod>2026-11-18</lastmod>
     <changefreq>monthly</changefreq>
@@ -985,6 +1015,12 @@
     <priority>0.88</priority>
   </url>
   <url>
+    <loc>https://deanchen.me/jiangshan-map/topics/person-liyuanhao.html</loc>
+    <lastmod>2026-11-18</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.88</priority>
+  </url>
+  <url>
     <loc>https://deanchen.me/jiangshan-map/topics/person-simaguang.html</loc>
     <lastmod>2026-11-18</lastmod>
     <changefreq>monthly</changefreq>
@@ -992,6 +1028,12 @@
   </url>
   <url>
     <loc>https://deanchen.me/jiangshan-map/topics/person-shenkuo.html</loc>
+    <lastmod>2026-11-18</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.88</priority>
+  </url>
+  <url>
+    <loc>https://deanchen.me/jiangshan-map/topics/person-qingming.html</loc>
     <lastmod>2026-11-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.88</priority>
@@ -1076,12 +1118,6 @@
   </url>
   <url>
     <loc>https://deanchen.me/jiangshan-map/topics/person-qijiguang.html</loc>
-    <lastmod>2026-11-18</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.88</priority>
-  </url>
-  <url>
-    <loc>https://deanchen.me/jiangshan-map/topics/person-xuxiake.html</loc>
     <lastmod>2026-11-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.88</priority>

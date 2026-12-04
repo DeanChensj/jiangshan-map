@@ -28,6 +28,8 @@ function computeSitemapXml(
     { loc: `${BASE_URL}/topics/index.html`, priority: '0.95' },
     { loc: `${BASE_URL}/topics/persons.html`, priority: '0.94' },
     { loc: `${BASE_URL}/topics/places.html`, priority: '0.94' },
+    { loc: `${BASE_URL}/topics/about.html`, priority: '0.92' },
+    { loc: `${BASE_URL}/topics/about-en.html`, priority: '0.91' },
     ...storyMeta.map((s) => ({ loc: s.url, priority: '0.92' })),
     ...featuredMeta.map((f) => ({ loc: f.url, priority: '0.9' })),
     ...dynMeta.map((d) => ({ loc: d.url, priority: '0.9' })),
@@ -227,6 +229,8 @@ function computeIndexHtml(
     `          <li><a href="${BASE_URL}/topics/index.html"><strong>江山时序专题图志总览（${totalCount}篇静态历史地理百科目录）</strong></a></li>`,
     `          <li><a href="${BASE_URL}/topics/persons.html"><strong>江山时序历代人物志与国器流转总录（${personMeta.length}篇独立人物图志）</strong></a></li>`,
     `          <li><a href="${BASE_URL}/topics/places.html"><strong>江山时序历代地区志与雄关总录（${placeMeta.length}篇核心名城沿革图志）</strong></a></li>`,
+    `          <li><a href="${BASE_URL}/topics/about.html"><strong>关于江山时序 · 交互玩法指南、快捷操作、数据来源与授权声明</strong></a></li>`,
+    `          <li><a href="${BASE_URL}/topics/about-en.html"><strong>About Jiangshan Atlas · Interactive Guide, Controls &amp; Data Notices</strong></a></li>`,
     ...storyMeta.map(
       (s) =>
         `          <li><a href="${s.url}"><strong>${escHtml(s.titleZh)}双阵营始末沙盘图志（静态专题页）</strong></a></li>`

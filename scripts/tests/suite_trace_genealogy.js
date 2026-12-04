@@ -285,23 +285,29 @@ async function runTraceGenealogySuite(ctx) {
       mockLoreEl.innerHTML.includes('洞庭湖口 · 江湖锁钥'),
     `Expected #genealogy-lore at Yueyang to render curated city lore banner, got ${mockLoreEl.innerHTML}`
   );
+  assert(
+    !mockSubEl.innerHTML.includes('°E') && !mockSubEl.innerHTML.includes('°N'),
+    `Expected named city #genealogy-sub to omit raw coordinates, got ${mockSubEl.innerHTML}`
+  );
   const tangRowHtml = mockTimelineItems[9].innerHTML;
   const rocRowHtml = mockTimelineItems[16].innerHTML;
   const prcRowHtml = mockTimelineItems[17].innerHTML;
   assert(
-    tangRowHtml.includes('邻近古城：岳州（即此地）') &&
+    tangRowHtml.includes('古城：岳州') &&
+      !tangRowHtml.includes('（即此地）') &&
       tangRowHtml.includes('开元四年张说谪守岳州，始建岳阳楼'),
-    `Expected Tang row at Yueyang to surface per-dynasty settlement remark 开元四年张说谪守岳州，始建岳阳楼, got ${tangRowHtml}`
+    `Expected Tang row at Yueyang to surface 古城：岳州 and settlement remark 开元四年张说谪守岳州，始建岳阳楼, got ${tangRowHtml}`
   );
   assert(
-    rocRowHtml.includes('中华民国') && rocRowHtml.includes('邻近古城：岳阳（即此地）'),
-    `Expected ROC row at Yueyang to resolve 邻近古城：岳阳（即此地）, got ${rocRowHtml}`
+    rocRowHtml.includes('中华民国') && rocRowHtml.includes('古城：岳阳'),
+    `Expected ROC row at Yueyang to resolve 古城：岳阳, got ${rocRowHtml}`
   );
   assert(
     prcRowHtml.includes('中华人民共和国') &&
       prcRowHtml.includes('湖南省 · 岳阳') &&
-      prcRowHtml.includes('现代城市：岳阳（即此地）'),
-    `Expected PRC row at Yueyang to display 湖南省 · 岳阳 and 现代城市：岳阳（即此地）, got ${prcRowHtml}`
+      prcRowHtml.includes('现代城市：岳阳') &&
+      !prcRowHtml.includes('（即此地）'),
+    `Expected PRC row at Yueyang to display 湖南省 · 岳阳 and 现代城市：岳阳, got ${prcRowHtml}`
   );
   ctrl.openGenealogyAt(112.24, 30.33, null, { fromYearSync: true });
   assert.strictEqual(mockTimelineItems.length, 18, 'Expected 18 rows at Jingzhou (江陵)');
@@ -319,10 +325,10 @@ async function runTraceGenealogySuite(ctx) {
     `Expected Qing row at Jingzhou not to show misleading 100 km neighbor 宜昌府, got ${jzQingHtml}`
   );
   assert(
-    jzRocHtml.includes('邻近古城：荆州（即此地）') &&
+    jzRocHtml.includes('古城：荆州') &&
       jzPrcHtml.includes('湖北省 · 荆州') &&
-      jzPrcHtml.includes('现代城市：荆州（即此地）'),
-    `Expected ROC and PRC rows at Jingzhou to resolve 荆州（即此地）, got ROC=${jzRocHtml} PRC=${jzPrcHtml}`
+      jzPrcHtml.includes('现代城市：荆州'),
+    `Expected ROC and PRC rows at Jingzhou to resolve 荆州, got ROC=${jzRocHtml} PRC=${jzPrcHtml}`
   );
   ctrl.openGenealogyAt(113.38, 31.69, null, { fromYearSync: true });
   assert(
@@ -337,13 +343,22 @@ async function runTraceGenealogySuite(ctx) {
       mockLoreEl.innerHTML.includes('雄关形胜'),
     `Expected #genealogy-lore at Hangu Pass to render Strategic Pass banner, got ${mockLoreEl.innerHTML}`
   );
+  // Unnamed open-sea point still includes raw coordinates in #genealogy-sub
+  mockSubEl.innerHTML = '';
+  mockSubEl.textContent = '';
+  ctrl.openGenealogyAt(126.5, 29.5, null, { fromYearSync: true });
+  const unnamedSubText = mockSubEl.innerHTML || mockSubEl.textContent || '';
+  assert(
+    unnamedSubText.includes('126.50°E') && unnamedSubText.includes('29.50°N'),
+    `Expected unnamed open-sea point to retain raw coordinates in #genealogy-sub, got ${unnamedSubText}`
+  );
   // A site with one entry per name (江宁 → 天京 → 江宁, 承天府 → 台湾府) shows the entry on the map that year.
   const prevYearGen = ctrl.year;
   const prevDynastyIdxGen = ctrl.dynastyIdx;
   for (const [yr, lng, lat, shown, hidden] of [
-    [1860, 118.801, 32.061, '邻近古城：天京（即此地）', '邻近古城：江宁'],
+    [1860, 118.801, 32.061, '古城：天京', '古城：江宁'],
     [1870, 118.801, 32.061, '1864 年湘军攻克天京复置', '1853 年太平军攻占改称天京'],
-    [1670, 120.211, 23.001, '邻近古城：承天府（即此地）', '台湾府（即此地）'],
+    [1670, 120.211, 23.001, '古城：承天府', '古城：台湾府'],
   ]) {
     ctrl.year = yr;
     ctrl.dynastyIdx = ctrl._findDynastyIndex(yr);
@@ -1884,7 +1899,7 @@ async function runTraceGenealogySuite(ctx) {
     ctrl.locale = 'zh';
 
     const heroSpecs = [
-      ['huoqubing', [-123, -121, -121, -119, -117], 'Huo Qubing'],
+      ['huoqubing', [-123, -123, -121, -121, -121, -121, -119, -117], 'Huo Qubing'],
       ['simayi', [208, 228, 234, 238, 241, 249], 'Sima Yi'],
       ['yuefei', [1122, 1130, 1133, 1134, 1134, 1136, 1140, 1142], 'Yue'],
       ['xinqiji', [1161, 1162, 1180, 1188, 1196, 1205], 'Xin Qiji'],
@@ -2010,6 +2025,99 @@ async function runTraceGenealogySuite(ctx) {
         cl && cl.tagZh && cl.tagEn && cl.descZh && cl.descEn,
         `Expected complete bilingual CITY_LORE entry for ${loreCity}`
       );
+    }
+  }
+
+  // Mobile Place Genealogy suspend/restore when opening an event balloon from a genealogy card
+  {
+    const prevInnerWidth = sandbox.window.innerWidth;
+    const prevIdFn = ctrl._id;
+    const prevOpenGenealogy = ctrl._openGenealogy;
+    const tangD = dynasties.find((d) => d.key === 'tang');
+    const tangMs = tangD && tangD.milestones && tangD.milestones.find((m) => m.year === 755);
+    assert(tangD && tangMs, 'Expected tang:755 milestone for mobile genealogy restore test');
+
+    let cardHidden = false;
+    const mockGenCard = {
+      classList: {
+        add(c) {
+          if (c === 'is-hidden') cardHidden = true;
+        },
+        remove(c) {
+          if (c === 'is-hidden') cardHidden = false;
+        },
+        contains(c) {
+          return c === 'is-hidden' ? cardHidden : false;
+        },
+        toggle() {},
+      },
+    };
+    const mockGenBody = { scrollTop: 0 };
+    const restoredCalls = [];
+    try {
+      sandbox.window.innerWidth = 375;
+      ctrl._id = (id) => {
+        if (id === 'genealogy-card') return mockGenCard;
+        if (id === 'genealogy-body') return mockGenBody;
+        return prevIdFn.call(ctrl, id);
+      };
+      ctrl.jumpToYear(741);
+      const stubReturnPerson = { labelZh: '杜甫', labelEn: 'Du Fu', profile: { zh: '杜甫', en: 'Du Fu' }, eventIdx: 2 };
+      ctrl.activeTrace = [108.94, 34.27];
+      ctrl.activeTraceLabel = '长安';
+      ctrl.genealogyEventsOnly = true;
+      ctrl.activeReturnPerson = stubReturnPerson;
+      cardHidden = false;
+
+      ctrl._openGenealogy = (lng, lat, label, opts) => {
+        restoredCalls.push({ lng, lat, label, opts });
+        ctrl.activeTrace = [lng, lat];
+        ctrl.activeTraceLabel = label || '';
+        ctrl.genealogyEventsOnly = Boolean(opts && opts.eventsOnly);
+        ctrl.activeReturnPerson = (opts && opts.returnPerson) || null;
+        cardHidden = false;
+        if (opts && typeof opts.restoreScrollTop === 'number') {
+          mockGenBody.scrollTop = opts.restoreScrollTop;
+        }
+      };
+
+      const suspended = {
+        lng: 108.94,
+        lat: 34.27,
+        label: '长安',
+        returnPerson: stubReturnPerson,
+        eventsOnly: true,
+        scrollTop: 215,
+      };
+      ctrl.openMilestoneBalloon(tangD, tangMs, { suspendedGenealogy: suspended });
+      assert.strictEqual(ctrl.activeTrace, null, 'Mobile openMilestoneBalloon should close genealogy card');
+      assert.strictEqual(cardHidden, true, 'Mobile openMilestoneBalloon should hide genealogy card');
+      assert(
+        ctrl._suspendedGenealogy && ctrl._suspendedGenealogy.scrollTop === 215,
+        'Mobile openMilestoneBalloon should preserve suspendedGenealogy state'
+      );
+
+      ctrl.closeMilestoneBalloon({ userDismiss: true });
+      assert.strictEqual(restoredCalls.length, 1, 'User dismissing balloon must restore suspended genealogy card');
+      assert.strictEqual(restoredCalls[0].label, '长安');
+      assert.strictEqual(restoredCalls[0].opts.eventsOnly, true);
+      assert.strictEqual(restoredCalls[0].opts.restoreScrollTop, 215);
+      assert.strictEqual(restoredCalls[0].opts.returnPerson, stubReturnPerson);
+      assert.strictEqual(mockGenBody.scrollTop, 215);
+      assert.strictEqual(ctrl._suspendedGenealogy, null, '_suspendedGenealogy must clear after restore');
+
+      // Non-user close (e.g., timeline scrub or opening another view) must NOT resurrect the card
+      cardHidden = false;
+      ctrl.openMilestoneBalloon(tangD, tangMs, { suspendedGenealogy: suspended });
+      ctrl.closeMilestoneBalloon();
+      assert.strictEqual(restoredCalls.length, 1, 'Non-user closeMilestoneBalloon must not restore genealogy card');
+      assert.strictEqual(ctrl._suspendedGenealogy, null, 'Non-user closeMilestoneBalloon must clear suspended state');
+    } finally {
+      ctrl._id = prevIdFn;
+      ctrl._openGenealogy = prevOpenGenealogy;
+      sandbox.window.innerWidth = prevInnerWidth;
+      ctrl.closeMilestoneBalloon();
+      ctrl.closeGenealogyCard();
     }
   }
 

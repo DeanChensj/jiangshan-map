@@ -16,6 +16,7 @@ const {
   hasTocSidebar,
   renderTocSidebar,
   renderEmbedMapSection,
+  renderPersonBioCard,
   renderRelatedStrip,
   renderFooter,
 } = require('../layout');
@@ -65,7 +66,7 @@ function formatPersonSpan(profile) {
   const u = profile.spanUnknown || '';
   return {
     spanZh: fmtPersonSpanZh(profile),
-    spanEn: `${u === 'birth' || u === 'both' ? '?' : fmtYearEn(span[0])} – ${u === 'death' || u === 'both' ? '?' : fmtYearEn(span[1])}`,
+    spanEn: `${u === 'birth' || u === 'both' ? '?' : fmtYearEn(span[0])} – ${u === 'present' ? 'present' : u === 'death' || u === 'both' ? '?' : fmtYearEn(span[1])}`,
   };
 }
 
@@ -255,7 +256,9 @@ ${renderTocSidebar(tocItems)}
       <article class="hero-card">
         <h1>${escHtml(profile.zh)}（${escHtml(spanZh)}）</h1>
         <p class="hero-subtitle"><strong>${escHtml(primaryDyn.title)}</strong>${profile.courtesyZh ? ` · ${escHtml(profile.courtesyZh)}` : ''}</p>${
-          profile.descZh ? `\n        <p>${escHtml(profile.descZh)}</p>` : ''
+          profile.descZh
+            ? `\n${renderPersonBioCard({ badgeLabel: isRelic ? '国器本纪' : '人物小传', descZh: profile.descZh })}`
+            : ''
         }${
           personSourceHtml ? `\n        ${personSourceHtml}` : ''
         }

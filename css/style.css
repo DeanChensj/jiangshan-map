@@ -1635,7 +1635,7 @@ html.deeplink-boot #inp-year {
   position: absolute;
   top: 14px;
   right: 14px;
-  width: 336px;
+  width: 360px;
   max-height: calc(100% - 64px);
   display: flex;
   flex-direction: column;
@@ -1713,6 +1713,10 @@ html.deeplink-boot #inp-year {
   justify-content: space-between;
   gap: 6px;
   flex-wrap: wrap;
+}
+
+.genealogy-sub.is-actions-only {
+  justify-content: flex-end;
 }
 
 .gen-filter-pill {
@@ -2955,6 +2959,18 @@ html[lang="en"] .topic-inline-link {
   padding-top: 4px;
 }
 
+.disclaimer-about-link {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  margin-left: 4px;
+  white-space: nowrap;
+}
+
+.disclaimer-about-link:hover {
+  color: var(--vermilion);
+}
+
 /* Bottom Scrubber Timeline */
 #scrubber-dock {
   --scrubber-surface: rgba(235, 228, 214, 0.9);
@@ -3072,6 +3088,9 @@ html[lang="en"] .topic-inline-link {
   position: relative;
   padding-top: 22px;
   min-width: 0;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 
 #scrubber-viewport {
@@ -3153,6 +3172,8 @@ html[lang="en"] .topic-inline-link {
   box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.15);
   cursor: pointer;
   user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
   touch-action: none;
   outline: none;
   min-width: 0;
@@ -3160,6 +3181,18 @@ html[lang="en"] .topic-inline-link {
 
 #scrubber-track:focus-visible {
   box-shadow: 0 0 0 3px rgba(181, 69, 47, 0.25);
+}
+
+/* Touch: a taller invisible scrub target (about 45px) without changing the band itself. */
+@media (pointer: coarse) {
+  #scrubber-track::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -5px;
+    bottom: -12px;
+  }
 }
 
 #dynasty-bands {
@@ -3592,14 +3625,22 @@ html[lang="en"] .genealogy-list li {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 26px;
-    height: 26px;
+    width: 32px;
+    height: 32px;
     padding: 0;
-    font-size: 13px;
+    font-size: 14px;
     line-height: 1;
     border: 1px solid var(--hairline);
     background: rgba(255, 255, 255, 0.72);
     color: var(--text-secondary);
+  }
+  #genealogy-card .icon-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
   }
   .gen-expand-btn.is-active {
     background: var(--vermilion);
@@ -3607,8 +3648,10 @@ html[lang="en"] .genealogy-list li {
     color: #fffaf2;
   }
   .genealogy-tag {
-    font-size: 9.8px;
-    line-height: 1.15;
+    display: none;
+  }
+  #genealogy-card.is-person-step #genealogy-lore {
+    display: none;
   }
   .genealogy-title {
     font-size: 15px;
@@ -5215,10 +5258,7 @@ html[lang="en"] #act-toggle-pane .tp-label {
   }
 
   #workspace-body:not(.is-mobile-chronicle-open) #chronicle-pane.has-mobile-peek .mobile-peek-text {
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
+    display: block;
     box-sizing: border-box;
     padding: 3.5px 8px;
     background: rgba(255, 253, 248, 0.78);
@@ -5228,6 +5268,7 @@ html[lang="en"] #act-toggle-pane .tp-label {
     line-height: 1.38;
     font-weight: 500;
     color: #241c15;
+    overflow-wrap: break-word;
     cursor: pointer;
   }
 
@@ -5739,11 +5780,17 @@ html[lang="en"] #act-toggle-pane .tp-label {
 }
 
 .genealogy-list li.person-ev-row {
-  grid-template-columns: 78px 1fr;
+  grid-template-columns: 86px 1fr;
+  border-left: 3px solid transparent;
+}
+
+.genealogy-list li.person-ev-row.is-current {
+  border-left-color: var(--vermilion);
+  background: linear-gradient(90deg, rgba(168, 56, 36, 0.08), rgba(168, 56, 36, 0.015));
 }
 
 html[lang="en"] .genealogy-list li.person-ev-row {
-  grid-template-columns: 94px 1fr;
+  grid-template-columns: 104px 1fr;
 }
 
 .person-era-col {
@@ -5787,6 +5834,19 @@ html[lang="en"] .genealogy-list li.person-ev-row {
   flex-shrink: 0;
 }
 
+.person-ev-row:not(.is-current) .person-place-btn {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s;
+}
+
+.person-ev-row:hover .person-place-btn,
+.person-ev-row:focus-within .person-place-btn,
+.person-ev-row.is-current .person-place-btn {
+  opacity: 1;
+  pointer-events: auto;
+}
+
 .person-ev-copy {
   margin-top: 2px;
   font-family: var(--serif-stack);
@@ -5816,11 +5876,44 @@ html[lang="en"] .genealogy-list li.person-ev-row {
 .genealogy-foot {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: space-between;
   gap: 12px;
   margin-top: 8px;
   padding-top: 4px;
   border-top: 1px solid var(--hairline);
+}
+
+.gen-foot-play {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  padding: 8px 2px;
+  border: 0;
+  background: none;
+  font-family: var(--serif-stack);
+  font-size: 12.5px;
+  line-height: 1.3;
+  cursor: pointer;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.gen-foot-play svg {
+  flex: none;
+  width: 11px;
+  height: 11px;
+}
+
+.gen-foot-play:hover,
+.gen-foot-play.is-playing {
+  color: var(--vermilion);
+}
+
+.gen-foot-play:hover span {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
 }
 
 .gen-foot-next {
@@ -5856,15 +5949,13 @@ html[lang="en"] .genealogy-list li.person-ev-row {
   text-underline-offset: 3px;
   text-decoration-thickness: 1px;
 }
-@media (min-width: 901px) {
-  #viewport-frame.has-active-person #genealogy-card {
-    width: 406px;
-  }
-}
 
 @media (max-width: 900px) {
   #viewport-frame.has-active-person #genealogy-card:not(.is-sheet-expanded) {
     max-height: min(50%, 360px);
+  }
+  .person-ev-row:not(.is-current) .person-place-btn {
+    display: none;
   }
 }
 
@@ -5928,51 +6019,12 @@ html[lang="en"] .genealogy-list li.person-ev-row {
   gap: 5px;
 }
 
-.mp-title-solo {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  border: 0;
-  background: none;
-  padding: 0;
-  font: inherit;
-  color: inherit;
-  cursor: pointer;
-}
-
-.mp-title-solo:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
 .mp-title-dot {
   width: 9px;
   height: 9px;
   border-radius: 50%;
   flex-shrink: 0;
   box-shadow: 0 0 0 1.5px rgba(255, 250, 242, 0.92);
-}
-
-.mp-title-remove {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 16px;
-  height: 16px;
-  margin-left: -1px;
-  border: 0;
-  border-radius: 50%;
-  background: rgba(90, 74, 58, 0.1);
-  color: var(--text-muted);
-  font-size: 11px;
-  line-height: 1;
-  cursor: pointer;
-  transition: all 0.14s;
-}
-
-.mp-title-remove:hover {
-  background: rgba(181, 69, 47, 0.16);
-  color: var(--vermilion);
 }
 
 .mp-title-sep {
@@ -6463,6 +6515,57 @@ span.story-inline-person {
   pointer-events: none;
 }
 
+.jn-num.is-stack-pill-num {
+  font-size: 7.3px;
+  letter-spacing: -0.02em;
+}
+
+.jn-stack-cur-pill {
+  fill: #fbf4eb;
+  stroke: currentColor;
+  stroke-width: 1.45px;
+  filter: drop-shadow(0 1.2px 2.8px rgba(122, 28, 20, 0.28));
+}
+
+.jn-stack-cur-dot {
+  fill: currentColor;
+  stroke: none;
+  pointer-events: none;
+}
+
+.journey-node.is-current .jn-num.is-stack-cur-active {
+  fill: #fffaf2;
+  font-size: 7.8px;
+}
+
+.journey-node.is-current .jn-num.is-stack-cur-peer {
+  fill: currentColor;
+  opacity: 0.72;
+  font-size: 7.3px;
+}
+
+.jn-stack-count-bg {
+  fill: #fbf4eb;
+  stroke: currentColor;
+  stroke-width: 0.95px;
+  pointer-events: none;
+}
+
+.journey-node.is-current .jn-stack-count-bg {
+  fill: #fffaf2;
+  stroke: currentColor;
+}
+
+.jn-stack-count-txt {
+  font-family: var(--sans-stack);
+  font-size: 6.1px;
+  font-weight: 800;
+  text-anchor: middle;
+  dominant-baseline: central;
+  fill: currentColor;
+  pointer-events: none;
+}
+
 /* Multi-Person Co-Lifespan Ruler, Encounter Links & Simultaneous Peer Pins */
 .mp-span-chart {
   display: flex;
@@ -6544,25 +6647,9 @@ html[lang="en"] .mp-lore-lbl {
   margin-right: 3.5px;
 }
 
-.mp-inline-link {
-  appearance: none;
-  border: none;
-  background: none;
-  padding: 0 1px;
-  margin: 0;
-  font: inherit;
+.mp-meet-stop {
   font-weight: 600;
   color: #5c3d28;
-  text-decoration: underline;
-  text-decoration-color: rgba(126, 76, 48, 0.34);
-  text-underline-offset: 2.5px;
-  cursor: pointer;
-  transition: color 0.14s ease, text-decoration-color 0.14s ease;
-}
-
-.mp-inline-link:hover {
-  color: var(--vermilion);
-  text-decoration-color: var(--vermilion);
 }
 
 .mp-dot-sep {

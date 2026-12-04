@@ -289,6 +289,7 @@
   }
 
   function initHantToggle() {
+    if ((document.documentElement.lang || '').toLowerCase().indexOf('en') === 0) return;
     var btn = document.getElementById('act-topic-hant');
     if (btn) {
       btn.addEventListener('click', function () {

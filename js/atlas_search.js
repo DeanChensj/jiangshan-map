@@ -195,10 +195,14 @@
       const rawFirstEn = (p.courtesyEn || d.title).split(/\s*(?:·|,)\s*/)[0];
       const briefCourtesyEn = rawFirstEn.length <= 14 ? rawFirstEn : '';
       const subZh = p.isRelic
-        ? `${briefCourtesyZh} · 历 10 朝 ${evCount} 站流转`
+        ? p.key === 'yuxi'
+          ? `${briefCourtesyZh} · 历 10 朝 ${evCount} 站流转`
+          : `${briefCourtesyZh} · ${evCount} 站流转`
         : `${briefCourtesyZh} · 共 ${evCount} 处史事`;
       const subEn = p.isRelic
-        ? `${briefCourtesyEn || 'Heshi Bi Jade'} · ${evCount} stops across 10 eras`
+        ? p.key === 'yuxi'
+          ? `${briefCourtesyEn || 'Heshi Bi Jade'} · ${evCount} stops across 10 eras`
+          : `${briefCourtesyEn || 'Imperial Relic'} · ${evCount} stops`
         : briefCourtesyEn
           ? `${briefCourtesyEn} · ${evCount} events`
           : `${evCount} chronicle events`;
@@ -252,12 +256,14 @@
         'changzheng',
         'lishimin',
         'huoqubing',
+        'qingming',
         ['caocao', 'liubei', 'sunquan'],
         'qintongyi',
         'qinshihuang',
         'libai',
         ['yanghu', 'duyu'],
         'jingkang',
+        'yuxi',
         'yuefei',
         'caocao',
         ['zhugeliang', 'simayi'],
@@ -276,6 +282,7 @@
         'maozedong',
         'zhangqian',
         'dufu',
+        'xuxiake',
       ];
       const listedKeys = new Set(showcaseSpecs.filter((s) => typeof s === 'string'));
       for (const p of HistoricalAtlasController.PERSON_PROFILES) {
@@ -286,8 +293,8 @@
       }
       const multiShowcaseFallback = {
         'libai,dufu': { events: 22, sameTime: 3, dynastyKey: 'tang' },
-        'libai,dufu,gaoshi': { events: 24, sameTime: 5, dynastyKey: 'tang' },
-        'caocao,liubei,sunquan': { events: 37, sameTime: 8, dynastyKey: 'donghan' },
+        'libai,dufu,gaoshi': { events: 25, sameTime: 5, dynastyKey: 'tang' },
+        'caocao,liubei,sunquan': { events: 38, sameTime: 8, dynastyKey: 'donghan' },
         'yanghu,duyu': { events: 10, sameTime: 2, dynastyKey: 'sanguo' },
         'zhugeliang,simayi': { events: 16, sameTime: 3, dynastyKey: 'donghan' },
         'zuti,liukun': { events: 9, sameTime: 1, dynastyKey: 'xijin' },
@@ -463,7 +470,7 @@
           subZh,
           titleEn: p.en,
           subEn,
-          keywords: `${p.zh} ${p.en} ${p.courtesyZh || ''} ${p.courtesyEn || ''} ${aliases.join(' ')} ${eraNames.join(' ')} ${p.isRelic ? '国器 宝物 传国玉玺 传国玺 玉玺 和氏璧 relic seal' : '人物 生平 事迹 行迹'}`.toLowerCase(),
+          keywords: `${p.zh} ${p.en} ${p.courtesyZh || ''} ${p.courtesyEn || ''} ${aliases.join(' ')} ${eraNames.join(' ')} ${p.isRelic ? '国器 文物 宝物 relic treasure' : '人物 生平 事迹 行迹'}`.toLowerCase(),
         });
       }
 
@@ -1500,7 +1507,7 @@
 
     _selectSearchResult(item) {
       this.stopAutoplay();
-      this.clearCustomRoute();
+      if (typeof this.clearCustomRoute === 'function') this.clearCustomRoute();
       this._clearQuickSearchInput();
 
       if (item.kind === 'quiz') {

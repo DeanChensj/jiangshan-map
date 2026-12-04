@@ -46,10 +46,10 @@ async function runCoreDataSuite(ctx) {
       Array.isArray(loreData.PLACE_LANDMARK_EVENTS) &&
       loreData.PLACE_LANDMARK_EVENTS.length >= 60 &&
       Array.isArray(loreData.HISTORICAL_JOURNEYS) &&
-      loreData.HISTORICAL_JOURNEYS.length === 7 &&
+      loreData.HISTORICAL_JOURNEYS.length === 10 &&
       Array.isArray(loreData.STRATEGIC_PASSES) &&
       loreData.STRATEGIC_PASSES.length >= 18,
-    'ATLAS_LORE_DATA must provide era spans, landmark events, strategic passes, and 7 historical journeys'
+    'ATLAS_LORE_DATA must provide era spans, landmark events, strategic passes, and 10 historical journeys'
   );
   for (const p of loreData.STRATEGIC_PASSES) {
     assert(
@@ -568,6 +568,8 @@ async function runCoreDataSuite(ctx) {
     'index.html',
     'persons.html',
     'places.html',
+    'about.html',
+    'about-en.html',
     ...dynasties.map((d) => `${d.key}.html`),
     ...(loreData.PERSON_PROFILES || []).filter((p) => p && p.isStory).map((s) => `story-${s.key}.html`),
     ...loreData.HISTORICAL_JOURNEYS.map((j) => `journey-${j.key}.html`),
@@ -595,6 +597,8 @@ async function runCoreDataSuite(ctx) {
         (tf === 'index.html' ||
           tf === 'persons.html' ||
           tf === 'places.html' ||
+          tf === 'about.html' ||
+          tf === 'about-en.html' ||
           tfHtml.includes('../?embed=1&')) &&
         !tfHtml.toLowerCase().includes('deanchensj.github.io') &&
         !tfHtml.includes('undefined') &&
@@ -801,7 +805,6 @@ async function runCoreDataSuite(ctx) {
     'stepCustomRoute',
     '_renderCustomRouteCard',
     '_parsePlaceList',
-    '_parseYearList',
     '_parsePlaceTokens',
     'resolvePlace',
     '_resolvePlaceUncached',
@@ -810,7 +813,6 @@ async function runCoreDataSuite(ctx) {
     '_renderCustomRoute',
     'inspect',
     'locate',
-    '_restoreFromQuery',
     '_registerWebMcpTools',
   ];
   const QUIZ_METHODS = [
@@ -941,6 +943,19 @@ async function runCoreDataSuite(ctx) {
         Object.prototype.hasOwnProperty.call(BaseClass.prototype, m),
         false,
         `Method ${m} must live in its dedicated mixin module, not in js/app.js`
+      );
+    }
+    for (const coreApiBootMethod of [
+      '_parseYearList',
+      '_matchPrefectureNames',
+      '_restoreFromQuery',
+      '_isApiLoaded',
+      '_ensureApi',
+    ]) {
+      assert.strictEqual(
+        typeof BaseClass.prototype[coreApiBootMethod],
+        'function',
+        `Method ${coreApiBootMethod} must live in js/app.js for fast deep-link boot without atlas_api.js`
       );
     }
 
@@ -1220,6 +1235,33 @@ async function runCoreDataSuite(ctx) {
     );
   }
 
+
+  // Core vs. lazy person profile tier invariant
+  {
+    const coreOnlyCtx = { window: {} };
+    vm.runInNewContext(fs.readFileSync(path.join(JS_DIR, 'lore_core.js'), 'utf8'), coreOnlyCtx);
+    const coreProfiles = coreOnlyCtx.window.ATLAS_LORE_DATA.PERSON_PROFILES;
+    for (const p of coreProfiles) {
+      if (p && !p.isStory && !p.isRelic && !p.journeyKey) {
+        assert(
+          (p.evCount || 0) >= 5,
+          `C-tier (evCount<=4) person profiles belong in lore_detail.js PERSON_PROFILES_LAZY (found ${p.key} with evCount=${p.evCount})`
+        );
+      }
+    }
+    const lazyProfiles = loreData.PERSON_PROFILES_LAZY || [];
+    for (const p of lazyProfiles) {
+      assert(
+        p && !p.journeyKey && !p.isStory && !p.isRelic,
+        `PERSON_PROFILES_LAZY entry "${p && p.key}" must not be a journey, story, or relic`
+      );
+    }
+    const mergedKeys = new Set();
+    for (const p of loreData.PERSON_PROFILES || []) {
+      assert(!mergedKeys.has(p.key), `Duplicate PERSON_PROFILES key "${p.key}" across core and lazy lists`);
+      mergedKeys.add(p.key);
+    }
+  }
 
   ctx.stats.provRingCount = provRingCount;
   ctx.stats.totalSettlements = totalSettlements;

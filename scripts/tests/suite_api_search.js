@@ -1579,7 +1579,8 @@ async function runApiSearchSuite(ctx) {
       snapshots.s_zhanguo_b.prefectures.length === 14 &&
       snapshots.s_zhanguo_b2.prefectures.length === 15 &&
       snapshots.s_zhanguo_c.prefectures.length === 20 &&
-      snapshots.s_zhanguo_c2.prefectures.length === 22 &&
+      snapshots.s_zhanguo_c2.prefectures.length === 21 &&
+      snapshots.s_zhanguo_c3.prefectures.length === 22 &&
       snapshots.s_zhanguo_d.prefectures.length === 23 &&
       snapshots.s_zhanguo_e1.prefectures.length === 24 &&
       snapshots.s_zhanguo_e2.prefectures.length === 26 &&
@@ -1615,7 +1616,8 @@ async function runApiSearchSuite(ctx) {
       snapshots.s_zhanguo_c.prefectures.some((p) => p.title === '陇西郡') &&
       snapshots.s_zhanguo_c.prefectures.some((p) => p.title === '南阳郡') &&
       !snapshots.s_zhanguo_c.prefectures.some((p) => p.title === '太原郡') &&
-      snapshots.s_zhanguo_c2.prefectures.some((p) => p.title === '太原郡'),
+      !snapshots.s_zhanguo_c2.prefectures.some((p) => p.title === '太原郡') &&
+      snapshots.s_zhanguo_c3.prefectures.some((p) => p.title === '太原郡'),
     'Warring States commanderies (汉中郡 -312, 渔阳/上谷/代郡 -300, 河东郡 -286, 陇西/南阳郡 -272, 太原郡 -247) must appear strictly at their historical snapshots'
   );
   // Regression guard: State of Lu (鲁) survives until -250 BCE, annexed by Chu in -249 BCE, becomes Qin 薛郡 in -223 BCE
@@ -2349,17 +2351,19 @@ async function runApiSearchSuite(ctx) {
       );
       assert(typeof retClickHandler === 'function', 'Expected click listener on #act-return-milestone');
       // Clicking return restores the 208 milestone balloon and clears person mode
-      retClickHandler();
+      retClickHandler({ stopPropagation() {} });
       assert(
         !ctrl.activePerson &&
           !ctrl._returnMilestoneState &&
           ctrl.year === 208 &&
           ctrl.activeMilestone &&
-          ctrl.activeMilestone.milestone === m208,
-        `Clicking #act-return-milestone must restore donghan:208 milestone, got year=${ctrl.year}, activePerson=${Boolean(ctrl.activePerson)}`
+          ctrl.activeMilestone.milestone === m208 &&
+          !ctrl.milestoneBalloon.classList.contains('is-hidden'),
+        `Clicking #act-return-milestone must restore visible donghan:208 milestone, got year=${ctrl.year}, activePerson=${Boolean(ctrl.activePerson)}`
       );
 
-      // Direct openPersonChronicle without returnMilestone must not show stale return pill
+      // Direct openPersonChronicle without returnMilestone must not show stale return pill;
+      // closing it via closeGenealogyCard() (× / Esc) must restore the current year's auto milestone balloon
       mockSub.innerHTML = '';
       assert(ctrl.openPersonChronicle('sushi', -1), 'Expected direct openPersonChronicle(sushi) to succeed');
       assert(
@@ -2367,6 +2371,10 @@ async function runApiSearchSuite(ctx) {
         'Direct openPersonChronicle must not render stale #act-return-milestone pill'
       );
       ctrl.closeGenealogyCard();
+      assert(
+        ctrl.activeMilestone && !ctrl.milestoneBalloon.classList.contains('is-hidden'),
+        'Closing person chronicle via closeGenealogyCard() must restore the current year milestone balloon'
+      );
       ctrl._id = prevIdSub;
     }
 
