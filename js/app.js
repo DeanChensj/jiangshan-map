@@ -897,6 +897,7 @@
     }
 
     _openChallenge(opts = {}) {
+      if (typeof this.closeAnnotateBar === 'function') this.closeAnnotateBar();
       if (this._isQuizLoaded() && this._isGenealogyLoaded()) {
         this.startChallenge(opts);
         return Promise.resolve(true);
@@ -1014,6 +1015,59 @@
         }
         return false;
       });
+    }
+
+    _isAnnotateLoaded() {
+      return typeof this.openAnnotateBar === 'function';
+    }
+
+    _ensureAnnotate() {
+      if (this._isAnnotateLoaded()) return Promise.resolve(true);
+      if (!this._annotatePromise) {
+        this._annotatePromise = this._loadScriptOnce(
+          this._lazyAssetUrl('js/atlas_annotate.js', 'vAnnotate')
+        ).then(() => {
+          if (this._isAnnotateLoaded()) return true;
+          this._annotatePromise = null;
+          return false;
+        });
+      }
+      return this._annotatePromise;
+    }
+
+    _openAnnotate() {
+      if (this._isAnnotateLoaded()) {
+        this.openAnnotateBar();
+        return Promise.resolve(true);
+      }
+      return this._ensureAnnotate().then((ok) => {
+        if (ok && typeof this.openAnnotateBar === 'function') {
+          this.openAnnotateBar();
+          return true;
+        }
+        return false;
+      });
+    }
+
+    _syncAnnotateTriggerUi() {
+      const btn = this._id('act-annotate');
+      const lbl = this._id('lbl-annotate-btn');
+      const active = Boolean(this._annot && this._annot.open);
+      const isEn = this.locale === 'en';
+      if (btn) {
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        btn.title = active
+          ? isEn
+            ? 'Annotation toolbar open · Click to close'
+            : this._zh('标注工具栏已展开 · 点击收起')
+          : isEn
+            ? 'Desktop Annotate · Brush, Markers & Text'
+            : this._zh('桌面标注 · 画笔、标记与文字');
+      }
+      if (lbl) {
+        lbl.textContent = isEn ? 'Annotate' : this._zh('标注');
+      }
     }
 
     _openPerson(personOrQuery, initialIdx = -1) {
@@ -1365,6 +1419,7 @@
       this.grpMilestones = this._id('grp-milestones');
       this.grpChallenge = this._id('grp-challenge');
       this.grpGenealogy = this._id('grp-genealogy');
+      this.grpAnnotations = this._id('grp-annotations');
       this.hoverTip = this._id('hover-tip');
       this.mapKey = this._id('map-key');
       this.milestoneBalloon = this._id('milestone-balloon');
@@ -2381,6 +2436,8 @@
       setMoreCopy('lbl-more-github', 'GitHub Repository', 'GitHub 开源仓库');
       setMoreCopy('sub-more-github', 'DeanChensj/jiangshan-map · ★ Star', 'DeanChensj/jiangshan-map · ★ Star');
       if (typeof this._updateFeedbackUi === 'function') this._updateFeedbackUi();
+      this._syncAnnotateTriggerUi();
+      if (typeof this._updateAnnotateUi === 'function') this._updateAnnotateUi();
       this._updateMusicUi();
       this._updateAutoplayUi();
       this._updatePlaySpeedUi();
@@ -8825,7 +8882,7 @@
       // Scale static markers (milestones, journey waypoints, directional chevrons, challenge pins, genealogy overlays)
       this.svg
         .querySelectorAll(
-          '.milestone-pin, #grp-journey g[data-x], #grp-challenge g[data-x], #grp-genealogy g[data-x]'
+          '.milestone-pin, #grp-journey g[data-x], #grp-challenge g[data-x], #grp-genealogy g[data-x], #grp-annotations g[data-x]'
         )
         .forEach((node) => {
           if (this.activePerson && node.classList && node.classList.contains('journey-node')) {
@@ -10770,6 +10827,22 @@
         });
       }
 
+      const annotTriggerBtn = this._id('act-annotate');
+      if (annotTriggerBtn) {
+        annotTriggerBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          this._closeLayersPopover();
+          this._closeMorePopover();
+          this._closeLocalePopover();
+          this._closeQuickSearch();
+          if (this._annot && this._annot.open && typeof this.closeAnnotateBar === 'function') {
+            this.closeAnnotateBar();
+          } else {
+            this._openAnnotate();
+          }
+        });
+      }
+
       // Layer popover menu & checkboxes
       const layersBtn = this._id('act-layers-menu');
       const layersPopover = this._id('layers-popover');
@@ -11286,6 +11359,9 @@
           const nextBtn = this._id('act-next-round');
           if (nextBtn) nextBtn.click();
         } else if (e.key === ' ' && !this.challenge) {
+          if (this._annot && this._annot.open && this._annotActiveTool && this._annotActiveTool !== 'pan') {
+            return;
+          }
           e.preventDefault();
           if (this.activePerson) {
             if (typeof this.togglePersonAutoplay === 'function') this.togglePersonAutoplay();
@@ -11308,7 +11384,7 @@
             e.target &&
             e.target.closest &&
             e.target.closest(
-              '#genealogy-card, #journey-card, #milestone-balloon, #map-search-results, #challenge-card'
+              '#genealogy-card, #journey-card, #milestone-balloon, #map-search-results, #challenge-card, #annotate-bar, #annotate-pin-editor, #annotate-marker-menu'
             )
           ) {
             return;
@@ -11352,6 +11428,9 @@
       };
 
       this.svg.addEventListener('pointerdown', (e) => {
+        if (typeof this._onAnnotPointerDown === 'function' && this._onAnnotPointerDown(e)) {
+          return;
+        }
         if (e.pointerType === 'mouse' && e.button !== 0) return;
         this._cancelCameraAnimation();
         this._cancelPendingHover();
@@ -11418,6 +11497,9 @@
       });
 
       this.svg.addEventListener('pointermove', (e) => {
+        if (typeof this._onAnnotPointerMove === 'function' && this._onAnnotPointerMove(e)) {
+          return;
+        }
         if (this.activePointers.has(e.pointerId)) {
           this.activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
         }
@@ -11740,6 +11822,9 @@
       };
 
       const endPointer = (e) => {
+        if (typeof this._onAnnotPointerUp === 'function' && this._onAnnotPointerUp(e)) {
+          return;
+        }
         clearLongPress();
         // Preserve the last move even when pointerup/cancel arrives before rAF.
         if (this._camRaf !== null) this._applyCamera();
@@ -11953,6 +12038,7 @@
       this.svg.addEventListener('pointercancel', endPointer);
       this.svg.addEventListener('dblclick', (e) => {
         if (this.challenge) return;
+        if (this._annotActiveTool && this._annotActiveTool !== 'pan') return;
         this._recordGestureClick();
         const [sx, sy] = this._clientToSvgPoint(e.clientX, e.clientY);
         const [lng, lat] = this.projector.toGeo(sx, sy);
@@ -11963,7 +12049,12 @@
       const frame = this._id('viewport-frame');
       frame.addEventListener('pointermove', (e) => {
         if (e.pointerType === 'touch') return;
-        if (this.dragState || this.pinchState || this._camRaf != null || this._cameraSettleTimer != null) return;
+        if (this._annotActiveTool && this._annotActiveTool !== 'pan') {
+          this.hoverTip.classList.add('is-hidden');
+          this.hoverTip.classList.remove('is-interactive');
+          return;
+        }
+        if (this.dragState || this.pinchState || (this._annot && this._annot.dragging) || this._camRaf != null || this._cameraSettleTimer != null) return;
         this._clearHoveredPrefecture();
         this._pendingHoverEvent = {
           clientX: e.clientX,

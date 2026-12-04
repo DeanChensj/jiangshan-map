@@ -867,6 +867,16 @@ async function runCoreDataSuite(ctx) {
     'openFeedbackModal',
     '_closeFeedbackModal',
   ];
+  const ANNOTATE_METHODS = [
+    'openAnnotateBar',
+    'closeAnnotateBar',
+    'setAnnotateTool',
+    'undoAnnotation',
+    'clearAnnotations',
+    '_onAnnotPointerDown',
+    '_onAnnotPointerMove',
+    '_onAnnotPointerUp',
+  ];
   for (const personMethod of PERSON_METHODS) {
     const desc = Object.getOwnPropertyDescriptor(ControllerClass.prototype, personMethod);
     assert(
@@ -923,6 +933,13 @@ async function runCoreDataSuite(ctx) {
       `atlas_feedback.js must attach ${fbMethod} as a non-enumerable method on HistoricalAtlasController.prototype`
     );
   }
+  for (const annotMethod of ANNOTATE_METHODS) {
+    const desc = Object.getOwnPropertyDescriptor(ControllerClass.prototype, annotMethod);
+    assert(
+      desc && typeof desc.value === 'function' && desc.enumerable === false,
+      `atlas_annotate.js must attach ${annotMethod} as a non-enumerable method on HistoricalAtlasController.prototype`
+    );
+  }
   {
     // Verify clean separation: app.js alone must not define any trace, search, api, quiz, or narrator mixin methods.
     const appOnlySandbox = { console, addEventListener: () => {} };
@@ -938,6 +955,7 @@ async function runCoreDataSuite(ctx) {
       ...QUIZ_METHODS,
       ...NARRATOR_METHODS,
       ...FEEDBACK_METHODS,
+      ...ANNOTATE_METHODS,
     ]) {
       assert.strictEqual(
         Object.prototype.hasOwnProperty.call(BaseClass.prototype, m),
@@ -1111,6 +1129,7 @@ async function runCoreDataSuite(ctx) {
                 vQuizPoster: '00112233',
                 vNarrator: 'ddeeff00',
                 vFeedback: '1122aabb',
+                vAnnotate: '3344ccdd',
               },
             }
           : null,
@@ -1154,6 +1173,11 @@ async function runCoreDataSuite(ctx) {
       ctrl._lazyAssetUrl('js/atlas_feedback.js', 'vFeedback'),
       'js/atlas_feedback.js?v=1122aabb',
       '_lazyAssetUrl must read data-v-feedback from #atlas-app-script'
+    );
+    assert.strictEqual(
+      ctrl._lazyAssetUrl('js/atlas_annotate.js', 'vAnnotate'),
+      'js/atlas_annotate.js?v=3344ccdd',
+      '_lazyAssetUrl must read data-v-annotate from #atlas-app-script'
     );
     assert.strictEqual(ctrl._hasZhHant(), true, '_hasZhHant must detect loaded ZH_HANT_CONV');
     assert.strictEqual(ctrl._isQuizLoaded(), true, '_isQuizLoaded must detect installed AtlasQuizMixin');
