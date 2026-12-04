@@ -155,7 +155,8 @@ h2 {
   display: none;
 }
 
-.challenge-trigger-btn.is-active {
+.challenge-trigger-btn.is-active,
+.annotate-trigger-btn.is-active {
   background: #fff !important;
   color: var(--vermilion) !important;
   border-color: var(--vermilion) !important;
@@ -424,6 +425,12 @@ h2 {
   align-items: center;
   gap: 9px;
   padding: 8px 12px 8px 10px;
+  border: none;
+  background: transparent;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
   border-radius: 8px;
   text-decoration: none;
   color: var(--text-main);
@@ -2464,7 +2471,8 @@ html[lang="en"] #gesture-guide {
 #gesture-guide.is-dismissed,
 #viewport-frame.has-active-genealogy #gesture-guide,
 #viewport-frame.has-active-journey #gesture-guide,
-#viewport-frame.has-active-challenge #gesture-guide {
+#viewport-frame.has-active-challenge #gesture-guide,
+#viewport-frame.has-active-annotate #gesture-guide {
   opacity: 0;
   transform: translateY(-4px);
 }
@@ -7409,5 +7417,355 @@ html.has-mirror-banner #atlas-shell {
   background: #2f6f4e;
   border-color: #2f6f4e;
   color: #fffaf4;
+}
+
+/* ---------------- Desktop Map Annotation (画笔与落签) ---------------- */
+@media (max-width: 900px), (hover: none), (pointer: coarse) {
+  .more-desktop-only,
+  #annotate-bar,
+  #annotate-marker-menu,
+  #annotate-pin-editor {
+    display: none !important;
+  }
+}
+
+#annotate-bar {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 6px;
+  border-radius: 10px;
+  background: rgba(248, 243, 233, 0.95);
+  border: 1px solid rgba(139, 108, 76, 0.34);
+  box-shadow: 0 6px 20px rgba(43, 38, 34, 0.14);
+  backdrop-filter: blur(8px);
+  font-family: var(--serif-stack);
+}
+
+#annotate-bar.is-hidden {
+  display: none;
+}
+
+.annot-tool-group,
+.annot-ink-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.annot-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px 7px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-main);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.2;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+.annot-btn:hover:not(:disabled) {
+  background: rgba(181, 69, 47, 0.08);
+  color: var(--vermilion);
+}
+
+.annot-btn.is-active {
+  background: rgba(181, 69, 47, 0.13);
+  border-color: rgba(181, 69, 47, 0.36);
+  color: var(--vermilion);
+  font-weight: 600;
+}
+
+.annot-btn:disabled {
+  opacity: 0.36;
+  cursor: default;
+}
+
+.annot-caret {
+  font-size: 9px;
+  opacity: 0.72;
+  margin-left: 1px;
+}
+
+#annotate-marker-menu {
+  position: absolute;
+  z-index: 12;
+  min-width: 158px;
+  padding: 5px;
+  border-radius: 10px;
+  background: rgba(250, 246, 237, 0.97);
+  border: 1px solid rgba(139, 108, 76, 0.34);
+  box-shadow: 0 8px 24px rgba(36, 28, 20, 0.16);
+  backdrop-filter: blur(8px);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-family: var(--serif-stack);
+}
+
+#annotate-marker-menu.is-hidden {
+  display: none;
+}
+
+.annot-marker-opt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 8px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-main);
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.annot-marker-opt:hover {
+  background: rgba(181, 69, 47, 0.08);
+  color: var(--vermilion);
+}
+
+.annot-marker-opt.is-selected {
+  background: rgba(181, 69, 47, 0.12);
+  color: var(--vermilion);
+}
+
+.annot-opt-text {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  gap: 1px;
+}
+
+.annot-opt-title {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.annot-opt-sub {
+  font-size: 10.5px;
+  color: var(--text-muted);
+  line-height: 1.2;
+}
+
+.annot-opt-check {
+  font-size: 12px;
+  font-weight: 700;
+  opacity: 0;
+}
+
+.annot-marker-opt.is-selected .annot-opt-check {
+  opacity: 1;
+}
+
+.annot-sep {
+  width: 0;
+  height: 16px;
+  border-left: 1px dashed rgba(139, 108, 76, 0.38);
+  margin: 0 2px;
+  flex-shrink: 0;
+}
+
+.annot-swatch {
+  width: 15px;
+  height: 15px;
+  padding: 0;
+  margin: 0 2px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(250, 246, 237, 0.96);
+  background: var(--ink-color, #b5452f);
+  box-shadow: 0 0 0 1px rgba(43, 38, 34, 0.22);
+  cursor: pointer;
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.annot-swatch:hover {
+  transform: scale(1.1);
+}
+
+.annot-swatch.is-active {
+  box-shadow: 0 0 0 2px #faf6ed, 0 0 0 3.4px var(--ink-color, #b5452f);
+  transform: scale(1.06);
+}
+
+.annot-close-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.annot-close-btn:hover {
+  background: rgba(43, 38, 34, 0.08);
+  color: var(--text-main);
+}
+
+#annotate-pin-editor {
+  position: absolute;
+  z-index: 12;
+  width: 226px;
+  padding: 8px;
+  border-radius: 10px;
+  background: rgba(250, 246, 237, 0.97);
+  border: 1px solid rgba(181, 69, 47, 0.34);
+  box-shadow: 0 8px 24px rgba(36, 28, 20, 0.18);
+  backdrop-filter: blur(8px);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+#annotate-pin-editor.is-hidden {
+  display: none;
+}
+
+#annotate-pin-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 5px 8px;
+  border: 1px solid var(--hairline);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.88);
+  color: var(--text-main);
+  font-family: var(--serif-stack);
+  font-size: 12px;
+  line-height: 1.4;
+  min-height: 28px;
+  resize: none;
+  outline: none;
+}
+
+#annotate-pin-input:focus {
+  border-color: var(--vermilion);
+  background: #ffffff;
+}
+
+.annot-pin-ed-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.annot-ed-btn {
+  padding: 3px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--hairline);
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--text-main);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.annot-ed-btn.is-primary {
+  background: var(--vermilion);
+  border-color: var(--vermilion);
+  color: #fffaf4;
+}
+
+.annot-ed-btn.is-danger {
+  color: #8f2d1d;
+}
+
+.annot-ed-btn.is-danger:hover {
+  background: rgba(181, 69, 47, 0.1);
+  border-color: rgba(181, 69, 47, 0.35);
+}
+
+#atlas-svg.annot-mode-pen,
+#atlas-svg.annot-mode-pin {
+  cursor: crosshair;
+}
+
+#atlas-svg.annot-mode-text {
+  cursor: text;
+}
+
+#atlas-svg.annot-space-pan {
+  cursor: grab;
+}
+
+#atlas-svg.annot-space-pan.is-panning {
+  cursor: grabbing;
+}
+
+#grp-annotations .annot-stroke {
+  pointer-events: none;
+  opacity: 0.86;
+}
+
+#grp-annotations .annot-pin,
+#grp-annotations .annot-text {
+  cursor: grab;
+}
+
+#grp-annotations .annot-pin:active,
+#grp-annotations .annot-text:active {
+  cursor: grabbing;
+}
+
+#grp-annotations .annot-pin-num {
+  font-family: var(--serif-stack);
+  font-size: 9.5px;
+  font-weight: 700;
+  fill: #fffaf4;
+  pointer-events: none;
+}
+
+#grp-annotations .annot-pin-label-bg {
+  fill: rgba(250, 246, 237, 0.96);
+  stroke: rgba(43, 38, 34, 0.24);
+  stroke-width: 0.9;
+}
+
+#grp-annotations .annot-pin-label-text {
+  font-family: var(--serif-stack);
+  font-size: 11px;
+  font-weight: 600;
+  fill: #2c2620;
+  pointer-events: none;
+}
+
+#grp-annotations .annot-text-bg {
+  fill: rgba(250, 246, 237, 0.82);
+  stroke: rgba(43, 38, 34, 0.16);
+  stroke-width: 0.8;
+  stroke-dasharray: 2.5 2;
+}
+
+#grp-annotations .annot-text-body {
+  font-family: var(--serif-stack);
+  font-size: 12.5px;
+  font-weight: 600;
+  stroke: rgba(250, 246, 237, 0.92);
+  stroke-width: 2.6;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  pointer-events: none;
 }
 
