@@ -40,6 +40,8 @@
     'c.sg-close',
     'c.band-cell',
     'act-challenge',
+    'act-annotate',
+    'act-annot-close',
     'c.tt-trace-btn',
   ]);
 
@@ -118,6 +120,12 @@
       method: '_selectSearchResult',
       name: (app, args) => 'search:' + slug((args[0] && args[0].kind) || 'other'),
     },
+    { method: 'openAnnotateBar', name: () => 'annot:open' },
+    {
+      method: '_createPinItem',
+      name: (app) => (app._annot && app._annot.markerStyle === 'drop' ? 'annot:drop' : 'annot:flag'),
+    },
+    { method: '_createTextItem', name: () => 'annot:text' },
   ];
 
   function controlName(el) {
