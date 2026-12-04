@@ -4067,7 +4067,15 @@ async function runSearchRuntimeSuite(ctx) {
           'liyu_nt', 'ouyangxiu', 'wanganshi', 'kouzhun', 'baozheng', 'liqingzhao', 'luyou', 'hanshizhong', 'yeluchucai',
           'xuda', 'zhenghe', 'yuqian', 'yuanchonghuan', 'zhengchenggong', 'nurhaci', 'linzexu', 'zengguofan', 'hongxiuquan', 'jiangjieshi', 'dengxiaoping',
         ];
-        for (const pk of [...journeyBioKeys, ...batch1BioKeys, ...batch2BioKeys, ...batch3BioKeys, ...batch4aBioKeys, ...batch4bBioKeys]) {
+        const batch5BioKeys = [
+          'qinxiaogong', 'qinzhaoxiangwang', 'zhanghan', 'zhaogao', 'gongsunshu', 'dongzhuo', 'sunce',
+          'zhonghui', 'simayan', 'wangjun', 'liuyuan', 'liuyao', 'simarui', 'shile', 'ranmin', 'wangmeng', 'juqumengxun',
+          'tuobatao', 'songwendi', 'houjing', 'weixiaokuan', 'chenbaxian',
+          'liyuan', 'doujiande', 'wangshichong', 'houjunji', 'anqingxu',
+          'zhuwen', 'yelvabaoji', 'guowei', 'songzhenzong', 'zenggong', 'songhuizong', 'qinhui', 'zhuxi',
+          'yuanchengzong', 'zhangshicheng', 'changyuchun', 'fengsheng', 'fuyoude', 'zhangxianzhong', 'wusangui', 'zhangzuolin',
+        ];
+        for (const pk of [...journeyBioKeys, ...batch1BioKeys, ...batch2BioKeys, ...batch3BioKeys, ...batch4aBioKeys, ...batch4bBioKeys, ...batch5BioKeys]) {
           const prof = ctrl._resolvePersonProfile(pk);
           assert(
             prof && typeof prof.descZh === 'string' && prof.descZh.length >= 40 && typeof prof.descEn === 'string' && prof.descEn.length >= 40,
@@ -4077,6 +4085,20 @@ async function runSearchRuntimeSuite(ctx) {
             !/今|[（）()]/.test(prof.descZh) && !/[（）()]/.test(prof.descEn),
             `Person profile "${pk}" biography must use ancient place names without 今 or parentheses`
           );
+        }
+        // Full 100% PERSON_PROFILES biography completeness invariant
+        for (const p of Object.values(sandbox.window.ATLAS_LORE_DATA.PERSON_PROFILES || {})) {
+          const prof = ctrl._resolvePersonProfile(p.key);
+          assert(
+            prof && typeof prof.descZh === 'string' && prof.descZh.length >= 40 && typeof prof.descEn === 'string' && prof.descEn.length >= 40,
+            `Every registered profile "${p.key}" must expose hydrated descZh and descEn`
+          );
+          if (!prof.isStory) {
+            assert(
+              !/今|[（）()]/.test(prof.descZh) && !/[（）()]/.test(prof.descEn),
+              `Non-story profile "${p.key}" biography must omit 今 and parentheses`
+            );
+          }
         }
         {
           const prevId2 = ctrl._id;
