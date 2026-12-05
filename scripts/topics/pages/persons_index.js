@@ -10,6 +10,16 @@ const {
   renderFooter,
 } = require('../layout');
 
+// A numeric endpoint may be an internal routing placeholder. Only publish a closed,
+// known lifespan for the optional contemporaries filter; relics are not people.
+function personLifespanAttributes(profile) {
+  if (!profile || profile.isRelic || profile.isStory || profile.spanUnknown) return '';
+  const span = profile.span;
+  if (!Array.isArray(span) || span.length !== 2 ||
+      !span.every((y) => Number.isSafeInteger(y) && y !== 0) || span[0] > span[1]) return '';
+  return ` data-person-birth="${span[0]}" data-person-death="${span[1]}"`;
+}
+
 function buildPersonsIndexPage({
   journeys,
   personProfileByKey = new Map(),
@@ -41,6 +51,8 @@ function buildPersonsIndexPage({
         .filter(Boolean)
         .join(' ');
       return {
+        lifespanAttrs: personLifespanAttributes(prof),
+        lifespanLabel: prof ? `生卒：${fmtPersonSpanZh(prof)}` : '',
         badge: '精修行迹',
         badgeClass: 'is-curated',
         zh: j.titleZh,
@@ -77,8 +89,8 @@ function buildPersonsIndexPage({
 
   const curatedRowsHtml = curatedItems
     .map(
-      (item) => `            <tr data-tags="${escHtml(item.tags)}" data-search="${escHtml(item.searchExtras)}">
-              <td><a href="${escHtml(item.topicHref)}"><strong>${escHtml(item.zh)}</strong></a><span class="person-type-badge ${item.badgeClass}">${escHtml(item.badge)}</span><br/><small>${escHtml(item.spanZh)}</small></td>
+      (item) => `            <tr${item.lifespanAttrs || ''} data-tags="${escHtml(item.tags)}" data-search="${escHtml(item.searchExtras)}">
+              <td><a href="${escHtml(item.topicHref)}"><strong>${escHtml(item.zh)}</strong></a><span class="person-type-badge ${item.badgeClass}">${escHtml(item.badge)}</span><br/><small>${escHtml(item.spanZh)}${item.lifespanLabel ? `<br/>${escHtml(item.lifespanLabel)}` : ''}</small></td>
               <td>${escHtml(item.routeZh)}</td>
             </tr>`
     )
@@ -87,7 +99,7 @@ function buildPersonsIndexPage({
   const monographRowsHtml = standardMonographs
     .map(({ profile, meta }) => {
       const searchExtras = [profile.en, ...(profile.aliases || [])].filter(Boolean).join(' ');
-      return `            <tr data-tags="${escHtml(profile.dynastyKey || meta.dynastyKey || '')}" data-search="${escHtml(searchExtras)}">
+      return `            <tr${personLifespanAttributes(profile)} data-tags="${escHtml(profile.dynastyKey || meta.dynastyKey || '')}" data-search="${escHtml(searchExtras)}">
               <td><a href="${escHtml(meta.slug)}.html"><strong>${escHtml(profile.zh)}</strong></a><span class="person-type-badge is-monograph">人物志</span><br/><small>${escHtml(meta.dynastyTitle)}（${escHtml(meta.spanZh)}）${profile.courtesyZh ? ` · ${escHtml(profile.courtesyZh)}` : ''}</small></td>
               <td>${escHtml(meta.descZh.replace(/^[^：]+：/, ''))}</td>
             </tr>`;
@@ -104,7 +116,7 @@ function buildPersonsIndexPage({
         : '';
       const sitesText = sampleSitesZh || aliasList || '';
       const searchExtras = [profile.en, ...(profile.aliases || [])].filter(Boolean).join(' ');
-      return `            <tr data-tags="${escHtml(profile.dynastyKey || '')}" data-search="${escHtml(searchExtras)}">
+      return `            <tr${personLifespanAttributes(profile)} data-tags="${escHtml(profile.dynastyKey || '')}" data-search="${escHtml(searchExtras)}">
               <td><a href="${escHtml(mapHref)}"><strong>${escHtml(profile.zh)}</strong></a><br/><small>${escHtml(dynTitle)}（${escHtml(spanZh)}）${profile.courtesyZh ? ` · ${escHtml(profile.courtesyZh)}` : ''}</small></td>
               <td>${escHtml(sitesText)}</td>
             </tr>`;
@@ -178,6 +190,13 @@ ${renderTopHeader({ activeNav: 'persons', lang, mapBase })}
         <h2>历代人物与行迹目录</h2>
 ${renderFilterPresetChips('tbl-persons', presetOptions)}
 ${renderTableFilterBar('tbl-persons', '按姓名、字号、朝代或足迹检索…', totalDirectoryCount)}
+        <div class="person-year-filter is-hidden" data-year-filter="tbl-persons">
+          <label for="person-year">在世年份</label>
+          <input id="person-year" class="table-filter-input" type="text" maxlength="8" placeholder="如 744 或 -221" aria-describedby="person-year-help person-year-error" />
+          <button class="table-filter-clear" type="button" data-year-clear="tbl-persons">不限年份</button>
+          <span id="person-year-error" class="person-year-error" role="status"></span>
+          <p id="person-year-help">公元前用负数，无公元 0 年。仅按已知生卒年（含首尾年）筛选；生卒不详人物与国器不计入。同代不代表相识，目录也非完整历史人口名录。</p>
+        </div>
         <div class="table-wrap">
           <table id="tbl-persons" class="data-table">
             <thead>
@@ -208,4 +227,4 @@ ${renderFooter(allDynasties, { showDynastyChips: false, lang, mapBase })}
   };
 }
 
-module.exports = { buildPersonsIndexPage };
+module.exports = { buildPersonsIndexPage, personLifespanAttributes };

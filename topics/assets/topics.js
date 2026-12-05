@@ -52,6 +52,17 @@
           document.querySelectorAll('.filter-preset-btn[data-filter-preset-table="' + tableId + '"]')
         );
         var activePreset = '';
+        var yearControl = document.querySelector('[data-year-filter="' + tableId + '"]');
+        var yearInput = yearControl && yearControl.querySelector('input');
+        var yearError = yearControl && yearControl.querySelector('[role="status"]');
+        var yearClear = yearControl && yearControl.querySelector('[data-year-clear]');
+        if (yearControl) yearControl.classList.remove('is-hidden');
+        if (countEl && yearInput) countEl.setAttribute('aria-live', 'polite');
+        var lifespans = rows.map(function (tr) {
+          var birth = tr.getAttribute('data-person-birth');
+          var death = tr.getAttribute('data-person-death');
+          return birth !== null && death !== null ? [Number(birth), Number(death)] : null;
+        });
 
         function syncPresetButtons() {
           for (var p = 0; p < presetBtns.length; p++) {
@@ -73,12 +84,25 @@
         function applyFilter() {
           var rawQ = (input.value || '').trim().toLowerCase();
           var hansQ = rawQ ? toHansQuery(rawQ).toLowerCase() : '';
-          var isFiltered = !!(rawQ || activePreset);
+          var rawYear = yearInput ? yearInput.value.trim() : '';
+          var year = Number(rawYear);
+          var invalidYear = !!rawYear && (!/^-?\d+$/.test(rawYear) || !Number.isSafeInteger(year) || year === 0);
+          var useYear = !!rawYear && !invalidYear;
+          if (yearInput) yearInput.setAttribute('aria-invalid', invalidYear ? 'true' : 'false');
+          if (yearError) {
+            var yearMessage = invalidYear ? '请输入非零整数年份，例如 744 或 -221；当前未应用年份条件。' : '';
+            var yearConv = window.ZH_HANT_CONV;
+            yearError.textContent = isHantActive && yearConv ? yearConv.toHant(yearMessage) : yearMessage;
+            if (yearError.firstChild) origTextMap.set(yearError.firstChild, yearMessage);
+          }
+          var isFiltered = !!(rawQ || activePreset || useYear);
           var matched = 0;
           for (var j = 0; j < rows.length; j++) {
             var haystack = rowSearchText[j];
             var textOk = !rawQ || haystack.indexOf(rawQ) !== -1 || (hansQ && toHansQuery(haystack).indexOf(hansQ) !== -1);
-            var show = textOk && matchesPreset(j);
+            var span = lifespans[j];
+            var yearOk = !useYear || (span && span[0] <= year && year <= span[1]);
+            var show = textOk && matchesPreset(j) && yearOk;
             rows[j].classList.toggle('is-filtered-out', !show);
             if (show) matched++;
           }
@@ -97,6 +121,14 @@
           syncPresetButtons();
         }
 
+        if (yearInput) {
+          yearInput.addEventListener('input', applyFilter);
+          if (yearClear) yearClear.addEventListener('click', function () {
+            yearInput.value = '';
+            applyFilter();
+            yearInput.focus();
+          });
+        }
         input.addEventListener('input', applyFilter);
         if (clearBtn) {
           clearBtn.addEventListener('click', function () {
@@ -113,6 +145,7 @@
             });
           })(presetBtns[k]);
         }
+        if (yearInput) applyFilter();
       })(inputs[i]);
     }
   }
