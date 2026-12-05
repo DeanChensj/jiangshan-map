@@ -117,6 +117,51 @@
     }
   }
 
+  // Read/search the existing biography without duplicating a quotation anthology.
+  function initLifeEventFilters() {
+    var filters = document.querySelectorAll('[data-life-filter]');
+    for (var i = 0; i < filters.length; i++) {
+      (function (tools) {
+        var section = document.getElementById(tools.getAttribute('data-life-filter'));
+        if (!section) return;
+        var cards = Array.prototype.slice.call(section.querySelectorAll('.stop-card'));
+        var input = tools.querySelector('input[type="search"]');
+        var quotes = tools.querySelector('[data-life-quotes]');
+        var count = tools.querySelector('[data-life-count]');
+        var empty = tools.querySelector('[data-life-empty]');
+        var reset = tools.querySelector('[data-life-reset]');
+        if (!input || !count || !empty || !reset || !cards.length) return;
+        // Capture original text once so switching to traditional Chinese remains searchable.
+        var texts = cards.map(function (card) { return (card.textContent || '').replace(/\s+/g, ' ').toLowerCase(); });
+        var hasQuote = cards.map(function (card) { return !!card.querySelector('.poem-box'); });
+        function apply() {
+          var raw = input.value.trim().toLowerCase();
+          var hans = toHansQuery(raw).toLowerCase();
+          var matched = 0;
+          cards.forEach(function (card, idx) {
+            var textOk = !raw || texts[idx].indexOf(raw) >= 0 || toHansQuery(texts[idx]).indexOf(hans) >= 0;
+            var show = textOk && (!quotes || !quotes.checked || hasQuote[idx]);
+            card.classList.toggle('is-life-filtered-out', !show);
+            if (show) matched++;
+          });
+          var message = '显示 ' + matched + ' / ' + cards.length + ' 条纪事';
+          count.textContent = isHantActive && window.ZH_HANT_CONV ? window.ZH_HANT_CONV.toHant(message) : message;
+          if (count.firstChild) origTextMap.set(count.firstChild, message);
+          empty.classList.toggle('is-hidden', matched > 0);
+        }
+        input.addEventListener('input', apply);
+        if (quotes) quotes.addEventListener('change', apply);
+        reset.addEventListener('click', function () {
+          input.value = '';
+          if (quotes) quotes.checked = false;
+          apply();
+          input.focus();
+        });
+        tools.classList.remove('is-hidden');
+      })(filters[i]);
+    }
+  }
+
   // 2. TOC Scroll-Spy
   function initTocScrollSpy() {
     var links = Array.prototype.slice.call(document.querySelectorAll('.topic-toc .toc-link[href^="#"]'));
@@ -318,6 +363,7 @@
 
   document.addEventListener('DOMContentLoaded', function () {
     initTableFilters();
+    initLifeEventFilters();
     initTocScrollSpy();
     initHantToggle();
   });

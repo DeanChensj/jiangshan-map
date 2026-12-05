@@ -1427,3 +1427,14 @@ footer.page-footer a:hover {
     font-size: 9pt;
   }
 }
+
+/* Biography reading tools keep excerpts beside their historical context. */
+.life-event-filter { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin: 0.8rem 0 1.2rem; }
+.life-event-filter .table-filter-input { min-width: 0; font-size: 1rem; }
+.life-event-filter > label:first-child { flex-basis: 100%; }
+.life-event-filter p { flex-basis: 100%; margin: 0; font-size: 0.85rem; color: var(--ink-secondary); }
+.life-quote-choice { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.9rem; }
+.life-quote-choice input { accent-color: var(--vermilion); }
+.life-event-filter [role="status"] { color: var(--ink-secondary); font-size: 0.85rem; }
+.life-event-filter :focus-visible { outline: 2px solid var(--vermilion); outline-offset: 3px; }
+.life-event-filter.is-hidden, .life-filter-empty.is-hidden, .stop-card.is-life-filtered-out { display: none; }

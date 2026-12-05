@@ -165,6 +165,22 @@ function renderTableFilterBar(tableId, placeholderZh, totalCount, { force = fals
         </div>`;
 }
 
+// Search the original chronology in place; quotes keep their event and references.
+function renderLifeEventFilter(sectionId, events) {
+  if (!Array.isArray(events) || events.length < 2) return '';
+  const quoteCount = events.filter((ev) => ev.quoteZh).length;
+  const id = `${sectionId}-search`;
+  return `        <div class="life-event-filter is-hidden" data-life-filter="${escHtml(sectionId)}">
+          <label for="${escHtml(id)}">检索纪事与引文</label>
+          <input id="${escHtml(id)}" class="table-filter-input" type="search" placeholder="地名、经历或诗文中的字句…" aria-describedby="${escHtml(id)}-help" />
+          ${quoteCount ? '<label class="life-quote-choice"><input type="checkbox" data-life-quotes />只看含引文的纪事</label>' : ''}
+          <button class="table-filter-clear" type="button" data-life-reset>重置阅读</button>
+          <span data-life-count role="status">共 ${events.length} 条纪事${quoteCount ? `，${quoteCount} 条含引文` : ''}</span>
+          <p id="${escHtml(id)}-help">按原有时间顺序检索。引文可能是诗文或史料摘录，仍与所在纪事、年份和出处一同展示。</p>
+          <p class="life-filter-empty is-hidden" data-life-empty>没有匹配的纪事。可换个词，或点击「重置阅读」恢复全文。</p>
+        </div>`;
+}
+
 function renderFilterPresetChips(tableId, presets) {
   if (!Array.isArray(presets) || !presets.length) return '';
   const btns = presets
@@ -257,6 +273,7 @@ module.exports = {
   renderEmbedMapSection,
   renderTableFilterBar,
   renderFilterPresetChips,
+  renderLifeEventFilter,
   renderPersonBioCard,
   renderRelatedStrip,
   renderFooter,

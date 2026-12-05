@@ -17,6 +17,7 @@ const {
   renderTocSidebar,
   renderEmbedMapSection,
   renderPersonBioCard,
+  renderLifeEventFilter,
   renderRelatedStrip,
   renderFooter,
 } = require('../layout');
@@ -275,6 +276,7 @@ ${renderEmbedMapSection({
 
       <section id="sec-events" class="section-card">
         <h2>一、「${escHtml(profile.zh)}」${isRelic ? '历代流转节点' : '生平代表史事'}</h2>
+${renderLifeEventFilter('sec-events', events)}
 ${stopCardsHtml}
       </section>${peersSectionHtml}
 

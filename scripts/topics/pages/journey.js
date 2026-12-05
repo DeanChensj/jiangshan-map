@@ -17,6 +17,7 @@ const {
   renderTocSidebar,
   renderEmbedMapSection,
   renderPersonBioCard,
+  renderLifeEventFilter,
   renderRelatedStrip,
   renderFooter,
 } = require('../layout');
@@ -197,6 +198,7 @@ ${renderEmbedMapSection({
 
       <section id="sec-stops" class="section-card">
         <h2>逐站史事与古今地名录</h2>
+${renderLifeEventFilter('sec-stops', stops)}
 ${stopCardsHtml}
       </section>
 
