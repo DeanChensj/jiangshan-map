@@ -227,43 +227,119 @@ function buildDynastyPage({
   const prevDyn = dIdx > 0 ? allDynasties[dIdx - 1] : null;
   const nextDyn = dIdx < allDynasties.length - 1 ? allDynasties[dIdx + 1] : null;
   const notesList = (dynastyNotes && dynastyNotes[d.key]) || [];
-  const monarchs =
-    typeof ctrl._getDynastyMonarchs === 'function' ? ctrl._getDynastyMonarchs(d) : [];
+  const SPLIT_ERA_RIVAL_TRACKS = {
+    sanguo: {
+      mainLabel: '曹魏（220—265）',
+      rivals: [
+        { regime: '蜀汉', label: '蜀汉（221—263）', strip: /^蜀汉/ },
+        { regime: '孙吴', label: '孙吴（222—280）', strip: /^吴/ },
+      ],
+    },
+    nanbei: {
+      mainLabel: '南朝（宋 · 齐 · 梁 · 陈 · 420—581）',
+      rivals: [
+        { regime: '北魏', label: '北魏（386—534）', strip: /^北魏/ },
+        { regime: '东魏', label: '东魏（534—550）', strip: /^东魏/ },
+        { regime: '西魏', label: '西魏（535—556）', strip: /^西魏/ },
+        { regime: '北齐', label: '北齐（550—577）', strip: /^北齐/ },
+        { regime: '北周', label: '北周（557—581）', strip: /^北周/ },
+        { regime: '西梁', label: '西梁（555—587）', strip: /^西梁/ },
+      ],
+    },
+    beisong: {
+      mainLabel: '北宋（960—1127）',
+      rivals: [
+        { regime: '辽', label: '辽 · 契丹（916—1125）', strip: /^辽/ },
+        { regime: '西夏', label: '西夏（1038—1227）', strip: /^西夏/ },
+      ],
+    },
+    nansong: {
+      mainLabel: '南宋（1127—1279）',
+      rivals: [
+        { regime: '金', label: '金（1115—1234）', strip: /^金/ },
+        { regime: '蒙元', label: '大蒙古国（1206—1271）', strip: /^元/, maxYear: 1271 },
+      ],
+    },
+  };
 
-  const monarchRowsHtml = monarchs
-    .map((m, mIdx) => {
-      const spanZhRow =
-        m.from === m.to
-          ? fmtYearShortZh(m.from)
-          : `${fmtYearShortZh(m.from)}—${fmtYearShortZh(m.to)}`;
-      const clampedY =
-        typeof ctrl._clampYearToDynasty === 'function'
-          ? ctrl._clampYearToDynasty(d, m.from)
-          : Math.max(d.fromYear, Math.min(d.toYear, m.from));
-      const yHref = buildMapHref(`?year=${clampedY}`, { lang, base: mapBase });
-      let nameHtml = `<strong>${escHtml(m.titleZh)}</strong>`;
-      if (m.personalName) {
-        if (m.personKey) {
-          const pHref = buildMapHref(`?person=${encodeURIComponent(m.personKey)}`, {
-            lang,
-            base: mapBase,
-          });
-          nameHtml = `${escHtml(m.titleZh)} <a href="${escHtml(pHref)}"><strong>${escHtml(m.personalName)}</strong></a>`;
-        } else {
-          nameHtml = `${escHtml(m.titleZh)} <strong>${escHtml(m.personalName)}</strong>`;
+  const renderMonarchRows = (list, { groupId = '', groupLabel = '', clampToDyn = true } = {}) =>
+    list
+      .map((m, mIdx) => {
+        const spanZhRow =
+          m.from === m.to
+            ? fmtYearShortZh(m.from)
+            : `${fmtYearShortZh(m.from)}—${fmtYearShortZh(m.to)}`;
+        const targetY =
+          clampToDyn && typeof ctrl._clampYearToDynasty === 'function'
+            ? ctrl._clampYearToDynasty(d, m.from)
+            : m.from;
+        const yHref = buildMapHref(`?year=${targetY}`, { lang, base: mapBase });
+        let nameHtml = `<strong>${escHtml(m.titleZh)}</strong>`;
+        if (m.personalName) {
+          if (m.personKey) {
+            const pHref = buildMapHref(`?person=${encodeURIComponent(m.personKey)}`, {
+              lang,
+              base: mapBase,
+            });
+            nameHtml = `${escHtml(m.titleZh)} <a href="${escHtml(pHref)}"><strong>${escHtml(m.personalName)}</strong></a>`;
+          } else {
+            nameHtml = `${escHtml(m.titleZh)} <strong>${escHtml(m.personalName)}</strong>`;
+          }
         }
-      }
-      const erasText = m.eras && m.eras.length ? m.eras.join(' · ') : '—';
-      return `            <tr${m.en ? ` data-search="${escHtml(m.en)}"` : ''}>
+        const erasText = m.eras && m.eras.length ? m.eras.join(' · ') : '—';
+        const searchExtra = [groupLabel, m.en].filter(Boolean).join(' ');
+        return `            <tr${groupId ? ` data-group="${escHtml(groupId)}"` : ''}${searchExtra ? ` data-search="${escHtml(searchExtra)}"` : ''}>
               <td>${mIdx + 1}</td>
               <td>${nameHtml}</td>
               <td><a href="${escHtml(yHref)}">${escHtml(spanZhRow)}</a></td>
               <td>${escHtml(erasText)}</td>
             </tr>`;
-    })
-    .join('\n');
+      })
+      .join('\n');
 
-  const hasMonarchsSec = monarchs.length > 0;
+  const monarchs =
+    typeof ctrl._getDynastyMonarchs === 'function' ? ctrl._getDynastyMonarchs(d) : [];
+  const splitSpec = SPLIT_ERA_RIVAL_TRACKS[d.key];
+  let totalMonarchCount = monarchs.length;
+  let monarchRowsHtml = '';
+  if (splitSpec && monarchs.length && typeof ctrl._collectMonarchsFromSpans === 'function') {
+    const regionalTracks = ctrl.constructor.REGIONAL_ERA_TRACKS || [];
+    const RIVAL_ERA_PREFIX_RE = /^(?:蜀汉|南朝陈|北魏|东魏|西魏|北齐|北周|西梁|西夏|后金|吴|辽|金|元|清)/;
+    const groups = [
+      { id: 'main', label: splitSpec.mainLabel, rows: monarchs, clampToDyn: true },
+    ];
+    for (const rSpec of splitSpec.rivals) {
+      const trk = regionalTracks.find((t) => t.regime === rSpec.regime);
+      if (!trk || !Array.isArray(trk.spans)) continue;
+      const maxY = rSpec.maxYear !== undefined ? rSpec.maxYear : trk.until;
+      const rRows = ctrl._collectMonarchsFromSpans(trk.spans, {
+        matchFn: () => true,
+        endBoundYear: maxY,
+        maxYear: maxY,
+        stripFn: (raw) => raw.replace(rSpec.strip, ''),
+        eraPrefixRe: RIVAL_ERA_PREFIX_RE,
+      });
+      if (rRows.length) {
+        totalMonarchCount += rRows.length;
+        groups.push({ id: rSpec.regime, label: rSpec.label, rows: rRows, clampToDyn: false });
+      }
+    }
+    monarchRowsHtml = groups
+      .map(
+        (g) =>
+          `            <tr class="monarch-group-row" data-group="${escHtml(g.id)}"><th colspan="4">${escHtml(g.label)}</th></tr>\n` +
+          renderMonarchRows(g.rows, {
+            groupId: g.id,
+            groupLabel: g.label,
+            clampToDyn: g.clampToDyn,
+          })
+      )
+      .join('\n');
+  } else {
+    monarchRowsHtml = renderMonarchRows(monarchs);
+  }
+
+  const hasMonarchsSec = totalMonarchCount > 0;
   const hasCitiesSec = settlements.length > 0;
   const hasCitations = milestoneRowsHtml.includes('source-cite');
   const numerals = ['一', '二', '三', '四', '五'];
@@ -290,7 +366,7 @@ function buildDynastyPage({
   const monarchsSectionHtml = hasMonarchsSec
     ? `      <section id="sec-monarchs" class="section-card">
         <h2>${numMonarchs}、${escHtml(d.title)}帝王在位时序表</h2>
-${renderTableFilterBar('tbl-monarchs', '输入庙号、姓名或年号快速检索帝王…', monarchs.length)}
+${renderTableFilterBar('tbl-monarchs', splitSpec ? '输入政权、庙号、姓名或年号检索…' : '输入庙号、姓名或年号快速检索帝王…', totalMonarchCount)}
         <div class="table-wrap">
           <table id="tbl-monarchs" class="data-table">
             <thead>
