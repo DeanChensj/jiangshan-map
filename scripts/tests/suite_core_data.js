@@ -554,6 +554,7 @@ async function runCoreDataSuite(ctx) {
       !appCode.toLowerCase().includes('deanchensj.github.io'),
     'SEO/GEO files (index.html, sitemap.xml, robots.txt, app.js) must canonicalize to https://deanchen.me/jiangshan-map/ and allow Baiduspider/Bytespider'
   );
+  require('./topic_person_year').runPersonYearTests();
   const generatedTopicMap = new Map(
     generateAllOutputs().allTopicPages.map((p) => [p.filename, p.html])
   );
