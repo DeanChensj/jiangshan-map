@@ -3002,10 +3002,6 @@ html[lang="en"] .topic-inline-link {
   white-space: nowrap;
 }
 
-#chronicle-pane.is-polity-mode .dynasty-monarchs {
-  display: none;
-}
-
 .milestone-section h3 {
   margin: 0 0 8px;
   font-size: 12px;
