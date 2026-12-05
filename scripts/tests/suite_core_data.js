@@ -557,6 +557,7 @@ async function runCoreDataSuite(ctx) {
   const generatedTopicMap = new Map(
     generateAllOutputs().allTopicPages.map((p) => [p.filename, p.html])
   );
+  require('./topic_person_compare').runPersonCompareTests(generatedTopicMap);
   assert(
     generatedTopicMap.has('index.html'),
     'Missing topics/index.html static SEO directory page in generator output'

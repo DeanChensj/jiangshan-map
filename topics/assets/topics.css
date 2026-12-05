@@ -1427,3 +1427,16 @@ footer.page-footer a:hover {
     font-size: 9pt;
   }
 }
+
+/* Comparison is a Guide workflow; the main-map header stays unchanged. */
+.person-compare-tools { margin: 0.75rem 0 1rem; padding-block: 0.8rem; border-block: 1px solid var(--hairline); }
+.person-compare-tools p { margin: 0 0 0.65rem; font-size: 0.9rem; color: var(--ink-secondary); }
+.person-compare-selected, .person-compare-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.person-compare-selected:not(:empty) { margin-bottom: 0.65rem; }
+.person-compare-selected button { font-family: inherit; cursor: pointer; }
+.person-compare-actions [role="status"] { color: var(--ink-secondary); font-size: 0.85rem; }
+.person-compare-actions [aria-disabled="true"] { color: var(--ink-secondary); cursor: default; }
+.person-compare-choice { display: inline-flex; gap: 0.25rem; align-items: center; margin-right: 0.65rem; font-size: 0.8rem; cursor: pointer; }
+.person-compare-choice input { accent-color: var(--vermilion); }
+.person-compare-tools :focus-visible, .person-compare-choice input:focus-visible { outline: 2px solid var(--vermilion); outline-offset: 3px; }
+.person-compare-tools.is-hidden, .person-compare-choice.is-hidden { display: none; }
