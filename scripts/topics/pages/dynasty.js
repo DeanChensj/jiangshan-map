@@ -227,17 +227,58 @@ function buildDynastyPage({
   const prevDyn = dIdx > 0 ? allDynasties[dIdx - 1] : null;
   const nextDyn = dIdx < allDynasties.length - 1 ? allDynasties[dIdx + 1] : null;
   const notesList = (dynastyNotes && dynastyNotes[d.key]) || [];
+  const monarchs =
+    typeof ctrl._getDynastyMonarchs === 'function' ? ctrl._getDynastyMonarchs(d) : [];
 
+  const monarchRowsHtml = monarchs
+    .map((m, mIdx) => {
+      const spanZhRow =
+        m.from === m.to
+          ? fmtYearShortZh(m.from)
+          : `${fmtYearShortZh(m.from)}—${fmtYearShortZh(m.to)}`;
+      const clampedY =
+        typeof ctrl._clampYearToDynasty === 'function'
+          ? ctrl._clampYearToDynasty(d, m.from)
+          : Math.max(d.fromYear, Math.min(d.toYear, m.from));
+      const yHref = buildMapHref(`?year=${clampedY}`, { lang, base: mapBase });
+      let nameHtml = `<strong>${escHtml(m.titleZh)}</strong>`;
+      if (m.personalName) {
+        if (m.personKey) {
+          const pHref = buildMapHref(`?person=${encodeURIComponent(m.personKey)}`, {
+            lang,
+            base: mapBase,
+          });
+          nameHtml = `${escHtml(m.titleZh)} <a href="${escHtml(pHref)}"><strong>${escHtml(m.personalName)}</strong></a>`;
+        } else {
+          nameHtml = `${escHtml(m.titleZh)} <strong>${escHtml(m.personalName)}</strong>`;
+        }
+      }
+      const erasText = m.eras && m.eras.length ? m.eras.join(' · ') : '—';
+      return `            <tr${m.en ? ` data-search="${escHtml(m.en)}"` : ''}>
+              <td>${mIdx + 1}</td>
+              <td>${nameHtml}</td>
+              <td><a href="${escHtml(yHref)}">${escHtml(spanZhRow)}</a></td>
+              <td>${escHtml(erasText)}</td>
+            </tr>`;
+    })
+    .join('\n');
+
+  const hasMonarchsSec = monarchs.length > 0;
   const hasCitiesSec = settlements.length > 0;
   const hasCitations = milestoneRowsHtml.includes('source-cite');
-  const numerals = ['一', '二', '三', '四'];
-  const numCities = hasCitiesSec ? numerals[1] : '';
-  const numEvents = numerals[hasCitiesSec ? 2 : 1];
-  const numPersons = numerals[hasCitiesSec ? 3 : 2];
+  const numerals = ['一', '二', '三', '四', '五'];
+  let secSeq = 1;
+  const numMonarchs = hasMonarchsSec ? numerals[secSeq++] : '';
+  const numCities = hasCitiesSec ? numerals[secSeq++] : '';
+  const numEvents = numerals[secSeq++];
+  const numPersons = numerals[secSeq++];
   const tocItems = [
     { id: 'sec-map', label: '交互舆图预览' },
     { id: 'sec-phases', label: '一、疆域阶段' },
   ];
+  if (hasMonarchsSec) {
+    tocItems.push({ id: 'sec-monarchs', label: `${numMonarchs}、帝王在位表` });
+  }
   if (hasCitiesSec) {
     tocItems.push({ id: 'sec-cities', label: `${numCities}、古今名城` });
   }
@@ -246,6 +287,27 @@ function buildDynastyPage({
   if (hasPersonsSec) {
     tocItems.push({ id: 'sec-persons', label: `${numPersons}、人物与行迹` });
   }
+  const monarchsSectionHtml = hasMonarchsSec
+    ? `      <section id="sec-monarchs" class="section-card">
+        <h2>${numMonarchs}、${escHtml(d.title)}帝王在位时序表</h2>
+${renderTableFilterBar('tbl-monarchs', '输入庙号、姓名或年号快速检索帝王…', monarchs.length)}
+        <div class="table-wrap">
+          <table id="tbl-monarchs" class="data-table">
+            <thead>
+              <tr>
+                <th>序</th>
+                <th>帝王</th>
+                <th>在位年份</th>
+                <th>主要年号</th>
+              </tr>
+            </thead>
+            <tbody>
+${monarchRowsHtml}
+            </tbody>
+          </table>
+        </div>
+      </section>\n\n`
+    : '';
   const citiesSectionHtml = hasCitiesSec
     ? `      <section id="sec-cities" class="section-card">
         <h2>${numCities}、${escHtml(d.title)}古今地名对照</h2>
@@ -374,7 +436,7 @@ ${phaseRowsHtml}
         </div>
       </section>
 
-${citiesSectionHtml}      <section id="sec-events" class="section-card">
+${monarchsSectionHtml}${citiesSectionHtml}      <section id="sec-events" class="section-card">
         <h2>${numEvents}、${escHtml(d.title)}编年大事${hasCitations ? '与出处' : ''}</h2>
 ${renderTableFilterBar('tbl-events', '输入年份、人物或事件检索大事…', milestones.length)}
         <div class="table-wrap">
