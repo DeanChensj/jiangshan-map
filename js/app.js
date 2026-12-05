@@ -6874,6 +6874,8 @@
           displayPersonal = '武则天';
         } else if (run.raw === '西汉孺子婴') {
           finalTitle = '孺子';
+        } else if (pname && finalTitle === pname && run.raw.endsWith(pname) && run.raw.length > pname.length) {
+          finalTitle = run.raw.slice(0, run.raw.length - pname.length);
         } else if (pname && finalTitle.endsWith(pname) && finalTitle.length > pname.length) {
           finalTitle = finalTitle.slice(0, finalTitle.length - pname.length);
         }
