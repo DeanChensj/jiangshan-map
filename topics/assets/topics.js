@@ -129,6 +129,76 @@
     }
   }
 
+  // Directory-only entry into the map's existing 2–4 person comparison.
+  function initPersonComparison() {
+    var tools = document.querySelector('[data-person-comparison]');
+    if (!tools) return;
+    var choices = Array.prototype.slice.call(document.querySelectorAll('[data-person-compare]'));
+    var selected = [];
+    var selectedBox = tools.querySelector('[data-person-compare-selected]');
+    var openLink = tools.querySelector('[data-person-compare-open]');
+    var clear = tools.querySelector('[data-person-compare-clear]');
+    var status = tools.querySelector('[data-person-compare-status]');
+    if (!selectedBox || !openLink || !clear || !status) return;
+    var mapBase = openLink.getAttribute('data-map-base');
+    if (!mapBase) return;
+
+    function syncSelection() {
+      for (var i = 0; i < choices.length; i++) {
+        choices[i].disabled = selected.length >= 4 && selected.indexOf(choices[i]) === -1;
+      }
+      while (selectedBox.firstChild) selectedBox.removeChild(selectedBox.firstChild);
+      selected.forEach(function (choice) {
+        var remove = document.createElement('button');
+        remove.type = 'button';
+        remove.className = 'chip-link';
+        var removeText = choice.getAttribute('data-person-name') + ' · 移除';
+        remove.textContent = isHantActive && window.ZH_HANT_CONV ? window.ZH_HANT_CONV.toHant(removeText) : removeText;
+        if (remove.firstChild) origTextMap.set(remove.firstChild, removeText);
+        remove.addEventListener('click', function () {
+          choice.checked = false;
+          selected.splice(selected.indexOf(choice), 1);
+          syncSelection();
+          if (selected.length) clear.focus();
+          else status.focus();
+        });
+        selectedBox.appendChild(remove);
+      });
+      var ready = selected.length >= 2;
+      if (ready) {
+        openLink.setAttribute('href', mapBase + (mapBase.indexOf('?') < 0 ? '?' : '&') +
+          'person=' + selected.map(function (c) { return encodeURIComponent(c.value); }).join(','));
+      } else {
+        openLink.removeAttribute('href');
+      }
+      openLink.setAttribute('aria-disabled', ready ? 'false' : 'true');
+      clear.disabled = selected.length === 0;
+      var message = '已选 ' + selected.length + ' / 4 位' +
+        (selected.length < 2 ? '，请至少选择 2 位。' : selected.length === 4 ? '，已达地图并观上限；可先移除再添加。' : '，可打开地图或继续添加。');
+      status.textContent = isHantActive && window.ZH_HANT_CONV ? window.ZH_HANT_CONV.toHant(message) : message;
+      if (status.firstChild) origTextMap.set(status.firstChild, message);
+    }
+    choices.forEach(function (choice) {
+      choice.checked = false;
+      choice.parentElement.classList.remove('is-hidden');
+      choice.addEventListener('change', function () {
+        var idx = selected.indexOf(choice);
+        if (choice.checked && idx === -1) {
+          if (selected.length < 4) selected.push(choice);
+          else choice.checked = false;
+        } else if (!choice.checked && idx !== -1) selected.splice(idx, 1);
+        syncSelection();
+      });
+    });
+    clear.addEventListener('click', function () {
+      selected.forEach(function (choice) { choice.checked = false; });
+      selected = [];
+      syncSelection();
+    });
+    tools.classList.remove('is-hidden');
+    syncSelection();
+  }
+
   // 2. TOC Scroll-Spy
   function initTocScrollSpy() {
     var links = Array.prototype.slice.call(document.querySelectorAll('.topic-toc .toc-link[href^="#"]'));
@@ -330,6 +400,7 @@
 
   document.addEventListener('DOMContentLoaded', function () {
     initTableFilters();
+    initPersonComparison();
     initTocScrollSpy();
     initHantToggle();
   });

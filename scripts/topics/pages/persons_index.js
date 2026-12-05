@@ -10,6 +10,11 @@ const {
   renderFooter,
 } = require('../layout');
 
+function renderCompareChoice(profile) {
+  if (!profile || profile.isRelic || profile.isStory) return '';
+  return `<label class="person-compare-choice is-hidden"><input type="checkbox" data-person-compare value="${escHtml(profile.key)}" data-person-name="${escHtml(profile.zh)}" aria-label="加入并观：${escHtml(profile.zh)}" />并观</label>`;
+}
+
 function buildPersonsIndexPage({
   journeys,
   personProfileByKey = new Map(),
@@ -41,6 +46,7 @@ function buildPersonsIndexPage({
         .filter(Boolean)
         .join(' ');
       return {
+        compareChoice: renderCompareChoice(prof || { key: j.key, zh: j.titleZh }),
         badge: '精修行迹',
         badgeClass: 'is-curated',
         zh: j.titleZh,
@@ -78,7 +84,7 @@ function buildPersonsIndexPage({
   const curatedRowsHtml = curatedItems
     .map(
       (item) => `            <tr data-tags="${escHtml(item.tags)}" data-search="${escHtml(item.searchExtras)}">
-              <td><a href="${escHtml(item.topicHref)}"><strong>${escHtml(item.zh)}</strong></a><span class="person-type-badge ${item.badgeClass}">${escHtml(item.badge)}</span><br/><small>${escHtml(item.spanZh)}</small></td>
+              <td>${item.compareChoice || ''}<a href="${escHtml(item.topicHref)}"><strong>${escHtml(item.zh)}</strong></a><span class="person-type-badge ${item.badgeClass}">${escHtml(item.badge)}</span><br/><small>${escHtml(item.spanZh)}</small></td>
               <td>${escHtml(item.routeZh)}</td>
             </tr>`
     )
@@ -88,7 +94,7 @@ function buildPersonsIndexPage({
     .map(({ profile, meta }) => {
       const searchExtras = [profile.en, ...(profile.aliases || [])].filter(Boolean).join(' ');
       return `            <tr data-tags="${escHtml(profile.dynastyKey || meta.dynastyKey || '')}" data-search="${escHtml(searchExtras)}">
-              <td><a href="${escHtml(meta.slug)}.html"><strong>${escHtml(profile.zh)}</strong></a><span class="person-type-badge is-monograph">人物志</span><br/><small>${escHtml(meta.dynastyTitle)}（${escHtml(meta.spanZh)}）${profile.courtesyZh ? ` · ${escHtml(profile.courtesyZh)}` : ''}</small></td>
+              <td>${renderCompareChoice(profile)}<a href="${escHtml(meta.slug)}.html"><strong>${escHtml(profile.zh)}</strong></a><span class="person-type-badge is-monograph">人物志</span><br/><small>${escHtml(meta.dynastyTitle)}（${escHtml(meta.spanZh)}）${profile.courtesyZh ? ` · ${escHtml(profile.courtesyZh)}` : ''}</small></td>
               <td>${escHtml(meta.descZh.replace(/^[^：]+：/, ''))}</td>
             </tr>`;
     })
@@ -105,7 +111,7 @@ function buildPersonsIndexPage({
       const sitesText = sampleSitesZh || aliasList || '';
       const searchExtras = [profile.en, ...(profile.aliases || [])].filter(Boolean).join(' ');
       return `            <tr data-tags="${escHtml(profile.dynastyKey || '')}" data-search="${escHtml(searchExtras)}">
-              <td><a href="${escHtml(mapHref)}"><strong>${escHtml(profile.zh)}</strong></a><br/><small>${escHtml(dynTitle)}（${escHtml(spanZh)}）${profile.courtesyZh ? ` · ${escHtml(profile.courtesyZh)}` : ''}</small></td>
+              <td>${renderCompareChoice(profile)}<a href="${escHtml(mapHref)}"><strong>${escHtml(profile.zh)}</strong></a><br/><small>${escHtml(dynTitle)}（${escHtml(spanZh)}）${profile.courtesyZh ? ` · ${escHtml(profile.courtesyZh)}` : ''}</small></td>
               <td>${escHtml(sitesText)}</td>
             </tr>`;
     })
@@ -176,6 +182,15 @@ ${renderTopHeader({ activeNav: 'persons', lang, mapBase })}
 
       <section id="sec-persons" class="section-card">
         <h2>历代人物与行迹目录</h2>
+        <div class="person-compare-tools is-hidden" data-person-comparison>
+          <p id="person-compare-help">任选 2—4 位人物，在同一地图并观轨迹；筛选目录后仍会保留已选人物。并观不表示他们相识或同处一地。</p>
+          <div class="person-compare-selected" data-person-compare-selected aria-label="已选并观人物"></div>
+          <div class="person-compare-actions">
+            <a class="chip-link" data-person-compare-open data-map-base="${escHtml(buildMapHref('', { lang, base: mapBase }))}" aria-disabled="true" aria-describedby="person-compare-help">打开并观地图</a>
+            <button class="table-filter-clear" type="button" data-person-compare-clear disabled>清空已选</button>
+            <span data-person-compare-status role="status" tabindex="-1">已选 0 / 4 位，请至少选择 2 位。</span>
+          </div>
+        </div>
 ${renderFilterPresetChips('tbl-persons', presetOptions)}
 ${renderTableFilterBar('tbl-persons', '按姓名、字号、朝代或足迹检索…', totalDirectoryCount)}
         <div class="table-wrap">
@@ -208,4 +223,4 @@ ${renderFooter(allDynasties, { showDynastyChips: false, lang, mapBase })}
   };
 }
 
-module.exports = { buildPersonsIndexPage };
+module.exports = { buildPersonsIndexPage, renderCompareChoice };
