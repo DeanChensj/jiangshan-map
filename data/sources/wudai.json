@@ -1,4 +1,26 @@
 {
   "event:wudai:949": [{ "w": "zztj", "loc": "卷288 后汉纪三 乾祐二年 南唐以泉州为清源军，以留从效为节度使", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷288" }],
-  "event:wudai:959": [{ "w": "zztj", "loc": "卷294 后周纪五 显德六年四月幸沧州北伐收关南" }]
+  "event:wudai:959": [{ "w": "zztj", "loc": "卷294 后周纪五 显德六年四月幸沧州北伐收关南" }],
+  "milestone:wudai:907": [{ "w": "zztj", "loc": "卷266 后梁纪一 开平元年三月；四月；五月；九月", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷266" }, { "w": "liaoshi", "loc": "卷1 本纪第一 太祖上 元年正月", "url": "https://zh.wikisource.org/wiki/遼史/卷1", "note": "《辽史》作燔柴告天即皇帝位；《通鉴》称契丹王，叙其不肯受代" }],
+  "milestone:wudai:909": [{ "w": "zztj", "loc": "卷267 后梁纪二 开平三年四月；九月", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷267" }],
+  "milestone:wudai:910": [{ "w": "zztj", "loc": "卷267 后梁纪二 开平四年八月", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷267" }, { "w": "zztj", "loc": "卷266 后梁纪一 开平二年五月", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷266", "note": "徐温与张颢专制淮南军政、继而独掌，事在开平二年（908）" }],
+  "milestone:wudai:911": [{ "w": "zztj", "loc": "卷268 后梁纪三 乾化元年八月；十二月；乾化三年十一月", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷268" }],
+  "milestone:wudai:916": [{ "w": "zztj", "loc": "卷269 后梁纪四 贞明二年十二月", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷269" }, { "w": "liaoshi", "loc": "卷1 本纪第一 太祖上 神册元年二月", "url": "https://zh.wikisource.org/wiki/遼史/卷1", "note": "《辽史》系上尊号、建元于二月；《通鉴》于岁末追叙" }],
+  "milestone:wudai:917": [{ "w": "zztj", "loc": "卷270 后梁纪五 贞明三年八月；贞明四年十一月", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷270", "note": "初名刘岩，国号大越；次年十一月改国号曰汉" }],
+  "milestone:wudai:923": [{ "w": "zztj", "loc": "卷272 后唐纪一 同光元年四月；闰四月；十月", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷272" }],
+  "milestone:wudai:925": [{ "w": "zztj", "loc": "卷273 后唐纪二 同光三年九月", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷273" }, { "w": "zztj", "loc": "卷274 后唐纪三 同光三年十一月", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷274" }, { "w": "liaoshi", "loc": "卷2 本纪第二 太祖下 天显元年正月；二月", "url": "https://zh.wikisource.org/wiki/遼史/卷2" }],
+  "milestone:wudai:926": [{ "w": "zztj", "loc": "卷275 后唐纪四 天成元年四月", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷275" }],
+  "milestone:wudai:927": [{ "w": "zztj", "loc": "卷275 后唐纪四 天成二年六月", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷275" }],
+  "milestone:wudai:934": [{ "w": "zztj", "loc": "卷278 后唐纪七 清泰元年（应顺元年）闰正月", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷278" }, { "w": "zztj", "loc": "卷277 后唐纪六 长兴三年五月", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷277", "note": "董璋败死、孟知祥并有东川在长兴三年（932）" }],
+  "milestone:wudai:936": [{ "w": "zztj", "loc": "卷280 后晋纪一 天福元年五月；七月；十一月；闰十一月", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷280" }],
+  "milestone:wudai:937": [{ "w": "zztj", "loc": "卷281 后晋纪二 天福二年十月", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷281" }],
+  "milestone:wudai:939": [{ "w": "zztj", "loc": "卷281 后晋纪二 天福三年十月", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷281", "note": "白藤江之战《通鉴》系于天福三年（938）十月；吴权称王《通鉴》不载" }],
+  "milestone:wudai:942": [{ "w": "zztj", "loc": "卷283 后晋纪四 天福七年六月；十二月", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷283" }],
+  "milestone:wudai:945": [{ "w": "zztj", "loc": "卷285 后晋纪六 开运二年八月；开运三年十一月", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷285" }, { "w": "zztj", "loc": "卷286 后汉纪一 天福十二年三月", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷286", "note": "吴越援兵开运三年（946）十一月入福州，天福十二年（947）三月接管" }],
+  "milestone:wudai:947": [{ "w": "zztj", "loc": "卷285 后晋纪六 开运三年十二月", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷285" }, { "w": "zztj", "loc": "卷286 后汉纪一 天福十二年正月；二月", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷286" }, { "w": "zztj", "loc": "卷287 后汉纪二 天福十二年六月", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷287", "note": "刘知远二月即位仍称天福十二年，六月戊辰始改国号曰汉" }],
+  "milestone:wudai:951": [{ "w": "zztj", "loc": "卷289 后汉纪四 乾祐三年十一月", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷289" }, { "w": "zztj", "loc": "卷290 后周纪一 广顺元年正月；十月", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷290" }],
+  "milestone:wudai:954": [{ "w": "zztj", "loc": "卷291 后周纪二 显德元年三月", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷291" }],
+  "milestone:wudai:955": [{ "w": "zztj", "loc": "卷292 后周纪三 显德二年五月；闰九月；十一月", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷292" }],
+  "milestone:wudai:958": [{ "w": "zztj", "loc": "卷294 后周纪五 显德五年三月；五月", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷294" }],
+  "milestone:wudai:959": [{ "w": "zztj", "loc": "卷294 后周纪五 显德六年四月；五月；六月", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷294", "note": "维基文库此卷“五月，乙巳朔”误录作“正月”" }]
 }
