@@ -691,6 +691,24 @@ table.data-table a:hover {
   text-decoration: underline;
 }
 
+#tbl-monarchs th:first-child,
+#tbl-monarchs td:first-child {
+  width: 2.5rem;
+  text-align: center;
+  color: var(--ink-muted);
+}
+
+#tbl-monarchs th:nth-child(2),
+#tbl-monarchs td:nth-child(2),
+#tbl-monarchs th:nth-child(3),
+#tbl-monarchs td:nth-child(3) {
+  white-space: nowrap;
+}
+
+#tbl-monarchs td:nth-child(3) {
+  font-variant-numeric: tabular-nums;
+}
+
 /* Chips & Stop Cards */
 .chip-grid {
   display: flex;

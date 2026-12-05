@@ -6809,8 +6809,239 @@
         ul.appendChild(li);
       }
       this._updateMobileChronicleBtn(dynasty);
+      this._renderDynastyMonarchs(dynasty);
       this._highlightCurrentMilestone(dynasty);
       if (this.locale === 'zh-tw') this._applyZhHantDom(this._id('chronicle-pane'));
+    }
+
+    _getDynastyMonarchs(dynasty) {
+      if (!dynasty || !dynasty.key) return [];
+      const MATCHERS = {
+        qin: { match: (m, y) => /^秦/.test(m) && y >= -221, strip: /^秦/ },
+        xihan: { match: (m) => /^(?:汉高帝|西汉|新莽|汉更始帝)/.test(m), strip: /^(?:西汉|汉)/ },
+        donghan: { match: (m) => /^东汉/.test(m), strip: /^东汉/ },
+        sanguo: { match: (m) => /^魏/.test(m), strip: null },
+        xijin: { match: (m) => /^西晋/.test(m), strip: /^西晋/ },
+        dongjin: { match: (m) => /^东晋/.test(m), strip: /^东晋/ },
+        nanbei: { match: (m) => /^南朝/.test(m), strip: /^南朝/ },
+        sui: { match: (m) => /^隋/.test(m), strip: /^隋/ },
+        tang: { match: (m) => /^(?:唐|武周)/.test(m), strip: /^唐/ },
+        wudai: { match: (m) => /^后(?:梁|唐|晋|汉|周)/.test(m), strip: null },
+        beisong: { match: (m) => /^北宋/.test(m), strip: /^北宋/ },
+        nansong: { match: (m) => /^南宋/.test(m), strip: /^南宋/ },
+        yuan: { match: (m) => /^元/.test(m), strip: /^元/ },
+        ming: { match: (m) => /^明/.test(m), strip: /^明/ },
+        qing: { match: (m) => /^清/.test(m), strip: /^清/ },
+      };
+      const cfg = MATCHERS[dynasty.key];
+      if (!cfg) return [];
+      const spans = HistoricalAtlasController.CHINESE_ERA_SPANS || [];
+      const loreData = (typeof window !== 'undefined' && window.ATLAS_LORE_DATA) || {};
+      const personalNames = loreData.MONARCH_PERSONAL_NAMES || {};
+      const profiles = (loreData.PERSON_PROFILES || []).filter((p) => !p.isStory && !p.isRelic);
+      const profileByToken = new Map();
+      for (const p of profiles) {
+        if (p.zh && !profileByToken.has(p.zh)) profileByToken.set(p.zh, p.key);
+        if (Array.isArray(p.aliases)) {
+          for (const al of p.aliases) {
+            if (al && !profileByToken.has(al)) profileByToken.set(al, p.key);
+          }
+        }
+      }
+      const ERA_PREFIX_RE = /^(?:南朝宋|南朝齐|南朝梁|南朝陈|后梁|后唐|后晋|后汉|后周|西汉|东汉|新莽|西晋|东晋|北宋|南宋|武周|汉|秦|魏|隋|唐|元|明|清)/;
+      const runs = [];
+      for (let i = 0; i < spans.length; i++) {
+        const [y, eraZh, , mzh, men] = spans[i];
+        if (!mzh || !cfg.match(mzh, y)) continue;
+        let run = runs.length ? runs[runs.length - 1] : null;
+        if (!run || run.raw !== mzh || run.endSpanIdx !== i - 1) {
+          run = { raw: mzh, en: men || mzh, from: y, startSpanIdx: i, endSpanIdx: i, eras: [] };
+          runs.push(run);
+        } else {
+          run.endSpanIdx = i;
+        }
+        if (eraZh && eraZh !== mzh) {
+          const cleanEra = eraZh.replace(ERA_PREFIX_RE, '');
+          if (cleanEra && !run.eras.includes(cleanEra)) run.eras.push(cleanEra);
+        }
+      }
+      return runs.map((run) => {
+        const nextSpan = spans[run.endSpanIdx + 1];
+        let to = nextSpan ? nextSpan[0] - 1 : dynasty.toYear;
+        if (to === 0) to = -1;
+        if (to < run.from) to = run.from;
+        const pname = personalNames[run.raw] || '';
+        let titleZh = cfg.strip ? run.raw.replace(cfg.strip, '') : run.raw;
+        let displayPersonal = pname;
+        if (run.raw === '武周武则天') {
+          titleZh = '武周';
+          displayPersonal = '武则天';
+        } else if (run.raw === '西汉孺子婴') {
+          titleZh = '孺子';
+        } else if (pname && titleZh.endsWith(pname) && titleZh.length > pname.length) {
+          titleZh = titleZh.slice(0, titleZh.length - pname.length);
+        }
+        const personKey = profileByToken.get(run.raw) || (pname ? profileByToken.get(pname) : null) || null;
+        return {
+          raw: run.raw,
+          titleZh,
+          personalName: displayPersonal,
+          en: run.en,
+          from: run.from,
+          to,
+          eras: run.eras,
+          personKey,
+        };
+      });
+    }
+
+    _formatMonarchSpan(from, to) {
+      if (this.locale === 'en') {
+        if (from === to) return from < 0 ? `${Math.abs(from)} BCE` : `${from}`;
+        if (from < 0 && to < 0) return `${Math.abs(from)}–${Math.abs(to)} BCE`;
+        if (from < 0) return `${Math.abs(from)} BCE–${to}`;
+        return `${from}–${to}`;
+      }
+      const f = from < 0 ? `前${Math.abs(from)}` : `${from}`;
+      const t = to < 0 ? `前${Math.abs(to)}` : `${to}`;
+      return from === to ? f : `${f}–${t}`;
+    }
+
+    _renderDynastyMonarchs(dynasty) {
+      const wrap = this._id('dynasty-monarchs');
+      const toggle = this._id('btn-monarchs-toggle');
+      const ul = this._id('dynasty-monarchs-list');
+      const labelEl = this._id('txt-monarchs-label');
+      const metaEl = this._id('txt-monarchs-meta');
+      if (!wrap || !toggle || !ul) return;
+      const list = !this.activePolity ? this._getDynastyMonarchs(dynasty) : [];
+      if (!list.length) {
+        wrap.classList.add('is-hidden');
+        ul.innerHTML = '';
+        ul.classList.add('is-hidden');
+        toggle.setAttribute('aria-expanded', 'false');
+        return;
+      }
+      wrap.classList.remove('is-hidden');
+      const en = this.locale === 'en';
+      if (labelEl) labelEl.textContent = en ? 'Rulers & Reigns' : this._zh('历代帝王');
+      if (metaEl) metaEl.textContent = en ? `${list.length}` : `${list.length} ${this._zh('位')}`;
+      ul.classList.add('is-hidden');
+      toggle.setAttribute('aria-expanded', 'false');
+      if (!toggle._monarchBound) {
+        toggle._monarchBound = true;
+        toggle.addEventListener('click', () => {
+          const open = ul.classList.toggle('is-hidden') === false;
+          toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+          if (open) {
+            const cur = ul.querySelector('li.is-current');
+            if (cur && cur.scrollIntoView) cur.scrollIntoView({ block: 'nearest' });
+          }
+        });
+      }
+      ul.innerHTML = '';
+      for (let i = 0; i < list.length; i++) {
+        const m = list[i];
+        const li = document.createElement('li');
+        li.dataset.from = String(m.from);
+        li.dataset.to = String(m.to);
+        if (i === list.length - 1) li.dataset.last = '1';
+        li.tabIndex = 0;
+
+        const nameGroup = document.createElement('span');
+        nameGroup.className = 'monarch-name-group';
+        if (en) {
+          if (m.personKey) {
+            const a = document.createElement('a');
+            a.className = 'monarch-person-link';
+            a.href = `?person=${encodeURIComponent(m.personKey)}`;
+            a.textContent = m.en;
+            a.addEventListener('click', (e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              if (window.innerWidth <= 900 && this.mobileChronicleOpen) {
+                this.toggleMobileChronicle(false);
+              }
+              this._openPerson(m.personKey);
+            });
+            nameGroup.appendChild(a);
+          } else {
+            const sp = document.createElement('span');
+            sp.className = 'monarch-title';
+            sp.textContent = m.en;
+            nameGroup.appendChild(sp);
+          }
+        } else {
+          const tSpan = document.createElement('span');
+          tSpan.className = 'monarch-title';
+          tSpan.textContent = this._zh(m.titleZh);
+          nameGroup.appendChild(tSpan);
+          if (m.personalName) {
+            if (m.personKey) {
+              const a = document.createElement('a');
+              a.className = 'monarch-person-link';
+              a.href = `?person=${encodeURIComponent(m.personKey)}`;
+              a.textContent = this._zh(m.personalName);
+              a.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                if (window.innerWidth <= 900 && this.mobileChronicleOpen) {
+                  this.toggleMobileChronicle(false);
+                }
+                this._openPerson(m.personKey);
+              });
+              nameGroup.appendChild(a);
+            } else {
+              const pSpan = document.createElement('span');
+              pSpan.className = 'monarch-person';
+              pSpan.textContent = this._zh(m.personalName);
+              nameGroup.appendChild(pSpan);
+            }
+          }
+        }
+        const yrSpan = document.createElement('span');
+        yrSpan.className = 'monarch-span';
+        yrSpan.textContent = this._formatMonarchSpan(m.from, m.to);
+        li.appendChild(nameGroup);
+        li.appendChild(yrSpan);
+
+        const jumpFn = () => {
+          this.stopAutoplay();
+          if (window.innerWidth <= 900 && this.mobileChronicleOpen) {
+            this.toggleMobileChronicle(false);
+          }
+          const targetY = this._clampYearToDynasty(dynasty, m.from);
+          this._suppressChronicleAutoScroll = true;
+          try {
+            this.jumpToYear(targetY);
+          } finally {
+            this._suppressChronicleAutoScroll = false;
+          }
+        };
+        li.addEventListener('click', jumpFn);
+        li.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            jumpFn();
+          }
+        });
+        ul.appendChild(li);
+      }
+      this._syncDynastyMonarchHighlight(dynasty);
+    }
+
+    _syncDynastyMonarchHighlight(dynasty) {
+      const listEl = this._id('dynasty-monarchs-list');
+      if (!listEl || !listEl.children.length) return;
+      const y = this.year;
+      const dTo = dynasty ? dynasty.toYear : null;
+      Array.from(listEl.children).forEach((el) => {
+        const f = Number(el.dataset.from);
+        const t = Number(el.dataset.to);
+        const isLastBoundary = el.dataset.last === '1' && dTo !== null && y === dTo;
+        const active = Number.isFinite(f) && Number.isFinite(t) && ((y >= f && y <= t) || isLastBoundary);
+        el.classList.toggle('is-current', active);
+      });
     }
 
     _highlightCurrentMilestone(dynasty) {
@@ -6824,6 +7055,7 @@
       const items = listEl.children;
       if (!items.length) return;
       const activeIdx = this._activeMilestoneIndex(dynasty);
+      this._syncDynastyMonarchHighlight(dynasty);
       const hlKey = `${dynasty ? dynasty.key : ''}:${activeIdx}`;
       if (this._lastHighlightedMilestoneKey === hlKey) return;
       this._lastHighlightedMilestoneKey = hlKey;
