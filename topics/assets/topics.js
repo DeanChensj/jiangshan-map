@@ -27,7 +27,10 @@
         if (!tbody) return;
         var countEl = document.querySelector('[data-filter-count="' + tableId + '"]');
         var clearBtn = document.querySelector('[data-filter-clear="' + tableId + '"]');
-        var rows = Array.prototype.slice.call(tbody.querySelectorAll('tr:not(.filter-empty-row)'));
+        var rows = Array.prototype.slice.call(
+          tbody.querySelectorAll('tr:not(.filter-empty-row):not(.monarch-group-row)')
+        );
+        var groupRows = Array.prototype.slice.call(tbody.querySelectorAll('tr.monarch-group-row'));
         var colCount = (table.tHead && table.tHead.rows[0] && table.tHead.rows[0].cells.length) || 5;
 
         var emptyRow = document.createElement('tr');
@@ -81,6 +84,15 @@
             var show = textOk && matchesPreset(j);
             rows[j].classList.toggle('is-filtered-out', !show);
             if (show) matched++;
+          }
+          if (groupRows.length) {
+            for (var g = 0; g < groupRows.length; g++) {
+              var gId = groupRows[g].getAttribute('data-group');
+              var hasVisible = rows.some(function (tr) {
+                return tr.getAttribute('data-group') === gId && !tr.classList.contains('is-filtered-out');
+              });
+              groupRows[g].classList.toggle('is-filtered-out', !hasVisible);
+            }
           }
           emptyRow.classList.toggle('is-hidden', matched > 0 || !isFiltered);
           if (countEl) {
