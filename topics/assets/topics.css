@@ -352,6 +352,25 @@ h1 {
   border: 1px solid rgba(181, 69, 47, 0.24);
 }
 
+/* Optional, source-documented image under a biography. */
+.person-portrait {
+  margin: 0.7rem 0 0;
+  color: var(--ink-secondary);
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+.person-portrait img {
+  display: block;
+  width: min(100%, 9rem);
+  height: auto;
+  margin-bottom: 0.35rem;
+}
+
+.person-portrait figcaption {
+  overflow-wrap: anywhere;
+}
+
 .person-bio-head {
   display: flex;
   align-items: center;
