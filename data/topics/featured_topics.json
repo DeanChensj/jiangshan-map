@@ -213,9 +213,9 @@
     "slug": "battle-chibi",
     "categoryZh": "重大历史战役",
     "categoryEn": "Decisive Ancient Battle",
-    "titleZh": "赤壁之战历史地图（公元208年 · 东汉建安十三年孙刘联军火烧赤壁与三国鼎立版图）",
-    "titleEn": "Battle of Red Cliffs (Chibi) Historical Map (208 CE · End of Han & Three Kingdoms)",
-    "shortZh": "赤壁之战历史地图（208年 · 东汉建安十三年）",
+    "titleZh": "赤壁古战场地理考据与208年三国鼎立版图",
+    "titleEn": "Battle of Red Cliffs (Chibi) Site Geography (208 CE · End of Han & Three Kingdoms)",
+    "shortZh": "赤壁古战场考据与208年三国版图",
     "inspectQuery": {
       "year": 208,
       "place": "赤壁"
@@ -239,6 +239,7 @@
       "sanguo"
     ],
     "relatedSlugs": [
+      "story-chibi",
       "journey-zhugeliang"
     ]
   },

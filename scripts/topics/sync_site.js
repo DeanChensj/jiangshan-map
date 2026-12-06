@@ -18,11 +18,16 @@ function computeSitemapXml(
   const existingXml = sourceXml !== null ? sourceXml : fs.readFileSync(sitemapPath, 'utf8');
   const eol = existingXml.includes('\r\n') ? '\r\n' : '\n';
 
-  // Remove any previously injected /topics/ URLs so this helper is idempotent
-  const cleanedXml = existingXml.replace(
-    /\s*<url>\s*<loc>https:\/\/deanchen\.me\/jiangshan-map\/topics\/[^<]*<\/loc>[\s\S]*?<\/url>/g,
-    ''
-  );
+  // Remove SPA query-param duplicates (?year=, ?person=, ?journey=) and previously injected /topics/ URLs so this helper is idempotent
+  const cleanedXml = existingXml
+    .replace(
+      /\s*<url>\s*<loc>https:\/\/deanchen\.me\/jiangshan-map\/\?(?:year|person|journey)=[^<]*<\/loc>[\s\S]*?<\/url>/g,
+      ''
+    )
+    .replace(
+      /\s*<url>\s*<loc>https:\/\/deanchen\.me\/jiangshan-map\/topics\/[^<]*<\/loc>[\s\S]*?<\/url>/g,
+      ''
+    );
 
   const topicUrls = [
     { loc: `${BASE_URL}/topics/index.html`, priority: '0.95' },

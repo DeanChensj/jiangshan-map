@@ -174,5 +174,469 @@
     "en": "Lhasa (Lhasa / Rasa)",
     "focusYear": 641,
     "regionGroup": "青藏高原"
+  },
+  {
+    "slug": "anyang",
+    "modern": "安阳",
+    "displayTitleZh": "安阳（殷墟 · 邺城）",
+    "en": "Anyang (Yinxu / Ye)",
+    "focusYear": 204,
+    "regionGroup": "中原与华北"
+  },
+  {
+    "slug": "handan",
+    "modern": "邯郸",
+    "displayTitleZh": "邯郸（赵都 · 广平）",
+    "en": "Handan (Capital of Zhao)",
+    "focusYear": -307,
+    "regionGroup": "中原与华北"
+  },
+  {
+    "slug": "zhengzhou",
+    "modern": "郑州",
+    "displayTitleZh": "郑州（荥阳 · 管城）",
+    "en": "Zhengzhou (Xingyang / Guancheng)",
+    "focusYear": -203,
+    "regionGroup": "中原与华北"
+  },
+  {
+    "slug": "xuchang",
+    "modern": "许昌",
+    "displayTitleZh": "许昌（许都 · 许州）",
+    "en": "Xuchang (Xudu)",
+    "focusYear": 196,
+    "regionGroup": "中原与华北"
+  },
+  {
+    "slug": "shangqiu",
+    "modern": "商丘",
+    "displayTitleZh": "商丘（睢阳 · 南京应天府）",
+    "en": "Shangqiu (Suiyang)",
+    "focusYear": 757,
+    "regionGroup": "中原与华北"
+  },
+  {
+    "slug": "nanyang",
+    "modern": "南阳",
+    "displayTitleZh": "南阳（宛城 · 南都）",
+    "en": "Nanyang (Wancheng)",
+    "focusYear": 25,
+    "regionGroup": "中原与华北"
+  },
+  {
+    "slug": "jinan",
+    "modern": "济南",
+    "displayTitleZh": "济南（历城 · 齐州）",
+    "en": "Jinan (Licheng / Qizhou)",
+    "focusYear": 741,
+    "regionGroup": "中原与华北"
+  },
+  {
+    "slug": "zibo",
+    "modern": "淄博",
+    "displayTitleZh": "淄博（临淄 · 齐都）",
+    "en": "Zibo (Linzi, Capital of Qi)",
+    "focusYear": -300,
+    "regionGroup": "中原与华北"
+  },
+  {
+    "slug": "jining",
+    "modern": "济宁",
+    "displayTitleZh": "济宁（曲阜鲁都 · 任城）",
+    "en": "Jining (Qufu / Rencheng)",
+    "focusYear": 741,
+    "regionGroup": "中原与华北"
+  },
+  {
+    "slug": "tianjin",
+    "modern": "天津",
+    "displayTitleZh": "天津（直沽 · 天津卫）",
+    "en": "Tianjin (Zhigu / Tianjinwei)",
+    "focusYear": 1404,
+    "regionGroup": "中原与华北"
+  },
+  {
+    "slug": "baoding",
+    "modern": "保定",
+    "displayTitleZh": "保定（保州 · 直隶首府）",
+    "en": "Baoding (Baozhou)",
+    "focusYear": 1669,
+    "regionGroup": "中原与华北"
+  },
+  {
+    "slug": "linfen",
+    "modern": "临汾",
+    "displayTitleZh": "临汾（平阳 · 晋州）",
+    "en": "Linfen (Pingyang)",
+    "focusYear": 308,
+    "regionGroup": "中原与华北"
+  },
+  {
+    "slug": "yuncheng",
+    "modern": "运城",
+    "displayTitleZh": "运城（安邑 · 蒲坂 · 河东）",
+    "en": "Yuncheng (Anyi / Hedong)",
+    "focusYear": -361,
+    "regionGroup": "中原与华北"
+  },
+  {
+    "slug": "hohhot",
+    "modern": "呼和浩特",
+    "displayTitleZh": "呼和浩特（云中 · 归化）",
+    "en": "Hohhot (Yunzhong / Guihua)",
+    "focusYear": 386,
+    "regionGroup": "中原与华北"
+  },
+  {
+    "slug": "xianyang",
+    "modern": "咸阳",
+    "displayTitleZh": "咸阳（秦都 · 渭北）",
+    "en": "Xianyang (Qin Capital)",
+    "focusYear": -221,
+    "regionGroup": "关中与西北"
+  },
+  {
+    "slug": "baoji",
+    "modern": "宝鸡",
+    "displayTitleZh": "宝鸡（陈仓 · 雍城 · 凤翔）",
+    "en": "Baoji (Chencang / Fengxiang)",
+    "focusYear": -206,
+    "regionGroup": "关中与西北"
+  },
+  {
+    "slug": "tianshui",
+    "modern": "天水",
+    "displayTitleZh": "天水（上邽 · 秦州）",
+    "en": "Tianshui (Shanggui / Qinzhou)",
+    "focusYear": 228,
+    "regionGroup": "关中与西北"
+  },
+  {
+    "slug": "yanan",
+    "modern": "延安",
+    "displayTitleZh": "延安（肤施 · 延州）",
+    "en": "Yan'an (Fushi / Yanzhou)",
+    "focusYear": 1937,
+    "regionGroup": "关中与西北"
+  },
+  {
+    "slug": "lanzhou",
+    "modern": "兰州",
+    "displayTitleZh": "兰州（金城 · 兰泉）",
+    "en": "Lanzhou (Jincheng)",
+    "focusYear": -81,
+    "regionGroup": "关中与西北"
+  },
+  {
+    "slug": "xining",
+    "modern": "西宁",
+    "displayTitleZh": "西宁（西平 · 鄯州 · 青唐）",
+    "en": "Xining (Shanzhou / Qingtang)",
+    "focusYear": 741,
+    "regionGroup": "关中与西北"
+  },
+  {
+    "slug": "yinchuan",
+    "modern": "银川",
+    "displayTitleZh": "银川（兴庆府 · 宁夏）",
+    "en": "Yinchuan (Xingqing)",
+    "focusYear": 1038,
+    "regionGroup": "关中与西北"
+  },
+  {
+    "slug": "zhangye",
+    "modern": "张掖",
+    "displayTitleZh": "张掖（甘州 · 删丹）",
+    "en": "Zhangye (Ganzhou)",
+    "focusYear": -111,
+    "regionGroup": "关中与西北"
+  },
+  {
+    "slug": "jiuquan",
+    "modern": "酒泉",
+    "displayTitleZh": "酒泉（肃州 · 福禄）",
+    "en": "Jiuquan (Suzhou)",
+    "focusYear": -121,
+    "regionGroup": "关中与西北"
+  },
+  {
+    "slug": "turpan",
+    "modern": "吐鲁番",
+    "displayTitleZh": "吐鲁番（高昌 · 交河 · 西州）",
+    "en": "Turpan (Gaochang / Xizhou)",
+    "focusYear": 640,
+    "regionGroup": "关中与西北"
+  },
+  {
+    "slug": "kashgar",
+    "modern": "喀什",
+    "displayTitleZh": "喀什（疏勒 · 喀什噶尔）",
+    "en": "Kashgar (Shule)",
+    "focusYear": 74,
+    "regionGroup": "关中与西北"
+  },
+  {
+    "slug": "urumqi",
+    "modern": "乌鲁木齐",
+    "displayTitleZh": "乌鲁木齐（轮台 · 迪化）",
+    "en": "Urumqi (Luntai / Dihua)",
+    "focusYear": 741,
+    "regionGroup": "关中与西北"
+  },
+  {
+    "slug": "shanghai",
+    "modern": "上海",
+    "displayTitleZh": "上海（华亭 · 松江）",
+    "en": "Shanghai (Huating / Songjiang)",
+    "focusYear": 1842,
+    "regionGroup": "江南与江淮"
+  },
+  {
+    "slug": "xuzhou",
+    "modern": "徐州",
+    "displayTitleZh": "徐州（彭城 · 武宁）",
+    "en": "Xuzhou (Pengcheng)",
+    "focusYear": -206,
+    "regionGroup": "江南与江淮"
+  },
+  {
+    "slug": "shaoxing",
+    "modern": "绍兴",
+    "displayTitleZh": "绍兴（会稽 · 山阴 · 越州）",
+    "en": "Shaoxing (Kuaiji / Yuezhou)",
+    "focusYear": 353,
+    "regionGroup": "江南与江淮"
+  },
+  {
+    "slug": "ningbo",
+    "modern": "宁波",
+    "displayTitleZh": "宁波（明州 · 庆元）",
+    "en": "Ningbo (Mingzhou)",
+    "focusYear": 741,
+    "regionGroup": "江南与江淮"
+  },
+  {
+    "slug": "zhenjiang",
+    "modern": "镇江",
+    "displayTitleZh": "镇江（京口 · 润州）",
+    "en": "Zhenjiang (Jingkou / Runzhou)",
+    "focusYear": 1130,
+    "regionGroup": "江南与江淮"
+  },
+  {
+    "slug": "huaian",
+    "modern": "淮安",
+    "displayTitleZh": "淮安（淮阴 · 楚州 · 山阳）",
+    "en": "Huai'an (Huaiyin / Chuzhou)",
+    "focusYear": 1142,
+    "regionGroup": "江南与江淮"
+  },
+  {
+    "slug": "hefei",
+    "modern": "合肥",
+    "displayTitleZh": "合肥（庐州 · 合淝）",
+    "en": "Hefei (Luzhou)",
+    "focusYear": 215,
+    "regionGroup": "江南与江淮"
+  },
+  {
+    "slug": "huainan",
+    "modern": "淮南",
+    "displayTitleZh": "淮南（寿春 · 寿州）",
+    "en": "Huainan (Shouchun / Shouzhou)",
+    "focusYear": 383,
+    "regionGroup": "江南与江淮"
+  },
+  {
+    "slug": "wenzhou",
+    "modern": "温州",
+    "displayTitleZh": "温州（东瓯 · 永嘉）",
+    "en": "Wenzhou (Dong'ou / Yongjia)",
+    "focusYear": 323,
+    "regionGroup": "江南与江淮"
+  },
+  {
+    "slug": "huangshan",
+    "modern": "黄山",
+    "displayTitleZh": "黄山（新安 · 歙州 · 徽州）",
+    "en": "Huangshan (Huizhou / Shezhou)",
+    "focusYear": 1121,
+    "regionGroup": "江南与江淮"
+  },
+  {
+    "slug": "anqing",
+    "modern": "安庆",
+    "displayTitleZh": "安庆（皖城 · 舒州）",
+    "en": "Anqing (Shuzhou)",
+    "focusYear": 1861,
+    "regionGroup": "江南与江淮"
+  },
+  {
+    "slug": "wuhan",
+    "modern": "武汉",
+    "displayTitleZh": "武汉（夏口 · 江夏 · 武昌）",
+    "en": "Wuhan (Xiakou / Wuchang)",
+    "focusYear": 1911,
+    "regionGroup": "荆楚与湖湘"
+  },
+  {
+    "slug": "yueyang",
+    "modern": "岳阳",
+    "displayTitleZh": "岳阳（巴陵 · 岳州）",
+    "en": "Yueyang (Baling / Yuezhou)",
+    "focusYear": 1046,
+    "regionGroup": "荆楚与湖湘"
+  },
+  {
+    "slug": "yichang",
+    "modern": "宜昌",
+    "displayTitleZh": "宜昌（夷陵 · 西陵 · 峡州）",
+    "en": "Yichang (Yiling / Xiazhou)",
+    "focusYear": 222,
+    "regionGroup": "荆楚与湖湘"
+  },
+  {
+    "slug": "nanchang",
+    "modern": "南昌",
+    "displayTitleZh": "南昌（豫章 · 洪州）",
+    "en": "Nanchang (Yuzhang / Hongzhou)",
+    "focusYear": 675,
+    "regionGroup": "荆楚与湖湘"
+  },
+  {
+    "slug": "jiujiang",
+    "modern": "九江",
+    "displayTitleZh": "九江（柴桑 · 浔阳 · 江州）",
+    "en": "Jiujiang (Chaisang / Jiangzhou)",
+    "focusYear": 208,
+    "regionGroup": "荆楚与湖湘"
+  },
+  {
+    "slug": "ganzhou",
+    "modern": "赣州",
+    "displayTitleZh": "赣州（南康 · 虔州）",
+    "en": "Ganzhou (Qianzhou)",
+    "focusYear": 1517,
+    "regionGroup": "荆楚与湖湘"
+  },
+  {
+    "slug": "chongqing",
+    "modern": "重庆",
+    "displayTitleZh": "重庆（巴郡 · 渝州 · 陪都）",
+    "en": "Chongqing (Yuzhou)",
+    "focusYear": 1938,
+    "regionGroup": "巴蜀与西南"
+  },
+  {
+    "slug": "kunming",
+    "modern": "昆明",
+    "displayTitleZh": "昆明（滇池 · 拓东 · 云南府）",
+    "en": "Kunming (Tuodong / Yunnanfu)",
+    "focusYear": 1276,
+    "regionGroup": "巴蜀与西南"
+  },
+  {
+    "slug": "guiyang",
+    "modern": "贵阳",
+    "displayTitleZh": "贵阳（顺元 · 贵筑）",
+    "en": "Guiyang (Shunyuan)",
+    "focusYear": 1413,
+    "regionGroup": "巴蜀与西南"
+  },
+  {
+    "slug": "zunyi",
+    "modern": "遵义",
+    "displayTitleZh": "遵义（播州）",
+    "en": "Zunyi (Bozhou)",
+    "focusYear": 1935,
+    "regionGroup": "巴蜀与西南"
+  },
+  {
+    "slug": "quanzhou",
+    "modern": "泉州",
+    "displayTitleZh": "泉州（刺桐港 · 清源）",
+    "en": "Quanzhou (Zayton)",
+    "focusYear": 1277,
+    "regionGroup": "岭南与东南"
+  },
+  {
+    "slug": "xiamen",
+    "modern": "厦门",
+    "displayTitleZh": "厦门（嘉禾屿 · 中左所）",
+    "en": "Xiamen (Amoy)",
+    "focusYear": 1650,
+    "regionGroup": "岭南与东南"
+  },
+  {
+    "slug": "nanning",
+    "modern": "南宁",
+    "displayTitleZh": "南宁（邕州）",
+    "en": "Nanning (Yongzhou)",
+    "focusYear": 1052,
+    "regionGroup": "岭南与东南"
+  },
+  {
+    "slug": "haikou",
+    "modern": "海口",
+    "displayTitleZh": "海口（琼州 · 琼山）",
+    "en": "Haikou (Qiongzhou)",
+    "focusYear": 1550,
+    "regionGroup": "岭南与东南"
+  },
+  {
+    "slug": "taipei",
+    "modern": "台北",
+    "displayTitleZh": "台北（艋舺 · 台北府）",
+    "en": "Taipei (Bangka / Taipei Prefecture)",
+    "focusYear": 1885,
+    "regionGroup": "岭南与东南"
+  },
+  {
+    "slug": "tainan",
+    "modern": "台南",
+    "displayTitleZh": "台南（承天府 · 台湾府）",
+    "en": "Tainan (Taiwanfu)",
+    "focusYear": 1661,
+    "regionGroup": "岭南与东南"
+  },
+  {
+    "slug": "hongkong",
+    "modern": "香港",
+    "displayTitleZh": "香港（屯门 · 香江）",
+    "en": "Hong Kong (Tuen Mun)",
+    "focusYear": 1842,
+    "regionGroup": "岭南与东南"
+  },
+  {
+    "slug": "shenyang",
+    "modern": "沈阳",
+    "displayTitleZh": "沈阳（盛京 · 奉天）",
+    "en": "Shenyang (Shengjing / Mukden)",
+    "focusYear": 1625,
+    "regionGroup": "东北与辽东"
+  },
+  {
+    "slug": "liaoyang",
+    "modern": "辽阳",
+    "displayTitleZh": "辽阳（襄平 · 东京辽阳府）",
+    "en": "Liaoyang (Xiangping / Dongjing)",
+    "focusYear": 1115,
+    "regionGroup": "东北与辽东"
+  },
+  {
+    "slug": "harbin",
+    "modern": "哈尔滨",
+    "displayTitleZh": "哈尔滨（金上京会宁 · 阿城）",
+    "en": "Harbin (Jin Upper Capital Huining)",
+    "focusYear": 1115,
+    "regionGroup": "东北与辽东"
+  },
+  {
+    "slug": "changchun",
+    "modern": "长春",
+    "displayTitleZh": "长春（黄龙府 · 宽城子）",
+    "en": "Changchun (Huanglongfu)",
+    "focusYear": 1889,
+    "regionGroup": "东北与辽东"
   }
 ]

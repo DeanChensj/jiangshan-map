@@ -328,9 +328,44 @@
     }
   }
 
+  function initTopicTracking() {
+    try {
+      var loc = window.location;
+      if (!loc || (loc.hostname !== 'deanchen.me' && loc.hostname !== 'www.deanchen.me')) return;
+      var nav = window.navigator;
+      if (!nav || nav.webdriver || nav.doNotTrack === '1' || window.doNotTrack === '1' || nav.globalPrivacyControl === true) return;
+      var ENDPOINT = 'https://stats.deanchen.me/e';
+      var docLang = (document.documentElement.lang || '').toLowerCase();
+      var lang = docLang.indexOf('en') === 0 ? 'en' : (isHantActive || readSavedHantPref()) ? 'zh-tw' : 'zh';
+      var vw = window.innerWidth || 0;
+      var width = vw >= 1024 ? 'd' : vw >= 768 ? 't' : 'm';
+      var rawSeg = (loc.pathname || '').split('/').pop() || 'index.html';
+      var slug = rawSeg.replace(/\.html?$/i, '').toLowerCase().replace(/[^a-z0-9_-]/g, '') || 'index';
+      var sendEv = function (kind, name) {
+        var payload = JSON.stringify({ v: 1, l: lang, w: width, ev: [[kind, name, 1]] });
+        if (nav.sendBeacon) {
+          nav.sendBeacon(ENDPOINT, new Blob([payload], { type: 'text/plain' }));
+        } else if (typeof fetch === 'function') {
+          fetch(ENDPOINT, { method: 'POST', mode: 'no-cors', keepalive: true, body: payload }).catch(function () {});
+        }
+      };
+      sendEv('feat', ('topic:' + slug).slice(0, 48));
+      document.addEventListener('click', function (e) {
+        var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+        if (!a) return;
+        var href = a.getAttribute('href') || '';
+        var isMapLink =
+          (href.indexOf('../') === 0 && !/\.(xml|svg)(?:$|[?#])/i.test(href)) ||
+          /^https?:\/\/(?:www\.)?deanchen\.me\/jiangshan-map\/(?:\?|$)/i.test(href);
+        if (isMapLink) sendEv('btn', 'topic-open-map');
+      });
+    } catch (_) {}
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     initTableFilters();
     initTocScrollSpy();
     initHantToggle();
+    initTopicTracking();
   });
 })();
