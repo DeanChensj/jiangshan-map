@@ -257,7 +257,7 @@ ${renderTocSidebar(tocItems)}
         <h1>${escHtml(profile.zh)}（${escHtml(spanZh)}）</h1>
         <p class="hero-subtitle"><strong>${escHtml(primaryDyn.title)}</strong>${profile.courtesyZh ? ` · ${escHtml(profile.courtesyZh)}` : ''}</p>${
           profile.descZh
-            ? `\n${renderPersonBioCard({ badgeLabel: isRelic ? '国器本纪' : '人物小传', descZh: profile.descZh })}`
+            ? `\n${renderPersonBioCard({ badgeLabel: isRelic ? '国器本纪' : '人物小传', descZh: profile.descZh, personKey: isRelic ? '' : profile.key })}`
             : ''
         }${
           personSourceHtml ? `\n        ${personSourceHtml}` : ''

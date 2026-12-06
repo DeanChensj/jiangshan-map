@@ -155,6 +155,7 @@ function buildJourneyPage({
           badgeLabel: '人物小传',
           metaText: bioMetaParts.join(' · '),
           descZh: profile.descZh,
+          personKey: profile.key,
         })
       : '';
 
