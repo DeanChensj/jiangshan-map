@@ -168,6 +168,39 @@ async function runCoreDataSuite(ctx) {
       huangCanyon.lines[1].filter((p) => p[0] >= 109.8 && p[0] <= 111.5).every((p) => p[1] >= 34.6),
     'Yellow River Jin-Shaan canyon (Huang lines[1]) must follow the real Jin-Shaan channel, connect with Fen ([110.55, 35.5]) and Wei ([110.27, 34.64]), and not bend westward or south of Tongguan'
   );
+  const luoRiver = hydro.rivers.find((r) => r.name === 'Luo' && r.rank === 3 && !r.appear && !r.vanish);
+  const huangPre11 = hydro.rivers.find((r) => r.name === 'Huang' && r.rank === 1 && !r.appear && r.vanish === 11);
+  const huangSongNorth = hydro.rivers.find((r) => r.name === 'Huang' && r.rank === 1 && r.appear === 1048 && r.vanish === 1194);
+  const huangModern = hydro.rivers.find((r) => r.name === 'Huang' && r.rank === 1 && r.appear === 1855 && !r.vanish);
+  const hulaoNwFork = JSON.stringify([113.1, 34.89]);
+  assert(
+    luoRiver &&
+      huangPre11 &&
+      huangSongNorth &&
+      huangModern &&
+      JSON.stringify(huangTongguanEast.lines[0][huangTongguanEast.lines[0].length - 1]) === hulaoNwFork &&
+      huangTongguanEast.lines[0].some((p) => p[0] === 113.02 && p[1] === 34.85) &&
+      JSON.stringify(luoRiver.lines[0][luoRiver.lines[0].length - 1]) === JSON.stringify([113.02, 34.85]) &&
+      JSON.stringify(huangPre11.lines[0][0]) === hulaoNwFork &&
+      JSON.stringify(wangJing.lines[0][0]) === hulaoNwFork &&
+      JSON.stringify(huangSongNorth.lines[0][0]) === hulaoNwFork &&
+      JSON.stringify(huangDuohuai.lines[0][0]) === hulaoNwFork &&
+      JSON.stringify(huangModern.lines[1][0]) === hulaoNwFork,
+    'Yellow River Tongguan-east trunk and all 5 downstream courses must bifurcate at Hulao NW ([113.1, 34.89]) and join Luo River at [113.02, 34.85]'
+  );
+  assert(
+    huangPre11.lines[0].filter((p) => p[0] > 113.1).every((p) => p[1] >= 35.05),
+    'Pre-11 CE Yellow River course must flow northeast directly from Hulao NW without dipping southeast to Zhengzhou'
+  );
+  assert(
+    JSON.stringify(jiEarly.lines[0][0]) === JSON.stringify([112.45, 35.12]) &&
+      jiEarly.lines[0].some((p) => p[0] === 113.1 && p[1] === 34.89) &&
+      jiEarly.lines[0].some((p) => p[0] === 113.36 && p[1] === 34.88) &&
+      jiEarly.lines[0].some((p) => p[0] === 115.55 && p[1] === 35.12) &&
+      jiEarly.lines[0].some((p) => p[0] === 116.05 && p[1] === 35.58) &&
+      JSON.stringify(jiLate.lines[0][0]) === JSON.stringify([116.05, 35.58]),
+    'Pre-1128 Ji River must originate near Wangwu/Jiyuan ([112.45, 35.12]), split at Hulao NW ([113.1, 34.89]), flow east past Hulao ([113.36, 34.88]), Dingtao ([115.55, 35.12]), and Juye Ze ([116.05, 35.58]), while 1128–1855 Daqing River begins at Juye Ze ([116.05, 35.58])'
+  );
 
   // 2. Validate modern provincial outlines
   assert(Array.isArray(provinces) && provinces.length >= 34, 'PROVINCE_OUTLINES must contain >= 34 provinces');
