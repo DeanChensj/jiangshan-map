@@ -32,6 +32,7 @@ const {
   loadTopicsData,
 } = require('./topics/runtime');
 const { generateAllOutputs } = require('./build_seo_topics');
+const personPortraits = require('../data/topics/person_portraits.json');
 
 function auditAllTopics(outputs = generateAllOutputs()) {
   const errors = [];
@@ -140,6 +141,19 @@ function auditAllTopics(outputs = generateAllOutputs()) {
 
   const pageMap = new Map(outputs.allTopicPages.map((p) => [p.filename, p.html]));
   const htmlFiles = [...pageMap.keys()].sort();
+  const portraitsByPage = new Map();
+  for (const [key, portrait] of Object.entries(personPortraits)) {
+    const profile = personByKey.get(key);
+    const file = profile?.journeyKey ? `journey-${profile.journeyKey}.html` : `person-${key}.html`;
+    if (!profile?.descZh || profile.isRelic || !pageMap.has(file)) {
+      fail(key, 'Portrait must belong to a generated person biography');
+      continue;
+    }
+    if (!fs.existsSync(path.join(TOPICS_ASSETS_DIR, portrait.image))) {
+      fail(file, `Missing local portrait asset: ${portrait.image}`);
+    }
+    portraitsByPage.set(file, portrait);
+  }
   const htmlFileSet = new Set(htmlFiles);
 
   const placeSlugSet = new Set((placesCatalog || []).map((pl) => `place-${pl.slug}.html`));
@@ -173,6 +187,30 @@ function auditAllTopics(outputs = generateAllOutputs()) {
 
   for (const f of htmlFiles) {
     const html = pageMap.get(f);
+    const portraitFigures = [...html.matchAll(/<figure class="person-portrait">([\s\S]*?)<\/figure>/g)];
+    const portrait = portraitsByPage.get(f);
+    if (portraitFigures.length !== (portrait ? 1 : 0)) {
+      fail(f, 'Expected exactly one portrait for a documented biography only');
+    } else if (portrait) {
+      const figure = portraitFigures[0][1];
+      const required = [
+        `src="assets/${escHtml(portrait.image)}"`,
+        `alt="${escHtml(portrait.altZh)}"`,
+        'loading="lazy"',
+        '<figcaption>',
+        portrait.titleZh,
+        portrait.artistZh,
+        portrait.dateZh,
+        portrait.collectionZh,
+        portrait.rightsZh,
+        `href="${escHtml(new URL(portrait.collectionUrl).href)}"`,
+        `href="${escHtml(new URL(portrait.fileUrl).href)}"`,
+      ];
+      if (portrait.kind === 'later_depiction') required.push('后世绘像', '非本人同时代写像');
+      if (required.some((value) => !figure.includes(value))) {
+        fail(f, 'Portrait must render accessibility text and verifiable provenance and rights');
+      }
+    }
 
     // Shell & shared asset checks
     if (/<style\b/i.test(html)) fail(f, 'Inline <style> tag found; must use shared topics/assets/topics.css');
