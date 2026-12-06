@@ -21,6 +21,33 @@ const {
   renderFooter,
 } = require('../layout');
 
+const journeyWorks = require('../../../data/topics/journey_works.json');
+
+function renderStopWorks(journeyKey, stop) {
+  const works = (journeyWorks[journeyKey] || []).filter(
+    (work) => work.stopYear === stop.year && work.stopSiteZh === stop.ancientZh
+  );
+  return works
+    .map((work) => {
+      const links = work.sources
+        .map(({ labelZh, url }) => {
+          const source = new URL(url);
+          if (source.protocol !== 'https:' || source.username || source.password) {
+            throw new Error(`Invalid source URL for ${work.titleZh}`);
+          }
+          return `<a href="${escHtml(source.href)}">${escHtml(labelZh)}</a>`;
+        })
+        .join(' · ');
+      return `<details class="stop-work">
+            <summary>相关作品：${escHtml(work.titleZh)}</summary>
+            <p><strong>作年：</strong>${escHtml(work.dateZh)}</p>
+            <p>${escHtml(work.contextZh)}</p>
+            <p>${links}</p>
+          </details>`;
+    })
+    .join('');
+}
+
 function buildJourneyPage({
   j,
   profile = null,
@@ -92,7 +119,7 @@ function buildJourneyPage({
             s.quoteZh
               ? `<blockquote class="poem-box">${escHtml(s.quoteZh)}</blockquote>`
               : ''
-          }${stopCiteHtml}
+          }${stopCiteHtml}${renderStopWorks(j.key, s)}
         </div>`;
     })
     .join('\n');
