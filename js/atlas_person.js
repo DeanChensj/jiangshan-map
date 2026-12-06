@@ -2659,7 +2659,7 @@
                       isEn ? c.en : c.zh
                     )}</span></span>`
                 )
-                .join('<span class="story-camp-vs">⚔</span>');
+                .join(`<span class="story-camp-vs">${isEn ? 'vs.' : '对'}</span>`);
               campLegendHtml = `<div class="story-camp-legend">${cItems}</div>`;
             }
             loreEl.innerHTML =

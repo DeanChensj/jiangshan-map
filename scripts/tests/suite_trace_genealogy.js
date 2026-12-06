@@ -1651,6 +1651,53 @@ async function runTraceGenealogySuite(ctx) {
         mockDotsEl.innerHTML.includes('class="psd-track"') && mockDotsEl.innerHTML.includes('4 / 18'),
         '>15-stop figures must render a slim .psd-track progress bar with step counter on mobile'
       );
+
+      // 23q3. Xuan-paper camp separator (no ⚔) and multi-storyline retreat vectors
+      const atlasPersonSrc = fs.readFileSync(path.join(ROOT, 'js', 'atlas_person.js'), 'utf8');
+      assert(!atlasPersonSrc.includes('⚔'), 'atlas_person.js must not contain crossed-swords emoji ⚔');
+      const mockLoreEl = makeMockEl();
+      ctrl._id = (id) =>
+        id === 'genealogy-foot'
+          ? mockFoot
+          : id === 'genealogy-lore'
+            ? mockLoreEl
+            : prevId
+              ? prevId.call(ctrl, id)
+              : null;
+      ctrl._rescaleSvgTypography = () => {};
+      assert(ctrl.openPersonChronicle('chibi', 4), 'Must open chibi Stop 4 (Red Cliffs)');
+      assert(
+        !mockLoreEl.innerHTML.includes('⚔') && mockLoreEl.innerHTML.includes('<span class="story-camp-vs">对</span>'),
+        'Camp legend separator must render restrained "对" instead of ⚔ in Chinese'
+      );
+      recordedSvg.length = 0;
+      assert(ctrl.openPersonChronicle('jingkang', 5), 'Must open jingkang Stop 5 (Huangtiandang)');
+      const jingkangRetreatPaths = recordedSvg.filter(
+        (n) => n.tag === 'path' && String(n.attrs.class || '').includes('journey-track-focus') && String(n.attrs.class || '').includes('is-retreat')
+      );
+      const jingkangAdvancePaths = recordedSvg.filter(
+        (n) => n.tag === 'path' && String(n.attrs.class || '').includes('journey-track-focus') && !String(n.attrs.class || '').includes('is-retreat')
+      );
+      assert(
+        jingkangRetreatPaths.length === 1 && jingkangAdvancePaths.length === 1,
+        'Jingkang Stop 5 (Huangtiandang) must render 1 dashed Jin retreat prong and 1 solid Song advance arc'
+      );
+      recordedSvg.length = 0;
+      assert(ctrl.openPersonChronicle('anshi', 5), 'Must open anshi Stop 5 (Lingwu)');
+      assert(
+        recordedSvg.some(
+          (n) => n.tag === 'path' && String(n.attrs.class || '').includes('journey-track-focus') && String(n.attrs.class || '').includes('is-retreat')
+        ),
+        'Anshi Stop 5 (Lingwu) must render a dashed retreat vector'
+      );
+      recordedSvg.length = 0;
+      assert(ctrl.openPersonChronicle('chuhan', 2), 'Must open chuhan Stop 2 (Nanzheng)');
+      assert(
+        recordedSvg.some(
+          (n) => n.tag === 'path' && String(n.attrs.class || '').includes('journey-track-focus') && String(n.attrs.class || '').includes('is-retreat')
+        ),
+        'Chuhan Stop 2 (Nanzheng) must render a dashed retreat vector'
+      );
       ctrl.closeGenealogyCard();
     } finally {
       ctrl._svgNode = prevSvgNode;
