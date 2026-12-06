@@ -24,7 +24,13 @@ const {
   computeTopicAssetHashes,
   isStandalonePersonMonograph,
 } = require('./topics/config');
-const { loadAtlasRuntime, loadSourcesBundle, loadTopicsData } = require('./topics/runtime');
+const {
+  dedupeConsecutive,
+  escHtml,
+  loadAtlasRuntime,
+  loadSourcesBundle,
+  loadTopicsData,
+} = require('./topics/runtime');
 const { generateAllOutputs } = require('./build_seo_topics');
 
 function auditAllTopics(outputs = generateAllOutputs()) {
@@ -453,6 +459,15 @@ function auditAllTopics(outputs = generateAllOutputs()) {
       for (const p of standalonePersons) {
         if (!html.includes(`person-${p.key}.html`)) {
           fail(f, `Missing standalone person link person-${p.key}.html in persons.html`);
+        }
+      }
+      const rows = parseTableRows((html.match(/<table id="tbl-persons"[\s\S]*?<\/table>/) || [''])[0]);
+      for (const p of standalonePersons.filter((profile) => profile.isRelic)) {
+        const row = rows.find(([label]) => label && label.includes(`href="person-${p.key}.html"`));
+        const sites = dedupeConsecutive(ctrl._collectPersonEvents(p).map((ev) => ev.siteZh).filter(Boolean));
+        const routeZh = `${sites.slice(0, 5).join(' → ')}${sites.length > 5 ? ' …' : ''}`;
+        if (!row || row[1] !== escHtml(routeZh)) {
+          fail(f, `Directory route for relic "${p.key}" must match its own route stops`);
         }
       }
       for (const p of nonStoryPersons) {
