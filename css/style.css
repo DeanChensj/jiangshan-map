@@ -6726,8 +6726,12 @@ span.story-inline-person {
 }
 
 .story-camp-vs {
+  font-family: var(--serif-stack);
   font-size: 10.5px;
-  color: rgba(110, 86, 66, 0.72);
+  font-weight: 600;
+  color: rgba(110, 86, 66, 0.78);
+  letter-spacing: 0.04em;
+  padding: 0 1px;
   user-select: none;
 }
 
