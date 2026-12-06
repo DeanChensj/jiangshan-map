@@ -1,0 +1,21 @@
+{
+  "sushi": [
+    {
+      "stopYear": 1080,
+      "stopSiteZh": "黄州",
+      "titleZh": "苏轼《定风波·莫听穿林打叶声》",
+      "dateZh": "元丰五年（1082）农历三月初七",
+      "contextZh": "词序记苏轼在沙湖道中遇雨，随后天晴，因而作词。这首词作于黄州贬居期间；本站的 1080 年是抵达黄州的年份，不是写作年份。",
+      "sources": [
+        {
+          "labelZh": "原文：词序与正文",
+          "url": "https://zh.wikisource.org/zh-hans/定風波_(莫聽穿林打葉聲)"
+        },
+        {
+          "labelZh": "系年：香港教育局讲义 §4.3",
+          "url": "https://www.edb.gov.hk/attachment/tc/curriculum-development/kla/chi-edu/resources/secondary-edu/lang/CDI020191559_notes.pdf#page=5"
+        }
+      ]
+    }
+  ]
+}
