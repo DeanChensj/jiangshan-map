@@ -178,7 +178,38 @@ function renderFilterPresetChips(tableId, presets) {
         </div>`;
 }
 
-function renderPersonBioCard({ badgeLabel = '人物小传', metaText = '', descZh = '' } = {}) {
+const PERSON_PORTRAITS = require('../../data/topics/person_portraits.json');
+const PORTRAIT_KIND_ZH = new Map([
+  ['historical_image', '史料图像'],
+  ['later_depiction', '后世绘像'],
+  ['artistic_impression', '艺术想象'],
+]);
+
+function renderPersonPortrait(personKey) {
+  const portrait = Object.hasOwn(PERSON_PORTRAITS, personKey) ? PERSON_PORTRAITS[personKey] : null;
+  if (!portrait) return '';
+  const kind = PORTRAIT_KIND_ZH.get(portrait.kind);
+  if (!kind || !/^[a-z0-9-]+\.(?:jpg|jpeg|png|webp)$/.test(portrait.image)) {
+    throw new Error(`Invalid portrait metadata for ${personKey}`);
+  }
+  const safeLink = (value) => {
+    const link = new URL(value);
+    if (link.protocol !== 'https:' || link.username || link.password) {
+      throw new Error(`Invalid portrait source URL for ${personKey}`);
+    }
+    return escHtml(link.href);
+  };
+  const caveat = portrait.kind === 'later_depiction' ? '（非本人同时代写像）' : '';
+  return `          <figure class="person-portrait">
+            <img src="assets/${escHtml(portrait.image)}" alt="${escHtml(portrait.altZh)}" width="${escHtml(portrait.width)}" height="${escHtml(portrait.height)}" loading="lazy" decoding="async" />
+            <figcaption><strong>${escHtml(kind + caveat)}</strong> · 《${escHtml(portrait.titleZh)}》<br />
+              ${escHtml(portrait.artistZh)} · ${escHtml(portrait.dateZh)} · <a href="${safeLink(portrait.collectionUrl)}">${escHtml(portrait.collectionZh)}</a><br />
+              数字图像：<a href="${safeLink(portrait.fileUrl)}">${escHtml(portrait.rightsZh)}</a>
+            </figcaption>
+          </figure>\n`;
+}
+
+function renderPersonBioCard({ badgeLabel = '人物小传', metaText = '', descZh = '', personKey = '' } = {}) {
   if (!descZh) return '';
   return (
     `        <div class="person-bio-card">\n` +
@@ -188,6 +219,7 @@ function renderPersonBioCard({ badgeLabel = '人物小传', metaText = '', descZ
     }\n` +
     `          </div>\n` +
     `          <p class="person-bio-text">${escHtml(descZh)}</p>\n` +
+    renderPersonPortrait(personKey) +
     `        </div>`
   );
 }
