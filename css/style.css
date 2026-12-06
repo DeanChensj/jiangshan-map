@@ -2184,6 +2184,7 @@ html.deeplink-boot #inp-year {
 }
 
 #map-search-box:focus-within,
+#map-search-box.is-person-compare,
 #map-search-box:has(#map-search-results:not(.is-hidden)) {
   width: min(378px, calc(100% - 28px));
 }
@@ -2205,6 +2206,31 @@ html.deeplink-boot #inp-year {
   background: rgba(252, 249, 242, 0.98);
   border-color: var(--vermilion);
   box-shadow: 0 6px 18px rgba(43, 38, 34, 0.14);
+}
+
+@keyframes compareSearchPulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(181, 69, 47, 0.42), 0 6px 18px rgba(43, 38, 34, 0.14);
+  }
+  70% {
+    box-shadow: 0 0 0 8px rgba(181, 69, 47, 0), 0 6px 18px rgba(43, 38, 34, 0.14);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(181, 69, 47, 0), 0 6px 18px rgba(43, 38, 34, 0.14);
+  }
+}
+
+#map-search-box.is-person-compare .search-input-wrap {
+  background: rgba(252, 249, 242, 0.98);
+  border-color: var(--vermilion);
+  box-shadow: 0 6px 18px rgba(43, 38, 34, 0.14);
+  animation: compareSearchPulse 0.65s ease-out 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #map-search-box.is-person-compare .search-input-wrap {
+    animation: none;
+  }
 }
 
 .search-ico {
@@ -2403,6 +2429,17 @@ html.deeplink-boot #inp-year {
 .search-results-list li.sr-search-guide:hover,
 .search-results-list li.sr-search-guide.is-active {
   background: transparent;
+}
+
+.search-results-list li.sr-compare-guide {
+  margin-top: 0;
+  padding: 4px 8px;
+  border-top: none;
+}
+
+.search-results-list li.sr-compare-guide .sr-guide-chips {
+  flex-wrap: wrap;
+  row-gap: 4px;
 }
 
 .sr-guide-chips {
@@ -3725,6 +3762,20 @@ html[lang="en"] .genealogy-list li {
   #viewport-frame.has-active-genealogy #scale-bar-box {
     opacity: 0;
     pointer-events: none;
+  }
+  #viewport-frame.has-active-person #map-search-box.is-person-compare {
+    z-index: 16;
+    opacity: 1;
+    pointer-events: auto;
+  }
+  #viewport-frame:has(#genealogy-card.is-sheet-expanded) #map-search-box.is-person-compare {
+    top: var(--compare-search-top, 72px);
+  }
+  #viewport-frame:has(#map-search-box.is-person-compare) #genealogy-card.is-sheet-expanded .genealogy-body {
+    margin-top: var(--compare-search-space, 0px);
+  }
+  #viewport-frame #map-search-box.is-person-compare .search-results-list {
+    max-height: min(40vh, 260px);
   }
   #map-key {
     left: 8px;
@@ -6164,8 +6215,10 @@ html[lang="en"] .genealogy-list li.person-ev-row {
 .person-sub-actions {
   display: inline-flex;
   align-items: center;
+  justify-content: flex-end;
   flex-wrap: wrap;
   gap: 4px;
+  margin-left: auto;
 }
 
 .genealogy-foot {

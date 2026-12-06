@@ -17,6 +17,16 @@
   class AtlasSearchMixin {
     // ---------------- Global Quick Search ----------------
     _searchPlaceholder(expanded = false) {
+      if (this._personCompare) {
+        if (this._personCompare.count === 1 && this._personCompare.anchorZh) {
+          return this.locale === 'en'
+            ? `Compare with ${this._personCompare.anchorEn} — type a name`
+            : this._zh(`与${this._personCompare.anchorZh}对比 · 输入人物名`);
+        }
+        return this.locale === 'en'
+          ? 'Add another person to compare'
+          : this._zh('再添一人对比 · 输入人物名');
+      }
       const isNarrow =
         typeof window !== 'undefined' && window.innerWidth > 0 && window.innerWidth <= 640;
       if (this.locale === 'en') {
@@ -1099,7 +1109,7 @@
       return resultCount < 12 && /^[a-z]{4,}$/.test(query);
     }
 
-    _queryQuickSearch(rawQuery) {
+    _queryQuickSearch(rawQuery, excludedPeople = null) {
       const rawTrim = rawQuery.trim();
       if (!rawTrim) return [];
       const normQ = /[\u4e00-\u9fff]/.test(rawTrim) ? this._toHans(rawTrim) : rawTrim;
@@ -1116,11 +1126,16 @@
       const index = this._ensureSearchIndex();
       if (!this._searchQueryMeta) this._searchQueryMeta = new WeakMap();
       const metaMap = this._searchQueryMeta;
-      const eraResults = this._matchEraResults(normQ);
+      const eraResults = excludedPeople ? [] : this._matchEraResults(normQ);
       const hasEraMatch = eraResults.length > 0;
       const results = [...eraResults];
+      const eligible = (item) =>
+        item.kind === 'person' && item.personProfile?.key &&
+        !item.personProfile.isStory && !item.personProfile.isRelic &&
+        !excludedPeople.has(item.personProfile.key);
 
       for (const item of index) {
+        if (excludedPeople && !eligible(item)) continue;
         let score = 0;
         let matchedAltZh = null;
         let matchedAltEn = null;
@@ -1339,7 +1354,7 @@
       const canBeMultiPerson =
         /^[\u4e00-\u9fff·]{2,6}(?:\s+[\u4e00-\u9fff·]{2,6})+$/.test(normQ) ||
         /[,，;；×+、&]|\s+(?:vs\.?|and|with)\s+/i.test(normQ);
-      const multiProfiles = canBeMultiPerson ? this._resolvePersonProfiles(normQ) : [];
+      const multiProfiles = !excludedPeople && canBeMultiPerson ? this._resolvePersonProfiles(normQ) : [];
       if (multiProfiles.length >= 2) {
         if (typeof this._buildPersonTracksAndEvents === 'function') {
           const st = this._buildPersonTracksAndEvents(multiProfiles);
@@ -1369,8 +1384,8 @@
       }
 
       // Finish legacy ranking before pinyin candidates can affect bucket quotas or deduplication.
-      const ranked = this._rankQuickSearchResults(results);
-      if (!window.ATLAS_EVENT_PINYIN || !this._canMatchEventPinyin(pinyinQuery, ranked.length)) return ranked;
+      const ranked = this._rankQuickSearchResults(excludedPeople ? results.filter(eligible) : results);
+      if (excludedPeople || !window.ATLAS_EVENT_PINYIN || !this._canMatchEventPinyin(pinyinQuery, ranked.length)) return ranked;
       return this._appendEventPinyinResults(ranked, index, pinyinQuery, hasEraMatch);
     }
 

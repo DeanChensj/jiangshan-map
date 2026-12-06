@@ -3898,6 +3898,42 @@ async function runSearchRuntimeSuite(ctx) {
         );
       }
 
+      // The map card's picker only ranks eligible single-person results.
+      {
+        const results = (q, excluded = ['libai']) => ctrl._queryQuickSearch(q, new Set(excluded));
+        const du = results('杜甫');
+        assert(du.some((item) => item.personProfile?.key === 'dufu'), 'Compare must find Du Fu');
+        const su = results('Su Shi');
+        assert(su.some((item) => item.personProfile?.key === 'sushi'), 'Compare must find cross-era figures by English name');
+        for (const items of [du, su, results('李'), results('李白'), results('传国玉玺'), results('楚汉之争')]) {
+          assert(items.every(({ kind, personProfile: p }) =>
+            kind === 'person' && p?.key !== 'libai' && !p?.isRelic && !p?.isStory),
+          'Compare must exclude selected people, relics, stories, and other result kinds');
+        }
+        assert(!results('杜甫', ['libai', 'dufu']).some((item) => item.personProfile?.key === 'dufu'));
+        assert(results('李白 杜甫').every((item) => item.kind !== 'multi_person'));
+        assert(ctrl._queryQuickSearch('李白 杜甫').some((item) => item.kind === 'multi_person'),
+          'Compare must not change the normal multi-person search syntax');
+        if (typeof ctrl._getCompareSuggestions === 'function') {
+          const prevPerson = ctrl.activePerson;
+          ctrl.activePerson = { profiles: [{ key: 'adhoc_汉成帝', zh: '汉成帝' }] };
+          assert(
+            ctrl._comparisonProfiles() === null,
+            'Compare must not offer a button for non-shareable adhoc_* monarch profiles'
+          );
+          ctrl.activePerson = { profiles: [ctrl._resolvePersonProfile('libai')] };
+          const sug = ctrl._getCompareSuggestions(3);
+          ctrl.activePerson = prevPerson;
+          assert(
+            sug.length === 3 &&
+              new Set(sug.map((s) => s.personProfile?.key)).size === 3 &&
+              sug.some((s) => s.personProfile?.key === 'dufu') &&
+              sug.every((s) => s.kind === 'person' && s.personProfile?.key && s.personProfile.key !== 'libai' && !s.personProfile.isStory && !s.personProfile.isRelic),
+            'Compare suggestions must return 3 distinct eligible person candidates excluding the active person'
+          );
+        }
+      }
+
       const qintongyiProf = ctrl._resolvePersonProfile('qintongyi');
       assert(
         qintongyiProf && qintongyiProf.isStory === true && Array.isArray(qintongyiProf.stops) && qintongyiProf.stops.length === 10,

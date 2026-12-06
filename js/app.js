@@ -7954,6 +7954,7 @@
     }
 
     _clearQuickSearchInput() {
+      if (this._personCompare) this._endPersonCompare();
       this._cancelSearchInputTimer();
       const searchInp = this._id('inp-map-search');
       if (searchInp) {
@@ -10671,8 +10672,10 @@
       const searchInp = this._id('inp-map-search');
       const searchList = this._id('map-search-results');
       const searchBox = this._id('map-search-box');
+      const compare = this._personCompare;
+      if (compare) this._endPersonCompare();
       const wasOpen = Boolean(
-        (searchBox && searchBox.classList.contains('is-expanded')) ||
+        compare || (searchBox && searchBox.classList.contains('is-expanded')) ||
           (searchInp && typeof document !== 'undefined' && document.activeElement === searchInp)
       );
       if (searchList) searchList.classList.add('is-hidden');
@@ -10822,11 +10825,17 @@
       let isComposingSearch = false;
       let renderedQuery = null;
       this._searchInputTimer = null;
+      const selectResult = (item) => {
+        if (this._personCompare) this._addPersonComparison(item);
+        else this._selectSearchResult(item);
+        searchInp.blur();
+      };
 
       const renderSearchDropdown = (opts = null) => {
         this._cancelSearchInputTimer();
         if (!searchInp || !searchList) return;
         const q = searchInp.value.trim();
+        const compare = this._personCompare;
         renderedQuery = q;
         this._syncSearchClearBtn();
         const kindLabel = {
@@ -10844,6 +10853,48 @@
           region: this.locale === 'en' ? 'Circuit/Prov' : '大区',
           event: this.locale === 'en' ? 'Event' : '史事',
         };
+        if (!q && compare) {
+          currentResults = [];
+          activeSearchIdx = -1;
+          const suggestions =
+            typeof this._getCompareSuggestions === 'function' ? this._getCompareSuggestions(3) : [];
+          searchList.innerHTML = '';
+          const li = document.createElement('li');
+          if (!suggestions.length) {
+            li.innerHTML = `<span class="sr-sub">${escHtml(this._searchPlaceholder(true))}</span>`;
+            searchList.appendChild(li);
+          } else {
+            li.className = 'sr-search-guide sr-compare-guide';
+            li.setAttribute('role', 'presentation');
+            const chipsWrap = document.createElement('div');
+            chipsWrap.className = 'sr-guide-chips';
+            const guideLbl = document.createElement('span');
+            guideLbl.className = 'sr-guide-label';
+            guideLbl.textContent = this.locale === 'en' ? 'Quick add' : this._zh('快捷对比');
+            chipsWrap.appendChild(guideLbl);
+            for (const sItem of suggestions) {
+              const p = sItem.personProfile;
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'sr-chip-btn';
+              btn.textContent = this.locale === 'en' ? p.en : this._zh(p.zh);
+              btn.addEventListener('mousedown', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+              });
+              btn.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                if (this._personCompare === compare) selectResult(sItem);
+              });
+              chipsWrap.appendChild(btn);
+            }
+            li.appendChild(chipsWrap);
+            searchList.appendChild(li);
+          }
+          searchList.classList.remove('is-hidden');
+          return;
+        }
         if (!q) {
           const showcasePool = this._getSearchShowcasePool();
           const storyPool = showcasePool.filter((item) => item.kind === 'story');
@@ -10962,7 +11013,7 @@
           return;
         }
         const pinyinQuery = this._eventPinyinQuery(q);
-        currentResults = this._queryQuickSearch(q);
+        currentResults = this._queryQuickSearch(q, compare?.keys);
         const pendingSearchData = [];
         if (
           !this._hasEnDict() &&
@@ -10975,14 +11026,15 @@
         if (/[\u4e00-\u9fff]/.test(q) && !this._hasZhHant()) {
           pendingSearchData.push(this._ensureZhHant());
         }
-        if (!window.ATLAS_EVENT_PINYIN && this._canMatchEventPinyin(pinyinQuery, currentResults.length)) {
+        if (!compare && !window.ATLAS_EVENT_PINYIN && this._canMatchEventPinyin(pinyinQuery, currentResults.length)) {
           pendingSearchData.push(this._ensureEventPinyin());
         }
         if (pendingSearchData.length) {
           const prevSig = currentResults.map((r) => `${r.kind}:${r.titleZh}:${r.subZh}`).join('|');
           Promise.all(pendingSearchData).then(() => {
-            if (searchList.classList.contains('is-hidden') || searchInp.value.trim() !== q) return;
-            const nextResults = this._queryQuickSearch(q);
+            if (this._personCompare !== compare || searchList.classList.contains('is-hidden') ||
+                searchInp.value.trim() !== q) return;
+            const nextResults = this._queryQuickSearch(q, compare?.keys);
             const nextSig = nextResults.map((r) => `${r.kind}:${r.titleZh}:${r.subZh}`).join('|');
             if (nextSig !== prevSig) renderSearchDropdown();
           });
@@ -10991,7 +11043,10 @@
         searchList.innerHTML = '';
         if (!currentResults.length) {
           const empty = document.createElement('li');
-          empty.innerHTML = `<span class="sr-sub">${this.locale === 'en' ? 'No matching place, era, or event' : this._zh('未找到匹配的古今地名、州府、年号或事件')}</span>`;
+          const noMatch = compare
+            ? (this.locale === 'en' ? 'No other matching person' : this._zh('未找到可添加的人物'))
+            : (this.locale === 'en' ? 'No matching place, era, or event' : this._zh('未找到匹配的古今地名、州府、年号或事件'));
+          empty.innerHTML = `<span class="sr-sub">${escHtml(noMatch)}</span>`;
           searchList.appendChild(empty);
           searchList.classList.remove('is-hidden');
           return;
@@ -11025,8 +11080,7 @@
             }, 250);
             this._cancelSearchInputTimer();
             searchList.classList.add('is-hidden');
-            this._selectSearchResult(item);
-            searchInp.blur();
+            if (this._personCompare === compare) selectResult(item);
           };
           li.addEventListener('mousedown', pickItem);
           li.addEventListener('click', pickItem);
@@ -11034,6 +11088,7 @@
         });
         searchList.classList.remove('is-hidden');
       };
+      this._renderQuickSearchDropdown = renderSearchDropdown;
 
       const flushPendingSearch = () => {
         if (!searchInp) return;
@@ -11118,7 +11173,19 @@
           this._syncMobileSearchUi(true);
           renderSearchDropdown(wasHidden ? { advanceShowcase: true } : null);
         });
-        searchInp.addEventListener('blur', () => {
+        searchInp.addEventListener('blur', (e) => {
+          if (this._personCompare) {
+            if (
+              e &&
+              e.relatedTarget &&
+              searchBox &&
+              !searchBox.contains(e.relatedTarget) &&
+              !e.relatedTarget.closest?.('#act-person-compare')
+            ) {
+              this._closeQuickSearch();
+            }
+            return;
+          }
           setTimeout(() => {
             if (
               searchBox &&
@@ -11154,17 +11221,21 @@
             if (!currentResults.length) return;
             e.preventDefault();
             const pick = currentResults[Math.max(0, activeSearchIdx)];
-            if (pick) {
-              this._selectSearchResult(pick);
-              searchInp.blur();
-            }
+            if (pick) selectResult(pick);
           } else if (e.key === 'Escape') {
+            if (this._personCompare) {
+              e.preventDefault();
+              e.stopPropagation();
+              this._closeQuickSearch();
+              this._id('act-person-compare')?.focus();
+              return;
+            }
             this._closeQuickSearch();
           }
         });
         document.addEventListener('pointerdown', (e) => {
           const box = this._id('map-search-box');
-          if (box && !box.contains(e.target)) {
+          if (box && !box.contains(e.target) && !e.target.closest?.('#act-person-compare')) {
             this._closeQuickSearch();
           }
         });
