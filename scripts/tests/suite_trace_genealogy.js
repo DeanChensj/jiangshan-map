@@ -1466,6 +1466,176 @@ async function runTraceGenealogySuite(ctx) {
     );
   }
 
+  // 23q2. Sandtable P0 UX: animated draw-in, solid advance vs dashed retreat, labelPos + arrow avoidance, mobile slim dots (no Prev button)
+  {
+    assert(
+      styleCss.includes('@keyframes journeyDrawIn') &&
+        styleCss.includes('stroke-dasharray: none;') &&
+        styleCss.includes('.journey-track-focus.is-retreat {') &&
+        styleCss.includes('.journey-dir-mark.is-retreat .journey-chevron {') &&
+        styleCss.includes('prefers-reduced-motion: reduce') &&
+        styleCss.includes('#genealogy-card.is-person-step:not(.is-sheet-expanded)') &&
+        styleCss.includes('.person-step-dots'),
+      'style.css must define draw-in animation settling to stroke-dasharray: none, dashed retreat styling, reduced-motion guard, and mobile step-dot slimming'
+    );
+    const prevSvgNode = ctrl._svgNode;
+    const prevGrpJourney = ctrl.grpJourney;
+    const prevTypo = ctrl._rescaleSvgTypography;
+    const prevId = ctrl._id;
+    const prevSvg = ctrl.svg;
+    const prevRect = ctrl._cameraViewportRect;
+    const recordedSvg = [];
+    const makeMockEl = () => ({
+      attrs: {},
+      classList: {
+        _set: new Set(),
+        add(c) { this._set.add(c); },
+        remove(c) { this._set.delete(c); },
+        toggle(c, f) { if (f === undefined ? !this._set.has(c) : f) this._set.add(c); else this._set.delete(c); },
+        contains(c) { return this._set.has(c); },
+      },
+      style: {
+        setProperty(k, v) { this[k] = v; },
+      },
+      dataset: {},
+      innerHTML: '',
+      children: [],
+      textContent: '',
+      appendChild(ch) { this.children.push(ch); },
+      querySelector(sel) {
+        const cls = sel.startsWith('.') ? sel.slice(1) : sel;
+        for (const c of this.children) {
+          if (c.attrs && String(c.attrs.class || '').split(/\s+/).includes(cls)) return c;
+          const hit = c.querySelector(sel);
+          if (hit) return hit;
+        }
+        return null;
+      },
+      querySelectorAll(sel) {
+        const cls = sel.startsWith('.') ? sel.slice(1) : sel;
+        const out = [];
+        for (const c of this.children) {
+          if (c.attrs && String(c.attrs.class || '').split(/\s+/).includes(cls)) out.push(c);
+          out.push(...c.querySelectorAll(sel));
+        }
+        return out;
+      },
+      setAttribute(k, v) { this.attrs[k] = v; },
+      getAttribute(k) { return this.attrs[k]; },
+      addEventListener() {},
+    });
+    const mockFoot = makeMockEl();
+    try {
+      ctrl.grpJourney = makeMockEl();
+      ctrl._rescaleSvgTypography = () => {};
+      ctrl._svgNode = (tag, attrs = {}, parent = null) => {
+        const node = makeMockEl();
+        node.tag = tag;
+        node.attrs = { ...attrs };
+        for (const [k, v] of Object.entries(attrs)) {
+          if (k === 'class') {
+            String(v).split(/\s+/).filter(Boolean).forEach((c) => node.classList.add(c));
+          } else if (k.startsWith('data-')) {
+            const camel = k.slice(5).replace(/-([a-z])/g, (_, ch) => ch.toUpperCase());
+            node.dataset[camel] = String(v);
+          }
+        }
+        if (parent && typeof parent.appendChild === 'function') parent.appendChild(node);
+        recordedSvg.push(node);
+        return node;
+      };
+      ctrl._id = (id) => (id === 'genealogy-foot' ? mockFoot : prevId ? prevId.call(ctrl, id) : null);
+
+      assert(ctrl.openPersonChronicle('chibi', 5), 'Must open chibi Stop 5 (Huarong)');
+      const retreatPaths = recordedSvg.filter(
+        (n) => n.tag === 'path' && String(n.attrs.class || '').includes('journey-track-focus') && String(n.attrs.class || '').includes('is-retreat')
+      );
+      const advancePaths = recordedSvg.filter(
+        (n) => n.tag === 'path' && String(n.attrs.class || '').includes('journey-track-focus') && !String(n.attrs.class || '').includes('is-retreat')
+      );
+      const retreatMarks = recordedSvg.filter(
+        (n) => n.tag === 'g' && String(n.attrs.class || '').includes('journey-dir-mark') && String(n.attrs.class || '').includes('is-retreat')
+      );
+      assert(
+        retreatPaths.length === 1 && !retreatPaths[0].attrs.pathLength,
+        'Chibi Stop 5 Cao Cao retreat vector must render as .journey-track-focus.is-retreat without normalized pathLength'
+      );
+      assert(
+        advancePaths.length === 1 &&
+          !advancePaths[0].attrs.pathLength &&
+          Number(advancePaths[0].style['--draw-len']) >= 120,
+        'Chibi Stop 5 Sun-Liu pursuit prong must render as solid .journey-track-focus with pixel --draw-len >= 120 and no pathLength'
+      );
+      assert(retreatMarks.length === 1, 'Chibi Stop 5 retreat vector must attach .is-retreat to its direction mark');
+
+      assert(
+        mockFoot.innerHTML.includes('id="act-person-play"') &&
+          mockFoot.innerHTML.includes('id="act-person-next"') &&
+          !mockFoot.innerHTML.includes('上一站') &&
+          !mockFoot.innerHTML.includes('Previous'),
+        'Person footer must keep only Autoplay and Next without adding a Previous button'
+      );
+
+      recordedSvg.length = 0;
+      ctrl.selectPersonEvent(7, false);
+      const changshaPin = recordedSvg.find(
+        (n) => n.tag === 'g' && n.attrs['data-stop-idx'] === '7' && String(n.attrs.class || '').includes('is-current')
+      );
+      assert(
+        changshaPin &&
+          changshaPin.dataset.labelPos === 'bottom' &&
+          changshaPin.dataset.inDx !== undefined &&
+          changshaPin.dataset.inDy !== undefined,
+        'Chibi Stop 7 (Changsha) pin must carry data-label-pos="bottom" and incoming vector delta attributes'
+      );
+      ctrl._rescaleSvgTypography = prevTypo;
+      ctrl.svg = { getBoundingClientRect: () => ({ width: 1440, height: 900 }) };
+      ctrl._cameraViewportRect = null;
+      ctrl._rescaleActivePersonPins(1440, 0.7);
+      const changshaLbl = changshaPin.querySelector('.jn-label');
+      assert.strictEqual(
+        changshaLbl && changshaLbl.dataset && changshaLbl.dataset.slotIdx,
+        '1',
+        'Chibi Stop 7 (Changsha) label must resolve to bottom slot (slotIdx="1") away from incoming arrow'
+      );
+
+      recordedSvg.length = 0;
+      ctrl._rescaleSvgTypography = () => {};
+      ctrl.selectPersonEvent(3, false);
+      const xiakouPin = recordedSvg.find(
+        (n) => n.tag === 'g' && n.attrs['data-stop-idx'] === '3' && String(n.attrs.class || '').includes('is-current')
+      );
+      assert(
+        xiakouPin && Number(xiakouPin.dataset.inDy) < 0,
+        'Chibi Stop 3 (Xiakou) converging vector sum must point north (inDy < 0) away from both incoming arrows'
+      );
+      ctrl._rescaleSvgTypography = prevTypo;
+      ctrl._rescaleActivePersonPins(1440, 0.7);
+      const xiakouLbl = xiakouPin.querySelector('.jn-label');
+      assert.strictEqual(
+        xiakouLbl && xiakouLbl.dataset && xiakouLbl.dataset.slotIdx,
+        '0',
+        'Chibi Stop 3 (Xiakou) label must resolve to top slot (slotIdx="0") clear of both prongs'
+      );
+
+      const mockDotsEl = makeMockEl();
+      ctrl._id = (id) => (id === 'person-step-dots' ? mockDotsEl : prevId ? prevId.call(ctrl, id) : null);
+      ctrl._renderPersonStepDots(new Array(18).fill({ siteZh: '许昌', campColor: '#2b5b84' }), 3, false);
+      assert(
+        mockDotsEl.innerHTML.includes('class="psd-track"') && mockDotsEl.innerHTML.includes('4 / 18'),
+        '>15-stop figures must render a slim .psd-track progress bar with step counter on mobile'
+      );
+      ctrl.closeGenealogyCard();
+    } finally {
+      ctrl._svgNode = prevSvgNode;
+      ctrl.grpJourney = prevGrpJourney;
+      ctrl._rescaleSvgTypography = prevTypo;
+      ctrl._id = prevId;
+      ctrl.svg = prevSvg;
+      ctrl._cameraViewportRect = prevRect;
+    }
+  }
+
   // 23r. Person Chronicle Search (点人溯事) Dataset, Bilingual Parity, Dedup & Round-Trip Guard
   const personEventsCache = new Map();
   const getCachedPersonEvents = (p) => {
@@ -1702,7 +1872,9 @@ async function runTraceGenealogySuite(ctx) {
       const el = {
         textContent: '',
         dataset: {},
-        style: {},
+        style: {
+        setProperty(k, v) { this[k] = v; },
+      },
         scrollTop: 0,
         scrollHeight: 0,
         clientHeight: 400,

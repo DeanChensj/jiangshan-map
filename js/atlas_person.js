@@ -313,6 +313,8 @@
             campColor: (campInfo && campInfo.color) || '',
             campCalmColor: (campInfo && campInfo.calmColor) || '',
             vectorColor: (vecCampInfo && vecCampInfo.color) || '',
+            vectorStyle: st.vectorStyle || '',
+            labelPos: st.labelPos || '',
             fromStopIdx: typeof st.fromStopIdx === 'number' ? st.fromStopIdx : -1,
             fromLabelZh: st.fromLabelZh || '',
             fromLabelEn: st.fromLabelEn || '',
@@ -332,6 +334,7 @@
             prevStopCoord: sIdx > 0 ? profile.stops[sIdx - 1].coord : null,
             quoteZh: st.quoteZh || '',
             quoteEn: st.quoteEn || '',
+            labelPos: st.labelPos || '',
             dynasty: dyn,
             siteZh: st.ancientZh,
             siteEn: st.ancientEn || this._enDict(st.ancientZh),
@@ -392,6 +395,7 @@
             prevStopCoord: sIdx > 0 ? journeyStops[sIdx - 1].coord : null,
             quoteZh: st.quoteZh || '',
             quoteEn: st.quoteEn || '',
+            labelPos: st.labelPos || '',
             dynasty: dyn,
             siteZh: st.ancientZh,
             siteEn: st.ancientEn || this._enDict(st.ancientZh),
@@ -1934,7 +1938,8 @@
                 [{ ...segInfo, toIdx: curIdx }],
                 curIdx,
                 mainVecColor,
-                false
+                false,
+                { retreat: curEv.vectorStyle === 'retreat' }
               );
               if (isStory && stepOriginIdx < 0 && (curEv.fromLabelZh || curEv.fromLabelEn)) {
                 renderOriginBead(
@@ -1961,7 +1966,8 @@
                   [{ ...pSeg, toIdx: curIdx }],
                   curIdx,
                   pColor,
-                  false
+                  false,
+                  { retreat: pr.style === 'retreat' }
                 );
                 if (
                   (typeof pr.fromStopIdx !== 'number' || pr.fromStopIdx < 0) &&
@@ -2096,6 +2102,39 @@
             : ev.personColor || '#9e3a26';
 
         const cyclePeers = cl.stackPeers || cl.peers;
+        let inDxAttr = {};
+        if (isCur) {
+          const incomingCoords = [];
+          if (soloOriginCoord) incomingCoords.push(soloOriginCoord);
+          if (isStory && Array.isArray(ev.prongs)) {
+            for (const pr of ev.prongs) {
+              if (pr && Array.isArray(pr.fromCoord)) incomingCoords.push(pr.fromCoord);
+            }
+          }
+          if (isMulti && Array.isArray(multiLegs)) {
+            for (const leg of multiLegs) {
+              if (leg && Array.isArray(leg.fromCoord)) incomingCoords.push(leg.fromCoord);
+            }
+          }
+          let sumX = 0;
+          let sumY = 0;
+          for (const oc of incomingCoords) {
+            const [ox, oy] = this.projector.toScreen(oc[0], oc[1]);
+            const inDx = sx - ox;
+            const inDy = sy - oy;
+            const dist = Math.hypot(inDx, inDy);
+            if (dist > 4) {
+              sumX += inDx / dist;
+              sumY += inDy / dist;
+            }
+          }
+          if (Math.hypot(sumX, sumY) > 0.15) {
+            inDxAttr = {
+              'data-in-dx': (sumX * 20).toFixed(1),
+              'data-in-dy': (sumY * 20).toFixed(1),
+            };
+          }
+        }
         const g = this._svgNode(
           'g',
           {
@@ -2107,6 +2146,8 @@
             'data-base-ox': cl.ox.toFixed(2),
             'data-base-oy': cl.oy.toFixed(2),
             'data-stop-idx': String(idx),
+            ...(ev.labelPos ? { 'data-label-pos': ev.labelPos } : {}),
+            ...inDxAttr,
             ...(cyclePeers && cyclePeers.length > 1
               ? { 'data-peer-idxs': `,${cyclePeers.join(',')},` }
               : {}),
@@ -2409,6 +2450,7 @@
       ) {
         const ovBtn = this._id('act-person-overview');
         if (ovBtn && ovBtn.classList) ovBtn.classList.toggle('is-hidden', curIdx < 0);
+        this._renderPersonStepDots(events, curIdx, isEn);
         this._renderPersonFooter(events, curIdx, isEn);
         if (this.locale === 'zh-tw') this._applyZhHantDom(this._id('genealogy-foot'));
         let activeLi = null;
@@ -2725,6 +2767,7 @@
           });
         }
       }
+      this._renderPersonStepDots(events, curIdx, isEn);
       this._renderPersonFooter(events, curIdx, isEn);
 
       const scrollEl = this._id('genealogy-body') || listEl;
@@ -2959,7 +3002,64 @@
       }
     }
 
+    _renderPersonStepDots(events, curIdx, isEn) {
+      let dotsEl = this._id('person-step-dots');
+      if (curIdx < 0 || !Array.isArray(events) || events.length < 2) {
+        if (dotsEl) {
+          if (dotsEl.classList) dotsEl.classList.add('is-hidden');
+          dotsEl.innerHTML = '';
+        }
+        return;
+      }
+      if (!dotsEl) {
+        const bodyEl = this._id('genealogy-body');
+        const parent = bodyEl && bodyEl.parentNode;
+        if (!parent || typeof document === 'undefined' || typeof document.createElement !== 'function') {
+          return;
+        }
+        dotsEl = document.createElement('div');
+        dotsEl.id = 'person-step-dots';
+        dotsEl.className = 'person-step-dots';
+        if (typeof parent.insertBefore === 'function') {
+          parent.insertBefore(dotsEl, bodyEl);
+        }
+      }
+      if (!dotsEl) return;
+      if (events.length > 15) {
+        const curColor =
+          (events[curIdx] && (events[curIdx].campColor || events[curIdx].personColor)) || '#b53826';
+        const pct = (((curIdx + 1) / events.length) * 100).toFixed(1);
+        dotsEl.innerHTML = `<div class="psd-track" aria-hidden="true"><span class="psd-fill" style="width:${pct}%;--dot-color:${escHtml(curColor)}"></span></div><span class="psd-count">${curIdx + 1} / ${events.length}</span>`;
+        if (dotsEl.classList) dotsEl.classList.remove('is-hidden');
+        return;
+      }
+      const btns = events
+        .map((ev, idx) => {
+          const rawSite = isEn ? ev.siteEn || this.trTerm(ev.siteZh) : ev.siteZh;
+          const site = escHtml(rawSite.replace(/\s*[（(][^）)]*[）)]\s*/g, '').trim() || rawSite);
+          const color = ev.campColor || ev.personColor || '#b53826';
+          const lbl = isEn ? `Step ${idx + 1}: ${site}` : `第 ${idx + 1} 站：${site}`;
+          return `<button type="button" class="psd-dot${idx === curIdx ? ' is-active' : ''}" data-step-idx="${idx}" style="--dot-color:${escHtml(color)}" title="${lbl}" aria-label="${lbl}"></button>`;
+        })
+        .join('');
+      dotsEl.innerHTML = `${btns}<span class="psd-count">${curIdx + 1} / ${events.length}</span>`;
+      if (dotsEl.classList) dotsEl.classList.remove('is-hidden');
+      if (typeof dotsEl.querySelectorAll === 'function') {
+        dotsEl.querySelectorAll('.psd-dot').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const targetIdx = Number(btn.dataset.stepIdx);
+            if (!Number.isNaN(targetIdx)) this.selectPersonEvent(targetIdx, true);
+          });
+        });
+      }
+    }
+
     _hidePersonFooter() {
+      const dotsEl = this._id('person-step-dots');
+      if (dotsEl) {
+        if (dotsEl.classList) dotsEl.classList.add('is-hidden');
+        dotsEl.innerHTML = '';
+      }
       const footEl = this._id('genealogy-foot');
       if (!footEl) return;
       footEl.classList.add('is-hidden');
@@ -3006,18 +3106,31 @@
         const bend = Math.max(9, Math.min(34, chord * 0.165)) + curveBiasOffset;
         const cx = (x1 + x2) * 0.5 - (dy / chord) * bend;
         const cy = (y1 + y2) * 0.5 + (dx / chord) * bend;
-        const t = 0.53;
+        const t = 0.57;
         const mt = 1 - t;
         const mx = mt * mt * x1 + 2 * mt * t * cx + t * t * x2;
         const my = mt * mt * y1 + 2 * mt * t * cy + t * t * y2;
         const tx = 2 * mt * (cx - x1) + 2 * t * (x2 - cx);
         const ty = 2 * mt * (cy - y1) + 2 * t * (y2 - cy);
+        let pathLen = 0;
+        let pxPrev = x1;
+        let pyPrev = y1;
+        for (let k = 1; k <= 8; k++) {
+          const u = k / 8;
+          const mu = 1 - u;
+          const px = mu * mu * x1 + 2 * mu * u * cx + u * u * x2;
+          const py = mu * mu * y1 + 2 * mu * u * cy + u * u * y2;
+          pathLen += Math.hypot(px - pxPrev, py - pyPrev);
+          pxPrev = px;
+          pyPrev = py;
+        }
         return {
           d: `M${x1.toFixed(1)} ${y1.toFixed(1)}Q${cx.toFixed(1)} ${cy.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`,
           mx,
           my,
           angleDeg: (Math.atan2(ty, tx) * 180) / Math.PI,
           chord,
+          pathLen,
         };
       }
 
@@ -3026,6 +3139,7 @@
       let mx = (first[0] + last[0]) * 0.5;
       let my = (first[1] + last[1]) * 0.5;
       let angleDeg = (Math.atan2(last[1] - first[1], last[0] - first[0]) * 180) / Math.PI;
+      let pathLen = 0;
       for (let i = 0; i < pts.length - 1; i++) {
         const p0 = pts[Math.max(0, i - 1)];
         const p1 = pts[i];
@@ -3036,6 +3150,17 @@
         const cp2x = p2[0] - (p3[0] - p1[0]) / 6;
         const cp2y = p2[1] - (p3[1] - p1[1]) / 6;
         d += `C${cp1x.toFixed(1)} ${cp1y.toFixed(1)},${cp2x.toFixed(1)} ${cp2y.toFixed(1)},${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;
+        let pxPrev = p1[0];
+        let pyPrev = p1[1];
+        for (let k = 1; k <= 4; k++) {
+          const u = k / 4;
+          const mu = 1 - u;
+          const px = mu * mu * mu * p1[0] + 3 * mu * mu * u * cp1x + 3 * mu * u * u * cp2x + u * u * u * p2[0];
+          const py = mu * mu * mu * p1[1] + 3 * mu * mu * u * cp1y + 3 * mu * u * u * cp2y + u * u * u * p2[1];
+          pathLen += Math.hypot(px - pxPrev, py - pyPrev);
+          pxPrev = px;
+          pyPrev = py;
+        }
         if (i === midSeg) {
           mx = 0.125 * p1[0] + 0.375 * cp1x + 0.375 * cp2x + 0.125 * p2[0];
           my = 0.125 * p1[1] + 0.375 * cp1y + 0.375 * cp2y + 0.125 * p2[1];
@@ -3044,11 +3169,12 @@
           angleDeg = (Math.atan2(ty, tx) * 180) / Math.PI;
         }
       }
-      return { d, mx, my, angleDeg, chord };
+      return { d, mx, my, angleDeg, chord, pathLen };
     }
 
-    _renderCartographicTrajectory(segments, curIdx, accentColor = '#bd2d22', dimmed = false) {
+    _renderCartographicTrajectory(segments, curIdx, accentColor = '#bd2d22', dimmed = false, opts = null) {
       if (!this.grpJourney || !Array.isArray(segments) || !segments.length) return;
+      const isRetreat = Boolean(opts && opts.retreat);
       const applyDim = (el) => {
         if (dimmed && el && el.style) el.style.opacity = '0.32';
         return el;
@@ -3129,17 +3255,45 @@
         }
       }
       if (focusSeg) {
-        this._svgNode(
+        const haloEl = this._svgNode(
           'path',
-          { d: focusSeg.d, class: 'journey-track-halo is-focus' },
+          {
+            d: focusSeg.d,
+            class: isRetreat ? 'journey-track-halo is-focus is-retreat' : 'journey-track-halo is-focus',
+          },
           this.grpJourney
         );
-        this._svgNode(
+        const focusEl = this._svgNode(
           'path',
-          { d: focusSeg.d, class: 'journey-track-focus', stroke: accentColor },
+          {
+            d: focusSeg.d,
+            class: isRetreat ? 'journey-track-focus is-retreat' : 'journey-track-focus',
+            stroke: accentColor,
+          },
           this.grpJourney
         );
-        appendChevron(focusSeg, 'is-focus');
+        if (!isRetreat) {
+          const svgRect =
+            this._cameraViewportRect ||
+            (this.svg && typeof this.svg.getBoundingClientRect === 'function'
+              ? this.svg.getBoundingClientRect()
+              : null);
+          const rw = (svgRect && svgRect.width) || (typeof window !== 'undefined' && window.innerWidth) || 1000;
+          const rh = (svgRect && svgRect.height) || rw * 0.7;
+          const curW = (this.camera && this.camera.w) || 1000;
+          const curH = (this.camera && this.camera.h) || 700;
+          const screenScale = Math.min(rw / curW, rh / curH);
+          const estW = Math.min(curW, Math.max(320, (focusSeg.chord || 120) / 0.42));
+          const drawScale = Math.max(screenScale, rw / estW, 1);
+          const baseLen = focusSeg.pathLen || focusSeg.chord || 120;
+          const drawLenPx = Math.max(120, Math.ceil(baseLen * drawScale * 1.35));
+          for (const el of [haloEl, focusEl]) {
+            if (el && el.style && typeof el.style.setProperty === 'function') {
+              el.style.setProperty('--draw-len', String(drawLenPx));
+            }
+          }
+        }
+        appendChevron(focusSeg, isRetreat ? 'is-focus is-retreat' : 'is-focus');
       }
     }
   }

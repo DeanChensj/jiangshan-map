@@ -3810,6 +3810,62 @@ html[lang="en"] .genealogy-list li {
   #genealogy-card.is-person-step #genealogy-lore {
     display: none;
   }
+  #genealogy-card.is-person-step:not(.is-sheet-expanded) {
+    max-height: min(44%, 290px);
+  }
+  #genealogy-card.is-person-step:not(.is-sheet-expanded) #genealogy-timeline li:not(.is-current) {
+    display: none;
+  }
+  #genealogy-card.is-person-step:not(.is-sheet-expanded) .person-step-dots {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 0 5px;
+    margin-bottom: 4px;
+    border-bottom: 1px dashed var(--hairline);
+  }
+  #genealogy-card.is-person-step:not(.is-sheet-expanded) .psd-dot {
+    position: relative;
+    width: 6px;
+    height: 6px;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: var(--dot-color, var(--vermilion));
+    opacity: 0.38;
+    cursor: pointer;
+    transition: width 0.18s ease, opacity 0.18s ease;
+    flex: 0 0 auto;
+  }
+  #genealogy-card.is-person-step:not(.is-sheet-expanded) .psd-dot::after {
+    content: "";
+    position: absolute;
+    inset: -8px -3px;
+  }
+  #genealogy-card.is-person-step:not(.is-sheet-expanded) .psd-dot.is-active {
+    width: 18px;
+    opacity: 1;
+  }
+  #genealogy-card.is-person-step:not(.is-sheet-expanded) .psd-track {
+    flex: 1 1 auto;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(120, 92, 68, 0.16);
+    overflow: hidden;
+  }
+  #genealogy-card.is-person-step:not(.is-sheet-expanded) .psd-fill {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background: var(--dot-color, var(--vermilion));
+    transition: width 0.2s ease;
+  }
+  #genealogy-card.is-person-step:not(.is-sheet-expanded) .psd-count {
+    margin-left: auto;
+    font-size: 10.5px;
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
   .genealogy-title {
     font-size: 15px;
     line-height: 1.22;
@@ -4691,9 +4747,68 @@ html[lang="en"] #act-toggle-pane .tp-label {
   opacity: 0.86;
 }
 
+.person-step-dots {
+  display: none;
+}
+
 .journey-track-focus {
   stroke-width: 3.15px;
   opacity: 0.99;
+}
+
+.journey-track-halo.is-focus:not(.is-retreat),
+.journey-track-focus:not(.is-retreat) {
+  animation: journeyDrawIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.journey-track-focus.is-retreat {
+  stroke-width: 2.6px;
+  stroke-dasharray: 6.5 4.5;
+  opacity: 0.92;
+  animation: journeyRetreatIn 0.5s ease-out both;
+}
+
+.journey-track-halo.is-focus.is-retreat {
+  stroke-width: 5.4px;
+  opacity: 0.82;
+  animation: journeyRetreatIn 0.5s ease-out both;
+}
+
+@keyframes journeyDrawIn {
+  0% {
+    stroke-dasharray: 0 var(--draw-len, 800);
+    stroke-dashoffset: 0;
+  }
+  99% {
+    stroke-dasharray: var(--draw-len, 800) var(--draw-len, 800);
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dasharray: none;
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes journeyRetreatIn {
+  from {
+    opacity: 0;
+    stroke-dashoffset: 22;
+  }
+  to {
+    opacity: 0.92;
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes journeyChevronIn {
+  from {
+    opacity: 0;
+    transform: scale(0.72);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.26);
+  }
 }
 
 .journey-dir-mark {
@@ -4717,6 +4832,28 @@ html[lang="en"] #act-toggle-pane .tp-label {
 .journey-dir-mark.is-focus .journey-chevron {
   transform: scale(1.26);
   opacity: 1;
+  animation: journeyChevronIn 0.28s ease-out 0.26s both;
+}
+
+.journey-dir-mark.is-retreat .journey-chevron {
+  fill: #fcf8f0;
+  stroke: currentColor;
+  stroke-width: 1.55px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .journey-track-halo.is-focus:not(.is-retreat),
+  .journey-track-focus:not(.is-retreat) {
+    animation: none !important;
+    stroke-dasharray: none !important;
+    stroke-dashoffset: 0 !important;
+  }
+  .journey-track-focus.is-retreat,
+  .journey-track-halo.is-focus.is-retreat,
+  .journey-dir-mark.is-focus .journey-chevron {
+    animation: none !important;
+    stroke-dashoffset: 0 !important;
+  }
 }
 
 .journey-node {

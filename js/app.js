@@ -10360,7 +10360,7 @@
         });
       const defaultSlots = [
         { idx: 0, anchor: 'middle', lx: '0', ly: '-12.2', nx: 0, ny: -12.2 },
-        { idx: 1, anchor: 'middle', lx: '0', ly: '19.8', nx: 0, ny: 19.8 },
+        { idx: 1, anchor: 'middle', lx: '0', ly: '21.8', nx: 0, ny: 21.8 },
         { idx: 2, anchor: 'start', lx: '11.2', ly: '3.8', nx: 11.2, ny: 3.8 },
         { idx: 3, anchor: 'end', lx: '-11.2', ly: '3.8', nx: -11.2, ny: 3.8 },
       ];
@@ -10386,8 +10386,36 @@
         const lbl = p.n.querySelector('.jn-label');
         if (!lbl || lbl.classList.contains('is-hover-only-label')) continue;
         const isCur = p.n.classList.contains('is-current');
-        let candSlots = p.isPill ? pillSlots : defaultSlots;
-        if (p.isBead && curPt && curPt !== p) {
+        const baseSlots = p.isPill ? pillSlots : defaultSlots;
+        let candSlots = baseSlots;
+        const prefPos = p.n.dataset && p.n.dataset.labelPos;
+        const posSlotIdx = { top: 0, bottom: 1, right: 2, left: 3 }[prefPos];
+        if (posSlotIdx !== undefined) {
+          candSlots = [
+            baseSlots[posSlotIdx],
+            ...baseSlots.filter((_, idx) => idx !== posSlotIdx),
+          ];
+        } else if (
+          isCur &&
+          !p.isPill &&
+          p.n.dataset &&
+          p.n.dataset.inDx !== undefined &&
+          p.n.dataset.inDy !== undefined
+        ) {
+          const dx = Number(p.n.dataset.inDx);
+          const dy = Number(p.n.dataset.inDy);
+          if (Math.hypot(dx, dy) > 4) {
+            const orderIdxs =
+              Math.abs(dx) > Math.abs(dy) * 1.15
+                ? dx > 0
+                  ? [2, 0, 1, 3]
+                  : [3, 0, 1, 2]
+                : dy > 0
+                  ? [1, 2, 3, 0]
+                  : [0, 2, 3, 1];
+            candSlots = orderIdxs.map((idx) => baseSlots[idx]);
+          }
+        } else if (p.isBead && curPt && curPt !== p) {
           const vx = curPt.x - p.x;
           const vy = curPt.y - p.y;
           const orderIdxs =
@@ -10398,7 +10426,7 @@
               : vy < 0
                 ? [1, 2, 3, 0]
                 : [0, 2, 3, 1];
-          candSlots = orderIdxs.map((idx) => defaultSlots[idx]);
+          candSlots = orderIdxs.map((idx) => baseSlots[idx]);
         }
         const fontPx = isCur || p.isPill ? 11.2 : 10.2;
         const textW = (this._estimateLocalTextWidth(lbl.textContent, fontPx, 0) + 3.6) * pxPerLocal;
