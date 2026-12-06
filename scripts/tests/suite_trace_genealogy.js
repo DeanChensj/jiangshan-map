@@ -438,6 +438,32 @@ async function runTraceGenealogySuite(ctx) {
     rocDyn && rocDyn.settlements.length >= 180 && prcDyn && prcDyn.settlements.length >= 185,
     `Expected ROC (>=180) and PRC (>=185) to include deduplicated modern cities, got ROC=${rocDyn && rocDyn.settlements.length}, PRC=${prcDyn && prcDyn.settlements.length}`
   );
+  // 23b-roc. Guard against post-1949 anachronisms, missing Taiwan retrocession appear=1945, and lost historical ROC names
+  {
+    const cc = rocDyn.settlements.find((s) => s.ancient === '长春');
+    assert(
+      cc && Array.isArray(cc.eraNames) && cc.eraNames.some((en) => en.from === 1932 && en.until === 1945 && en.zh === '新京'),
+      `ROC must include 长春 with eraNames mapping 1932–1945 to 新京, got ${JSON.stringify(cc)}`
+    );
+    for (const [anc, mod] of [
+      ['归绥', '呼和浩特'],
+      ['安东', '丹东'],
+      ['康定', '甘孜'],
+    ]) {
+      const hit = rocDyn.settlements.find((s) => s.ancient === anc && s.modern === mod);
+      assert(hit, `ROC must use historical name ${anc} (modern=${mod})`);
+    }
+    for (const twCity of ['台北', '台南', '高雄', '台中', '新竹', '基隆', '嘉义', '花莲', '台东']) {
+      const hit = rocDyn.settlements.find((s) => s.ancient === twCity);
+      assert(hit && hit.appear === 1945, `ROC Taiwan city ${twCity} must set appear=1945, got ${JSON.stringify(hit)}`);
+    }
+    for (const prcOnly of ['三沙', '大庆', '攀枝花', '克拉玛依', '鄂尔多斯', '张家界', '东营', '西双版纳']) {
+      assert(
+        !rocDyn.settlements.some((s) => s.ancient === prcOnly),
+        `ROC must not contain post-1949 city name "${prcOnly}"`
+      );
+    }
+  }
   for (const modCity of ['淮安', '温州', '嘉兴', '金华', '衢州', '丽水', '亳州', '阜阳', '连云港', '南通', '盐城', '无锡', '宜宾', '乐山', '泸州', '达州', '抚州', '宜春', '莆田', '随州', '邵阳', '郴州', '韶关', '肇庆', '梧州', '崇左', '三亚', '平凉', '庆阳', '保山', '山南', '阿里', '潍坊', '黄山', '南充', '西昌', '马鞍山', '运城', '绵阳', '酒泉', '抚顺', '牡丹江', '济宁', '怀化', '北海', '锡林郭勒', '忻州', '吴忠', '通化', '湛江', '茂名', '红河', '张家口', '葫芦岛', '日喀则', '江门', '赤峰', '定西', '海东', '淮南', '驻马店', '南平', '宝鸡', '周口', '烟台', '龙岩', '三明']) {
     assert(
       prcDyn.settlements.some((s) => s.modern === modCity && s.ancient === modCity) &&
