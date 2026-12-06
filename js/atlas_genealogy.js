@@ -49,6 +49,12 @@
       this.genealogySheetExpanded = next;
       if (cardEl && cardEl.classList) {
         cardEl.classList.toggle('is-sheet-expanded', next);
+        if (next && typeof cardEl.querySelector === 'function') {
+          const curRow = cardEl.querySelector('#genealogy-timeline li.is-current');
+          if (curRow && typeof curRow.scrollIntoView === 'function') {
+            curRow.scrollIntoView({ block: 'center' });
+          }
+        }
       }
       if (btnEl) {
         btnEl.innerHTML = next ? SVG_ICONS.collapse : SVG_ICONS.expand;
