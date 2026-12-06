@@ -13,6 +13,7 @@
   "person:chenbaxian": [{ "w": "chenshu", "loc": "卷1 本纪第一 高祖上" }],
   "person:chensheng": [{ "w": "shiji", "loc": "卷48 陈涉世家第十八", "url": "https://zh.wikisource.org/wiki/史記/卷048" }],
   "person:chenyouliang": [{ "w": "mingshi", "loc": "卷123 列传第十一 陈友谅传", "url": "https://zh.wikisource.org/wiki/明史/卷123" }],
+  "person:chibi": [{ "w": "sgz", "loc": "卷1 武帝纪、卷32 先主传、卷35 诸葛亮传、卷47 吴主传、卷54 周瑜鲁肃吕蒙传", "url": "https://zh.wikisource.org/wiki/三國志/卷54" }, { "w": "zztj", "loc": "卷65–66 汉纪五十七至五十八 建安十三年至十四年", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷065" }],
   "person:chuhan": [{ "w": "shiji", "loc": "卷7 项羽本纪、卷8 高祖本纪、卷53 萧相国世家、卷55 留侯世家、卷92 淮阴侯列传", "url": "https://zh.wikisource.org/wiki/史記/卷007" }],
   "person:cixi": [{ "w": "qingshigao", "loc": "卷214 列传一 后妃 孝钦显皇后", "url": "https://zh.wikisource.org/wiki/清史稿/卷214" }],
   "person:dengai": [{ "w": "sgz", "loc": "卷28 魏书二十八 王毌丘诸葛邓钟传", "url": "https://zh.wikisource.org/wiki/三國志/卷28" }],

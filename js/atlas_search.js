@@ -286,6 +286,7 @@
         'kangxi',
         'taiping',
         'jingnan',
+        'chibi',
         'maozedong',
         'zhangqian',
         'dufu',
