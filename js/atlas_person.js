@@ -15,8 +15,14 @@
   class AtlasPersonMixin {
     _comparisonProfiles() {
       const profiles = this.activePerson?.profiles;
-      if (this.embed || !profiles?.length || profiles.length >= 4 ||
-          profiles.some((p) => !p.key || p.isStory || p.isRelic)) return null;
+      if (
+        this.embed ||
+        !profiles?.length ||
+        profiles.length >= 4 ||
+        profiles.some((p) => !p.key || String(p.key).startsWith('adhoc_') || p.isStory || p.isRelic)
+      ) {
+        return null;
+      }
       return profiles;
     }
 
@@ -30,15 +36,29 @@
       this._personCompare = {
         state: this.activePerson,
         keys: new Set(profiles.map((p) => p.key)),
+        anchorZh: profiles[0].zh,
+        anchorEn: profiles[0].en,
+        count: profiles.length,
         value: input.value,
         label: input.getAttribute('aria-label'),
       };
       input.value = '';
-      input.setAttribute('aria-label', this._searchPlaceholder(true));
-      box.classList.add('is-person-compare');
+      const placeholder = this._searchPlaceholder(true);
+      input.placeholder = placeholder;
+      input.setAttribute('aria-label', placeholder);
+      box.classList.add('is-person-compare', 'is-expanded');
       button.classList.add('is-active');
+      button.textContent = this.locale === 'en' ? 'Picking…' : this._zh('选人中');
+      button.title = this.locale === 'en'
+        ? 'Search on the top-left to add a person (Esc to cancel)'
+        : this._zh('请在左上角搜索添加对比人物（Esc 取消）');
       button.setAttribute('aria-expanded', 'true');
+      this._syncMobileSearchUi?.(true);
+      this._syncSearchClearBtn?.();
       input.focus();
+      if (this._id('map-search-results')?.classList.contains('is-hidden')) {
+        this._renderQuickSearchDropdown?.();
+      }
       const card = this._id('genealogy-card');
       const frame = this._id('viewport-frame');
       const sub = this._id('genealogy-sub');
@@ -74,8 +94,78 @@
       box?.classList.remove('is-person-compare');
       box?.style.removeProperty('--compare-search-top');
       const button = this._id('act-person-compare');
-      button?.classList.remove('is-active');
-      button?.setAttribute('aria-expanded', 'false');
+      if (button) {
+        button.classList.remove('is-active');
+        button.textContent = this.locale === 'en' ? 'Compare' : this._zh('对比');
+        button.removeAttribute('title');
+        button.setAttribute('aria-expanded', 'false');
+      }
+    }
+
+    _getCompareSuggestions(limit = 3) {
+      const profiles = this._comparisonProfiles();
+      if (!profiles || !profiles.length) return [];
+      const excluded = this._personCompare?.keys || new Set(profiles.map((p) => p.key));
+      const anchor = profiles[0];
+      const allProfiles = HistoricalAtlasController.PERSON_PROFILES || [];
+      const eligible = allProfiles.filter(
+        (p) => p && p.key && !p.isStory && !p.isRelic && !excluded.has(p.key)
+      );
+      if (!eligible.length) return [];
+
+      const spanOverlap = (a, b) => {
+        if (!Array.isArray(a?.span) || !Array.isArray(b?.span)) return 0;
+        return Math.min(a.span[1], b.span[1]) - Math.max(a.span[0], b.span[0]);
+      };
+      const sameEra = eligible
+        .map((p) => ({ p, ov: spanOverlap(anchor, p) }))
+        .filter(({ p, ov }) => ov >= 5 || (anchor.dynastyKey && p.dynastyKey === anchor.dynastyKey))
+        .sort((a, b) => {
+          const ovDiff = (b.ov >= 5 ? 1 : 0) - (a.ov >= 5 ? 1 : 0);
+          if (ovDiff !== 0) return ovDiff;
+          const jDiff = (b.p.journeyKey ? 1 : 0) - (a.p.journeyKey ? 1 : 0);
+          if (jDiff !== 0) return jDiff;
+          const evDiff = (b.p.evCount || 0) - (a.p.evCount || 0);
+          return evDiff !== 0 ? evDiff : b.ov - a.ov;
+        })
+        .map(({ p }) => p);
+
+      const crossEra = eligible
+        .filter((p) => p.dynastyKey !== anchor.dynastyKey && spanOverlap(anchor, p) < 5)
+        .sort((a, b) => {
+          const jDiff = (b.journeyKey ? 1 : 0) - (a.journeyKey ? 1 : 0);
+          if (jDiff !== 0) return jDiff;
+          return (b.evCount || 0) - (a.evCount || 0);
+        });
+      const crossJourneys = crossEra.filter((p) => p.journeyKey);
+      const h = [...String(anchor.key)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 0);
+      const offset = crossJourneys.length ? h % crossJourneys.length : 0;
+      const rotatedCross = [
+        ...crossJourneys.slice(offset),
+        ...crossJourneys.slice(0, offset),
+        ...crossEra.filter((p) => !p.journeyKey),
+      ];
+
+      const picked = [];
+      const pickedKeys = new Set();
+      const pushUnique = (p) => {
+        if (!p || pickedKeys.has(p.key) || picked.length >= limit) return;
+        pickedKeys.add(p.key);
+        picked.push(p);
+      };
+      for (const p of sameEra.slice(0, Math.min(2, limit))) pushUnique(p);
+      for (const p of rotatedCross) pushUnique(p);
+      for (const p of sameEra.slice(2)) pushUnique(p);
+      for (const p of eligible) pushUnique(p);
+
+      const idxByKey = new Map();
+      const idx = typeof this._ensureSearchIndex === 'function' ? this._ensureSearchIndex() : [];
+      for (const item of idx) {
+        if (item.kind === 'person' && item.personProfile?.key) {
+          idxByKey.set(item.personProfile.key, item);
+        }
+      }
+      return picked.map((p) => idxByKey.get(p.key) || { kind: 'person', personProfile: p });
     }
 
     _addPersonComparison(item) {
@@ -2805,7 +2895,7 @@
           : '';
         const compareBtn = this._comparisonProfiles()
           ? `<button type="button" class="gen-filter-pill${this._personCompare ? ' is-active' : ''}"
-              id="act-person-compare" aria-controls="map-search-box" aria-expanded="${Boolean(this._personCompare)}">${isEn ? 'Compare' : this._zh('对比')}</button>`
+              id="act-person-compare" aria-controls="map-search-box" aria-expanded="${Boolean(this._personCompare)}">${this._personCompare ? (isEn ? 'Picking…' : this._zh('选人中')) : (isEn ? 'Compare' : this._zh('对比'))}</button>`
           : '';
         if (subEl.classList) subEl.classList.remove('is-actions-only');
         subEl.innerHTML =
