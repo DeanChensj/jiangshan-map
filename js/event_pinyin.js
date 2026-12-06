@@ -951,7 +951,7 @@ window.ATLAS_EVENT_PINYIN = {
     ["zhouzhixianweibaijuyiganxuanzongguifeiwangshi","zuochangshi","changhenge","chuansongjingshi","zhouzhixianweibaijuyiganxuanzongguifeiwangshizuochangshichanghengechuansongjingshi","zhouzhixianyousi"],
     ["jiangzhousimabaijuyiqiuyexunyangjiangtouwenpipa","zuochangshi","pipaxing","jiangzhousimabaijuyiqiuyexunyangjiangtouwenpipazuochangshipipaxing","jiangzhouxunyangjiang","jiujiang"],
     ["baijuyirenhangzhoucishizhuchishujunxihu","xiuzhushihanxushuiguantianqianqing","baijuyirenhangzhoucishizhuchishujunxihuxiuzhushihanxushuiguantianqianqing","hangzhouxihu"],
-    ["baijuyiwanniandingjuluoyanglvdaoli","chongxiulongmenxiangshansizihao","xiangshanjushi","baijuyiwanniandingjuluoyanglvdaolichongxiulongmenxiangshansizihaoxiangshanjushi","luoyangxiangshansi"],
+    ["baijuyiwanniandingjuluoyanglvdaoli","chongxiulongmenxiangshansi","houzihao","xiangshanjushi","baijuyiwanniandingjuluoyanglvdaolichongxiulongmenxiangshansihouzihaoxiangshanjushi","luoyangxiangshansi"],
     ["yongzhengexinbaihouliuzongyuanbianyongzhousimashinian","zuo","yongzhoubaji","yongzhengexinbaihouliuzongyuanbianyongzhousimashinianzuoyongzhoubaji","yongzhou","lingling"],
     ["liuzongyuanchurenliuzhoucishi","banlingshumiantongnu","zaojingzhongganxingbanzhouxue","bingshirensuo","liuzongyuanchurenliuzhoucishibanlingshumiantongnuzaojingzhongganxingbanzhouxuebingshirensuo","liuzhou"],
     ["liuyuxizuoyongzhengexinbianlangzhousimashinian","langzhou","changde"],
