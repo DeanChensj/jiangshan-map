@@ -333,7 +333,7 @@ window.EN_LOCALE = {
       "Jinyang · Luoyang"
     ],
     "xijin:291": [
-      "A year after Emperor Wu dies, Empress Jia purges the regents; War of the Eight Princes begins",
+      "Empress Jia purges regent Yang Jun and imperial princes, sparking the War of the Eight Princes",
       "Luoyang"
     ],
     "xijin:299": [
@@ -485,7 +485,7 @@ window.EN_LOCALE = {
       "Guanggu · Kuaiji"
     ],
     "dongjin:404": [
-      "Liu Yu rises at Jingkou against usurper Huan Xuan; Qiao Shu rises as Later Liang yields to Qin",
+      "Liu Yu rises at Jingkou against usurper Huan Xuan to restore Jin; Qiao Shu forms in 405",
       "Jingkou · Jiankang · Chengdu"
     ],
     "dongjin:407": [
@@ -505,7 +505,7 @@ window.EN_LOCALE = {
       "Chang'an"
     ],
     "nanbei:420": [
-      "After killing Emperor An, Liu Yu replaces Jin with Liu Song, beginning the Southern Dynasties",
+      "Liu Yu forces Emperor Gong to abdicate and founds Liu Song, beginning the Southern Dynasties",
       "Jiankang"
     ],
     "nanbei:427": [
@@ -1237,7 +1237,7 @@ window.EN_LOCALE = {
       "Chengdu"
     ],
     "wudai:934": [
-      "Having annexed Dongchuan (932), Meng Zhixiang proclaims Later Shu at Chengdu amid turmoil",
+      "Having annexed Dongchuan to unite Shu, Meng Zhixiang proclaims Later Shu at Chengdu",
       "Chengdu"
     ],
     "wudai:945": [
@@ -1509,7 +1509,7 @@ window.EN_LOCALE = {
       "Yunnan-fu (Kunming)"
     ],
     "ming:1388": [
-      "Feng Sheng subdues Naghachu at Jinshan (1387); Lan Yu crushes the Northern Yuan at Lake Buir",
+      "Following Feng Sheng's victory at Jinshan, Lan Yu crushes the Northern Yuan at Lake Buir",
       "Jinshan · Lake Buir"
     ],
     "ming:1427": [
@@ -2233,7 +2233,7 @@ window.EN_LOCALE = {
       "Fengtian (Qianxian) · Chang'an"
     ],
     "wudai:910": [
-      "Qian Liu builds Qiantang sea walls in Wuyue; Xu Wen consolidates Yang Wu in Jianghuai (from 908)",
+      "Qian Liu builds the Qiantang sea walls in Wuyue; Xu Wen consolidates Yang Wu in Jianghuai",
       "Hangzhou · Yangzhou"
     ],
     "wudai:927": [
