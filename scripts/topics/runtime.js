@@ -123,7 +123,7 @@ function loadTopicsData() {
   };
 }
 
-function formatSourceCitationsHtml(recordKey, sourcesBundle) {
+function formatSourceCitationsHtml(recordKey, sourcesBundle, { linkLocations = false } = {}) {
   if (!sourcesBundle || !sourcesBundle.refs) return '';
   const list = sourcesBundle.refs.get(recordKey);
   if (!Array.isArray(list) || list.length === 0) return '';
@@ -131,14 +131,27 @@ function formatSourceCitationsHtml(recordKey, sourcesBundle) {
   for (const r of list) {
     const w = sourcesBundle.works[r.w];
     const wTitle = w ? w.zh : r.w;
-    if (!byWork.has(wTitle)) byWork.set(wTitle, []);
+    if (!byWork.has(wTitle)) byWork.set(wTitle, new Map());
     const locs = byWork.get(wTitle);
     const loc = (r.loc || '').trim();
-    if (loc && !locs.includes(loc)) locs.push(loc);
+    if (!loc) continue;
+    let href = '';
+    if (linkLocations && r.url) {
+      try {
+        const url = new URL(r.url);
+        if (url.protocol === 'https:' && !url.username && !url.password) href = url.href;
+      } catch {
+        // Keep the citation readable when an optional link is invalid.
+      }
+    }
+    if (!locs.get(loc)) locs.set(loc, href);
   }
   const parts = [];
   for (const [wTitle, locs] of byWork.entries()) {
-    parts.push(`${escHtml(wTitle)}${locs.length ? ` ${escHtml(locs.join('、'))}` : ''}`);
+    const labels = [...locs].map(([loc, href]) =>
+      href ? `<a href="${escHtml(href)}">${escHtml(loc)}</a>` : escHtml(loc)
+    );
+    parts.push(`${escHtml(wTitle)}${labels.length ? ` ${labels.join('、')}` : ''}`);
   }
   if (!parts.length) return '';
   return `<div class="source-cite"><strong>史料出处：</strong>${parts.join('；')}</div>`;
