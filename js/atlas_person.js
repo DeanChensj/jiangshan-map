@@ -13,7 +13,86 @@
   let SVG_ICONS = null;
 
   class AtlasPersonMixin {
+    _comparisonProfiles() {
+      const profiles = this.activePerson?.profiles;
+      if (this.embed || !profiles?.length || profiles.length >= 4 ||
+          profiles.some((p) => !p.key || p.isStory || p.isRelic)) return null;
+      return profiles;
+    }
+
+    _startPersonCompare() {
+      const profiles = this._comparisonProfiles();
+      const input = this._id('inp-map-search');
+      const box = this._id('map-search-box');
+      const button = this._id('act-person-compare');
+      if (!profiles || !input || !box || !button) return;
+      this._closeQuickSearch();
+      this._personCompare = {
+        state: this.activePerson,
+        keys: new Set(profiles.map((p) => p.key)),
+        value: input.value,
+        label: input.getAttribute('aria-label'),
+      };
+      input.value = '';
+      input.setAttribute('aria-label', this._searchPlaceholder(true));
+      box.classList.add('is-person-compare');
+      button.classList.add('is-active');
+      button.setAttribute('aria-expanded', 'true');
+      input.focus();
+      const card = this._id('genealogy-card');
+      const frame = this._id('viewport-frame');
+      const sub = this._id('genealogy-sub');
+      // Reserve the picker's actual height below the header in an expanded mobile sheet.
+      const placeSearch = () => {
+        if (!card.classList.contains('is-sheet-expanded') || window.innerWidth > 900) return;
+        const top = sub.getBoundingClientRect().bottom - frame.getBoundingClientRect().top + 4;
+        box.style.setProperty('--compare-search-top', `${Math.round(top)}px`);
+        card.style.setProperty('--compare-search-space', `${Math.ceil(box.getBoundingClientRect().height + 8)}px`);
+      };
+      if (card && frame && sub && typeof ResizeObserver === 'function') {
+        const observer = new ResizeObserver(placeSearch);
+        this._personCompare.observer = observer;
+        observer.observe(box);
+        observer.observe(sub);
+        placeSearch();
+      }
+    }
+
+    _endPersonCompare() {
+      const session = this._personCompare;
+      if (!session) return;
+      this._personCompare = null;
+      session.observer?.disconnect();
+      this._id('genealogy-card')?.style.removeProperty('--compare-search-space');
+      const input = this._id('inp-map-search');
+      if (input) {
+        input.value = session.value;
+        if (session.label == null) input.removeAttribute('aria-label');
+        else input.setAttribute('aria-label', session.label);
+      }
+      const box = this._id('map-search-box');
+      box?.classList.remove('is-person-compare');
+      box?.style.removeProperty('--compare-search-top');
+      const button = this._id('act-person-compare');
+      button?.classList.remove('is-active');
+      button?.setAttribute('aria-expanded', 'false');
+    }
+
+    _addPersonComparison(item) {
+      const session = this._personCompare;
+      const profiles = this._comparisonProfiles();
+      const candidate = item?.personProfile;
+      if (!session || session.state !== this.activePerson || !profiles ||
+          item.kind !== 'person' || !candidate?.key || candidate.isStory || candidate.isRelic ||
+          session.keys.has(candidate.key)) return;
+      this._closeQuickSearch();
+      const story = this._returnStoryState;
+      this._returnStoryState = null;
+      if (!this.openPersonChronicle([...profiles, candidate], -1)) this._returnStoryState = story;
+    }
+
     _clearActivePerson() {
+      if (this._personCompare) this._closeQuickSearch();
       const hadTimer = Boolean(this.personTimer);
       if (this.personTimer) {
         clearInterval(this.personTimer);
@@ -964,6 +1043,7 @@
         this.hoverTip.classList.remove('is-interactive');
       }
 
+      if (this._personCompare) this._closeQuickSearch();
       this.activePerson = state;
       if (state.profile && state.profile.isStory) {
         this._returnStoryState = null;
@@ -2723,17 +2803,33 @@
         const topicLinkBtn = tSlug
           ? `<a class="topic-inline-link" href="topics/${escHtml(tSlug)}.html" data-track="${topicTrack}" target="_blank" rel="noopener" title="${isEn ? 'Topic guide' : '查阅专题图志'}">${isEn ? 'Guide' : '图志'}</a>`
           : '';
+        const compareBtn = this._comparisonProfiles()
+          ? `<button type="button" class="gen-filter-pill${this._personCompare ? ' is-active' : ''}"
+              id="act-person-compare" aria-controls="map-search-box" aria-expanded="${Boolean(this._personCompare)}">${isEn ? 'Compare' : this._zh('对比')}</button>`
+          : '';
         if (subEl.classList) subEl.classList.remove('is-actions-only');
         subEl.innerHTML =
           `<span>${summaryTxt}</span>` +
           `<span class="person-sub-actions">` +
           `${returnStoryBtn}` +
-          `${topicLinkBtn}` +
+          `${topicLinkBtn}${compareBtn}` +
           `<button type="button" class="gen-filter-pill${
             curIdx < 0 ? ' is-hidden' : ''
           }" id="act-person-overview">${isEn ? '← Overview' : '← 全图总览'}</button>` +
           `</span>`;
 
+        const comparePill = this._id('act-person-compare');
+        if (comparePill) {
+          comparePill.addEventListener('mousedown', (e) => {
+            if (this._personCompare) e.preventDefault();
+          });
+          comparePill.addEventListener('click', () => {
+            if (this._personCompare) {
+              this._closeQuickSearch();
+              comparePill.focus();
+            } else this._startPersonCompare();
+          });
+        }
         const retBtn = this._id('act-return-story');
         if (retBtn && this._returnStoryState) {
           retBtn.addEventListener('click', () => {
