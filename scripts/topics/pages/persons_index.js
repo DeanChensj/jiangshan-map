@@ -54,7 +54,8 @@ function buildPersonsIndexPage({
     ...personMonographItems
       .filter((x) => x.profile.isRelic)
       .map((x) => {
-        const { profile, meta } = x;
+        const { profile, meta, events } = x;
+        const sites = dedupeConsecutive(events.map((ev) => ev.siteZh).filter(Boolean));
         const searchExtras = [profile.en, ...(profile.aliases || []), meta.dynastyTitle]
           .filter(Boolean)
           .join(' ');
@@ -65,7 +66,7 @@ function buildPersonsIndexPage({
           tags: profile.dynastyKey || meta.dynastyKey || '',
           searchExtras,
           spanZh: `${meta.dynastyTitle}（${meta.spanZh}）`,
-          routeZh: '和氏璧 → 秦制传国玺 → 后唐洛阳失传',
+          routeZh: `${sites.slice(0, 5).join(' → ')}${sites.length > 5 ? ' …' : ''}`,
           topicHref: `${meta.slug}.html`,
         };
       }),

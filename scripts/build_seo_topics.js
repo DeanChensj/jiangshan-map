@@ -344,7 +344,7 @@ function generateAllOutputs() {
       relatedLinks: relLinks,
       assetHashes,
     });
-    return { profile, ...built };
+    return { profile, ...built, events: evs };
   });
 
   const personPages = personBuildItems.map(({ filename, html, meta }) => ({ filename, html, meta }));
