@@ -3991,6 +3991,32 @@ async function runSearchRuntimeSuite(ctx) {
         'Ming milestone 1402 must not duplicate the jingnan [始末] badge'
       );
 
+      const chibiProf = ctrl._resolvePersonProfile('chibi');
+      assert(
+        chibiProf && chibiProf.isStory === true && Array.isArray(chibiProf.stops) && chibiProf.stops.length === 8,
+        'chibi must resolve as an Event Storyline (isStory: true) with 8 chronological stops'
+      );
+      for (const sq of ['赤壁之战', '赤壁', '火烧赤壁', 'chibi', 'Battle of Red Cliffs']) {
+        const sqHits = ctrl._queryQuickSearch(sq);
+        assert(
+          sqHits.length > 0 && sqHits[0].kind === 'story' && sqHits[0].storyKey === 'chibi',
+          `Quick search for "${sq}" must surface the Battle of Red Cliffs storyline (kind="story") at index 0`
+        );
+      }
+      const donghanDynForStory = dynasties.find((d) => d.key === 'donghan');
+      assert.strictEqual(
+        ctrl._findStoryForMilestone(donghanDynForStory, donghanDynForStory.milestones.find((m) => m.year === 208))?.key,
+        'chibi',
+        'The 208 Battle of Red Cliffs milestone must carry the single canonical [始末] entry for Chibi'
+      );
+      for (const otherY of [207, 211]) {
+        assert.strictEqual(
+          ctrl._findStoryForMilestone(donghanDynForStory, donghanDynForStory.milestones.find((m) => m.year === otherY)),
+          null,
+          `Donghan milestone ${otherY} must not duplicate the chibi [始末] badge`
+        );
+      }
+
       // Universal Event Storyline (`isStory: true`) invariants:
       // 1) Must declare `dynastyKey` and a 2-char Chinese stem alias searchable as `kind: "story"`.
       // 2) Must map to EXACTLY ONE `[始末]` milestone across all dynasties in `_findStoryForMilestone`.
