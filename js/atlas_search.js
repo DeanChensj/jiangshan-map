@@ -91,20 +91,27 @@
       });
       if (partial) return partial;
       // Dynamic fallback strictly for historical monarchs in CHINESE_ERA_SPANS / REGIONAL_ERA_TRACKS
+      const personalNames =
+        (typeof window !== 'undefined' &&
+          window.ATLAS_LORE_DATA &&
+          window.ATLAS_LORE_DATA.MONARCH_PERSONAL_NAMES) ||
+        {};
       const allSpans = [
         ...HistoricalAtlasController.CHINESE_ERA_SPANS,
         ...HistoricalAtlasController.REGIONAL_ERA_TRACKS.flatMap((t) => t.spans || []),
       ];
       const matchingSpans = allSpans.filter((sp) => {
-        if (!sp[3]) return false;
-        const mZh = sp[3];
+        const mZh = sp[3] || sp[1];
+        if (!mZh) return false;
         const shortM = mZh
           .replace(/^(?:西|东|北|南|南朝|武周)/, '')
           .replace(/^汉高帝$/, '汉高祖');
+        const pname = personalNames[mZh] || '';
         const mEn = (sp[4] || '').toLowerCase();
         return (
           mZh === raw ||
           shortM === raw ||
+          (pname && pname === raw) ||
           (qLow.length >= 4 && mEn && (mEn === qLow || fold(mEn) === qFold))
         );
       });
@@ -116,7 +123,7 @@
         mainIdx >= 0 && mainIdx + 1 < HistoricalAtlasController.CHINESE_ERA_SPANS.length
           ? HistoricalAtlasController.CHINESE_ERA_SPANS[mainIdx + 1][0] + 2
           : lastSpan[0] + 45;
-      const courtesyZh = matchingSpans[0][3];
+      const courtesyZh = matchingSpans[0][3] || matchingSpans[0][1];
       const courtesyEn = matchingSpans[0][4] || '';
       const adhoc = {
         key: `adhoc_${raw}`,
@@ -800,6 +807,11 @@
         return this._compiledEraSpans;
       }
       const spans = HistoricalAtlasController.CHINESE_ERA_SPANS;
+      const personalNames =
+        (typeof window !== 'undefined' &&
+          window.ATLAS_LORE_DATA &&
+          window.ATLAS_LORE_DATA.MONARCH_PERSONAL_NAMES) ||
+        {};
       // [span, lastYear] for the reference track and every regional track, so regimes
       // like Northern Wei (太和十八年) are searchable alongside the reference eras.
       const rawEraSpans = [
@@ -836,6 +848,8 @@
         const eraPinyinLower =
           startY >= -140 && eraOnly ? this._eraNamePinyin(eraOnly).toLowerCase() : '';
         const eraPinyinFold = eraPinyinLower.replace(/'/g, '');
+        const monarchRaw = monarchZh || prefix;
+        const personalName = personalNames[monarchRaw] || '';
         return {
           sp,
           endY,
@@ -843,6 +857,8 @@
           prefix,
           baseNum,
           monarchZh,
+          monarchRaw,
+          personalName,
           shortMonarch,
           eraOnly,
           fullCombo,
@@ -937,6 +953,8 @@
           prefix,
           baseNum,
           monarchZh,
+          monarchRaw,
+          personalName,
           shortMonarch,
           eraOnly,
           fullCombo,
@@ -961,6 +979,11 @@
           reachesTail(fullCombo, eraOnly.length) ||
           reachesTail(shortCombo, eraOnly.length) ||
           matchEraPinyin;
+        const matchPersonalName =
+          !matchEra &&
+          yearNum === null &&
+          Boolean(personalName) &&
+          (personalName === prefixQ || (prefixQ.length >= 3 && personalName.includes(prefixQ)));
         const matchMonarchOnly =
           !matchEra &&
           yearNum === null &&
@@ -968,10 +991,11 @@
             (reachesTail(monarchZh, monarchTitleLen) ||
               reachesTail(shortMonarch, monarchTitleLen) ||
               (prefixQ === '汉高祖' && prefix === '汉高帝'))) ||
+            matchPersonalName ||
             (isLatinQuery && !enRegimeOnly && enSearchTarget.includes(qLower)));
 
         if (matchEra || matchMonarchOnly) {
-          const monarchDedupKey = monarchZh || monarchEnLower;
+          const monarchDedupKey = monarchRaw || monarchEnLower;
           if (matchMonarchOnly) {
             if (seenMonarchOnly.has(monarchDedupKey)) continue;
             seenMonarchOnly.add(monarchDedupKey);
@@ -992,8 +1016,12 @@
             // Regional tracks repeat some reference spans (e.g. Chen); list each era-year once.
             if (seenEraHit.has(`${targetY}|${label}`)) continue;
             seenEraHit.add(`${targetY}|${label}`);
-            const titleZh =
-              startY >= 1368 && startY < 1912 && monarchZh
+            const isPersonalHit =
+              matchPersonalName &&
+              !((monarchZh && (reachesTail(monarchZh, monarchTitleLen) || reachesTail(shortMonarch, monarchTitleLen))));
+            const titleZh = isPersonalHit
+              ? `${monarchRaw} · ${personalName}`
+              : startY >= 1368 && startY < 1912 && monarchZh
                 ? `${label} · ${monarchZh}`
                 : label;
             const yrZh = targetY <= 0 ? `公元前${-targetY}年` : `公元 ${targetY} 年`;
@@ -1023,10 +1051,18 @@
               dynasty: d,
               year: targetY,
               titleZh,
-              subZh: yrZh,
+              subZh: isPersonalHit ? `${label}（${yrZh}）` : yrZh,
               titleEn: `${labelEn} (${yrEn})`,
               subEn: (this.enLocale.dynasties[d.key] && this.enLocale.dynasties[d.key].name) || d.title,
-              score: isExplicitEraOrMonarch ? 122 : isBareEraExact ? 94 : 88,
+              score: isPersonalHit
+                ? personalName === prefixQ
+                  ? 118
+                  : 96
+                : isExplicitEraOrMonarch
+                  ? 122
+                  : isBareEraExact
+                    ? 94
+                    : 88,
             });
           }
         }

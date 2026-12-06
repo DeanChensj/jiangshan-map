@@ -637,7 +637,7 @@ window.EN_LOCALE = {
       "Youzhou"
     ],
     "wudai:923": [
-      "Proclaiming Later Tang at Weizhou, Li Cunxu launches a surprise crossing to take Bianzhou",
+      "At Weizhou, Li Cunxu founds Later Tang, takes Yunzhou & Bianzhou; the Liang emperor is killed",
       "Bianzhou"
     ],
     "wudai:936": [
@@ -649,11 +649,11 @@ window.EN_LOCALE = {
       "Jinling"
     ],
     "wudai:939": [
-      "Ngo Quyen defeats the Southern Han fleet on the Bach Dang River and rules Jiaozhou independently",
+      "After the Bach Dang victory (938), Ngo Quyen proclaims himself king at Jiaozhou",
       "Jiaozhou"
     ],
     "wudai:947": [
-      "Khitan captures Shi Chonggui to end Later Jin and proclaims Liao; Liu Zhiyuan founds Later Han",
+      "Khitan ends Later Jin and proclaims Liao; Liu Zhiyuan takes the throne and adopts Han",
       "Bianzhou · Taiyuan"
     ],
     "wudai:951": [
@@ -661,7 +661,7 @@ window.EN_LOCALE = {
       "Bianzhou · Taiyuan · Tanzhou"
     ],
     "wudai:954": [
-      "Battle of Gaoping: Chai Rong and Zhao Kuangyin crush the combined Northern Han and Liao army",
+      "Battle of Gaoping: Chai Rong and Zhao Kuangyin rout Northern Han; Khitan withdraws intact",
       "Gaoping (Zezhou)"
     ],
     "wudai:955": [
@@ -669,7 +669,7 @@ window.EN_LOCALE = {
       "Qinzhou · Shouzhou"
     ],
     "wudai:958": [
-      "Shizong of Later Zhou compels Southern Tang to cede all 14 prefectures north of the Yangtze",
+      "Zhou Shizong forces Southern Tang to cede its last 4 Jiangbei prefectures (14 total)",
       "Yangzhou (Jiangdu)"
     ],
     "beisong:960": [
@@ -1229,7 +1229,7 @@ window.EN_LOCALE = {
       "Shangjing Linhuangfu"
     ],
     "wudai:917": [
-      "Liu Yan proclaims Southern Han at Xingwangfu (Guangzhou)",
+      "Liu Yan proclaims Great Yue at Guangzhou (renamed Han in 918, known as Southern Han)",
       "Xingwangfu (Guangzhou)"
     ],
     "wudai:925": [
@@ -1237,15 +1237,15 @@ window.EN_LOCALE = {
       "Chengdu"
     ],
     "wudai:934": [
-      "After annexing Dongchuan to control Sichuan, governor Meng Zhixiang proclaims Later Shu",
+      "Having annexed Dongchuan (932), Meng Zhixiang proclaims Later Shu at Chengdu amid turmoil",
       "Chengdu"
     ],
     "wudai:945": [
-      "Southern Tang conquers Min and partitions its territory with Wuyue",
+      "Southern Tang conquers Min; Wuyue takes Fuzhou in 946–947, partitioning Min territory",
       "Fuzhou · Jianzhou"
     ],
     "wudai:959": [
-      "Zhou Shizong recovers Three Passes from Liao before dying, leaving child heir Chai Zongxun",
+      "Zhou Shizong recovers 3 prefectures and 2 passes from Liao before dying, leaving Chai Zongxun",
       "Waqiao Pass (Xiongzhou)"
     ],
     "beisong:961": [
@@ -2233,7 +2233,7 @@ window.EN_LOCALE = {
       "Fengtian (Qianxian) · Chang'an"
     ],
     "wudai:910": [
-      "Qian Liu builds Qiantang sea walls in Wuyue; Xu Wen consolidates Yang Wu in Jianghuai",
+      "Qian Liu builds Qiantang sea walls in Wuyue; Xu Wen consolidates Yang Wu in Jianghuai (from 908)",
       "Hangzhou · Yangzhou"
     ],
     "wudai:927": [

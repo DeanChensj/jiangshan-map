@@ -709,6 +709,17 @@ table.data-table a:hover {
   font-variant-numeric: tabular-nums;
 }
 
+#tbl-monarchs tr.monarch-group-row th {
+  width: auto;
+  background: rgba(236, 227, 208, 0.58);
+  color: var(--ink-muted);
+  font-size: 0.88em;
+  letter-spacing: 0.06em;
+  padding: 0.42rem 0.65rem;
+  text-align: left;
+  white-space: normal;
+}
+
 /* Chips & Stop Cards */
 .chip-grid {
   display: flex;
