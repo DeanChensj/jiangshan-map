@@ -1105,7 +1105,7 @@ window.EN_LOCALE = {
       "Xiling (Yichang)"
     ],
     "sanguo:279": [
-      "Western Jin launches six-pronged invasion of Eastern Wu",
+      "Jin launches six-pronged invasion of Wu; Wang Jun's fleet sails down from Yizhou",
       "Jiangling · Jianye"
     ],
     "nanbei:550": [
@@ -4550,6 +4550,7 @@ window.EN_LOCALE = {
     "南郡治所": "Seat of Nan Commandery",
     "南阳郡治": "Seat of Nanyang Commandery",
     "司马懿平公孙渊": "Pacified by Sima Yi against Gongsun Yuan",
+    "公孙氏辽东治所，238年司马懿平公孙渊收复": "Liaodong seat of the Gongsun clan; recovered by Sima Yi in 238 CE",
     "吉林将军驻地": "Seat of the General of Jilin",
     "后唐建号之地": "Founding seat of Later Tang",
     "吴郡治所": "Seat of Wu Commandery",
@@ -6478,6 +6479,7 @@ window.EN_LOCALE = {
     "州郡政区：宋初路州与十国政区": "Prefectures: Early Song Circuits, Prefectures & Ten Kingdoms",
     "州郡政区：历代州郡政区": "Prefectures: Historical Provinces & Commanderies",
     "州郡政区：魏蜀吴州郡政区": "Prefectures: Provinces & Commanderies of Wei, Shu & Wu",
+    "州郡政区：西晋与孙吴州郡政区": "Prefectures: Provinces & Commanderies of Western Jin & Eastern Wu",
     "州郡政区：唐代十道/十五道与州府政区": "Prefectures: Tang 10/15 Circuits & Prefectures",
     "州郡政区：唐代道州与边疆都护政区": "Prefectures: Tang Circuits, Prefectures & Frontier Protectorates",
     "州郡政区：五代十国州府与割据政区": "Prefectures: Five Dynasties & Ten Kingdoms Prefectures",
@@ -6648,6 +6650,7 @@ window.EN_LOCALE = {
     "黄龙元年（229）孙权自武昌迁都于此，孙吴帝都": "Imperial capital of Eastern Wu after Sun Quan moved the court from Wuchang in 229 CE",
     "曹魏南阳郡治及荆州军事重镇，诸葛亮《出师表》“宛、洛”所指": "Seat of Nanyang Commandery and key Cao Wei northern Jingzhou fortress cited in Zhuge Liang's Northern Memorial",
     "孙权黄武元年（221–229）及孙皓甘露元年（265–266）定都于此，后为孙吴陪都": "Eastern Wu capital under Sun Quan (221–229 CE) and Sun Hao (265–266 CE), serving as Wu's western secondary capital",
+    "孙权自221年徙治于此（222年建元黄武，229年称帝后迁建业）及孙皓甘露元年（265–266）定都于此，后为孙吴陪都": "Eastern Wu capital under Sun Quan (221–229 CE, Huangwu era from 222) and Sun Hao (265–266 CE), later Wu's western secondary capital",
     "方国珍": "Fang Guozhen",
     "天完 · 陈友谅": "Tianwan · Chen Youliang",
     "征东行省": "Zhengdong Province",
