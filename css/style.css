@@ -3726,6 +3726,20 @@ html[lang="en"] .genealogy-list li {
     opacity: 0;
     pointer-events: none;
   }
+  #viewport-frame.has-active-person #map-search-box.is-person-compare {
+    z-index: 16;
+    opacity: 1;
+    pointer-events: auto;
+  }
+  #viewport-frame:has(#genealogy-card.is-sheet-expanded) #map-search-box.is-person-compare {
+    top: var(--compare-search-top, 72px);
+  }
+  #viewport-frame:has(#map-search-box.is-person-compare) #genealogy-card.is-sheet-expanded .genealogy-body {
+    margin-top: var(--compare-search-space, 0px);
+  }
+  #viewport-frame #map-search-box.is-person-compare .search-results-list {
+    max-height: min(40vh, 260px);
+  }
   #map-key {
     left: 8px;
     bottom: 8px;
