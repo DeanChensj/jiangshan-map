@@ -515,6 +515,22 @@ function auditAllTopics(outputs = generateAllOutputs()) {
       }
     }
 
+    if (f === 'journey-sushi.html') {
+      const cards = html.split('<div class="stop-card">').slice(1);
+      const huangzhou = cards.find((card) => card.includes('贬谪黄州·东坡赤壁')) || '';
+      const work = (huangzhou.match(/<details class="stop-work">([\s\S]*?)<\/details>/) || [])[1] || '';
+      if (
+        (html.match(/<details class="stop-work">/g) || []).length !== 1 ||
+        !huangzhou.includes('1080年（元丰三年）') ||
+        !work.includes('<summary>相关作品：苏轼《定风波·莫听穿林打叶声》</summary>') ||
+        !work.includes('元丰五年（1082）农历三月初七') ||
+        !work.includes('href="https://zh.wikisource.org/') ||
+        !work.includes('href="https://www.edb.gov.hk/')
+      ) {
+        fail(f, 'The existing 1080 Huangzhou stop must have one collapsed work card and separately sourced 1082 composition date');
+      }
+    }
+
     if (f === 'places.html') {
       for (const pl of placesCatalog || []) {
         if (!html.includes(`place-${pl.slug}.html`)) {
