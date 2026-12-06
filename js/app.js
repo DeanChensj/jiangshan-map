@@ -7954,6 +7954,7 @@
     }
 
     _clearQuickSearchInput() {
+      if (this._personCompare) this._endPersonCompare();
       this._cancelSearchInputTimer();
       const searchInp = this._id('inp-map-search');
       if (searchInp) {
@@ -10855,7 +10856,42 @@
         if (!q && compare) {
           currentResults = [];
           activeSearchIdx = -1;
-          searchList.innerHTML = `<li><span class="sr-sub">${escHtml(this._searchPlaceholder(true))}</span></li>`;
+          const suggestions =
+            typeof this._getCompareSuggestions === 'function' ? this._getCompareSuggestions(3) : [];
+          searchList.innerHTML = '';
+          const li = document.createElement('li');
+          if (!suggestions.length) {
+            li.innerHTML = `<span class="sr-sub">${escHtml(this._searchPlaceholder(true))}</span>`;
+            searchList.appendChild(li);
+          } else {
+            li.className = 'sr-search-guide sr-compare-guide';
+            li.setAttribute('role', 'presentation');
+            const chipsWrap = document.createElement('div');
+            chipsWrap.className = 'sr-guide-chips';
+            const guideLbl = document.createElement('span');
+            guideLbl.className = 'sr-guide-label';
+            guideLbl.textContent = this.locale === 'en' ? 'Quick add' : this._zh('快捷对比');
+            chipsWrap.appendChild(guideLbl);
+            for (const sItem of suggestions) {
+              const p = sItem.personProfile;
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'sr-chip-btn';
+              btn.textContent = this.locale === 'en' ? p.en : this._zh(p.zh);
+              btn.addEventListener('mousedown', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+              });
+              btn.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                if (this._personCompare === compare) selectResult(sItem);
+              });
+              chipsWrap.appendChild(btn);
+            }
+            li.appendChild(chipsWrap);
+            searchList.appendChild(li);
+          }
           searchList.classList.remove('is-hidden');
           return;
         }
@@ -11052,6 +11088,7 @@
         });
         searchList.classList.remove('is-hidden');
       };
+      this._renderQuickSearchDropdown = renderSearchDropdown;
 
       const flushPendingSearch = () => {
         if (!searchInp) return;
@@ -11103,7 +11140,7 @@
         searchList.addEventListener(
           'touchmove',
           () => {
-            if (!this._personCompare && document.activeElement === searchInp) searchInp.blur();
+            if (document.activeElement === searchInp) searchInp.blur();
           },
           { passive: true }
         );
@@ -11136,9 +11173,17 @@
           this._syncMobileSearchUi(true);
           renderSearchDropdown(wasHidden ? { advanceShowcase: true } : null);
         });
-        searchInp.addEventListener('blur', () => {
+        searchInp.addEventListener('blur', (e) => {
           if (this._personCompare) {
-            this._closeQuickSearch();
+            if (
+              e &&
+              e.relatedTarget &&
+              searchBox &&
+              !searchBox.contains(e.relatedTarget) &&
+              !e.relatedTarget.closest?.('#act-person-compare')
+            ) {
+              this._closeQuickSearch();
+            }
             return;
           }
           setTimeout(() => {

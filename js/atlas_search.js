@@ -17,7 +17,16 @@
   class AtlasSearchMixin {
     // ---------------- Global Quick Search ----------------
     _searchPlaceholder(expanded = false) {
-      if (this._personCompare) return this.locale === 'en' ? 'Find a person to compare' : this._zh('搜索要对比的人物');
+      if (this._personCompare) {
+        if (this._personCompare.count === 1 && this._personCompare.anchorZh) {
+          return this.locale === 'en'
+            ? `Compare with ${this._personCompare.anchorEn} — type a name`
+            : this._zh(`与${this._personCompare.anchorZh}对比 · 输入人物名`);
+        }
+        return this.locale === 'en'
+          ? 'Add another person to compare'
+          : this._zh('再添一人对比 · 输入人物名');
+      }
       const isNarrow =
         typeof window !== 'undefined' && window.innerWidth > 0 && window.innerWidth <= 640;
       if (this.locale === 'en') {
