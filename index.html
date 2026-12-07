@@ -3,8 +3,412 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script id="atlas-wrapper-guard">
+    // Anti-wrapper guard: hard-blocks unauthorized mini-program <web-view> shells and non-embed
+    // cross-origin iframes before heavy atlas assets download; adds a non-dismissible provenance
+    // bar on unofficial mirror hosts. Normal social in-app browsers (WeChat chat, Xiaohongshu,
+    // Zhihu, etc.), same-origin iframes (topics/*.html), and official ?embed=1 embeds are allowed.
+    (function () {
+      var OFFICIAL_ORIGIN = 'https://deanchen.me/jiangshan-map/';
+      var OFFICIAL_HOSTS = {
+        'deanchen.me': 1,
+        'www.deanchen.me': 1,
+        localhost: 1,
+        '127.0.0.1': 1,
+        '[::1]': 1,
+        '::1': 1,
+        '': 1,
+      };
+      var MINI_UA_RE = /miniprogram|toutiaomicroapp|bytedancemicroapp|ksmicroapp|swan\/|smartprogram|finclip/i;
+      var MINI_REF_RE = /(?:^|\/\/)(?:servicewechat\.com|tmaservice\.developer\.toutiao\.com|appservice\.qq\.com|smartprogram\.baidu\.com|mapp\.alipay\.com|service\.kuaishou\.com)(?:\/|:|$)/i;
+      var EMBED_PARAM_RE = /[?&]embed=1(?:&|$)/i;
+
+      function isOfficialHost(hostname, protocol) {
+        if (String(protocol || '').toLowerCase() === 'file:') return true;
+        var host = String(hostname || '').toLowerCase().replace(/\.$/, '');
+        return Boolean(OFFICIAL_HOSTS[host]);
+      }
+
+      function buildOfficialUrl(search) {
+        var raw = String(search || '');
+        if (!raw || raw === '?') return OFFICIAL_ORIGIN;
+        try {
+          var q = new URLSearchParams(raw);
+          ['embed', 'from', 'to', 'lock', 'autoplay'].forEach(function (k) { q.delete(k); });
+          var qs = q.toString().replace(/%2C/gi, ',');
+          return OFFICIAL_ORIGIN + (qs ? '?' + qs : '');
+        } catch (_) {
+          return OFFICIAL_ORIGIN;
+        }
+      }
+
+      function detectWrapperContext(env) {
+        var e = env || {};
+        var ua = String(e.ua || '');
+        var ref = String(e.referrer || '');
+        var wxEnv = String(e.wxjsEnv || '').toLowerCase();
+        var search = String(e.search || '');
+        if (
+          MINI_UA_RE.test(ua) ||
+          wxEnv === 'miniprogram' ||
+          MINI_REF_RE.test(ref) ||
+          Boolean(e.miniProgramBridge)
+        ) {
+          return { kind: 'miniprogram', mode: 'block' };
+        }
+        if (Boolean(e.inIframe) && !e.sameOriginTop && !EMBED_PARAM_RE.test(search)) {
+          return { kind: 'iframe', mode: 'block' };
+        }
+        if (!isOfficialHost(e.hostname, e.protocol)) {
+          return { kind: 'mirror', mode: 'banner' };
+        }
+        return null;
+      }
+
+      function snapshotEnv() {
+        var inIframe = false;
+        var sameOriginTop = true;
+        try {
+          inIframe = window.self !== window.top;
+          if (inIframe) {
+            sameOriginTop = window.top.location.origin === location.origin;
+          }
+        } catch (_) {
+          inIframe = true;
+          sameOriginTop = false;
+        }
+        var ua = (typeof navigator !== 'undefined' && navigator.userAgent) || '';
+        var bridge = false;
+        try {
+          bridge = Boolean(
+            (window.tt && window.tt.miniProgram) ||
+            (window.swan && window.swan.webView) ||
+            (window.qq && window.qq.miniProgram) ||
+            (window.ks && window.ks.miniProgram) ||
+            (/AlipayClient|AliApp/i.test(ua) && window.my && typeof window.my.navigateTo === 'function')
+          );
+        } catch (_) {}
+        return {
+          ua: ua,
+          referrer: (typeof document !== 'undefined' && document.referrer) || '',
+          hostname: (typeof location !== 'undefined' && location.hostname) || '',
+          protocol: (typeof location !== 'undefined' && location.protocol) || '',
+          search: (typeof location !== 'undefined' && location.search) || '',
+          inIframe: inIframe,
+          sameOriginTop: sameOriginTop,
+          wxjsEnv: window.__wxjs_environment || '',
+          miniProgramBridge: bridge,
+        };
+      }
+
+      function guardLocale(search) {
+        var s = String(search || '');
+        if (/[?&]lang=en(?:&|$)/i.test(s)) return 'en';
+        if (/[?&]lang=zh-tw(?:&|$)/i.test(s)) return 'zh-tw';
+        return 'zh';
+      }
+
+      function copyText(text, btn, copiedLabel, origLabel) {
+        var done = function () {
+          if (!btn) return;
+          btn.textContent = copiedLabel;
+          btn.classList.add('is-copied');
+          setTimeout(function () {
+            btn.textContent = origLabel;
+            btn.classList.remove('is-copied');
+          }, 2200);
+        };
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text, done); });
+          return;
+        }
+        fallbackCopy(text, done);
+      }
+
+      function fallbackCopy(text, done) {
+        try {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          ta.setSelectionRange(0, text.length);
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          done();
+        } catch (_) {}
+      }
+
+      function mountGuardUi(verdict) {
+        if (!verdict || typeof document === 'undefined' || !document.body) return;
+        var loc = guardLocale(typeof location !== 'undefined' ? location.search : '');
+        var officialUrl = buildOfficialUrl(typeof location !== 'undefined' ? location.search : '');
+        var copy = {
+          zh: {
+            seal: '江山时序',
+            miniTitle: '当前为非官方小程序搬运',
+            miniDesc: '《江山时序》目前仅提供免费网页版，未授权任何小程序或第三方收费应用。为保障完整交互体验并避免广告或付费诱导，请访问唯一官方网址：',
+            iframeTitle: '请在官网打开完整版《江山时序》',
+            iframeDesc: '完整版《江山时序》仅在官方网站提供免费交互体验。请直接访问官方网址浏览：',
+            copyBtn: '复制官方网址',
+            copied: '已复制',
+            openBtn: '前往官方网址打开',
+            miniHint: '复制后请粘贴到手机浏览器（Safari / Chrome）打开',
+            iframeHint: '博客、Notion 或课程站如需合法嵌入地图，请在链接中添加 ?embed=1 参数',
+            mirrorMsg: '第三方部署或镜像站点 · 《江山时序》唯一免费官方站：deanchen.me/jiangshan-map（切勿向第三方付费）',
+            mirrorOpen: '访问官网',
+            mirrorCopy: '复制链接',
+          },
+          'zh-tw': {
+            seal: '江山時序',
+            miniTitle: '當前為非官方小程式搬運',
+            miniDesc: '《江山時序》目前僅提供免費網頁版，未授權任何小程式或第三方收費應用。為保障完整互動體驗並避免廣告或付費誘導，請造訪唯一官方網址：',
+            iframeTitle: '請在官網開啟完整版《江山時序》',
+            iframeDesc: '完整版《江山時序》僅在官方網站提供免費互動體驗。請直接造訪官方網址瀏覽：',
+            copyBtn: '複製官方網址',
+            copied: '已複製',
+            openBtn: '前往官方網址開啟',
+            miniHint: '複製後請貼上到手機瀏覽器（Safari / Chrome）開啟',
+            iframeHint: '部落格、Notion 或課程站如需合法嵌入地圖，請在連結中加入 ?embed=1 參數',
+            mirrorMsg: '第三方部署或鏡像站點 · 《江山時序》唯一免費官方站：deanchen.me/jiangshan-map（切勿向第三方付費）',
+            mirrorOpen: '造訪官網',
+            mirrorCopy: '複製連結',
+          },
+          en: {
+            seal: 'Jiangshan Atlas',
+            miniTitle: 'Unofficial Mini-Program Wrapper',
+            miniDesc: 'Jiangshan Atlas is a free web application and has not authorized any mini-program or paid wrapper. Open the official site directly in your browser:',
+            iframeTitle: 'Open Full Jiangshan Atlas on the Official Site',
+            iframeDesc: 'The full interactive Jiangshan Atlas is available free on the official website. Open it directly in your browser:',
+            copyBtn: 'Copy Official URL',
+            copied: 'Copied',
+            openBtn: 'Open Official Site',
+            miniHint: 'Paste the copied URL into Safari, Chrome, or your system browser',
+            iframeHint: 'Embedding in a blog, Notion page, or course site? Add ?embed=1 to the iframe URL.',
+            mirrorMsg: 'Third-party mirror · Official free site: deanchen.me/jiangshan-map (never pay third parties)',
+            mirrorOpen: 'Official Site',
+            mirrorCopy: 'Copy URL',
+          },
+        }[loc];
+
+        if (verdict.mode === 'block') {
+          if (document.getElementById('wrapper-guard-overlay')) return;
+          var existingBanner = document.getElementById('official-source-banner');
+          if (existingBanner && existingBanner.parentNode) existingBanner.parentNode.removeChild(existingBanner);
+          document.documentElement.classList.remove('has-mirror-banner');
+          document.documentElement.classList.add('is-wrapper-blocked');
+          if (window.atlasApp && typeof window.atlasApp.stopAutoplay === 'function') {
+            try { window.atlasApp.stopAutoplay(); } catch (_) {}
+          }
+          var overlay = document.createElement('div');
+          overlay.id = 'wrapper-guard-overlay';
+          overlay.setAttribute('role', 'dialog');
+          overlay.setAttribute('aria-modal', 'true');
+          var card = document.createElement('div');
+          card.className = 'guard-card';
+
+          var seal = document.createElement('div');
+          seal.className = 'guard-seal';
+          seal.textContent = copy.seal;
+          card.appendChild(seal);
+
+          var h1 = document.createElement('h1');
+          h1.className = 'guard-title';
+          h1.textContent = verdict.kind === 'miniprogram' ? copy.miniTitle : copy.iframeTitle;
+          card.appendChild(h1);
+
+          var p = document.createElement('p');
+          p.className = 'guard-desc';
+          p.textContent = verdict.kind === 'miniprogram' ? copy.miniDesc : copy.iframeDesc;
+          card.appendChild(p);
+
+          var urlBox = document.createElement('div');
+          urlBox.className = 'guard-url';
+          urlBox.textContent = officialUrl;
+          card.appendChild(urlBox);
+
+          var actions = document.createElement('div');
+          actions.className = 'guard-actions';
+          if (verdict.kind === 'iframe') {
+            var openLink = document.createElement('a');
+            openLink.className = 'guard-btn guard-btn-primary';
+            openLink.href = officialUrl;
+            openLink.target = '_top';
+            openLink.rel = 'noopener';
+            openLink.textContent = copy.openBtn;
+            actions.appendChild(openLink);
+          }
+          var copyBtn = document.createElement('button');
+          copyBtn.type = 'button';
+          copyBtn.className = verdict.kind === 'miniprogram' ? 'guard-btn guard-btn-primary' : 'guard-btn guard-btn-secondary';
+          copyBtn.textContent = copy.copyBtn;
+          copyBtn.addEventListener('click', function () {
+            copyText(officialUrl, copyBtn, copy.copied, copy.copyBtn);
+          });
+          actions.appendChild(copyBtn);
+          card.appendChild(actions);
+
+          var hint = document.createElement('p');
+          hint.className = 'guard-hint';
+          hint.textContent = verdict.kind === 'miniprogram' ? copy.miniHint : copy.iframeHint;
+          card.appendChild(hint);
+          overlay.appendChild(card);
+          document.body.appendChild(overlay);
+          return;
+        }
+
+        if (verdict.mode === 'banner') {
+          if (document.getElementById('official-source-banner') || document.getElementById('wrapper-guard-overlay')) return;
+          document.documentElement.classList.add('has-mirror-banner');
+          var bar = document.createElement('div');
+          bar.id = 'official-source-banner';
+          bar.setAttribute('role', 'region');
+          bar.setAttribute('aria-label', copy.seal);
+
+          var msg = document.createElement('span');
+          msg.className = 'mirror-banner-text';
+          msg.textContent = copy.mirrorMsg;
+          bar.appendChild(msg);
+
+          var barActions = document.createElement('span');
+          barActions.className = 'mirror-banner-actions';
+
+          var go = document.createElement('a');
+          go.className = 'mirror-banner-btn mirror-banner-primary';
+          go.href = officialUrl;
+          go.target = '_blank';
+          go.rel = 'noopener';
+          go.textContent = copy.mirrorOpen;
+          barActions.appendChild(go);
+
+          var cp = document.createElement('button');
+          cp.type = 'button';
+          cp.className = 'mirror-banner-btn';
+          cp.textContent = copy.mirrorCopy;
+          cp.addEventListener('click', function () {
+            copyText(officialUrl, cp, copy.copied, copy.mirrorCopy);
+          });
+          barActions.appendChild(cp);
+
+          bar.appendChild(barActions);
+          document.body.insertBefore(bar, document.body.firstChild);
+        }
+      }
+
+      function applyGuard() {
+        var verdict = detectWrapperContext(snapshotEnv());
+        if (!verdict) return null;
+        if (verdict.kind === 'mirror') {
+          window.__ATLAS_OFFICIAL_ORIGIN = OFFICIAL_ORIGIN;
+          window.__ATLAS_MIXINS = window.__ATLAS_MIXINS || [];
+          if (!window.__ATLAS_MIRROR_MIXIN_ADDED) {
+            window.__ATLAS_MIRROR_MIXIN_ADDED = true;
+            window.__ATLAS_MIXINS.push(function (Controller) {
+              if (!Controller || !Controller.prototype || typeof Controller.prototype._embedOpenUrl !== 'function') return;
+              var origOpenUrl = Controller.prototype._embedOpenUrl;
+              Controller.prototype._embedOpenUrl = function () {
+                var url = origOpenUrl.call(this);
+                var qIdx = url.indexOf('?');
+                return OFFICIAL_ORIGIN + (qIdx >= 0 ? url.slice(qIdx) : '');
+              };
+            });
+          }
+        }
+        if (verdict.mode === 'block') {
+          window.__ATLAS_GUARD_BLOCKED = verdict.kind;
+          if (!window.atlasApp) window.atlasApp = { __guardBlocked: true };
+          if (typeof document !== 'undefined' && document.documentElement) {
+            document.documentElement.classList.add('is-wrapper-blocked');
+          }
+        }
+        if (typeof document !== 'undefined') {
+          if (document.body) {
+            mountGuardUi(verdict);
+          } else {
+            document.addEventListener('DOMContentLoaded', function () {
+              mountGuardUi(verdict);
+            }, { once: true });
+          }
+        }
+        return verdict;
+      }
+
+      window.__ATLAS_WRAPPER_GUARD = {
+        OFFICIAL_ORIGIN: OFFICIAL_ORIGIN,
+        isOfficialHost: isOfficialHost,
+        buildOfficialUrl: buildOfficialUrl,
+        detectWrapperContext: detectWrapperContext,
+        applyGuard: applyGuard,
+      };
+
+      applyGuard();
+      if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+        document.addEventListener('WeixinJSBridgeReady', applyGuard, false);
+      }
+    })();
+  </script>
+  <script>
+    // Deep links (?year=, ?place=, …) hide the Warring States placeholder text until js/app.js
+    // jumps and loads the target dynasty's snapshot chunk. The relief image waits too (see the
+    // script after #atlas-svg), so the borders arrive first.
+    (function () {
+      if (window.__ATLAS_GUARD_BLOCKED) return;
+      if (/[?&]lang=en(?:&|$)/i.test(location.search)) {
+        var i18n = document.createElement('link');
+        i18n.rel = 'preload';
+        i18n.as = 'script';
+        i18n.href = 'js/i18n_dict.js?v=356f129c';
+        document.head.appendChild(i18n);
+      }
+      if (/[?&](?:person|event|journey)=/.test(location.search)) {
+        var ps = document.createElement('link');
+        ps.rel = 'preload';
+        ps.as = 'script';
+        ps.href = 'js/atlas_person.js?v=9c9af0a9';
+        document.head.appendChild(ps);
+      }
+      if (/[?&](?:place|lng|trace|quiz)=/.test(location.search)) {
+        var gs = document.createElement('link');
+        gs.rel = 'preload';
+        gs.as = 'script';
+        gs.href = 'js/atlas_genealogy.js?v=ce1375b0';
+        document.head.appendChild(gs);
+      }
+      if (/[?&](?:place|lng|hover|route)=/.test(location.search)) {
+        var api = document.createElement('link');
+        api.rel = 'preload';
+        api.as = 'script';
+        api.href = 'js/atlas_api.js?v=57cbcf68';
+        document.head.appendChild(api);
+      }
+      if (!/[?&](year|place|lng|person|event|journey|trace|q)=/.test(location.search)) {
+        // Not a deep link: start the relief image now, as early as a plain <image href> would.
+        var relief = document.createElement('link');
+        relief.rel = 'preload';
+        relief.as = 'image';
+        relief.href = 'assets/terrain_relief.webp';
+        if (window.innerWidth > 0 && window.innerWidth <= 900) {
+          relief.href = 'assets/terrain_relief_mobile.webp';
+        }
+        document.head.appendChild(relief);
+        return;
+      }
+      var root = document.documentElement;
+      root.classList.add('deeplink-boot');
+      setTimeout(function () { root.classList.remove('deeplink-boot'); }, 8000);
+    })();
+  </script>
   <title>江山时序 · 中国历史地图时间轴（战国至现代历代疆域、州郡政区与古今地名沿革）</title>
-  <meta name="description" id="meta-description" content="交互式中国历史地图时间轴（公元前403年战国三家分晋至现代）：浏览18个朝代多阶段历史疆域、州郡道省政区、黄河改道水系、历代古城古今地名对照（点地溯源）、天下名关与青史人物行迹，支持古今透视镜、古地名挑战与中英双语。" />
+  <link rel="stylesheet" href="css/style.css?v=637ea132" />
+  <script defer src="js/china_geo_data.js?v=aa50363b"></script>
+  <script defer src="js/atlas_boot.js?v=8a727ba2"></script>
+  <script defer src="js/map_data.js?v=fe6f2589"></script>
+  <script defer src="js/lore_core.js?v=1c4315c8"></script>
+  <script defer id="atlas-app-script" src="js/app.js?v=c5bbbc55" data-v-snapshots="ab6b2e51" data-v-i18n="356f129c" data-v-lore="05f4d3a6" data-v-pinyin="99bf1302" data-v-hant="3afdab47" data-v-quiz="95f802ce" data-v-quiz-poster="1f34533e" data-v-narrator="d9f546a1" data-v-sources="1c579512" data-v-person="9c9af0a9" data-v-genealogy="ce1375b0" data-v-api="57cbcf68" data-v-feedback="17f36ed6" data-v-annotate="824b4fd0"></script>
+  <script defer src="js/atlas_search.js?v=dd6f3032"></script>
+  <meta name="description" id="meta-description" content="交互式中国历史地图时间轴（公元前403年战国三家分晋至现代）：浏览18个朝代200+多阶段历史疆域、州郡道省政区、黄河改道水系、历代古城古今地名对照（点地溯源）、天下名关与青史人物行迹，支持现代省界对照、古地名挑战与简繁中英三语。" />
   <meta name="keywords" content="江山时序,江山时序历史地图,中国历史地图,历史地图时间轴,历代疆域变迁,中国历代地图,古今地名对照,政区沿革查询,点地溯源,古诗词路线地图,战国七雄地图,秦朝郡县地图,西汉地图,西域都护府,三国地图,东晋十六国地图,南北朝地图,唐朝地图,五代十国地图,燕云十六州,北宋地图,南宋地图,大理国地图,元朝行省地图,明朝地图,清朝地图,名关雄隘,函谷关,潼关,剑门关,雁门关,玉门关,山海关,张骞出使西域路线,诸葛亮北伐路线,玄奘西行路线,李白壮游路线,杜甫闻官军收河南河北路线,苏轼贬谪路线,文天祥过零丁洋路线,王阳明行迹,长平之战地图,赤壁之战地图,淝水之战地图,Historical Atlas of China,Chinese History Map Timeline,Jiangshan Atlas" />
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
   <meta name="applicable-device" content="pc,mobile" />
@@ -19,16 +423,18 @@
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="江山时序 · 中国历史地图时间轴" />
   <meta property="og:title" id="og-title" content="江山时序 · 中国历史地图时间轴（战国 → 现代）" />
-  <meta property="og:description" id="og-description" content="从战国三家分晋到现代：18个朝代、多阶段历史疆域与州道政区快照、点地溯源古今地名沿革、天下名关与历史人物时空行迹。" />
+  <meta property="og:description" id="og-description" content="从战国三家分晋到现代：18个朝代、200+多阶段历史疆域与州道政区快照、点地溯源古今地名沿革、天下名关与历史人物时空行迹。" />
   <meta property="og:url" id="og-url" content="https://deanchen.me/jiangshan-map/" />
-  <meta property="og:image" content="https://deanchen.me/jiangshan-map/assets/terrain_relief.webp" />
+  <meta property="og:image" content="https://deanchen.me/jiangshan-map/assets/og_preview.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="江山时序 · 中国历史地图时间轴预览" />
   <meta property="og:locale" content="zh_CN" />
   <meta property="og:locale:alternate" content="en_US" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" id="tw-title" content="江山时序 · 中国历史地图时间轴（战国 → 现代）" />
   <meta name="twitter:description" id="tw-description" content="交互式中国历史地图时间轴：历代疆域、州郡政区、古今地名沿革、20座名关雄隘与百余位青史人物行迹。" />
-  <meta name="twitter:image" content="https://deanchen.me/jiangshan-map/assets/terrain_relief.webp" />
+  <meta name="twitter:image" content="https://deanchen.me/jiangshan-map/assets/og_preview.png" />
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -45,6 +451,7 @@
       ],
       "inLanguage": [
         "zh-CN",
+        "zh-TW",
         "en"
       ],
       "potentialAction": {
@@ -65,6 +472,7 @@
       "operatingSystem": "All",
       "inLanguage": [
         "zh-CN",
+        "zh-TW",
         "en"
       ],
       "isAccessibleForFree": true,
@@ -75,11 +483,12 @@
         "name": "中国及东亚历史疆域 (China & Historical East Asia)"
       },
       "featureList": [
-        "战国至现代18个朝代、多阶段历史疆域与州道政区地图",
+        "战国至现代18个朝代、200+多阶段历史疆域与州道政区地图",
         "点地溯源：点击任意坐标或古城查阅两千四百年政区沿革与历代战史",
-        "点人溯事：秦始皇一统六国、张骞凿空西域、诸葛亮北伐、玄奘西行、李白壮游、苏轼贬谪、王阳明悟道生平行迹与诗词名篇",
+        "点人溯事：秦始皇、张骞凿空西域、诸葛亮北伐、刘裕北伐建宋、玄奘西行、李白壮游、苏轼贬谪、王阳明悟道生平行迹与多人同看",
+        "点事溯局：秦灭六国、楚汉之争、安史之乱、靖康之变、红军长征双阵营事件始末沙盘",
         "名关雄隘：函谷关、潼关、剑门关、雁门关、玉门关、山海关等20座历史关隘形胜与锁钥志",
-        "古今透视镜与古地名寻址挑战模式，支持中英双语切换"
+        "现代省界对照图层与古地名寻址挑战模式（舆图小试），支持简繁中英三语切换与语音讲解"
       ]
     },
     {
@@ -91,70 +500,70 @@
           "@type": "ListItem",
           "position": 1,
           "name": "战国（前403—前221）· Warring States",
-          "description": "都城：咸阳（秦）· 洛阳（周）· 七雄都城。公元前403年周威烈王册命韩、赵、魏为诸侯（《资治通鉴》开篇），前386年田氏代齐，战国七雄（秦、楚、齐、燕、赵、魏、韩）并立争雄。各国推行变法、修筑长城、兴修水利，百家争鸣；秦经商鞅变法与并巴蜀后崛起，秦王嬴政自前230年至前221年十年间次第攻灭韩、赵、魏、楚、燕、齐，终结列国纷争（拖动滑块可看九阶段版图演变与灭六国进程）。",
+          "description": "都城：咸阳（秦）· 洛阳（周）· 七雄都城。公元前403年周威烈王册命韩、赵、魏为诸侯（《资治通鉴》开篇），前386年田氏代齐，战国七雄（秦、楚、齐、燕、赵、魏、韩）并立争雄。各国推行变法、修筑长城、兴修水利，百家争鸣；秦经商鞅变法与并巴蜀后崛起，秦王嬴政自前230年至前221年十年间次第攻灭韩、赵、魏、楚、燕、齐，终结列国纷争。",
           "url": "https://deanchen.me/jiangshan-map/?year=-403"
         },
         {
           "@type": "ListItem",
           "position": 2,
           "name": "秦（前221—前202）· Qin",
-          "description": "都城：咸阳。秦灭六国，首次建立大一统的中央集权帝国。推行郡县制、书同文、车同轨，北筑长城，南征百越。",
+          "description": "都城：咸阳。秦灭六国，首次建立大一统的中央集权帝国，分天下为三十六郡（后增至四十余郡），推行书同文、车同轨、统一度量衡。蒙恬北逐匈奴收河套、筑长城与秦直道；南开灵渠平百越，置南海、桂林、象郡。前209年陈胜吴广起义，秦亡后楚汉相争。",
           "url": "https://deanchen.me/jiangshan-map/?year=-214"
         },
         {
           "@type": "ListItem",
           "position": 3,
           "name": "西汉（前202—25）· Western Han",
-          "description": "都城：长安。汉初郡国并行、与匈奴和亲；武帝北击匈奴，开河西走廊与丝绸之路，南平南越，东置朝鲜四郡，宣帝时设西域都护府。8 年王莽代汉建新，23 年新亡。拖动底部时间轴可查看各阶段疆域演变。",
+          "description": "都城：长安。汉初郡国并行、与匈奴和亲；武帝北击匈奴，开河西走廊与丝绸之路，南平南越，东置朝鲜四郡，宣帝时设西域都护府。8 年王莽代汉建新，23 年新亡。",
           "url": "https://deanchen.me/jiangshan-map/?year=-100"
         },
         {
           "@type": "ListItem",
           "position": 4,
           "name": "东汉（25—220）· Eastern Han",
-          "description": "都城：洛阳。光武中兴后定都洛阳。班超经营西域，窦宪勒石燕然，北匈奴西迁；蔡伦改进造纸术。中后期外戚宦官交替专权，党锢之祸后黄巾起义，董卓入京，群雄割据。",
+          "description": "都城：洛阳。光武中兴后定都洛阳，经明章之治至永元之隆达极盛。班超经营西域，窦宪勒石燕然，北匈奴西迁；蔡伦改进造纸术。中后期外戚宦官交替专权，党锢之祸后黄巾起义，董卓入京，群雄割据。",
           "url": "https://deanchen.me/jiangshan-map/?year=100"
         },
         {
           "@type": "ListItem",
           "position": 5,
           "name": "三国（220—280）· Three Kingdoms",
-          "description": "都城：洛阳 / 成都 / 建业。魏、蜀、吴三足鼎立。曹魏据中原与西北，蜀汉据巴蜀，孙吴据江东与岭南。",
+          "description": "都城：洛阳 / 成都 / 建业。赤壁之战后形成魏、蜀、吴三足鼎立：曹魏据中原与西北并置西域长史，蜀汉据巴蜀与南中、诸葛亮数度北伐，孙吴据江东、荆南与交广。263 年魏灭蜀，265 年司马炎代魏建晋，280 年西晋灭吴。",
           "url": "https://deanchen.me/jiangshan-map/?year=250"
         },
         {
           "@type": "ListItem",
           "position": 6,
           "name": "西晋（280—316）· Western Jin",
-          "description": "都城：洛阳。司马炎代魏建晋，280 年灭吴重归一统。分封宗室引发八王之乱，内迁诸族起兵，311 年永嘉之乱洛阳陷落，316 年长安失守西晋亡。图示约公元 300 年，并标出 304 年起割据并州的匈奴汉赵。",
+          "description": "都城：洛阳。司马炎代魏建晋，280 年灭吴重归一统。分封宗室引发八王之乱，并州匈奴汉赵与巴蜀成汉先后割据；311 年永嘉之乱洛阳陷落，316 年长安失守西晋亡。",
           "url": "https://deanchen.me/jiangshan-map/?year=300"
         },
         {
           "@type": "ListItem",
           "position": 7,
           "name": "东晋十六国（317—420）· Eastern Jin & Sixteen Kingdoms",
-          "description": "都城：建康（东晋）。衣冠南渡，司马睿在建康重建晋室；北方先后出现十六国。初期石勒建立后赵，329 年灭前赵统一北方大部；后赵崩溃后形成前秦与前燕东西对峙；376 年前秦苻坚统一整个北方，383 年南征在淝水之战被谢玄北府兵击败，北方再度分裂，鲜卑拓跋氏北魏随即在代北崛起。拖动底部时间轴可查看各阶段疆域演变。",
+          "description": "都城：建康（东晋）。衣冠南渡，司马睿在建康重建晋室；北方汉赵于 319 年分裂为刘曜前赵与石勒后赵，与河西张氏前凉、代北拓跋代国、辽东慕容前燕、巴蜀成汉并立。329 年石勒灭前赵统一北方大部；后赵崩溃后形成前秦与前燕东西对峙；376 年前秦苻坚统一北方，383 年淝水之战败于谢玄北府兵后北方再分裂，鲜卑拓跋珪复国建北魏崛起。",
           "url": "https://deanchen.me/jiangshan-map/?year=383"
         },
         {
           "@type": "ListItem",
           "position": 8,
           "name": "南北朝（420—581）· Northern & Southern Dynasties",
-          "description": "都城：平城→洛阳（北朝）/ 建康（南朝）。420 年刘裕代晋建宋，南朝历宋、齐、梁、陈；北方北魏太武帝拓跋焘先后灭胡夏（431）、北燕（436）、北凉（439），于 439 年正式统一北方，结束五胡十六国。534 年北魏分裂为东魏、西魏，又分别为北齐、北周所代。拖动底部时间轴可查看各阶段疆域演变。",
+          "description": "都城：平城→洛阳（北朝）/ 建康（南朝）。420 年刘裕代晋建宋，南朝历宋、齐、梁、陈；北方北魏太武帝拓跋焘先后灭胡夏（431）、北燕（436）、北凉（439），于 439 年正式统一北方，结束五胡十六国。534 年北魏分裂为东魏、西魏，又分别为北齐、北周所代。",
           "url": "https://deanchen.me/jiangshan-map/?year=500"
         },
         {
           "@type": "ListItem",
           "position": 9,
           "name": "隋（581—618）· Sui",
-          "description": "都城：大兴（长安）。隋结束三百年分裂，重建统一。开凿大运河，创立科举制，营建东都洛阳。",
+          "description": "都城：大兴（长安）。581 年杨坚代周建隋，589 年灭陈结束近三百年南北分裂。废郡存州（后改州为郡），创立三省六部与科举制，营建东都洛阳，开凿贯通南北的大运河，西破吐谷浑置河源、西海等郡；隋末三征高句丽引发群雄并起。",
           "url": "https://deanchen.me/jiangshan-map/?year=605"
         },
         {
           "@type": "ListItem",
           "position": 10,
           "name": "唐（618—907）· Tang",
-          "description": "都城：长安。盛唐设安西、北庭、安北、安东、安南等都护府，长安是当时世界最大的都市。690 年武则天改唐为周（武周）定都神都洛阳，705 年神龙政变复唐。755 年安史之乱后，河西、陇右与西域先后陷于吐蕃，藩镇割据，直至 907 年朱温代唐。拖动底部时间轴可查看各阶段疆域演变。",
+          "description": "都城：长安。盛唐设安西、北庭、安北、安东、安南等都护府，长安是当时世界最大的都市；690—705 年武则天改唐为周（武周），定都神都洛阳。755 年安史之乱后，河西、陇右与西域先后陷于吐蕃，藩镇割据，直至 907 年朱温代唐。",
           "url": "https://deanchen.me/jiangshan-map/?year=741"
         },
         {
@@ -168,42 +577,42 @@
           "@type": "ListItem",
           "position": 12,
           "name": "北宋（960—1127）· Northern Song",
-          "description": "都城：东京开封府。陈桥兵变后用近二十年平定荆湖、后蜀、南汉、南唐、吴越、北汉，结束五代十国；两次北伐失利，燕云十六州终为辽有，与辽、西夏、大理长期并立。经济文化高度繁荣。拖动底部时间轴可查看各阶段疆域演变。",
+          "description": "都城：东京开封府。陈桥兵变后用近二十年平定荆湖、后蜀、南汉、南唐、吴越、北汉，结束五代十国；两次北伐失利，燕云十六州终为辽有，与辽、西夏、大理长期并立。历经仁宗盛治与熙宁变法，经济文化高度繁荣。",
           "url": "https://deanchen.me/jiangshan-map/?year=1100"
         },
         {
           "@type": "ListItem",
           "position": 13,
           "name": "南宋（1127—1279）· Southern Song",
-          "description": "都城：临安。宋室南渡，以临安为行在，与金以淮河—大散关为界。北方蒙古崛起，1234 年宋蒙联军灭金后，蒙古连灭大理、吐蕃归附，南宋独支四十余年，终于崖山。拖动底部时间轴可查看各阶段疆域演变。",
+          "description": "都城：临安。宋室南渡，以临安为行在，与金以淮河—大散关为界。北方蒙古崛起，1234 年宋蒙联军灭金后，蒙古连灭大理、吐蕃归附，南宋独支四十余年，终于崖山。",
           "url": "https://deanchen.me/jiangshan-map/?year=1200"
         },
         {
           "@type": "ListItem",
           "position": 14,
           "name": "元（1279—1368）· Yuan",
-          "description": "都城：大都。元朝首次将西藏、云南、漠北、东北纳入同一中央政权，创立行省制度。大都是欧亚贸易与文化交流中心。",
+          "description": "都城：大都。1271 年忽必烈定国号为大元，1279 年崖山灭南宋一统全国，至元、大德间守成致治。首次将西藏（宣政院辖地）、云南、漠北、东北纳入同一中央政权，设中书省与十行省，置澎湖巡检司，大都成为欧亚陆海贸易与文化交流枢纽。",
           "url": "https://deanchen.me/jiangshan-map/?year=1300"
         },
         {
           "@type": "ListItem",
           "position": 15,
           "name": "明（1368—1644）· Ming",
-          "description": "都城：顺天府（北京）。洪武、永乐时设奴儿干都司、哈密卫、交趾布政司，郑和七下西洋；土木堡之变后收缩至长城、辽东，北御蒙古、东南抗倭；1616 年后金崛起，萨尔浒之战后辽东尽失。拖动底部时间轴可查看各阶段疆域演变。",
+          "description": "都城：顺天府（北京）。历经洪武、永乐、仁宣之治与弘治中兴，前期设奴儿干都司、哈密卫、交趾布政司，郑和七下西洋；土木堡之变后收缩至长城、辽东，北御蒙古、东南抗倭；1616 年后金崛起，萨尔浒之战后辽东尽失。",
           "url": "https://deanchen.me/jiangshan-map/?year=1450"
         },
         {
           "@type": "ListItem",
           "position": 16,
           "name": "清（1644—1912）· Qing",
-          "description": "都城：京师（北京）。1644 年入关后，历康熙、雍正、乾隆三朝逐步奠定版图：收台湾、定漠北、平青海、设驻藏大臣、平定天山南北。1840 年后屡遭列强侵略，外东北与伊犁西境割让。拖动底部时间轴可查看各阶段疆域演变。",
+          "description": "都城：京师（北京）。1644 年入关后，历康熙、雍正、乾隆三朝逐步奠定版图：收台湾、定漠北、平青海、设驻藏大臣、平定天山南北。1840 年后屡遭列强侵略，外东北与伊犁西境割让。",
           "url": "https://deanchen.me/jiangshan-map/?year=1800"
         },
         {
           "@type": "ListItem",
           "position": 17,
           "name": "中华民国（1912—1949）· Republic of China",
-          "description": "都城：南京。帝制终结，共和肇始。军阀混战、北伐、抗日战争与解放战争相继发生。图示 1936 年：东北为日本扶植的伪满洲国占据。",
+          "description": "都城：北京→南京。1912 年辛亥革命终结二千年帝制，共和肇始。历经北洋军阀割据、护法运动、国民革命军北伐、十年建设、十四年抗日战争与台湾光复，至 1946—1949 年解放战争。",
           "url": "https://deanchen.me/jiangshan-map/?year=1936"
         },
         {
@@ -216,51 +625,128 @@
         {
           "@type": "ListItem",
           "position": 19,
-          "name": "秦始皇一统六国行迹 (Qin Shi Huang's Unification Campaigns) · 前238年 — 前221年（秦王政九年至二十六年）",
-          "description": "途经节点：咸阳（今陕西咸阳） → 邺城（今河北临漳西南） → 新郑（今河南新郑） → 邯郸（今河北邯郸） → 蓟城（今北京西南） → 大梁（今河南开封） → 寿春（今安徽寿县） → 襄平（今辽宁辽阳） → 临淄（今山东淄博临淄）",
-          "url": "https://deanchen.me/jiangshan-map/?person=qinshihuang"
+          "name": "安史之乱 (An Lushan Rebellion) · 天宝十四载（755）— 广德元年（763） · 唐由盛转衰之枢",
+          "description": "事件全脉络：范阳（今北京） → 洛阳（今河南洛阳） → 潼关（今陕西渭南潼关） → 马嵬坡（今陕西兴平西） → 常山（今河北正定） → 灵武（今宁夏灵武） → 睢阳（今河南商丘） → 长安（今陕西西安） → 邺城（今河南安阳） → 莫州（今河北任丘北）",
+          "url": "https://deanchen.me/jiangshan-map/?event=anshi"
         },
         {
           "@type": "ListItem",
           "position": 20,
-          "name": "张骞凿空西域行迹 (Zhang Qian's Mission to the Western Regions) · 前138年 — 前126年（西汉建元三年至元朔三年）",
-          "description": "途经节点：长安（今陕西西安） → 陇西（今甘肃临洮） → 姑臧（河西）（今甘肃武威） → 焉耆（今新疆焉耆） → 大宛贰师城（今费尔干纳盆地） → 康居（今锡尔河中游） → 大月氏蓝氏城（今阿富汗巴尔赫） → 于阗（今新疆和田） → 长安（归汉）（今陕西西安）",
-          "url": "https://deanchen.me/jiangshan-map/?person=zhangqian"
+          "name": "靖康之变 (Jingkang Catastrophe & Southern Crossing) · 宣和七年（1125）— 绍兴十二年（1142） · 汴京陆沉、建炎南渡与岳飞北伐",
+          "description": "事件全脉络：燕山府（今北京） → 太原（今山西太原） → 东京开封（今河南开封） → 应天府（今河南商丘） → 明州（今浙江宁波） → 黄天荡（今江苏镇江东北） → 和尚原（今陕西宝鸡西南） → 襄阳府（今湖北襄阳） → 郾城（今河南漯河郾城） → 临安风波亭（今浙江杭州）",
+          "url": "https://deanchen.me/jiangshan-map/?event=jingkang"
         },
         {
           "@type": "ListItem",
           "position": 21,
-          "name": "诸葛亮出山北伐行迹 (Zhuge Liang's Southern & Northern Campaigns) · 207年 — 234年（东汉建安十二年至蜀汉建兴十二年）",
-          "description": "途经节点：隆中（襄阳）（今湖北襄阳） → 柴桑（今江西九江） → 赤壁（今湖北赤壁） → 成都（今四川成都） → 成都（武担山）（今四川成都） → 永安（白帝城）（今重庆奉节） → 滇池（南中）（今云南昆明） → 汉中（沔阳）（今陕西汉中） → 祁山（今甘肃礼县） → 木门道（卤城）（今甘肃天水西南） → 五丈原（岐山）（今陕西宝鸡岐山）",
-          "url": "https://deanchen.me/jiangshan-map/?person=zhugeliang"
+          "name": "秦灭六国 (Qin's Conquest of the Six States) · 秦王政九年（前238）— 二十六年（前221） · 六王毕，四海一",
+          "description": "事件全脉络：咸阳（今陕西咸阳） → 邺城（今河北临漳西南） → 新郑（今河南新郑） → 邯郸（今河北邯郸） → 蓟城（今北京西南） → 大梁（今河南开封） → 寿春（今安徽寿县） → 襄平（今辽宁辽阳） → 临淄（今山东淄博临淄） → 咸阳（今陕西咸阳）",
+          "url": "https://deanchen.me/jiangshan-map/?event=qintongyi"
         },
         {
           "@type": "ListItem",
           "position": 22,
-          "name": "玄奘西行求法行迹 (Xuanzang's Pilgrimage to the Western Regions) · 627年 — 645年（唐贞观元年至贞观十九年）",
-          "description": "途经节点：长安（今陕西西安） → 凉州（今甘肃武威） → 瓜州（玉门关）（今甘肃瓜州） → 高昌王城（今新疆吐鲁番） → 屈支（龟兹）（今新疆库车） → 碎叶城（今吉尔吉斯斯坦托克马克） → 缚喝（大夏）（今阿富汗巴尔赫） → 健驮逻（今巴基斯坦白沙瓦） → 那烂陀寺（今印度比哈尔邦那烂陀） → 曲女城（今印度北方邦卡瑙季） → 于阗（瞿萨旦那）（今新疆和田） → 长安（归唐）（今陕西西安）",
-          "url": "https://deanchen.me/jiangshan-map/?person=xuanzang"
+          "name": "楚汉之争 (Chu-Han Contention) · 秦二世三年（前207）— 汉五年（前202） · 破秦分封、暗度陈仓与垓下决战",
+          "description": "事件全脉络：巨鹿（今河北邢台平乡） → 鸿门（今陕西西安临潼） → 南郑（今陕西汉中） → 陈仓（今陕西宝鸡） → 彭城（今江苏徐州） → 井陉（今河北石家庄井陉） → 荥阳（今河南郑州荥阳） → 潍水（今山东潍坊） → 垓下（今安徽蚌埠固镇） → 长安（今陕西西安）",
+          "url": "https://deanchen.me/jiangshan-map/?event=chuhan"
         },
         {
           "@type": "ListItem",
           "position": 23,
-          "name": "李白仗剑壮游行迹 (Li Bai's Grand Travels Across Tang China) · 701年 — 762年（武周长安元年至唐宝应元年）",
-          "description": "途经节点：碎叶城（今吉尔吉斯斯坦托克马克） → 绵州昌隆（青莲）（今四川江油青莲镇） → 渝州（今重庆） → 荆门（宜都）（今湖北宜都） → 扬州（广陵）（今江苏扬州） → 安陆（今湖北安陆） → 长安（今陕西西安） → 洛阳（今河南洛阳） → 梁宋（睢阳）（今河南商丘） → 齐鲁（兖州任城）（今山东济宁） → 白帝城（夔州）（今重庆奉节） → 当涂（宣城郡）（今安徽马鞍山·当涂）",
-          "url": "https://deanchen.me/jiangshan-map/?person=libai"
+          "name": "红军长征 (The Long March) · 1934年10月 — 1936年10月 · 自赣南至陕甘的万里战略转移",
+          "description": "事件全脉络：瑞金（今江西瑞金·于都） → 全州（今广西全州·兴安） → 遵义（今贵州遵义） → 习水（今贵州习水·仁怀茅台） → 禄劝（今云南禄劝皎平渡） → 泸定（今四川甘孜泸定） → 懋功（今四川阿坝小金） → 迭部（今甘肃迭部腊子口） → 吴起（今陕西延安吴起） → 会宁（今甘肃会宁·宁夏将台堡）",
+          "url": "https://deanchen.me/jiangshan-map/?event=changzheng"
         },
         {
           "@type": "ListItem",
           "position": 24,
-          "name": "苏轼宦海贬谪行迹 (Su Shi's Literary Exile Across Song China) · 1056年 — 1101年（北宋嘉祐元年至建中靖国元年）",
-          "description": "途经节点：眉州（今四川眉山） → 东京开封府（今河南开封） → 凤翔府（今陕西凤翔） → 杭州（今浙江杭州） → 密州（今山东诸城） → 徐州（今江苏徐州） → 湖州（今浙江湖州） → 黄州（今湖北黄冈） → 惠州（今广东惠州） → 儋州（今海南儋州） → 常州（今江苏常州）",
-          "url": "https://deanchen.me/jiangshan-map/?person=sushi"
+          "name": "太平天国 (Taiping Heavenly Kingdom) · 1851—1864 · 金田起义、建都天京与湘淮合围",
+          "description": "事件全脉络：金田（今广西桂平金田） → 武昌（今湖北武汉） → 天京（今江苏南京） → 静海（今天津静海） → 湖口（今江西九江湖口） → 三河（今安徽肥西三河） → 苏州（今江苏苏州） → 安庆（今安徽安庆） → 上海（今上海） → 天京（今江苏南京）",
+          "url": "https://deanchen.me/jiangshan-map/?event=taiping"
         },
         {
           "@type": "ListItem",
           "position": 25,
+          "name": "靖难之役 (Jingnan Campaign) · 建文元年（1399）— 四年（1402） · 燕王朱棣起兵夺位之战",
+          "description": "事件全脉络：北平（今北京） → 大宁（今内蒙古赤峰宁城） → 白沟河（今河北保定白沟） → 济南（今山东济南） → 东昌（今山东聊城） → 灵璧（今安徽宿州灵璧） → 应天（今江苏南京）",
+          "url": "https://deanchen.me/jiangshan-map/?event=jingnan"
+        },
+        {
+          "@type": "ListItem",
+          "position": 26,
+          "name": "赤壁之战 (Battle of Red Cliffs) · 建安十三年（208）— 十四年（209） · 孙刘合纵、火烧乌林与三分奠基",
+          "description": "事件全脉络：襄阳（今湖北襄阳） → 当阳（今湖北宜昌当阳） → 柴桑（今江西九江） → 夏口（今湖北武汉武昌） → 赤壁（今湖北咸宁赤壁） → 华容（今湖北监利西北·潜江一带） → 江陵（今湖北荆州） → 长沙（今湖南长沙）",
+          "url": "https://deanchen.me/jiangshan-map/?event=chibi"
+        },
+        {
+          "@type": "ListItem",
+          "position": 27,
+          "name": "张骞凿空西域行迹 (Zhang Qian's Mission to the Western Regions) · 前138年 — 前126年（西汉建元三年至元朔三年）",
+          "description": "途经节点：长安（今陕西西安） → 陇西（今甘肃临洮） → 姑臧（今甘肃武威） → 焉耆（今新疆焉耆） → 大宛贰师城（今费尔干纳盆地） → 康居（今锡尔河中游） → 大月氏蓝氏城（今阿富汗巴尔赫） → 于阗（今新疆和田） → 长安（今陕西西安）",
+          "url": "https://deanchen.me/jiangshan-map/?person=zhangqian"
+        },
+        {
+          "@type": "ListItem",
+          "position": 28,
+          "name": "诸葛亮出山北伐行迹 (Zhuge Liang's Southern & Northern Campaigns) · 207年 — 234年（东汉建安十二年至蜀汉建兴十二年）",
+          "description": "途经节点：隆中（今湖北襄阳） → 柴桑（今江西九江） → 赤壁（今湖北赤壁） → 成都（今四川成都） → 成都（今四川成都） → 白帝城（今重庆奉节） → 滇池（今云南昆明） → 汉中（今陕西汉中） → 祁山（今甘肃礼县） → 木门道（今甘肃天水西南） → 五丈原（今陕西宝鸡岐山）",
+          "url": "https://deanchen.me/jiangshan-map/?person=zhugeliang"
+        },
+        {
+          "@type": "ListItem",
+          "position": 29,
+          "name": "刘裕北伐建宋行迹 (Liu Yu's Northern Expeditions & Founding of Liu Song) · 404年 — 422年（东晋元兴三年至南朝宋永初三年）",
+          "description": "途经节点：京口（今江苏镇江） → 广固（今山东潍坊青州） → 建康（今江苏南京） → 江陵（今湖北荆州） → 彭城（今江苏徐州） → 洛阳（今河南洛阳） → 长安（今陕西西安） → 建康（今江苏南京）",
+          "url": "https://deanchen.me/jiangshan-map/?person=liuyu"
+        },
+        {
+          "@type": "ListItem",
+          "position": 30,
+          "name": "玄奘西行求法行迹 (Xuanzang's Pilgrimage to the Western Regions) · 627年 — 645年（唐贞观元年至贞观十九年）",
+          "description": "途经节点：长安（今陕西西安） → 凉州（今甘肃武威） → 瓜州（今甘肃瓜州） → 高昌王城（今新疆吐鲁番） → 龟兹（今新疆库车） → 碎叶城（今吉尔吉斯斯坦托克马克） → 缚喝（今阿富汗巴尔赫） → 健驮逻（今巴基斯坦白沙瓦） → 那烂陀寺（今印度比哈尔邦那烂陀） → 曲女城（今印度北方邦卡瑙季） → 于阗（今新疆和田） → 长安（今陕西西安）",
+          "url": "https://deanchen.me/jiangshan-map/?person=xuanzang"
+        },
+        {
+          "@type": "ListItem",
+          "position": 31,
+          "name": "李白仗剑壮游行迹 (Li Bai's Grand Travels Across Tang China) · 701年 — 762年（武周长安元年至唐宝应元年）",
+          "description": "途经节点：碎叶城（今吉尔吉斯斯坦托克马克） → 绵州青莲（今四川江油青莲镇） → 渝州（今重庆） → 荆门（今湖北宜都） → 扬州（今江苏扬州） → 安陆（今湖北安陆） → 长安（今陕西西安） → 洛阳（今河南洛阳） → 睢阳（今河南商丘） → 任城（今山东济宁） → 白帝城（今重庆奉节） → 当涂（今安徽马鞍山·当涂）",
+          "url": "https://deanchen.me/jiangshan-map/?person=libai"
+        },
+        {
+          "@type": "ListItem",
+          "position": 32,
+          "name": "苏轼宦海贬谪行迹 (Su Shi's Literary Exile Across Song China) · 1056年 — 1101年（北宋嘉祐元年至建中靖国元年）",
+          "description": "途经节点：眉州（今四川眉山） → 东京开封府（今河南开封） → 凤翔府（今陕西凤翔） → 杭州（今浙江杭州） → 密州（今山东诸城） → 徐州（今江苏徐州） → 湖州（今浙江湖州） → 黄州（今湖北黄冈） → 登州（今山东烟台蓬莱） → 杭州（今浙江杭州） → 惠州（今广东惠州） → 儋州（今海南儋州） → 常州（今江苏常州）",
+          "url": "https://deanchen.me/jiangshan-map/?person=sushi"
+        },
+        {
+          "@type": "ListItem",
+          "position": 33,
           "name": "王阳明知行悟道行迹 (Wang Yangming's Unity of Knowledge & Action) · 1472年 — 1529年（明成化八年至嘉靖七年）",
           "description": "途经节点：余姚（今浙江宁波余姚） → 广信（今江西上饶） → 京师（今北京） → 钱塘江（今浙江杭州钱塘江口） → 龙场（今贵州贵阳修文） → 庐陵（今江西吉安） → 赣州（今江西赣州） → 南昌（今江西南昌·鄱阳湖） → 绍兴（今浙江绍兴） → 南安（今江西赣州大余）",
           "url": "https://deanchen.me/jiangshan-map/?person=wangyangming"
+        },
+        {
+          "@type": "ListItem",
+          "position": 34,
+          "name": "杜甫诗史漂泊行迹 (Du Fu's Wandering Chronicle Across Tang China) · 712年 — 770年（唐先天元年至大历五年）",
+          "description": "途经节点：巩县（今河南巩义） → 泰山（今山东泰安） → 洛阳（今河南洛阳） → 长安（今陕西西安） → 凤翔（今陕西宝鸡凤翔） → 秦州（今甘肃天水） → 成都（今四川成都） → 梓州（今四川绵阳三台） → 夔州（今重庆奉节） → 岳州（今湖南岳阳） → 潭州（今湖南长沙）",
+          "url": "https://deanchen.me/jiangshan-map/?person=dufu"
+        },
+        {
+          "@type": "ListItem",
+          "position": 35,
+          "name": "霍去病河西漠北奔袭行迹 (Huo Qubing's Hexi & Mobei Cavalry Campaigns) · 前123年 — 前117年（西汉元朔六年至元狩六年）",
+          "description": "途经节点：长安（今陕西西安） → 定襄（今内蒙古和林格尔） → 焉支山（今甘肃山丹） → 居延（今内蒙古额济纳旗） → 祁连山（今甘肃张掖南） → 姑臧（今甘肃武威） → 狼居胥山（今蒙古肯特山一带） → 长安（今陕西西安）",
+          "url": "https://deanchen.me/jiangshan-map/?person=huoqubing"
+        },
+        {
+          "@type": "ListItem",
+          "position": 36,
+          "name": "徐霞客万里山川考察行迹 (Xu Xiake's Geographical Expeditions Across Ming China) · 1613年 — 1641年（明万历四十一年至崇祯十四年）",
+          "description": "途经节点：天台山（今浙江天台） → 黄山（今安徽黄山） → 华山（今陕西华阴） → 恒山（今山西大同浑源） → 江阴（今江苏江阴） → 衡山（今湖南衡阳南岳） → 桂林（今广西桂林） → 安顺（今贵州安顺） → 丽江（今云南丽江） → 腾越（今云南腾冲） → 江阴（今江苏江阴）",
+          "url": "https://deanchen.me/jiangshan-map/?person=xuxiake"
         }
       ]
     },
@@ -273,7 +759,7 @@
           "name": "江山时序是什么网站？",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "江山时序（Jiangshan Historical Atlas，官方网址 https://deanchen.me/jiangshan-map/）是一幅开源免费的中国历史交互地图时间轴，覆盖公元前403年（战国三家分晋）至现代共18个历史时期、188幅多阶段疆域与州郡政区快照、496条编年大事、694处城池地标，支持黄河改道水系、古今地名政区沿革（点地溯源）、20座天下名关雄隘与历史人物/古诗词时空行迹可视化。"
+            "text": "江山时序（Jiangshan Historical Atlas，官方网址 https://deanchen.me/jiangshan-map/）是一幅开源免费的中国历史交互地图时间轴，覆盖公元前403年（战国三家分晋）至现代共18个历史时期、224幅多阶段疆域与州郡政区快照、579条编年大事、897处城池地标，支持黄河改道水系、古今地名政区沿革（点地溯源）、20座天下名关雄隘与历史人物/古诗词时空行迹可视化。"
           }
         },
         {
@@ -289,7 +775,7 @@
           "name": "如何在历史地图上查看苏轼贬谪路线、杜甫李白古诗词路线或历史战役地点？",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "可在全局搜索框直接检索历史人物（如秦始皇、张骞、诸葛亮、玄奘、李白、苏轼、王阳明等）进入「点人溯事」查看完整生平行迹与诗词名篇，或直接通过 URL 参数 ?person=人物 或 ?year=年份&place=地名列表 自动生成古诗词路线与战役落针，例如苏轼贬谪行迹（?person=sushi）与杜甫《闻官军收河南河北》路线（?year=763&place=剑外,巴峡,巫峡,襄阳,洛阳）。"
+            "text": "可在全局搜索框直接检索历史人物（如秦始皇、张骞、诸葛亮、刘裕、玄奘、李白、苏轼、王阳明等）进入「点人溯事」查看完整生平行迹与多人同看，或通过 ?event= 参数打开双阵营事件沙盘（如 ?event=qintongyi 秦灭六国、?event=anshi 安史之乱），亦可通过 ?year=年份&place=地名列表 自动生成古诗词路线与战役落针，例如苏轼贬谪行迹（?person=sushi）与杜甫《闻官军收河南河北》路线（?year=763&place=剑外,巴峡,巫峡,襄阳,洛阳）。"
           }
         }
       ]
@@ -304,14 +790,12 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="江山时序" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@400;500&display=swap" rel="stylesheet" />
-  <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&text=%20%26%27CDEFHJKMNPQRSTWYabcdefghilmnoprstuvxy%E4%B8%89%E4%B8%9C%E4%B8%AD%E4%BA%94%E4%BA%BA%E4%BB%A3%E5%85%83%E5%85%AD%E5%85%B1%E5%8C%97%E5%8D%81%E5%8D%8E%E5%8D%97%E5%92%8C%E5%94%90%E5%9B%BD%E5%AE%8B%E5%B1%B1%E5%BA%8F%E6%88%98%E6%97%B6%E6%98%8E%E6%99%8B%E6%9C%9D%E6%B0%91%E6%B1%89%E6%B1%9F%E6%B8%85%E7%A7%A6%E8%A5%BF%E9%9A%8B&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=7955b8e8" />
-  <!-- Analytics: Vercount & Cloudflare Web Analytics -->
-  <script defer src="https://events.vercount.one/js"></script>
-  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "dc645937f75341b2a7416bd1fb81b635", "spa": false}'></script>
+  <!-- Webfonts must not block rendering or hang sockets where Google Fonts is unreachable (e.g. Mainland China):
+       system fonts in css/style.css show first, and js/app.js activates data-font-href after load. -->
+  <link data-font-href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@400;500&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <link data-font-href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&text=%20%26%27CDEFHJKMNPQRSTWYabcdefghilmnoprstuvxy%E4%B8%89%E4%B8%9C%E4%B8%AD%E4%BA%94%E4%BA%BA%E4%BB%A3%E5%85%83%E5%85%AD%E5%85%B1%E5%8C%97%E5%8D%81%E5%8D%8E%E5%8D%97%E5%92%8C%E5%94%90%E5%9B%BD%E5%AE%8B%E5%B1%B1%E5%BA%8F%E6%88%98%E6%97%B6%E6%98%8E%E6%99%8B%E6%9C%9D%E6%B0%91%E6%B1%89%E6%B1%9F%E6%B8%85%E7%A7%A6%E8%A5%BF%E9%9A%8B&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <!-- Analytics: anonymous click counter (workers/stats); external beacons load post-paint so unreachable hosts never stall DOMContentLoaded -->
+  <script defer src="js/atlas_track.js?v=4a69431d"></script>
 </head>
 <body>
   <div id="atlas-shell">
@@ -323,10 +807,28 @@
         </h1>
       </div>
       <div class="control-strip" role="toolbar" aria-label="地图图层与交互模式">
+        <button id="act-challenge" class="action-btn subtle challenge-trigger-btn" type="button" aria-pressed="false" title="舆图小试 · 古地名定位挑战">
+          <svg class="btn-svg" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
+            <circle cx="8" cy="8" r="5.2" fill="none" stroke="currentColor" stroke-width="1.35"/>
+            <circle cx="8" cy="8" r="1.5" fill="currentColor"/>
+            <line x1="8" y1="1.3" x2="8" y2="3.5" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/>
+            <line x1="8" y1="12.5" x2="8" y2="14.7" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/>
+            <line x1="1.3" y1="8" x2="3.5" y2="8" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/>
+            <line x1="12.5" y1="8" x2="14.7" y2="8" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/>
+          </svg>
+          <span id="lbl-challenge"><span id="lbl-challenge-full" class="chal-full">舆图小试</span><span id="lbl-challenge-short" class="chal-short">小试</span></span>
+        </button>
         <button id="act-layers-menu" class="action-btn subtle layers-trigger-btn" type="button" aria-expanded="false" aria-controls="layers-popover" title="展开或收起地图图层开关">
           <svg class="btn-svg" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M8 1.8L1.5 5.2 8 8.6l6.5-3.4L8 1.8zM1.5 8.2L8 11.6l6.5-3.4M1.5 11.2L8 14.6l6.5-3.4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
           <span id="lbl-layers-btn">图层</span>
           <span class="caret-mark" aria-hidden="true">▾</span>
+        </button>
+        <button id="act-annotate" class="action-btn subtle annotate-trigger-btn more-desktop-only" type="button" aria-pressed="false" data-track="act-annotate" title="桌面标注 · 画笔、标记与文字">
+          <svg class="btn-svg" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
+            <path d="M11.6 2.2l2.2 2.2-7.6 7.6-3 .8.8-3 7.6-7.6z" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/>
+            <line x1="9.8" y1="4" x2="12" y2="6.2" stroke="currentColor" stroke-width="1.25"/>
+          </svg>
+          <span id="lbl-annotate-btn">标注</span>
         </button>
         <span class="toolbar-divider" aria-hidden="true"></span>
         <div class="music-pill-group" role="group" aria-label="古琴雅乐">
@@ -345,25 +847,17 @@
             </svg>
           </button>
         </div>
-        <div class="locale-pill-group" role="group" aria-label="切换语言 / Switch language">
-          <button id="act-locale-hant" class="action-btn subtle locale-switch locale-pill-left" title="切換繁體中文 / 切换简体中文">
-            <svg class="btn-svg" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.3"/><ellipse cx="8" cy="8" rx="2.8" ry="6.2" fill="none" stroke="currentColor" stroke-width="1.2"/><line x1="2" y1="8" x2="14" y2="8" stroke="currentColor" stroke-width="1.2"/></svg>
-            <span id="lbl-locale-hant">繁</span>
-          </button>
-          <button id="act-locale" class="action-btn subtle locale-switch locale-pill-right" title="Switch language / 切换语言">
-            <span id="lbl-locale">EN</span>
-          </button>
-        </div>
-        <div class="github-pill-group" role="group" aria-label="开源与创作手记">
-          <a id="act-github-star" class="action-btn subtle github-star-btn" href="https://github.com/DeanChensj/jiangshan-map" target="_blank" rel="noopener noreferrer" title="在 GitHub 上为「江山时序」点亮 Star" aria-label="Star on GitHub">
-            <svg class="btn-svg" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
-            <span class="star-mark" aria-hidden="true">★</span>
-            <span id="lbl-github-star">Star</span>
-          </a>
-          <button id="act-more-menu" class="action-btn subtle github-more-btn" type="button" aria-expanded="false" aria-controls="more-popover" title="创作手记与更多链接" aria-label="创作手记与更多链接">
-            <span class="caret-mark" aria-hidden="true">▾</span>
-          </button>
-        </div>
+        <button id="act-locale-menu" class="action-btn subtle locale-menu-btn" type="button" aria-expanded="false" aria-controls="locale-popover" aria-haspopup="menu" title="切换语言 / Switch language" aria-label="切换语言 / Switch language">
+          <svg class="btn-svg" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="currentColor"><path d="M18.5 10l4.4 11h-2.155l-1.201-3h-4.09l-1.199 3h-2.154L16.5 10h2zM10 2v2h6v2h-1.968a18.222 18.222 0 0 1-3.62 6.301 14.864 14.864 0 0 0 2.336 1.707l-.751 1.878A17.015 17.015 0 0 1 9 13.725a16.676 16.676 0 0 1-6.201 3.548l-.536-1.929a14.7 14.7 0 0 0 5.327-3.042A18.078 18.078 0 0 1 4.767 8h2.24A16.032 16.032 0 0 0 9 10.877a16.165 16.165 0 0 0 2.91-4.876L2 6V4h6V2h2zm7.5 10.885L16.253 16h2.492L17.5 12.885z"/></svg>
+        </button>
+        <a id="act-github-star" class="action-btn subtle github-star-btn" href="https://github.com/DeanChensj/jiangshan-map" target="_blank" rel="noopener noreferrer" title="在 GitHub 上为「江山时序」点亮 Star" aria-label="Star on GitHub">
+          <svg class="btn-svg" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+          <span class="star-mark" aria-hidden="true">★</span>
+          <span id="lbl-github-star">Star</span>
+        </a>
+        <button id="act-more-menu" class="action-btn subtle more-menu-btn" type="button" aria-expanded="false" aria-controls="more-popover" title="创作手记与更多链接" aria-label="创作手记与更多链接">
+          <span class="more-dots-mark" aria-hidden="true">⋯</span>
+        </button>
       </div>
 
       <div id="layers-popover" class="layers-popover is-hidden" role="dialog" aria-label="地图图层开关">
@@ -374,7 +868,7 @@
             <label class="layer-chip"><input type="checkbox" id="chk-prefectures" checked /><span id="lbl-prefectures">州道政区</span></label>
             <label class="layer-chip"><input type="checkbox" id="chk-settlements" checked /><span id="lbl-settlements">古地名</span></label>
             <label class="layer-chip" title="名关雄隘 · 长城 · 大运河 · 丝绸之路"><input type="checkbox" id="chk-corridors" checked /><span id="lbl-corridors">关河丝路</span></label>
-            <label class="layer-chip"><input type="checkbox" id="chk-milestones" checked /><span id="lbl-milestones">重大事件</span></label>
+            <label class="layer-chip" title="关闭后，时间轴步进与播放仅停靠疆域变化节点"><input type="checkbox" id="chk-milestones" checked /><span id="lbl-milestones">重大事件</span></label>
           </div>
         </div>
         <div class="layers-pop-section">
@@ -387,14 +881,35 @@
         </div>
       </div>
 
+      <div id="locale-popover" class="locale-popover is-hidden" role="menu" aria-label="切换语言 / Switch language">
+        <button class="locale-pop-item is-selected" type="button" role="menuitemradio" data-locale="zh" aria-checked="true">
+          <span class="locale-pop-name">简体中文</span>
+          <span class="locale-pop-check" aria-hidden="true">✓</span>
+        </button>
+        <button class="locale-pop-item" type="button" role="menuitemradio" data-locale="zh-tw" aria-checked="false">
+          <span class="locale-pop-name">繁體中文</span>
+          <span class="locale-pop-check" aria-hidden="true">✓</span>
+        </button>
+        <button class="locale-pop-item" type="button" role="menuitemradio" data-locale="en" aria-checked="false">
+          <span class="locale-pop-name">English</span>
+          <span class="locale-pop-check" aria-hidden="true">✓</span>
+        </button>
+      </div>
+
       <div id="more-popover" class="more-popover is-hidden" role="menu" aria-label="创作手记与更多链接">
+        <a id="lnk-more-guide" class="more-pop-link" role="menuitem" href="topics/about.html" target="_blank" rel="noopener">
+          <svg class="btn-svg" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.35"/><line x1="8" y1="7.2" x2="8" y2="11.2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="4.9" r="0.9" fill="currentColor"/></svg>
+          <span class="more-link-text">
+            <span id="lbl-more-guide" class="more-link-title">关于本站 · 玩法指南</span>
+            <span id="sub-more-guide" class="more-link-sub">快捷操作 · 数据来源与声明</span>
+          </span>
+        </a>
         <a id="lnk-more-story" class="more-pop-link" role="menuitem" href="https://deanchen.me/history/atlas/2026/10/25/jiangshan-map-story.html" target="_blank" rel="noopener noreferrer">
           <svg class="btn-svg" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3.2 2.2h8.2a1.4 1.4 0 0 1 1.4 1.4v10.2l-2.6-1.6-2.5 1.6-2.5-1.6-2 1.2V3.6a1.4 1.4 0 0 1 1.4-1.4z" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/><line x1="5.3" y1="5.6" x2="10.5" y2="5.6" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/><line x1="5.3" y1="8.2" x2="9.4" y2="8.2" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/></svg>
           <span class="more-link-text">
             <span id="lbl-more-story" class="more-link-title">创作手记 · 幕后故事</span>
             <span id="sub-more-story" class="more-link-sub">从课本插图到开源历史地图</span>
           </span>
-          <span class="more-ext-mark" aria-hidden="true">↗</span>
         </a>
         <a id="lnk-more-about" class="more-pop-link" role="menuitem" href="https://deanchen.me/about/" target="_blank" rel="noopener noreferrer">
           <svg class="btn-svg" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.35"/><polygon points="6.6,6.6 10.9,5.1 9.4,9.4 5.1,10.9" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"/></svg>
@@ -402,15 +917,21 @@
             <span id="lbl-more-about" class="more-link-title">作者博客 · 更多作品</span>
             <span id="sub-more-about" class="more-link-sub">deanchen.me</span>
           </span>
-          <span class="more-ext-mark" aria-hidden="true">↗</span>
         </a>
-        <a id="lnk-more-github" class="more-pop-link" role="menuitem" href="https://github.com/DeanChensj/jiangshan-map" target="_blank" rel="noopener noreferrer">
+        <a id="lnk-more-contact" class="more-pop-link" role="menuitem" href="mailto:deancsj@gmail.com?subject=%E6%B1%9F%E5%B1%B1%E6%97%B6%E5%BA%8F%E5%8F%8D%E9%A6%88">
+          <svg class="btn-svg" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="1.8" y="3.2" width="12.4" height="9.6" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.35"/><polyline points="2.3,4.1 8,8.6 13.7,4.1" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"/></svg>
+          <span class="more-link-text">
+            <span id="lbl-more-contact" class="more-link-title">访客留言 · 史料勘误</span>
+            <span id="sub-more-contact" class="more-link-sub">留言交流 · 纠错与建议反馈</span>
+          </span>
+        </a>
+        <div class="more-pop-divider more-mobile-only" role="separator"></div>
+        <a id="lnk-more-github" class="more-pop-link more-mobile-only" role="menuitem" href="https://github.com/DeanChensj/jiangshan-map" target="_blank" rel="noopener noreferrer">
           <svg class="btn-svg" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
           <span class="more-link-text">
             <span id="lbl-more-github" class="more-link-title">GitHub 开源仓库</span>
-            <span id="sub-more-github" class="more-link-sub">Star · 捉虫与贡献代码</span>
+            <span id="sub-more-github" class="more-link-sub">DeanChensj/jiangshan-map · ★ Star</span>
           </span>
-          <span class="more-ext-mark" aria-hidden="true">↗</span>
         </a>
       </div>
     </header>
@@ -449,8 +970,9 @@
               <g id="grp-terrain">
                 <!-- Opacity lives on the wrapper so opaque detail tiles cover the base relief instead of double-blending with it. -->
                 <g id="terrain-relief-layer">
-                  <image id="terrain-relief-img" href="assets/terrain_relief.webp" x="-80" y="-40" width="1160" height="780" preserveAspectRatio="none" />
+                  <image id="terrain-relief-img" data-href="assets/terrain_relief.webp" data-href-mobile="assets/terrain_relief_mobile.webp" decoding="async" x="-80" y="-40" width="1160" height="780" preserveAspectRatio="none" />
                   <g id="grp-terrain-tiles"></g>
+                  <g id="grp-paleo-sea"></g>
                 </g>
                 <!-- Match the solid ocean background without an expensive SVG mask during zoom. -->
                 <rect x="-80" y="-40" width="1160" height="780" fill="url(#terrain-fade-h)" />
@@ -464,13 +986,27 @@
               <g id="grp-ghost-diff"></g>
               <g id="grp-corridors"></g>
               <g id="grp-prov-names" class="is-hidden"></g>
+              <g id="grp-region-labels"></g>
+              <g id="grp-polity-labels"></g>
               <g id="grp-settlements"></g>
               <g id="grp-milestones"></g>
               <g id="grp-journey"></g>
               <g id="grp-challenge"></g>
               <g id="grp-genealogy"></g>
+              <g id="grp-annotations"></g>
             </g>
           </svg>
+          <script>
+            // Deep links load the borders before the 546 KB relief; js/app.js sets this href later
+            // (_releaseDeferredLoads). Everywhere else the relief starts loading right here.
+            (function (img) {
+              if (!document.documentElement.classList.contains('deeplink-boot') && !window.__ATLAS_GUARD_BLOCKED) {
+                img.onload = img.onerror = function () { img.dataset.loaded = '1'; };
+                var mob = window.innerWidth > 0 && window.innerWidth <= 900 && img.getAttribute('data-href-mobile');
+                img.setAttribute('href', mob || img.getAttribute('data-href'));
+              }
+            })(document.getElementById('terrain-relief-img'));
+          </script>
         </div>
 
         <div id="map-search-box" role="search" aria-label="快速检索历史人物、古今地名、州府、帝王年号与舆图寻址挑战">
@@ -479,7 +1015,8 @@
               <circle cx="7" cy="7" r="4.8" fill="none" stroke="currentColor" stroke-width="1.5"/>
               <path d="M10.6 10.6L14 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
             </svg>
-            <input id="inp-map-search" type="search" autocomplete="off" placeholder="搜人物 / 双人 / 古今地名 / 年号" aria-label="搜历史人物（支持双人同框如：李白 杜甫）、古今地名、州府或帝王年号" />
+            <input id="inp-map-search" type="search" autocomplete="off" placeholder="搜人物 / 地名 / 史事 / 年号" aria-label="搜历史人物（支持双人同框如：李白 杜甫）、古今地名、历史事件始末、州府或帝王年号" />
+            <button id="act-clear-search" class="search-clear-btn is-hidden" type="button" title="清空或关闭搜索" aria-label="清空或关闭搜索">×</button>
           </div>
           <ul id="map-search-results" class="search-results-list is-hidden" role="listbox"></ul>
         </div>
@@ -502,7 +1039,7 @@
         <div id="challenge-card" class="is-hidden" role="region" aria-label="古地名挑战">
           <div class="challenge-top">
             <span id="txt-challenge-kicker" class="mode-pill is-active">舆图寻址</span>
-            <span id="challenge-step" class="pill-badge">第 1 / 10 题</span>
+            <span id="challenge-step" class="pill-badge">第 1 / 5 题</span>
             <span id="challenge-points" class="score-readout">得分 0</span>
             <button id="act-close-challenge" class="icon-close" title="退出挑战" aria-label="退出挑战">
               <svg class="ico-svg" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -511,7 +1048,19 @@
           <div id="challenge-question" class="challenge-prompt"></div>
           <div id="challenge-result" class="challenge-feedback is-hidden">
             <span id="challenge-verdict"></span>
-            <button id="act-next-round" class="action-btn accent sm"></button>
+            <div class="challenge-actions">
+              <button id="act-share-quiz" class="action-btn accent sm is-hidden" type="button"></button>
+              <button id="act-next-round" class="action-btn accent sm" type="button"></button>
+            </div>
+          </div>
+        </div>
+
+        <div id="challenge-mobile-dock" class="is-hidden" role="region" aria-label="舆图小试操作栏">
+          <span id="challenge-mobile-hint" class="challenge-mobile-hint"></span>
+          <button id="act-quiz-mobile-cta" class="action-btn accent challenge-mobile-cta is-hidden" type="button"></button>
+          <div id="challenge-mobile-finish-actions" class="challenge-mobile-finish-actions is-hidden">
+            <button id="act-quiz-mobile-again" class="action-btn challenge-mobile-again" data-track="act-next-round" type="button"></button>
+            <button id="act-quiz-mobile-share" class="action-btn accent challenge-mobile-share" data-track="act-share-quiz" type="button"></button>
           </div>
         </div>
 
@@ -522,7 +1071,9 @@
               <div id="genealogy-heading" class="genealogy-title"></div>
             </div>
             <div class="genealogy-header-actions">
-              <button id="act-expand-genealogy" class="icon-close gen-expand-btn" type="button" title="展开/收起沿革面板" aria-expanded="false" aria-label="展开或收起沿革面板">⤢</button>
+              <button id="act-expand-genealogy" class="icon-close gen-expand-btn" type="button" title="展开/收起沿革面板" aria-expanded="false" aria-label="展开或收起沿革面板">
+                <svg class="ico-svg" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M9.5 2.5h4v4M13.5 2.5L8.8 7.2M6.5 13.5h-4v-4M2.5 13.5l4.7-4.7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
               <button id="act-close-genealogy" class="icon-close" type="button" title="关闭" aria-label="关闭">
                 <svg class="ico-svg" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
               </button>
@@ -542,9 +1093,7 @@
 
         <div id="hover-tip" class="is-hidden" role="tooltip"></div>
 
-        <div id="start-guide" class="is-hidden" role="dialog" aria-label="初次到访指引"></div>
-
-        <div id="gesture-guide">滚轮缩放 · 拖拽平移 · 点击城名或双击任意处查沿革 · ← → 逐事件跳转（Shift+← → ±10年） · 空格播放</div>
+        <div id="gesture-guide">滚轮缩放地图或时间轴 · 拖拽平移 · 点击城名或双击查沿革 · ← → 逐事件（Shift ±10年） · 空格播放</div>
       </div>
 
       <aside id="chronicle-pane" aria-label="历史时期详情">
@@ -557,56 +1106,75 @@
           <div class="seat-row">
             <span class="seat-tag" id="txt-seat-label">都城</span>
             <span id="dynasty-seat">咸阳（秦）· 洛阳（周）· 七雄都城</span>
+            <a id="lnk-dynasty-topic" class="topic-inline-link" href="topics/zhanguo.html" target="_blank" rel="noopener" title="查阅《战国历史地图》专题图志与古今地名总表">图志</a>
           </div>
+          <span id="mobile-peek-pills" class="mobile-peek-pills" aria-label="当前事件地点与入口"></span>
           <button id="act-mobile-chronicle" class="mobile-chronicle-btn" type="button" aria-expanded="false">史志 · 事件 ▲</button>
         </div>
+        <div id="mobile-peek-text" class="mobile-peek-text" role="button" tabindex="0"></div>
 
-        <p id="dynasty-summary" class="dynasty-desc">公元前403年周威烈王册命韩、赵、魏为诸侯（《资治通鉴》开篇），前386年田氏代齐，战国七雄（秦、楚、齐、燕、赵、魏、韩）并立争雄。各国推行变法、修筑长城、兴修水利，百家争鸣；秦经商鞅变法与并巴蜀后崛起，秦王嬴政自前230年至前221年十年间次第攻灭韩、赵、魏、楚、燕、齐，终结列国纷争（拖动滑块可看十四阶段版图演变、鲁周越中山兴替与秦灭六国进程）。</p>
+        <p id="dynasty-summary" class="dynasty-desc">公元前403年周威烈王册命韩、赵、魏为诸侯（《资治通鉴》开篇），前386年田氏代齐，战国七雄（秦、楚、齐、燕、赵、魏、韩）并立争雄。各国推行变法、修筑长城、兴修水利，百家争鸣；秦经商鞅变法与并巴蜀后崛起，秦王嬴政自前230年至前221年十年间次第攻灭韩、赵、魏、楚、燕、齐，终结列国纷争。</p>
 
         <div id="polity-extra" class="polity-extra is-hidden"></div>
+
+        <div id="dynasty-monarchs" class="dynasty-monarchs is-hidden">
+          <button id="btn-monarchs-toggle" class="monarchs-toggle" type="button" aria-expanded="false">
+            <span id="txt-monarchs-label">历代帝王</span>
+            <span class="monarchs-toggle-right">
+              <span id="txt-monarchs-meta" class="monarchs-meta"></span>
+              <span class="monarchs-chevron" aria-hidden="true"></span>
+            </span>
+          </button>
+          <ul id="dynasty-monarchs-list" class="monarchs-list is-hidden"></ul>
+        </div>
 
         <div class="milestone-section">
           <h3 id="txt-milestones-heading">重大事件</h3>
           <ul id="milestone-list">
             <li><span class="ev-yr">前403 年</span><span>周威烈王命韩、赵、魏为诸侯（三家分晋）</span></li>
+            <li><span class="ev-yr">前400 年</span><span>魏文侯任李悝变法、吴起守西河，魏国率先称霸中原</span></li>
             <li><span class="ev-yr">前386 年</span><span>周安王册命田和为齐侯，田氏代齐，七雄形成</span></li>
-            <li><span class="ev-yr">前381 年</span><span>楚悼王任吴起变法强兵，南平百越、北并陈蔡、西却三晋</span></li>
+            <li><span class="ev-yr">前381 年</span><span>吴起奔楚助楚悼王变法强兵，南平百越、北并陈蔡却三晋、西伐秦</span></li>
             <li><span class="ev-yr">前375 年</span><span>韩哀侯攻灭郑国并迁都新郑；前376年三家废晋静公尽分晋地</span></li>
+            <li><span class="ev-yr">前364 年</span><span>魏惠王自安邑迁都大梁，开凿鸿沟连接黄河与淮泗水系</span></li>
             <li><span class="ev-yr">前356 年</span><span>秦孝公任商鞅变法强秦；前350年迁都咸阳</span></li>
             <li><span class="ev-yr">前353 年</span><span>桂陵之战：齐孙膑、田忌“围魏救赵”，大破庞涓</span></li>
-            <li><span class="ev-yr">前341 年</span><span>马陵之战孙膑射杀庞涓；商鞅收河西，魏迁大梁</span></li>
-            <li><span class="ev-yr">前323 年</span><span>公孙衍发起“五国相王”，并促成五国合纵攻秦函谷关（前318）</span></li>
+            <li><span class="ev-yr">前341 年</span><span>马陵之战孙膑破庞涓；前340年商鞅俘公子卬，收河西部分失地</span></li>
+            <li><span class="ev-yr">前330 年</span><span>雕阴之战公孙衍破魏，魏尽献河西；前328年再纳上郡十五县</span></li>
+            <li><span class="ev-yr">前323 年</span><span>公孙衍发起“五国相王”，并促成五国合纵攻秦函谷关（前318年）</span></li>
             <li><span class="ev-yr">前316 年</span><span>秦司马错灭巴、蜀；前312年丹阳之战破楚取汉中</span></li>
             <li><span class="ev-yr">前307 年</span><span>赵武灵王推行“胡服骑射”强兵，连年略中山，北破林胡楼烦辟云中九原</span></li>
             <li><span class="ev-yr">前306 年</span><span>楚怀王发兵灭越，尽取旧吴之地，东扩至海</span></li>
             <li><span class="ev-yr">前300 年</span><span>燕将秦开大破东胡却地千里，筑北长城置燕北五郡</span></li>
             <li><span class="ev-yr">前296 年</span><span>赵惠文王彻底攻灭中山国；齐、韩、魏三国合纵攻秦，败秦军于函谷关</span></li>
+            <li><span class="ev-yr">前293 年</span><span>伊阙之战：秦将白起避实击虚，斩首韩魏联军二十四万，拔五城</span></li>
             <li><span class="ev-yr">前286 年</span><span>齐湣王灭宋，齐楚魏三分宋地（魏得商丘、楚得彭城、齐得定陶）</span></li>
-            <li><span class="ev-yr">前284 年</span><span>燕昭王拜乐毅统五国联军破齐，连下七十余城</span></li>
+            <li><span class="ev-yr">前284 年</span><span>齐灭宋骄横招忌，燕昭王拜乐毅统五国联军破齐，连下七十余城</span></li>
             <li><span class="ev-yr">前279 年</span><span>即墨之战：齐将田单摆“火牛阵”大破燕军，收复七十余城</span></li>
-            <li><span class="ev-yr">前278 年</span><span>秦白起拔楚都郢，屈原投江；前279年田单复齐</span></li>
+            <li><span class="ev-yr">前278 年</span><span>秦白起拔楚都郢置南郡，楚迁都于陈，屈原自沉汨罗江</span></li>
             <li><span class="ev-yr">前272 年</span><span>秦宣太后诱杀义渠戎王于甘泉宫，起兵灭义渠，置陇西、北地、上郡</span></li>
-            <li><span class="ev-yr">前260 年</span><span>长平之战：白起坑杀赵卒四十万，六国难独抗秦</span></li>
+            <li><span class="ev-yr">前260 年</span><span>长平之战：赵纳韩上党、易将赵括“纸上谈兵”，白起坑杀赵卒四十万</span></li>
             <li><span class="ev-yr">前257 年</span><span>邯郸之战：魏信陵君“窃符救赵”合楚春申君大破秦军</span></li>
             <li><span class="ev-yr">前256 年</span><span>秦灭西周国迁九鼎；蜀守李冰修筑都江堰</span></li>
-            <li><span class="ev-yr">前249 年</span><span>楚考烈王伐灭鲁国迁鲁顷公于莒；秦吕不韦灭东周置三川郡</span></li>
+            <li><span class="ev-yr">前249 年</span><span>楚考烈王废鲁顷公为家人，鲁国绝祀；秦吕不韦灭东周置三川郡</span></li>
             <li><span class="ev-yr">前247 年</span><span>蒙骜攻赵取晋阳等三十七城，秦置太原郡</span></li>
             <li><span class="ev-yr">前246 年</span><span>韩水工郑国入秦开凿三百里“郑国渠”，关中自此成沃野</span></li>
             <li><span class="ev-yr">前242 年</span><span>蒙骜攻魏取二十城初置东郡，秦地东接齐境</span></li>
             <li><span class="ev-yr">前241 年</span><span>五国最后合纵攻秦败于蕞；楚畏秦自陈东迁寿春</span></li>
-            <li><span class="ev-yr">前238 年</span><span>秦王政亲政，平嫪毐、罢吕不韦，部署灭六国方略</span></li>
+            <li><span class="ev-yr">前238 年</span><span>秦王政亲政平嫪毐之乱，次年罢吕不韦，部署灭六国方略</span></li>
             <li><span class="ev-yr">前236 年</span><span>王翦、桓齮攻赵邺城取九城，拉开秦灭六国序幕</span></li>
             <li><span class="ev-yr">前230 年</span><span>秦灭韩：内史腾急袭新郑俘韩王安，置颍川郡</span></li>
             <li><span class="ev-yr">前228 年</span><span>秦灭赵：王翦克邯郸俘赵王迁，公子嘉奔代自立</span></li>
-            <li><span class="ev-yr">前226 年</span><span>荆轲刺秦不中；王翦破燕拔蓟城，燕王喜走辽东</span></li>
+            <li><span class="ev-yr">前226 年</span><span>荆轲上年刺秦不中；王翦破燕拔蓟城，燕王喜走辽东</span></li>
             <li><span class="ev-yr">前225 年</span><span>秦灭魏：王贲引河沟水灌大梁，魏王假降，魏亡</span></li>
-            <li><span class="ev-yr">前223 年</span><span>秦灭楚：王翦统军六十万斩项燕、克寿春俘楚王</span></li>
+            <li><span class="ev-yr">前223 年</span><span>秦灭楚：前224王翦俘负刍、项燕立昌平君；是年并败死楚亡</span></li>
             <li><span class="ev-yr">前222 年</span><span>王贲灭燕与代，王翦定江南置会稽郡，唯余齐国</span></li>
           </ul>
         </div>
 
-        <div class="disclaimer-box" id="txt-disclaimer">
-          历史疆域与政区为示意性近似，非精确测绘边界。地形晕渲据 SRTM、GMTED2010 公开高程数据。
+        <div class="disclaimer-box">
+          <span id="txt-disclaimer">历史疆域与政区为示意性近似，非精确测绘边界。地形晕渲据 SRTM、GMTED2010 公开高程数据。</span>
+          <a id="lnk-disclaimer-about" class="disclaimer-about-link" href="topics/about.html#sec-disclaimer" target="_blank" rel="noopener">数据源与声明</a>
         </div>
       </aside>
     </main>
@@ -619,17 +1187,25 @@
         <button id="act-play-speed" class="play-speed-btn" type="button" title="播放倍速 1×（点击切换 0.5× / 1× / 2× / 4×）" aria-label="播放倍速 1×">
           <span id="lbl-play-speed">1×</span>
         </button>
+        <button id="act-narrator" class="play-speed-btn narrator-btn" type="button" title="语音讲解（随自动播放朗读时间轴事件）" aria-label="语音讲解（随自动播放朗读时间轴事件）" aria-pressed="false">
+          <svg class="ico-svg" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M2.2 6.2h2.3L7.8 3.4v9.2L4.5 9.8H2.2V6.2z" fill="currentColor"/><path d="M10.1 5.4a3.5 3.5 0 0 1 0 5.2M12.1 3.6a6.1 6.1 0 0 1 0 8.8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        </button>
       </div>
 
       <div id="scrubber-rail-wrap">
         <div id="scrubber-Bubble" aria-live="polite">
           <span id="bubble-text">公元前403年 · 周威烈王二十三年</span>
+          <svg class="bubble-edit-ico" viewBox="0 0 12 12" width="9.5" height="9.5" aria-hidden="true"><path d="M7.8 2.1l2.1 2.1L4.2 9.9H2.1V7.8l5.7-5.7z" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"/></svg>
         </div>
-        <div id="scrubber-track" role="slider" tabindex="0" aria-valuemin="-403" aria-valuemax="2026" aria-valuenow="-403" aria-label="年份滑块">
-          <div id="dynasty-bands"></div>
-          <div id="scrubber-motion"><div id="scrubber-handle"></div></div>
+        <div id="scrubber-viewport">
+          <div id="scrubber-content">
+            <div id="scrubber-track" role="slider" tabindex="0" aria-valuemin="-403" aria-valuemax="2026" aria-valuenow="-403" aria-label="年份滑块" title="时间轴滚轮缩放，双击复原">
+              <div id="dynasty-bands"></div>
+              <div id="scrubber-motion"><div id="scrubber-handle"></div></div>
+            </div>
+            <div id="scrubber-ticks"></div>
+          </div>
         </div>
-        <div id="scrubber-ticks"></div>
       </div>
 
       <div class="year-stepper">
@@ -638,6 +1214,15 @@
         <span class="unit-label" id="txt-year-suffix">年</span>
         <button id="act-step-next" class="step-nav-btn" type="button" title="下一历史阶段 / 事件节点（→）· Shift+→ 进十年" aria-label="下一历史节点">›</button>
       </div>
+      <form id="mobile-year-editor" class="mobile-year-editor is-hidden" novalidate>
+        <button id="act-mobile-era" class="mye-era-toggle" type="button" aria-label="切换公元前或公元">公元</button>
+        <div class="mye-input-wrap">
+          <input id="inp-mobile-year" class="mye-input" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="输入年份" />
+          <span id="txt-mobile-year-suffix" class="mye-unit">年</span>
+        </div>
+        <button id="act-mobile-year-go" class="mye-go" type="submit">跳转</button>
+        <button id="act-mobile-year-close" class="mye-close" type="button" aria-label="关闭">×</button>
+      </form>
     </footer>
   </div>
     <nav id="seo-atlas-directory" class="sr-only-seo" aria-hidden="true" aria-label="中国历代疆域、点人溯事与天下名关索引">
@@ -646,36 +1231,39 @@
       <section>
         <h3>一、历代疆域与州郡政区时间轴目录（Dynasties &amp; Historical Territories）</h3>
         <ul>
-          <li><a href="https://deanchen.me/jiangshan-map/?year=-403"><strong>战国历史地图（前403—前221 · Warring States）</strong></a> — 都城：咸阳（秦）· 洛阳（周）· 七雄都城。代表事件：前403年周威烈王命韩、赵、魏为诸侯（三家分晋）；前386年周安王册命田和为齐侯，田氏代齐，七雄形成；前381年楚悼王任吴起变法强兵，南平百越、北并陈蔡、西却三晋；前375年韩哀侯攻灭郑国并迁都新郑；前376年三家废晋静公尽分晋地。</li>
-          <li><a href="https://deanchen.me/jiangshan-map/?year=-214"><strong>秦历史地图（前221—前202 · Qin）</strong></a> — 都城：咸阳。代表事件：前221年王贲受齐王建降，秦王嬴政统一六国称始皇帝，行郡县、书同文车同轨；前215年蒙恬北击匈奴，收复河套，连接长城；前214年秦军开凿灵渠通湘漓，平定岭南置桂林、象、南海三郡；前213年秦始皇采李斯议下“焚书令”，次年于咸阳坑杀方士儒生。</li>
-          <li><a href="https://deanchen.me/jiangshan-map/?year=-100"><strong>西汉历史地图（前202—25 · Western Han）</strong></a> — 都城：长安。代表事件：前202年韩信等垓下十面埋伏灭项羽，汉高祖刘邦称帝定都长安；前200年汉高祖亲征匈奴困于白登，汉初遂行和亲之策；前180年周勃、陈平诛灭诸吕迎立汉文帝，开启休养生息之政；前167年汉文帝废除肉刑、免收全国田租，与景帝轻徭薄赋共创“文景之治”。</li>
-          <li><a href="https://deanchen.me/jiangshan-map/?year=100"><strong>东汉历史地图（25—220 · Eastern Han）</strong></a> — 都城：洛阳。代表事件：25年赤眉军入长安覆灭更始政权；萧王刘秀于鄗城称帝兴复汉室，定都洛阳；36年吴汉攻克成都灭公孙述，光武帝刘秀统一全国；43年伏波将军马援南征交趾平二征起义，立铜柱定汉界；48年匈奴日逐王比南附东汉称呼韩邪单于，匈奴分裂为南北二部，驻美稷。</li>
-          <li><a href="https://deanchen.me/jiangshan-map/?year=250"><strong>三国历史地图（220—280 · Three Kingdoms）</strong></a> — 都城：洛阳 / 成都 / 建业。代表事件：220年魏王操卒，子曹丕袭位后迫汉献帝刘协禅让称帝，建立曹魏，东汉亡；221年闻汉献帝遭废传言，刘备在成都称帝延续汉室正统，国号汉（蜀汉）；222年夷陵之战，陆逊火烧连营大破刘备；223年刘备病逝永安白帝城，临终托孤于丞相诸葛亮。</li>
-          <li><a href="https://deanchen.me/jiangshan-map/?year=300"><strong>西晋历史地图（280—316 · Western Jin）</strong></a> — 都城：洛阳。代表事件：280年西晋灭吴，三国归晋；颁占田制与罢州郡兵，开启“太康之治”；289年太康末门阀骄奢斗富；武帝大封诸王出镇重兵，命刘渊领并州匈奴部；291年晋武帝崩后惠帝即位，贾南风诛杨骏与辅政宗王，八王之乱爆发；299年关陇氐羌齐万年之乱引发大饥；江统著《徙戎论》警诫五胡内迁隐患。</li>
-          <li><a href="https://deanchen.me/jiangshan-map/?year=383"><strong>东晋十六国历史地图（317—420 · Eastern Jin &amp; Sixteen Kingdoms）</strong></a> — 都城：建康（东晋）。代表事件：317年司马睿在建康即晋王位建东晋；河西前凉、代北代国、辽东前燕并立；319年刘曜于长安改汉为前赵，石勒在襄国称赵王建后赵，汉赵分裂；322年王敦之乱：王敦自武昌举兵攻入建康，控制东晋朝政；328年苏峻之乱：历阳内史苏峻反，攻陷建康台城，温峤、陶侃起兵讨平。</li>
-          <li><a href="https://deanchen.me/jiangshan-map/?year=500"><strong>南北朝历史地图（420—581 · Northern &amp; Southern Dynasties）</strong></a> — 都城：平城→洛阳（北朝）/ 建康（南朝）。代表事件：420年刘裕代晋建宋，南朝开始；427年北魏取河南关中，太武帝又袭克胡夏都城统万城；431年赫连定灭西秦后被俘，北魏灭胡夏；宋文帝元嘉之治；436年北魏攻入龙城，北燕亡。</li>
-          <li><a href="https://deanchen.me/jiangshan-map/?year=605"><strong>隋历史地图（581—618 · Sui）</strong></a> — 都城：大兴（长安）。代表事件：581年杨坚建隋，定都大兴；确立三省六部制，颁《开皇律》；587年隋文帝废西梁国，江陵并入隋境，大造战船备战伐陈；589年晋王杨广统军渡江，韩擒虎、贺若弼攻克建康擒陈后主，隋灭陈统一全国；599年东突厥启民可汗内附，隋于河套北筑大利城。</li>
-          <li><a href="https://deanchen.me/jiangshan-map/?year=741"><strong>唐历史地图（618—907 · Tang）</strong></a> — 都城：长安。代表事件：618年隋炀帝江都遇弑后，唐王李渊迫隋恭帝杨侑禅让，于长安称帝建立唐朝；621年虎牢之战李世民擒窦建德、降王世充；李靖平萧铣；626年玄武门之变：秦王李世民伏兵诛太子建成、齐王元吉，唐高祖退位禅让；627年唐太宗改元贞观，任房玄龄、杜如晦定官制，虚怀纳谏开创“贞观之治”。</li>
-          <li><a href="https://deanchen.me/jiangshan-map/?year=950"><strong>五代十国历史地图（907—960 · Five Dynasties &amp; Ten Kingdoms）</strong></a> — 都城：开封。代表事件：907年朱温代唐建后梁；王建在成都称帝建前蜀，契丹耶律阿保机称汗；909年后梁册封王审知为闽王，定都福州保境安民；910年吴越王钱镠筑钱塘捍海石塘；徐温掌淮南政固杨吴基业；911年刘守光在幽州称大燕皇帝，晋王李存勖兴兵讨燕（913年灭桀燕）。</li>
+          <li><a href="https://deanchen.me/jiangshan-map/?year=-403"><strong>战国历史地图（前403—前221 · Warring States）</strong></a> — 都城：咸阳（秦）· 洛阳（周）· 七雄都城。代表事件：前403年周威烈王命韩、赵、魏为诸侯（三家分晋）；前400年魏文侯任李悝变法、吴起守西河，魏国率先称霸中原；前386年周安王册命田和为齐侯，田氏代齐，七雄形成；前381年吴起奔楚助楚悼王变法强兵，南平百越、北并陈蔡却三晋、西伐秦。</li>
+          <li><a href="https://deanchen.me/jiangshan-map/?year=-214"><strong>秦历史地图（前221—前202 · Qin）</strong></a> — 都城：咸阳。代表事件：前221年王贲受齐王建降，秦王嬴政统一六国称始皇帝，行郡县、书同文车同轨；前219年秦始皇东巡郡县，登泰山行封禅礼，于琅琊刻石颂秦德；前215年蒙恬北击匈奴收复河套，其后数年连筑长城；前214年秦军开凿灵渠通湘漓，平定岭南置桂林、象、南海三郡。</li>
+          <li><a href="https://deanchen.me/jiangshan-map/?year=-100"><strong>西汉历史地图（前202—25 · Western Han）</strong></a> — 都城：长安。代表事件：前202年韩信等垓下十面埋伏灭项羽，汉高祖刘邦称帝，旋都关中；前200年汉高祖亲征匈奴困于白登，汉初遂行和亲之策；前195年汉高祖诛韩信彭越定白马之盟；高祖崩，吕后掌政；前180年吕后称制崩后，周勃、陈平、刘章诛灭诸吕迎立汉文帝，休养生息。</li>
+          <li><a href="https://deanchen.me/jiangshan-map/?year=100"><strong>东汉历史地图（25—220 · Eastern Han）</strong></a> — 都城：洛阳。代表事件：25年赤眉军入长安覆灭更始政权；萧王刘秀于鄗城称帝兴复汉室，定都洛阳；27年冯异于崤底大破赤眉，赤眉二十余万降汉，光武定关中；36年吴汉攻克成都灭公孙述，光武帝刘秀统一全国；39年光武帝下诏核查全国垦田与户口（度田），打击豪强隐匿田赋。</li>
+          <li><a href="https://deanchen.me/jiangshan-map/?year=250"><strong>三国历史地图（220—280 · Three Kingdoms）</strong></a> — 都城：洛阳 / 成都 / 建业。代表事件：220年魏王曹操病逝；曹丕采陈群议行九品官人法，旋迫汉献帝禅让建曹魏；221年闻汉献帝遇害传言，刘备在成都称帝延续汉室正统，国号汉（蜀汉）；222年夷陵之战：刘备称帝后东征伐吴报关羽仇，陆逊火烧连营大破蜀军；223年刘备病逝永安白帝城，临终托孤于丞相诸葛亮。</li>
+          <li><a href="https://deanchen.me/jiangshan-map/?year=300"><strong>西晋历史地图（280—316 · Western Jin）</strong></a> — 都城：洛阳。代表事件：280年孙皓降晋，西晋灭吴三国归晋；颁占田制与罢州郡兵，启“太康之治”；289年太康年间门阀骄奢斗富；武帝大封诸王出镇重兵，命刘渊领并州匈奴部；291年晋惠帝初年贾南风诛外戚杨骏与辅政宗王，八王之乱爆发；299年关陇氐羌齐万年之乱历两年余始平；江统著《徙戎论》警诫五胡内迁隐患。</li>
+          <li><a href="https://deanchen.me/jiangshan-map/?year=383"><strong>东晋十六国历史地图（317—420 · Eastern Jin &amp; Sixteen Kingdoms）</strong></a> — 都城：建康（东晋）。代表事件：317年司马睿在建康即晋王位建东晋；河西前凉、代北代国、辽东前燕并立；319年刘曜于长安改汉为前赵，石勒在襄国称赵王建后赵，汉赵分裂；322年王敦之乱：王敦自武昌举兵攻入建康，控制东晋朝政；327年前凉张骏擒戊己校尉赵贞，以其地置高昌郡。</li>
+          <li><a href="https://deanchen.me/jiangshan-map/?year=500"><strong>南北朝历史地图（420—581 · Northern &amp; Southern Dynasties）</strong></a> — 都城：平城→洛阳（北朝）/ 建康（南朝）。代表事件：420年刘裕迫晋恭帝禅位建宋，东晋亡、南朝开启；次年弑废帝；427年北魏取河南关中，太武帝又袭克胡夏都城统万城；431年赫连定灭西秦后被俘，北魏灭胡夏；宋文帝元嘉之治；436年北魏军攻入龙城，北燕主冯弘东奔高句丽，北燕亡。</li>
+          <li><a href="https://deanchen.me/jiangshan-map/?year=605"><strong>隋历史地图（581—618 · Sui）</strong></a> — 都城：大兴（长安）。代表事件：581年杨坚迫周静帝禅让建隋，旋营新都大兴；立三省六部，颁《开皇律》；585年隋文帝推行大索貌阅、设义仓（上年开广通渠），奠定开皇之治根基；587年隋文帝废西梁国，江陵并入隋境，大造战船备战伐陈；589年晋王杨广统军渡江，韩擒虎、贺若弼攻克建康擒陈后主，隋灭陈统一全国。</li>
+          <li><a href="https://deanchen.me/jiangshan-map/?year=741"><strong>唐历史地图（618—907 · Tang）</strong></a> — 都城：长安。代表事件：618年宇文化及江都弑隋炀帝，唐王李渊旋迫隋恭帝杨侑禅让，于长安称帝建唐；621年虎牢之战李世民擒窦建德、降王世充；李靖平萧铣；622年刘黑闼称汉东王复据河北，次年败亡；岭南冯盎、交州丘和归唐；624年李孝恭、李靖平辅公祏，江南悉定；唐颁武德律令，定均田、租庸调制。</li>
+          <li><a href="https://deanchen.me/jiangshan-map/?year=950"><strong>五代十国历史地图（907—960 · Five Dynasties &amp; Ten Kingdoms）</strong></a> — 都城：开封。代表事件：907年朱温逼唐哀帝禅位建后梁，唐亡；王建建前蜀，契丹耶律阿保机称汗；909年后梁册封王审知为闽王，治福州保境安民；910年吴越王钱镠筑钱塘捍海石塘；徐温专掌淮南大政，巩固杨吴基业；911年刘守光在幽州称大燕皇帝，晋王李存勖兴兵讨燕（913年灭桀燕）。</li>
           <li><a href="https://deanchen.me/jiangshan-map/?year=1100"><strong>北宋历史地图（960—1127 · Northern Song）</strong></a> — 都城：东京开封府。代表事件：960年殿前都点检赵匡胤发动陈桥兵变，回师开封受后周恭帝禅位，建立北宋；961年宋太祖“杯酒释兵权”定重文轻武，继设通判、转运使收地方权；963年慕容延钊假道灭虢，北宋平定荆南与湖南；965年王全斌攻入成都灭后蜀孟昶降，花蕊夫人赋诗叹亡国。</li>
-          <li><a href="https://deanchen.me/jiangshan-map/?year=1200"><strong>南宋历史地图（1127—1279 · Southern Song）</strong></a> — 都城：临安。代表事件：1127年赵构即位于南京应天府，南宋开始；1129年苗刘兵变：苗傅、刘正彦于杭州逼高宗禅位，韩世忠平叛；1130年韩世忠黄天荡阻击金兀术水军；1134年岳飞挥师北伐收复襄阳、随、郢、唐、邓、信阳六郡。</li>
-          <li><a href="https://deanchen.me/jiangshan-map/?year=1300"><strong>元历史地图（1279—1368 · Yuan）</strong></a> — 都城：大都。代表事件：1279年张弘范于崖山海战灭南宋，元朝统一全国；1281年元廷置澎湖巡检司管辖澎湖与琉球，并第二次东征日本；1287年忽必烈亲征平定辽东乃颜之乱，设辽阳行省；1288年元廷设宣政院掌佛教与吐蕃事务，西藏纳入中央管辖。</li>
-          <li><a href="https://deanchen.me/jiangshan-map/?year=1450"><strong>明历史地图（1368—1644 · Ming）</strong></a> — 都城：顺天府（北京）。代表事件：1368年朱元璋于应天称帝建明；徐达北伐克大都，元廷北迁；1369年常遇春克元上都，徐达定陕西，北元退居漠北；1371年汤和、傅友德分道伐蜀，灭明夏政权平定四川；1380年明太祖兴胡惟庸案诛权臣，罢中书省、永废丞相制。</li>
-          <li><a href="https://deanchen.me/jiangshan-map/?year=1800"><strong>清历史地图（1644—1912 · Qing）</strong></a> — 都城：京师（北京）。代表事件：1644年山海关总兵吴三桂降清开关，多尔衮率清军大败李自成大顺军，定都北京；1645年清军破扬州、南京，弘光政权覆灭；颁剃发令，江南抗清；1661年郑成功横渡鹿耳门驱逐荷兰殖民者，收复台湾设承天府；1662年吴三桂于昆明杀南明永历帝，李定国病逝，南明大陆抗清终结。</li>
-          <li><a href="https://deanchen.me/jiangshan-map/?year=1936"><strong>中华民国历史地图（1912—1949 · Republic of China）</strong></a> — 都城：南京。代表事件：1912年孙中山于南京就职建中华民国；清帝溥仪退位，二千年帝制终结；1915年蔡锷在云南起义，发起讨袁护国战争；1916年袁世凯病逝，北洋集团分裂为皖、直、奉系，南北军阀割据；1919年巴黎和会外交失利，北京爆发五四运动。</li>
+          <li><a href="https://deanchen.me/jiangshan-map/?year=1200"><strong>南宋历史地图（1127—1279 · Southern Song）</strong></a> — 都城：临安。代表事件：1127年徽钦北狩后康王赵构即位于南京应天府（宋高宗），南宋开启；1129年金军南侵高宗渡江奔杭州，苗傅、刘正彦发动苗刘兵变，韩世忠平叛；1130年韩世忠黄天荡以八千水师阻击金兀术四十八日，金兵始畏渡江；1134年岳飞挥师北伐收复襄阳、随、郢、唐、邓、信阳六郡。</li>
+          <li><a href="https://deanchen.me/jiangshan-map/?year=1300"><strong>元历史地图（1279—1368 · Yuan）</strong></a> — 都城：大都。代表事件：1279年崖山海战：张弘范破张世杰水师，陆秀夫负帝投海南宋亡，元朝统一全国；1281年元廷置澎湖巡检司管辖澎湖与琉球，并第二次东征日本；1283年元廷采纳朱清、张瑄议开辟江南刘家港至直沽海上漕运航线；1287年元世祖忽必烈亲征平定辽东乃颜之乱，设辽阳行省。</li>
+          <li><a href="https://deanchen.me/jiangshan-map/?year=1450"><strong>明历史地图（1368—1644 · Ming）</strong></a> — 都城：顺天府（北京）。代表事件：1368年朱元璋应天称帝建明；徐达、常遇春克大都，元顺帝北走上都，元亡；1369年常遇春克元上都，徐达定陕西，北元退居漠北；1371年汤和、傅友德分道伐蜀，灭明夏政权平定四川；1380年明太祖兴胡惟庸案诛权臣，罢中书省、永废丞相制。</li>
+          <li><a href="https://deanchen.me/jiangshan-map/?year=1800"><strong>清历史地图（1644—1912 · Qing）</strong></a> — 都城：京师（北京）。代表事件：1644年山海关总兵吴三桂降清开关，多尔衮率清军大败李自成大顺军，定都北京；1645年清军破扬州、南京，弘光政权覆灭；颁剃发令，江南抗清；1652年李定国联明抗清，克桂林衡阳“两蹶名王”，永历复振；1661年郑成功横渡鹿耳门驱逐荷兰殖民者，收复台湾设承天府。</li>
+          <li><a href="https://deanchen.me/jiangshan-map/?year=1936"><strong>中华民国历史地图（1912—1949 · Republic of China）</strong></a> — 都城：北京→南京。代表事件：1912年孙中山于南京就职建中华民国；清帝溥仪退位，二千年帝制终结；1913年宋教仁遇刺后，李烈钧、黄兴起兵讨北洋总统袁世凯，“二次革命”起；1915年袁世凯复辟称帝，蔡锷于云南起义通电讨袁，爆发护国战争；1916年袁世凯病逝，北洋集团分裂为皖、直、奉系，南北军阀割据。</li>
           <li><a href="https://deanchen.me/jiangshan-map/?year=2026"><strong>中华人民共和国历史地图（1949— · People&#39;s Republic of China）</strong></a> — 都城：北京。代表事件：1949年毛泽东于天安门宣告中华人民共和国成立；1951年中央政府与西藏地方签订《十七条协议》，西藏和平解放；1964年中国第一颗原子弹在罗布泊成功爆炸；1971年第26届联大通过第2758号决议，中华人民共和国恢复合法席位。</li>
         </ul>
       </section>
       <section>
         <h3>二、点人溯事：历史人物生平行迹图（Person Chronicles）</h3>
         <ul>
-          <li><a href="https://deanchen.me/jiangshan-map/?person=qinshihuang"><strong>秦始皇一统六国行迹（Qin Shi Huang&#39;s Unification Campaigns · 前238年 — 前221年（秦王政九年至二十六年））</strong></a> — 咸阳（今陕西咸阳） → 邺城（今河北临漳西南） → 新郑（今河南新郑） → 邯郸（今河北邯郸） → 蓟城（今北京西南） → 大梁（今河南开封） → 寿春（今安徽寿县） → 襄平（今辽宁辽阳） → 临淄（今山东淄博临淄）。</li>
           <li><a href="https://deanchen.me/jiangshan-map/?person=zhangqian"><strong>张骞凿空西域行迹（Zhang Qian&#39;s Mission to the Western Regions · 前138年 — 前126年（西汉建元三年至元朔三年））</strong></a> — 长安（今陕西西安） → 陇西（今甘肃临洮） → 姑臧（今甘肃武威） → 焉耆（今新疆焉耆） → 大宛贰师城（今费尔干纳盆地） → 康居（今锡尔河中游） → 大月氏蓝氏城（今阿富汗巴尔赫） → 于阗（今新疆和田） → 长安（今陕西西安）。</li>
           <li><a href="https://deanchen.me/jiangshan-map/?person=zhugeliang"><strong>诸葛亮出山北伐行迹（Zhuge Liang&#39;s Southern &amp; Northern Campaigns · 207年 — 234年（东汉建安十二年至蜀汉建兴十二年））</strong></a> — 隆中（今湖北襄阳） → 柴桑（今江西九江） → 赤壁（今湖北赤壁） → 成都（今四川成都） → 成都（今四川成都） → 白帝城（今重庆奉节） → 滇池（今云南昆明） → 汉中（今陕西汉中） → 祁山（今甘肃礼县） → 木门道（今甘肃天水西南） → 五丈原（今陕西宝鸡岐山）。</li>
+          <li><a href="https://deanchen.me/jiangshan-map/?person=liuyu"><strong>刘裕北伐建宋行迹（Liu Yu&#39;s Northern Expeditions &amp; Founding of Liu Song · 404年 — 422年（东晋元兴三年至南朝宋永初三年））</strong></a> — 京口（今江苏镇江） → 广固（今山东潍坊青州） → 建康（今江苏南京） → 江陵（今湖北荆州） → 彭城（今江苏徐州） → 洛阳（今河南洛阳） → 长安（今陕西西安） → 建康（今江苏南京）。</li>
           <li><a href="https://deanchen.me/jiangshan-map/?person=xuanzang"><strong>玄奘西行求法行迹（Xuanzang&#39;s Pilgrimage to the Western Regions · 627年 — 645年（唐贞观元年至贞观十九年））</strong></a> — 长安（今陕西西安） → 凉州（今甘肃武威） → 瓜州（今甘肃瓜州） → 高昌王城（今新疆吐鲁番） → 龟兹（今新疆库车） → 碎叶城（今吉尔吉斯斯坦托克马克） → 缚喝（今阿富汗巴尔赫） → 健驮逻（今巴基斯坦白沙瓦） → 那烂陀寺（今印度比哈尔邦那烂陀） → 曲女城（今印度北方邦卡瑙季） → 于阗（今新疆和田） → 长安（今陕西西安）。</li>
           <li><a href="https://deanchen.me/jiangshan-map/?person=libai"><strong>李白仗剑壮游行迹（Li Bai&#39;s Grand Travels Across Tang China · 701年 — 762年（武周长安元年至唐宝应元年））</strong></a> — 碎叶城（今吉尔吉斯斯坦托克马克） → 绵州青莲（今四川江油青莲镇） → 渝州（今重庆） → 荆门（今湖北宜都） → 扬州（今江苏扬州） → 安陆（今湖北安陆） → 长安（今陕西西安） → 洛阳（今河南洛阳） → 睢阳（今河南商丘） → 任城（今山东济宁） → 白帝城（今重庆奉节） → 当涂（今安徽马鞍山·当涂）。</li>
-          <li><a href="https://deanchen.me/jiangshan-map/?person=sushi"><strong>苏轼宦海贬谪行迹（Su Shi&#39;s Literary Exile Across Song China · 1056年 — 1101年（北宋嘉祐元年至建中靖国元年））</strong></a> — 眉州（今四川眉山） → 东京开封府（今河南开封） → 凤翔府（今陕西凤翔） → 杭州（今浙江杭州） → 密州（今山东诸城） → 徐州（今江苏徐州） → 湖州（今浙江湖州） → 黄州（今湖北黄冈） → 惠州（今广东惠州） → 儋州（今海南儋州） → 常州（今江苏常州）。</li>
+          <li><a href="https://deanchen.me/jiangshan-map/?person=sushi"><strong>苏轼宦海贬谪行迹（Su Shi&#39;s Literary Exile Across Song China · 1056年 — 1101年（北宋嘉祐元年至建中靖国元年））</strong></a> — 眉州（今四川眉山） → 东京开封府（今河南开封） → 凤翔府（今陕西凤翔） → 杭州（今浙江杭州） → 密州（今山东诸城） → 徐州（今江苏徐州） → 湖州（今浙江湖州） → 黄州（今湖北黄冈） → 登州（今山东烟台蓬莱） → 杭州（今浙江杭州） → 惠州（今广东惠州） → 儋州（今海南儋州） → 常州（今江苏常州）。</li>
           <li><a href="https://deanchen.me/jiangshan-map/?person=wangyangming"><strong>王阳明知行悟道行迹（Wang Yangming&#39;s Unity of Knowledge &amp; Action · 1472年 — 1529年（明成化八年至嘉靖七年））</strong></a> — 余姚（今浙江宁波余姚） → 广信（今江西上饶） → 京师（今北京） → 钱塘江（今浙江杭州钱塘江口） → 龙场（今贵州贵阳修文） → 庐陵（今江西吉安） → 赣州（今江西赣州） → 南昌（今江西南昌·鄱阳湖） → 绍兴（今浙江绍兴） → 南安（今江西赣州大余）。</li>
+          <li><a href="https://deanchen.me/jiangshan-map/?person=dufu"><strong>杜甫诗史漂泊行迹（Du Fu&#39;s Wandering Chronicle Across Tang China · 712年 — 770年（唐先天元年至大历五年））</strong></a> — 巩县（今河南巩义） → 泰山（今山东泰安） → 洛阳（今河南洛阳） → 长安（今陕西西安） → 凤翔（今陕西宝鸡凤翔） → 秦州（今甘肃天水） → 成都（今四川成都） → 梓州（今四川绵阳三台） → 夔州（今重庆奉节） → 岳州（今湖南岳阳） → 潭州（今湖南长沙）。</li>
+          <li><a href="https://deanchen.me/jiangshan-map/?person=huoqubing"><strong>霍去病河西漠北奔袭行迹（Huo Qubing&#39;s Hexi &amp; Mobei Cavalry Campaigns · 前123年 — 前117年（西汉元朔六年至元狩六年））</strong></a> — 长安（今陕西西安） → 定襄（今内蒙古和林格尔） → 焉支山（今甘肃山丹） → 居延（今内蒙古额济纳旗） → 祁连山（今甘肃张掖南） → 姑臧（今甘肃武威） → 狼居胥山（今蒙古肯特山一带） → 长安（今陕西西安）。</li>
+          <li><a href="https://deanchen.me/jiangshan-map/?person=xuxiake"><strong>徐霞客万里山川考察行迹（Xu Xiake&#39;s Geographical Expeditions Across Ming China · 1613年 — 1641年（明万历四十一年至崇祯十四年））</strong></a> — 天台山（今浙江天台） → 黄山（今安徽黄山） → 华山（今陕西华阴） → 恒山（今山西大同浑源） → 江阴（今江苏江阴） → 衡山（今湖南衡阳南岳） → 桂林（今广西桂林） → 安顺（今贵州安顺） → 丽江（今云南丽江） → 腾越（今云南腾冲） → 江阴（今江苏江阴）。</li>
         </ul>
       </section>
       <section>
@@ -720,15 +1308,27 @@
       <section id="seo-static-topics-section">
         <h3>五、静态历史地理专题图志索引（Static Historical Geography Topic Pages）</h3>
         <ul>
-          <li><a href="https://deanchen.me/jiangshan-map/topics/index.html"><strong>江山时序专题图志总览（34篇静态历史地理百科目录）</strong></a></li>
-          <li><a href="https://deanchen.me/jiangshan-map/topics/dufu-763.html"><strong>杜甫《闻官军收河南河北》归乡路线图（763年 · 唐代宗广德元年）（静态图文考据专题）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/index.html"><strong>江山时序专题图志总览（195篇静态历史地理百科目录）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/persons.html"><strong>江山时序历代人物志与国器流转总录（70篇独立人物图志）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/places.html"><strong>江山时序历代地区志与雄关总录（80篇核心名城沿革图志）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/about.html"><strong>关于江山时序 · 交互玩法指南、快捷操作、数据来源与授权声明</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/about-en.html"><strong>About Jiangshan Atlas · Interactive Guide, Controls &amp; Data Notices</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/story-anshi.html"><strong>安史之乱历史地图（755—763年）双阵营始末沙盘图志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/story-jingkang.html"><strong>靖康之变历史地图（1125—1142年）双阵营始末沙盘图志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/story-qintongyi.html"><strong>秦灭六国历史地图（前238—前221年）双阵营始末沙盘图志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/story-chuhan.html"><strong>楚汉之争历史地图（前207—前202年）双阵营始末沙盘图志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/story-changzheng.html"><strong>红军长征历史地图（1934—1936年）双阵营始末沙盘图志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/story-taiping.html"><strong>太平天国历史地图（1851—1864年）双阵营始末沙盘图志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/story-jingnan.html"><strong>靖难之役历史地图（1399—1402年）双阵营始末沙盘图志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/story-chibi.html"><strong>赤壁之战历史地图（208—209年）双阵营始末沙盘图志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/dufu-763.html"><strong>杜甫《闻官军收河南河北》诗中归乡路线（763年 · 唐代宗广德元年）（静态图文考据专题）</strong></a></li>
           <li><a href="https://deanchen.me/jiangshan-map/topics/sushi-exile.html"><strong>苏轼《自题金山画像》跨年贬谪路线图（1079—1097年 · 北宋）（静态图文考据专题）</strong></a></li>
           <li><a href="https://deanchen.me/jiangshan-map/topics/wentianxiang-lingdingyang.html"><strong>文天祥《过零丁洋》抗元路线图（1275—1279年 · 南宋末）（静态图文考据专题）</strong></a></li>
           <li><a href="https://deanchen.me/jiangshan-map/topics/hanyu-languan.html"><strong>韩愈《左迁至蓝关示侄孙湘》历史地图定位（819年 · 唐宪宗元和十四年）（静态图文考据专题）</strong></a></li>
           <li><a href="https://deanchen.me/jiangshan-map/topics/shuihu-jiangzhou.html"><strong>《水浒传》宋江刺配江州与浔阳楼历史地图（1102年 · 北宋徽宗崇宁年间）（静态图文考据专题）</strong></a></li>
           <li><a href="https://deanchen.me/jiangshan-map/topics/xinqiji-jingkou.html"><strong>辛弃疾《永遇乐·京口北固亭怀古》天下局势图（1205年 · 南宋宁宗开禧元年）（静态图文考据专题）</strong></a></li>
           <li><a href="https://deanchen.me/jiangshan-map/topics/battle-changping.html"><strong>长平之战历史地图（前260年 · 战国秦赵决战）（静态图文考据专题）</strong></a></li>
-          <li><a href="https://deanchen.me/jiangshan-map/topics/battle-chibi.html"><strong>赤壁之战历史地图（208年 · 东汉建安十三年）（静态图文考据专题）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/battle-chibi.html"><strong>赤壁古战场考据与208年三国版图（静态图文考据专题）</strong></a></li>
           <li><a href="https://deanchen.me/jiangshan-map/topics/battle-feishui.html"><strong>淝水之战历史地图（383年 · 东晋太元八年）（静态图文考据专题）</strong></a></li>
           <li><a href="https://deanchen.me/jiangshan-map/topics/zhanguo.html"><strong>战国历史地图（前403—前221）疆域政区与古今地名表（静态专题页）</strong></a></li>
           <li><a href="https://deanchen.me/jiangshan-map/topics/qin.html"><strong>秦历史地图（前221—前202）疆域政区与古今地名表（静态专题页）</strong></a></li>
@@ -748,23 +1348,168 @@
           <li><a href="https://deanchen.me/jiangshan-map/topics/qing.html"><strong>清历史地图（1644—1912）疆域政区与古今地名表（静态专题页）</strong></a></li>
           <li><a href="https://deanchen.me/jiangshan-map/topics/roc.html"><strong>中华民国历史地图（1912—1949）疆域政区与古今地名表（静态专题页）</strong></a></li>
           <li><a href="https://deanchen.me/jiangshan-map/topics/prc.html"><strong>中华人民共和国历史地图（1949—）疆域政区与古今地名表（静态专题页）</strong></a></li>
-          <li><a href="https://deanchen.me/jiangshan-map/topics/journey-qinshihuang.html"><strong>秦始皇一统六国行迹（前238年 — 前221年 · 秦王政九年至二十六年）生平行迹与诗词路线图志（静态专题页）</strong></a></li>
           <li><a href="https://deanchen.me/jiangshan-map/topics/journey-zhangqian.html"><strong>张骞凿空西域行迹（前138年 — 前126年 · 西汉建元三年至元朔三年）生平行迹与诗词路线图志（静态专题页）</strong></a></li>
           <li><a href="https://deanchen.me/jiangshan-map/topics/journey-zhugeliang.html"><strong>诸葛亮出山北伐行迹（207年 — 234年 · 东汉建安十二年至蜀汉建兴十二年）生平行迹与诗词路线图志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/journey-liuyu.html"><strong>刘裕北伐建宋行迹（404年 — 422年 · 东晋元兴三年至南朝宋永初三年）生平行迹与诗词路线图志（静态专题页）</strong></a></li>
           <li><a href="https://deanchen.me/jiangshan-map/topics/journey-xuanzang.html"><strong>玄奘西行求法行迹（627年 — 645年 · 唐贞观元年至贞观十九年）生平行迹与诗词路线图志（静态专题页）</strong></a></li>
           <li><a href="https://deanchen.me/jiangshan-map/topics/journey-libai.html"><strong>李白仗剑壮游行迹（701年 — 762年 · 武周长安元年至唐宝应元年）生平行迹与诗词路线图志（静态专题页）</strong></a></li>
           <li><a href="https://deanchen.me/jiangshan-map/topics/journey-sushi.html"><strong>苏轼宦海贬谪行迹（1056年 — 1101年 · 北宋嘉祐元年至建中靖国元年）生平行迹与诗词路线图志（静态专题页）</strong></a></li>
           <li><a href="https://deanchen.me/jiangshan-map/topics/journey-wangyangming.html"><strong>王阳明知行悟道行迹（1472年 — 1529年 · 明成化八年至嘉靖七年）生平行迹与诗词路线图志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/journey-dufu.html"><strong>杜甫诗史漂泊行迹（712年 — 770年 · 唐先天元年至大历五年）生平行迹与诗词路线图志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/journey-huoqubing.html"><strong>霍去病河西漠北奔袭行迹（前123年 — 前117年 · 西汉元朔六年至元狩六年）生平行迹与诗词路线图志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/journey-xuxiake.html"><strong>徐霞客万里山川考察行迹（1613年 — 1641年 · 明万历四十一年至崇祯十四年）生平行迹与诗词路线图志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/place-xian.html"><strong>长安（今西安）十八朝政区沿革与历代史事地区志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/place-luoyang.html"><strong>洛阳（河洛帝都）十八朝政区沿革与历代史事地区志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/place-beijing.html"><strong>北京（幽州 · 燕京 · 大都）十八朝政区沿革与历代史事地区志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/place-nanjing.html"><strong>南京（建康 · 金陵 · 应天）十八朝政区沿革与历代史事地区志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/place-kaifeng.html"><strong>开封（大梁 · 汴京）十八朝政区沿革与历代史事地区志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/place-chengdu.html"><strong>成都（益州 · 锦官城）十八朝政区沿革与历代史事地区志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/place-hangzhou.html"><strong>杭州（钱塘 · 临安）十八朝政区沿革与历代史事地区志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/place-jingzhou.html"><strong>荆州（郢都 · 江陵）十八朝政区沿革与历代史事地区志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/place-yangzhou.html"><strong>扬州（广陵 · 江都）十八朝政区沿革与历代史事地区志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/place-xiangyang.html"><strong>襄阳（襄州）十八朝政区沿革与历代史事地区志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/place-guangzhou.html"><strong>广州（番禺）十八朝政区沿革与历代史事地区志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/place-taiyuan.html"><strong>太原（晋阳）十八朝政区沿革与历代史事地区志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/place-datong.html"><strong>大同（平城 · 西京）十八朝政区沿革与历代史事地区志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/place-wuwei.html"><strong>武威（姑臧 · 凉州）十八朝政区沿革与历代史事地区志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/place-dunhuang.html"><strong>敦煌（沙州）十八朝政区沿革与历代史事地区志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/place-changsha.html"><strong>长沙（临湘 · 潭州）十八朝政区沿革与历代史事地区志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/place-fuzhou.html"><strong>福州（东冶 · 晋安）十八朝政区沿革与历代史事地区志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/place-hanzhong.html"><strong>汉中（南郑 · 兴元）十八朝政区沿革与历代史事地区志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/place-suzhou.html"><strong>苏州（吴郡 · 平江）十八朝政区沿革与历代史事地区志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/place-guilin.html"><strong>桂林（始安 · 静江）十八朝政区沿革与历代史事地区志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/place-dali.html"><strong>大理（太和城 · 叶榆）十八朝政区沿革与历代史事地区志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/place-lhasa.html"><strong>拉萨（逻些）十八朝政区沿革与历代史事地区志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/place-anyang.html"><strong>安阳（殷墟 · 邺城）十八朝政区沿革与历代史事地区志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/place-handan.html"><strong>邯郸（赵都 · 广平）十八朝政区沿革与历代史事地区志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/place-zhengzhou.html"><strong>郑州（荥阳 · 管城）十八朝政区沿革与历代史事地区志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/place-xuchang.html"><strong>许昌（许都 · 许州）十八朝政区沿革与历代史事地区志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/place-shangqiu.html"><strong>商丘（睢阳 · 南京应天府）十八朝政区沿革与历代史事地区志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/place-nanyang.html"><strong>南阳（宛城 · 南都）十八朝政区沿革与历代史事地区志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/place-jinan.html"><strong>济南（历城 · 齐州）十八朝政区沿革与历代史事地区志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/place-zibo.html"><strong>淄博（临淄 · 齐都）十八朝政区沿革与历代史事地区志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/place-jining.html"><strong>济宁（曲阜鲁都 · 任城）十八朝政区沿革与历代史事地区志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/place-tianjin.html"><strong>天津（直沽 · 天津卫）十八朝政区沿革与历代史事地区志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/place-baoding.html"><strong>保定（保州 · 直隶首府）十八朝政区沿革与历代史事地区志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/place-linfen.html"><strong>临汾（平阳 · 晋州）十八朝政区沿革与历代史事地区志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/place-yuncheng.html"><strong>运城（安邑 · 蒲坂 · 河东）十八朝政区沿革与历代史事地区志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/place-hohhot.html"><strong>呼和浩特（云中 · 归化）十八朝政区沿革与历代史事地区志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/place-xianyang.html"><strong>咸阳（秦都 · 渭北）十八朝政区沿革与历代史事地区志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/place-baoji.html"><strong>宝鸡（陈仓 · 雍城 · 凤翔）十八朝政区沿革与历代史事地区志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/place-tianshui.html"><strong>天水（上邽 · 秦州）十八朝政区沿革与历代史事地区志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/place-yanan.html"><strong>延安（肤施 · 延州）十八朝政区沿革与历代史事地区志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/place-lanzhou.html"><strong>兰州（金城 · 兰泉）十八朝政区沿革与历代史事地区志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/place-xining.html"><strong>西宁（西平 · 鄯州 · 青唐）十八朝政区沿革与历代史事地区志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/place-yinchuan.html"><strong>银川（兴庆府 · 宁夏）十八朝政区沿革与历代史事地区志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/place-zhangye.html"><strong>张掖（甘州 · 删丹）十八朝政区沿革与历代史事地区志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/place-jiuquan.html"><strong>酒泉（肃州 · 福禄）十八朝政区沿革与历代史事地区志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/place-turpan.html"><strong>吐鲁番（高昌 · 交河 · 西州）十八朝政区沿革与历代史事地区志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/place-kashgar.html"><strong>喀什（疏勒 · 喀什噶尔）十八朝政区沿革与历代史事地区志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/place-urumqi.html"><strong>乌鲁木齐（轮台 · 迪化）十八朝政区沿革与历代史事地区志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/place-shanghai.html"><strong>上海（华亭 · 松江）十八朝政区沿革与历代史事地区志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/place-xuzhou.html"><strong>徐州（彭城 · 武宁）十八朝政区沿革与历代史事地区志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/place-shaoxing.html"><strong>绍兴（会稽 · 山阴 · 越州）十八朝政区沿革与历代史事地区志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/place-ningbo.html"><strong>宁波（明州 · 庆元）十八朝政区沿革与历代史事地区志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/place-zhenjiang.html"><strong>镇江（京口 · 润州）十八朝政区沿革与历代史事地区志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/place-huaian.html"><strong>淮安（淮阴 · 楚州 · 山阳）十八朝政区沿革与历代史事地区志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/place-hefei.html"><strong>合肥（庐州 · 合淝）十八朝政区沿革与历代史事地区志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/place-huainan.html"><strong>淮南（寿春 · 寿州）十八朝政区沿革与历代史事地区志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/place-wenzhou.html"><strong>温州（东瓯 · 永嘉）十八朝政区沿革与历代史事地区志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/place-huangshan.html"><strong>黄山（新安 · 歙州 · 徽州）十八朝政区沿革与历代史事地区志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/place-anqing.html"><strong>安庆（皖城 · 舒州）十八朝政区沿革与历代史事地区志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/place-wuhan.html"><strong>武汉（夏口 · 江夏 · 武昌）十八朝政区沿革与历代史事地区志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/place-yueyang.html"><strong>岳阳（巴陵 · 岳州）十八朝政区沿革与历代史事地区志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/place-yichang.html"><strong>宜昌（夷陵 · 西陵 · 峡州）十八朝政区沿革与历代史事地区志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/place-nanchang.html"><strong>南昌（豫章 · 洪州）十八朝政区沿革与历代史事地区志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/place-jiujiang.html"><strong>九江（柴桑 · 浔阳 · 江州）十八朝政区沿革与历代史事地区志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/place-ganzhou.html"><strong>赣州（南康 · 虔州）十八朝政区沿革与历代史事地区志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/place-chongqing.html"><strong>重庆（巴郡 · 渝州 · 陪都）十八朝政区沿革与历代史事地区志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/place-kunming.html"><strong>昆明（滇池 · 拓东 · 云南府）十八朝政区沿革与历代史事地区志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/place-guiyang.html"><strong>贵阳（顺元 · 贵筑）十八朝政区沿革与历代史事地区志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/place-zunyi.html"><strong>遵义（播州）十八朝政区沿革与历代史事地区志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/place-quanzhou.html"><strong>泉州（刺桐港 · 清源）十八朝政区沿革与历代史事地区志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/place-xiamen.html"><strong>厦门（嘉禾屿 · 中左所）十八朝政区沿革与历代史事地区志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/place-nanning.html"><strong>南宁（邕州）十八朝政区沿革与历代史事地区志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/place-haikou.html"><strong>海口（琼州 · 琼山）十八朝政区沿革与历代史事地区志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/place-taipei.html"><strong>台北（艋舺 · 台北府）十八朝政区沿革与历代史事地区志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/place-tainan.html"><strong>台南（承天府 · 台湾府）十八朝政区沿革与历代史事地区志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/place-hongkong.html"><strong>香港（屯门 · 香江）十八朝政区沿革与历代史事地区志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/place-shenyang.html"><strong>沈阳（盛京 · 奉天）十八朝政区沿革与历代史事地区志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/place-liaoyang.html"><strong>辽阳（襄平 · 东京辽阳府）十八朝政区沿革与历代史事地区志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/place-harbin.html"><strong>哈尔滨（金上京会宁 · 阿城）十八朝政区沿革与历代史事地区志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/place-changchun.html"><strong>长春（黄龙府 · 宽城子）十八朝政区沿革与历代史事地区志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/person-shangyang.html"><strong>商鞅（？—前338）时空轨迹与生平史事图志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/person-baiqi.html"><strong>白起（？—前257）时空轨迹与生平史事图志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/person-wangjian.html"><strong>王翦（？—？）时空轨迹与生平史事图志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/person-yuxi.html"><strong>传国玉玺（前283—936）时空轨迹与生平史事图志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/person-wangben.html"><strong>王贲（？—？）时空轨迹与生平史事图志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/person-qinshihuang.html"><strong>秦始皇（前259—前210）时空轨迹与生平史事图志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/person-liubang.html"><strong>刘邦（前256—前195）时空轨迹与生平史事图志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/person-zhangliang.html"><strong>张良（？—前186）时空轨迹与生平史事图志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/person-xiangyu.html"><strong>项羽（前232—前202）时空轨迹与生平史事图志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/person-hanxin.html"><strong>韩信（？—前196）时空轨迹与生平史事图志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/person-hanwudi.html"><strong>汉武帝（前156—前87）时空轨迹与生平史事图志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/person-simaqian.html"><strong>司马迁（前145—？）时空轨迹与生平史事图志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/person-wangmang.html"><strong>王莽（前45—23）时空轨迹与生平史事图志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/person-liuxiu.html"><strong>刘秀（前5—57）时空轨迹与生平史事图志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/person-banchao.html"><strong>班超（32—102）时空轨迹与生平史事图志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/person-caocao.html"><strong>曹操（155—220）时空轨迹与生平史事图志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/person-guanyu.html"><strong>关羽（？—220）时空轨迹与生平史事图志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/person-liubei.html"><strong>刘备（161—223）时空轨迹与生平史事图志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/person-zhangfei.html"><strong>张飞（？—221）时空轨迹与生平史事图志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/person-zhouyu.html"><strong>周瑜（175—210）时空轨迹与生平史事图志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/person-simayi.html"><strong>司马懿（179—251）时空轨迹与生平史事图志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/person-hanxiandi.html"><strong>汉献帝（181—234）时空轨迹与生平史事图志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/person-sunquan.html"><strong>孙权（182—252）时空轨迹与生平史事图志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/person-yanghu.html"><strong>羊祜（221—278）时空轨迹与生平史事图志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/person-duyu.html"><strong>杜预（222—285）时空轨迹与生平史事图志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/person-zuti.html"><strong>祖逖（266—321）时空轨迹与生平史事图志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/person-liukun.html"><strong>刘琨（271—318）时空轨迹与生平史事图志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/person-huanwen.html"><strong>桓温（312—373）时空轨迹与生平史事图志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/person-xiaoyan.html"><strong>萧衍（464—549）时空轨迹与生平史事图志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/person-gaohuan.html"><strong>高欢（496—547）时空轨迹与生平史事图志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/person-yuwentai.html"><strong>宇文泰（507—556）时空轨迹与生平史事图志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/person-yangjian.html"><strong>杨坚（541—604）时空轨迹与生平史事图志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/person-yangguang.html"><strong>隋炀帝（569—618）时空轨迹与生平史事图志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/person-lishimin.html"><strong>唐太宗（598—649）时空轨迹与生平史事图志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/person-wuzetian.html"><strong>武则天（624—705）时空轨迹与生平史事图志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/person-tangxuanzong.html"><strong>唐玄宗（685—762）时空轨迹与生平史事图志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/person-gaoshi.html"><strong>高适（704—765）时空轨迹与生平史事图志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/person-baijuyi.html"><strong>白居易（772—846）时空轨迹与生平史事图志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/person-licunxu.html"><strong>李存勖（885—926）时空轨迹与生平史事图志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/person-chairong.html"><strong>柴荣（921—959）时空轨迹与生平史事图志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/person-zhaokuangyin.html"><strong>赵匡胤（927—976）时空轨迹与生平史事图志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/person-fanzhongyan.html"><strong>范仲淹（989—1052）时空轨迹与生平史事图志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/person-liyuanhao.html"><strong>李元昊（1003—1048）时空轨迹与生平史事图志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/person-simaguang.html"><strong>司马光（1019—1086）时空轨迹与生平史事图志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/person-shenkuo.html"><strong>沈括（1031—1095）时空轨迹与生平史事图志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/person-qingming.html"><strong>清明上河图（1101—今）时空轨迹与生平史事图志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/person-yuefei.html"><strong>岳飞（1103—1142）时空轨迹与生平史事图志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/person-zhaogou.html"><strong>宋高宗（1107—1187）时空轨迹与生平史事图志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/person-xinqiji.html"><strong>辛弃疾（1140—1207）时空轨迹与生平史事图志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/person-genghiskhan.html"><strong>成吉思汗（1162—1227）时空轨迹与生平史事图志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/person-kublaikhan.html"><strong>忽必烈（1215—1294）时空轨迹与生平史事图志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/person-wentianxiang.html"><strong>文天祥（1236—1283）时空轨迹与生平史事图志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/person-marcopolo.html"><strong>马可·波罗（1254—1324）时空轨迹与生平史事图志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/person-zhuyuanzhang.html"><strong>朱元璋（1328—1398）时空轨迹与生平史事图志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/person-lanyu.html"><strong>蓝玉（？—1393）时空轨迹与生平史事图志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/person-zhudi.html"><strong>朱棣（1360—1424）时空轨迹与生平史事图志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/person-yudayou.html"><strong>俞大猷（1503—1579）时空轨迹与生平史事图志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/person-huzongxian.html"><strong>胡宗宪（1512—1565）时空轨迹与生平史事图志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/person-hairui.html"><strong>海瑞（1514—1587）时空轨迹与生平史事图志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/person-zhangjuzheng.html"><strong>张居正（1525—1582）时空轨迹与生平史事图志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/person-qijiguang.html"><strong>戚继光（1528—1588）时空轨迹与生平史事图志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/person-huangtaiji.html"><strong>皇太极（1592—1643）时空轨迹与生平史事图志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/person-lizicheng.html"><strong>李自成（1606—1645）时空轨迹与生平史事图志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/person-kangxi.html"><strong>康熙帝（1654—1722）时空轨迹与生平史事图志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/person-yongzheng.html"><strong>雍正帝（1678—1735）时空轨迹与生平史事图志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/person-qianlong.html"><strong>乾隆帝（1711—1799）时空轨迹与生平史事图志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/person-zuozongtang.html"><strong>左宗棠（1812—1885）时空轨迹与生平史事图志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/person-lihongzhang.html"><strong>李鸿章（1823—1901）时空轨迹与生平史事图志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/person-sunzhongshan.html"><strong>孙中山（1866—1925）时空轨迹与生平史事图志（静态专题页）</strong></a></li>
+          <li><a href="https://deanchen.me/jiangshan-map/topics/person-maozedong.html"><strong>毛泽东（1893—1976）时空轨迹与生平史事图志（静态专题页）</strong></a></li>
         </ul>
       </section>
     </nav>
-
-  <script src="js/china_geo_data.js?v=cd5b0736"></script>
-  <script src="js/atlas_boot.js?v=cd840e8e"></script>
-  <script src="js/map_data.js?v=52a14757"></script>
-  <script src="js/lore_data.js?v=cca4bd15"></script>
-  <script src="js/zh_hant.js?v=e97ea63f"></script>
-  <script id="atlas-app-script" src="js/app.js?v=d965646b" data-v-snapshots="f848b37d" data-v-i18n="c7a27601"></script>
-  <script src="js/atlas_quiz.js?v=4b375854"></script>
 </body>
 </html>

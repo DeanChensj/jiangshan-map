@@ -52,7 +52,9 @@ function createMcpRuntime() {
     'atlas_boot.js',
     'atlas_snapshots.js',
     'map_data.js',
-    'lore_data.js',
+    'lore_core.js',
+    'lore_detail.js',
+    'event_pinyin.js',
     'i18n_dict.js',
     'zh_hant.js',
     ...CONTROLLER_SCRIPTS.map((rel) => path.basename(rel)),
@@ -69,7 +71,6 @@ function createMcpRuntime() {
     provinces: sandbox.PROVINCE_OUTLINES || [],
     corridors: sandbox.CORRIDOR_DATA || [],
     snapshots: sandbox.ATLAS_SNAPSHOTS || {},
-    enLocale: sandbox.EN_LOCALE || { dict: {} },
     locale: 'zh',
     year: -403,
     dynastyIdx: 0,
@@ -83,9 +84,11 @@ function createMcpRuntime() {
       north: 55,
     }),
     _fullSnapshotsLoaded: true,
+    _loreDetailLoaded: true,
     snapshotCache: {},
     searchIndex: null,
   });
+  ctrl._setEnglishLocale(sandbox.EN_LOCALE || { dict: {} });
   ctrl._hydrateSnapshots();
   return { ctrl, sandbox };
 }
@@ -120,14 +123,14 @@ const MCP_TOOLS = [
   {
     name: 'inspect_person',
     description:
-      'Query the spatio-temporal life & poetry chronicle (点人溯事) of a single Chinese historical figure/monarch, or compare 2–4 figures for shared encounters & parallel lives (同途相逢 / 时空平行对照) on the Jiangshan Historical Atlas. Returns biographical summary, chronological geocoded stops, shared encounter events, and a shareable deep-link URL.',
+      'Query the spatio-temporal life & poetry chronicle (点人溯事) of 190+ Chinese historical figures or reigning monarchs (searchable by temple/era title or personal name), 8 two-camp event storylines (点事溯局: anshi, jingkang, qintongyi, chuhan, changzheng, taiping, jingnan, chibi), 2 curated relics (yuxi, qingming), or compare 2–4 figures for shared encounters & parallel lives (同途相逢 / 时空平行对照). Returns biographical summary, chronological geocoded stops, shared encounter events, and a shareable deep-link URL.',
     inputSchema: {
       type: 'object',
       properties: {
         person: {
           type: 'string',
           description:
-            'Single figure or comma-separated figures (2–4) in Chinese, English, or Pinyin (e.g. "sushi", "苏轼", "libai,dufu", "libai,dufu,gaoshi", "caocao,liubei,sunquan", "zhugeliang,simayi").',
+            'Single figure/monarch (temple title or personal name, e.g. "sushi", "苏轼", "李世民", "赵匡胤"), event storyline key ("anshi", "jingkang", "qintongyi", "chuhan", "changzheng", "taiping", "jingnan", "chibi"), relic ("yuxi", "qingming"), or comma-separated 2–4 figures (e.g. "libai,dufu", "libai,dufu,gaoshi", "caocao,liubei,sunquan", "zhugeliang,simayi") in Chinese, English, or Pinyin.',
         },
         stop: {
           type: 'integer',
@@ -145,7 +148,7 @@ const MCP_TOOLS = [
   {
     name: 'search_atlas',
     description:
-      'Search the Jiangshan Historical Atlas across 1,753 ancient cities, 185 poetic/battlefield landmarks, 20 strategic mountain passes, 125+ historical figures, 351 imperial eras, and 473 chronological milestones.',
+      'Search the Jiangshan Historical Atlas across 1,700+ ancient cities, 200+ poetic/battlefield gazetteer sites, 890+ landmark events, 20 strategic mountain passes, 190+ historical figures, 8 event storylines, 2 relics, 120+ regional polities, 350+ imperial eras, and 570+ chronological milestones.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -205,7 +208,10 @@ function executeMcpTool(runtime, name, args = {}) {
     }
     const res = ctrl.inspect({
       person: String(args.person).trim(),
-      stop: typeof args.stop === 'number' ? args.stop : undefined,
+      stop:
+        args.stop !== undefined && args.stop !== null && args.stop !== ''
+          ? args.stop
+          : undefined,
     });
     if (!res.person) {
       throw new Error(
@@ -234,6 +240,9 @@ function executeMcpTool(runtime, name, args = {}) {
         year: h.year !== undefined ? h.year : h.dynasty ? h.dynasty.focusYear : undefined,
         dynasty: h.dynasty ? h.dynasty.key : undefined,
         personKey: h.personKey || undefined,
+        storyKey: h.storyKey || undefined,
+        polityKey: h.polityKey || undefined,
+        isRelic: h.personProfile && h.personProfile.isRelic ? true : undefined,
         coord: h.coord || undefined,
       })),
     };
@@ -264,7 +273,7 @@ function handleJsonRpcRequest(runtime, msg) {
           },
           serverInfo: {
             name: 'jiangshan-atlas-mcp',
-            version: '1.0.0',
+            version: '1.6.0',
           },
         },
       };
@@ -357,7 +366,15 @@ if (require.main === module) {
       if (resp) {
         process.stdout.write(`${JSON.stringify(resp)}\n`);
       }
-    } catch (_) {}
+    } catch (_) {
+      process.stdout.write(
+        `${JSON.stringify({
+          jsonrpc: '2.0',
+          id: null,
+          error: { code: -32700, message: 'Parse error' },
+        })}\n`
+      );
+    }
   });
 }
 
