@@ -463,7 +463,17 @@ struct AtlasMapView: UIViewRepresentable {
                         let dx=index == primary ? 0 : cos(angle)*20,dy=index == primary ? 0 : sin(angle)*20
                         let point=MLNPointFeature();point.coordinate = .init(latitude:stop.coord[1],longitude:stop.coord[0])
                         let icon=joined ? AtlasCartography.convergencePin(style,color:stop.color,peerColor:peer?.color ?? stop.color) : AtlasCartography.journeyPin(style,color:stop.color,encounter:stop.encounter,relic:relic)
-                        point.attributes=["id":stop.id,"number":relic ? "玺" : joined ? (stop.number ?? String(index+1))+"·"+(peer?.number ?? "") : stop.number ?? String(index+1),"color":stop.color,"active":index == store.experienceIndex,"encounter":stop.encounter,"title":stop.site,"titleEn":stop.site,"titleHant":AtlasChinese.traditional(stop.site),"icon":icon,"iconOffset":[dx,dy],"textOffset":[dx/11,dy/11],"sort":index == store.experienceIndex ? 0 : stop.encounter ? 1 : index+2,"opacity":store.experienceIndex < 0 || index <= store.experienceIndex ? 1.0 : 0.55]
+                        let active = index == store.experienceIndex
+                        let number = stop.number ?? String(index + 1)
+                        let label = joined ? number + "·" + (peer?.number ?? "") : number
+                        let sort = active ? 0 : (stop.encounter ? 1 : index + 2)
+                        let opacity = store.experienceIndex < 0 || index <= store.experienceIndex ? 1.0 : 0.55
+                        point.attributes = [
+                            "id": stop.id, "number": relic ? "玺" : label, "color": stop.color,
+                            "active": active, "encounter": stop.encounter, "sort": sort, "opacity": opacity,
+                            "title": stop.site, "titleEn": stop.site, "titleHant": AtlasChinese.traditional(stop.site),
+                            "icon": icon, "iconOffset": [dx, dy], "textOffset": [dx / 11, dy / 11],
+                        ]
                         shapes.append(point)
                     }
                 }

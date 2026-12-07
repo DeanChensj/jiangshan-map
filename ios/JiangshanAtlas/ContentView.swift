@@ -246,8 +246,21 @@ struct ContentView: View {
                     if store.selection == nil { Divider();AtlasChronicleRows(store:store) }
                 }.padding(22)
             }
-            .onChange(of:store.selection?.id) { _,id in proxy.scrollTo(id == nil ? store.currentMilestone?.id ?? "inspector-top" : "inspector-top",anchor:id == nil ? .center : .top) }
-            .onChange(of:store.currentMilestone?.id) { _,id in if store.selection == nil,let id { withAnimation { proxy.scrollTo(id,anchor:.center) } } }
+            .onChange(of: store.selection?.id) { _, selectionID in
+                let target = selectionID == nil ? store.currentMilestone?.id ?? "inspector-top" : "inspector-top"
+                let anchor: UnitPoint = selectionID == nil ? .center : .top
+                proxy.scrollTo(target, anchor: anchor)
+            }
+            .onChange(of: store.currentMilestone?.id) { _, milestoneID in
+                guard store.selection == nil, let milestoneID else { return }
+                scrollInspector(to: milestoneID, using: proxy)
+            }
+        }
+    }
+
+    private func scrollInspector(to milestoneID: String, using proxy: ScrollViewProxy) {
+        withAnimation {
+            proxy.scrollTo(milestoneID, anchor: .center)
         }
     }
 
