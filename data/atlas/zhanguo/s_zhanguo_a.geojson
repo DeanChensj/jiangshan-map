@@ -643,7 +643,7 @@
       "properties": {
         "title": "周",
         "role": "rival",
-        "tint": "#b8860b",
+        "tint": "#2585a3",
         "anchor": [112.5, 34.62]
       },
       "geometry": {
@@ -1051,7 +1051,7 @@
       "properties": {
         "title": "鲁",
         "role": "rival",
-        "tint": "#b0566b",
+        "tint": "#c4516c",
         "anchor": [117.15, 35.48]
       },
       "geometry": {
@@ -1924,7 +1924,7 @@
       "properties": {
         "title": "中山",
         "role": "rival",
-        "tint": "#9e5b40",
+        "tint": "#4f8f44",
         "anchor": [114.55, 38.45]
       },
       "geometry": {
@@ -1965,7 +1965,7 @@
       "properties": {
         "title": "义渠",
         "role": "rival",
-        "tint": "#7c6f64",
+        "tint": "#c4942b",
         "anchor": [106.5, 36.65]
       },
       "geometry": {

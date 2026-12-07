@@ -3503,22 +3503,26 @@
         path.dataset.polityRole = pol.role;
 
         if (pol.anchor) {
-          const [cx, cy] = this.projector.toScreen(pol.anchor[0], pol.anchor[1]);
-          const lbl = this._svgNode(
-            'text',
-            {
-              class: `polity-caption ${pol.role}`,
-              'data-x': cx.toFixed(1),
-              'data-y': cy.toFixed(1),
-              'data-base-x': cx.toFixed(1),
-              'data-base-y': cy.toFixed(1),
-            },
-            polLabelParent
-          );
-          lbl._polShape = pol.shape;
-          lbl.dataset.polityTitle = pol.title;
-          lbl.dataset.polityRole = pol.role;
-          lbl.textContent = this._mapText(this.trTerm(pol.title));
+          for (const part of this._splitPolityLabelParts(pol)) {
+            if (!part.coord) continue;
+            const [cx, cy] = this.projector.toScreen(part.coord[0], part.coord[1]);
+            const lbl = this._svgNode(
+              'text',
+              {
+                class: `polity-caption ${pol.role}`,
+                'data-x': cx.toFixed(1),
+                'data-y': cy.toFixed(1),
+                'data-base-x': cx.toFixed(1),
+                'data-base-y': cy.toFixed(1),
+              },
+              polLabelParent
+            );
+            lbl._polShape = part.shape;
+            lbl.dataset.polityTitle = pol.title;
+            lbl.dataset.polityRole = pol.role;
+            if (part.isSub) lbl.dataset.isSubCaption = '1';
+            lbl.textContent = this._mapText(this.trTerm(pol.title));
+          }
         }
       }
       // Prefectures and first-level regions come from a different base map than the polity
@@ -3555,6 +3559,83 @@
         this._syncTracedPrefecture();
       }
       this._rescaleSvgTypography();
+    }
+
+    _splitPolityLabelParts(pol) {
+      if (!pol || !pol.anchor || pol.role === 'neighbor' || !pol.shape || pol.shape.type !== 'MultiPolygon') {
+        return [{ coord: pol && pol.anchor, shape: pol && pol.shape, isSub: false }];
+      }
+      const coordsList = Array.isArray(pol.shape.coordinates) ? pol.shape.coordinates : [];
+      if (coordsList.length <= 1) {
+        return [{ coord: pol.anchor, shape: pol.shape, isSub: false }];
+      }
+      const ringArea = (ring) => {
+        if (!Array.isArray(ring) || ring.length < 3) return 0;
+        let a = 0;
+        for (let i = 0; i < ring.length - 1; i++) {
+          a += ring[i][0] * ring[i + 1][1] - ring[i + 1][0] * ring[i][1];
+        }
+        return Math.abs(a * 0.5);
+      };
+      const parts = coordsList.map((coords) => ({
+        coords,
+        shape: { type: 'Polygon', coordinates: coords },
+        area: ringArea(coords[0]),
+      }));
+      const primaryPart = parts.find((pt) =>
+        MercatorProjector.pointInShape(pol.anchor[0], pol.anchor[1], pt.shape)
+      );
+      const out = [{ coord: pol.anchor, shape: primaryPart ? primaryPart.shape : pol.shape, isSub: false }];
+      if (!pol.title || pol.title.length > 4) return out;
+      const maxArea = Math.max(...parts.map((pt) => pt.area));
+      for (const pt of parts) {
+        if (pt === primaryPart || pt.area < 1.6 || pt.area < maxArea * 0.28) continue;
+        const ring = pt.coords[0];
+        let minX = Infinity;
+        let maxX = -Infinity;
+        let minY = Infinity;
+        let maxY = -Infinity;
+        for (let i = 0; i < ring.length; i++) {
+          const [rx, ry] = ring[i];
+          if (rx < minX) minX = rx;
+          if (rx > maxX) maxX = rx;
+          if (ry < minY) minY = ry;
+          if (ry > maxY) maxY = ry;
+        }
+        const distToRing = (px, py) => {
+          let best = Infinity;
+          for (let i = 0; i < ring.length - 1; i++) {
+            const [x1, y1] = ring[i];
+            const [x2, y2] = ring[i + 1];
+            const dx = x2 - x1;
+            const dy = y2 - y1;
+            const len2 = dx * dx + dy * dy || 1e-12;
+            const t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / len2));
+            const d = Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+            if (d < best) best = d;
+          }
+          return best;
+        };
+        let bestPt = null;
+        let bestDist = -1;
+        const gridN = 7;
+        for (let ix = 1; ix < gridN; ix++) {
+          for (let iy = 1; iy < gridN; iy++) {
+            const px = minX + ((maxX - minX) * ix) / gridN;
+            const py = minY + ((maxY - minY) * iy) / gridN;
+            if (!MercatorProjector.pointInShape(px, py, pt.shape)) continue;
+            const d = distToRing(px, py);
+            if (d > bestDist) {
+              bestDist = d;
+              bestPt = [px, py];
+            }
+          }
+        }
+        if (bestPt && Math.hypot(bestPt[0] - pol.anchor[0], bestPt[1] - pol.anchor[1]) >= 2.2) {
+          out.push({ coord: bestPt, shape: pt.shape, isSub: true });
+        }
+      }
+      return out;
     }
 
     _buildRegionBoundaryPath(snap) {

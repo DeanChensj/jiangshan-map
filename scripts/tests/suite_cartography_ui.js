@@ -2661,6 +2661,71 @@ async function runCartographyUiSuite(ctx) {
         !mockGrpPolLbl.children[1].classList.contains('is-focused'),
       '_setPolityFocus must highlight matching .polity-caption inside #grp-polity-labels'
     );
+    {
+      const realProj = new sandbox.window.MercatorProjector(1000, 700, {
+        west: 66,
+        east: 142,
+        south: 14,
+        north: 55,
+      });
+      const zgPol = fakeNode('g');
+      const zgPolLbl = fakeNode('g');
+      const zgCtrl = Object.assign(Object.create(ControllerClass.prototype), {
+        year: -403,
+        projector: realProj,
+        svg: fakeNode('svg'),
+        mapKey: fakeNode('div'),
+        grpPolities: zgPol,
+        grpPolityLabels: zgPolLbl,
+        grpPrefectures: fakeNode('g'),
+        grpRegionLabels: fakeNode('g'),
+        prefClipPath: fakeNode('path'),
+        _svgNode: (tag, attrs, parent) => {
+          const n = fakeNode(tag, attrs);
+          if (parent) parent.appendChild(n);
+          return n;
+        },
+        _mapText: (s) => s,
+        trTerm: (s) => s,
+        _zh: (s) => s,
+        _clearHoveredPrefecture: () => {},
+        _buildPrefectureBoundaryPath: () => '',
+        _buildRegionBoundaryPath: () => '',
+        _renderLegendBox: () => {},
+        _syncTracedPrefecture: () => {},
+        _rescaleSvgTypography: () => {},
+      });
+      const zgSnap = snapshots.s_zhanguo_a;
+      zgCtrl._renderPolitiesAndPrefectures(dynasties[0], zgSnap);
+      const weiCaptions = zgPolLbl.querySelectorAll('.polity-caption').filter(
+        (n) => n.dataset && n.dataset.polityTitle === '魏'
+      );
+      assert.strictEqual(
+        weiCaptions.length,
+        2,
+        `Split MultiPolygon Wei in s_zhanguo_a must render 2 captions (west & east blocks), got ${weiCaptions.length}`
+      );
+      const weiGeoCoords = weiCaptions.map((n) => {
+        const [lng, lat] = realProj.toGeo(
+          parseFloat(n.getAttribute('data-x')),
+          parseFloat(n.getAttribute('data-y'))
+        );
+        assert(
+          pointInShape(lng, lat, n._polShape),
+          `Wei caption at [${lng.toFixed(2)}, ${lat.toFixed(2)}] must sit inside its own Polygon part`
+        );
+        return lng;
+      });
+      assert(
+        weiGeoCoords.some((lng) => lng < 112) && weiGeoCoords.some((lng) => lng > 113),
+        `Wei captions must cover both western and eastern territories (got lngs=${weiGeoCoords.map((x) => x.toFixed(2)).join(', ')})`
+      );
+      const tintOf = (t) => (zgSnap.polities.find((p) => p.title === t) || {}).tint;
+      assert.strictEqual(tintOf('中山'), '#4f8f44', '中山 must use green #4f8f44 to contrast with brick-red 赵');
+      assert.strictEqual(tintOf('义渠'), '#c4942b', '义渠 must use ochre-gold #c4942b to contrast with charcoal 秦');
+      assert.strictEqual(tintOf('周'), '#2585a3', '周 must use cerulean #2585a3 to contrast with orange 韩');
+      assert.strictEqual(tintOf('鲁'), '#c4516c', '鲁 must use rose #c4516c to contrast with teal 齐');
+    }
 
     // CUJ 31d: Progressive Tier-2 prefecture density — spacious at mid-zoom, monotonically unlocked across zoomOnly frames, 100% visible at deep zoom (desktop & mobile)
     const tangActive = (tangDyn.settlements || []).filter(
