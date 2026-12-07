@@ -48,9 +48,7 @@ function buildJourneyPage({
     const cnt = (yearSeen.get(s.year) || 0) + 1;
     yearSeen.set(s.year, cnt);
     const stopKeySuffix = cnt > 1 ? `${s.year}-${cnt}` : `${s.year}`;
-    return formatSourceCitationsHtml(`journey:${j.key}:${stopKeySuffix}`, sourcesBundle, {
-      linkLocations: true,
-    });
+    return formatSourceCitationsHtml(`journey:${j.key}:${stopKeySuffix}`, sourcesBundle);
   });
 
   const personSourceHtml = formatSourceCitationsHtml(`person:${j.key}`, sourcesBundle);
