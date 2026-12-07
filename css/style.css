@@ -1314,7 +1314,8 @@ html.deeplink-boot #inp-year {
 
 .milestone-pin.is-future,
 .milestone-pin.is-past-occluded:not(.is-active),
-.milestone-pin.is-secondary-pin:not(.is-current):not(.is-active) {
+.milestone-pin.is-secondary-pin:not(.is-current):not(.is-active),
+.milestone-pin.is-polity-covered:not(.is-current):not(.is-active) {
   display: none;
   pointer-events: none;
 }
@@ -1359,6 +1360,18 @@ html.deeplink-boot #inp-year {
   stroke: var(--vermilion);
   stroke-width: 1.4px;
   opacity: 0.9;
+}
+
+.milestone-pin.is-polity-covered.is-current .ev-core,
+.milestone-pin.is-polity-covered.is-active .ev-core {
+  opacity: 0;
+}
+
+.milestone-pin.is-polity-covered.is-current .ev-halo-bg,
+.milestone-pin.is-polity-covered.is-current .ev-halo,
+.milestone-pin.is-polity-covered.is-active .ev-halo-bg,
+.milestone-pin.is-polity-covered.is-active .ev-halo {
+  transform: scale(1.52);
 }
 
 .milestone-pin.is-current .ev-ring,
@@ -2065,6 +2078,18 @@ html.deeplink-boot #inp-year {
 
 .settlement-node.is-label-crowded:hover text {
   display: block;
+}
+
+.settlement-node.is-polity-covered .dot,
+.settlement-node.is-polity-covered .cap-ring,
+.settlement-node.is-polity-covered .cap-breath-ring {
+  opacity: 0;
+}
+
+.settlement-node.is-polity-covered:hover .dot,
+.settlement-node.is-polity-covered:hover .cap-ring,
+.settlement-node.is-polity-covered:hover .cap-breath-ring {
+  opacity: 1;
 }
 
 /* Map Legend */

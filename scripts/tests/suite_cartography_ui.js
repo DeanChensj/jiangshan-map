@@ -2786,6 +2786,280 @@ async function runCartographyUiSuite(ctx) {
     } finally {
       sandbox.window.innerWidth = prevInnerW;
     }
+
+    // CUJ 31e: Domestic polity names outrank city/capital labels (Warring States ZH/EN mobile & zoom-in recovery)
+    {
+      const zgDyn = dynasties.find((d) => d.key === 'zhanguo');
+      assert(zgDyn, 'Expected zhanguo dynasty');
+      const realProj = new sandbox.window.MercatorProjector(1000, 700, {
+        west: 66,
+        east: 142,
+        south: 14,
+        north: 55,
+      });
+      const prevW = sandbox.window.innerWidth;
+      try {
+        sandbox.window.innerWidth = 390;
+        const trEn = (s) => (enLocale.terms && enLocale.terms[s]) || s;
+        for (const [snapKey, year] of [
+          ['s_zhanguo_a', -403],
+          ['s_zhanguo_b', -300],
+          ['s_zhanguo_c', -260],
+        ]) {
+          const snap = snapshots[snapKey];
+          assert(snap, `Expected snapshot ${snapKey}`);
+          const activeSettlements = (zgDyn.settlements || []).filter(
+            (st) => (st.appear === undefined || year >= st.appear) && (st.vanish === undefined || year < st.vanish)
+          );
+          for (const locale of ['zh', 'en']) {
+            const sNodes = activeSettlements.map((item) => {
+              const [sx, sy] = realProj.toScreen(item.coord[0], item.coord[1]);
+              const isCap =
+                Boolean(item.isCapital) &&
+                (!item.capitalPeriods || item.capitalPeriods.some(([a, b]) => year >= a && year <= b));
+              const isT2 = !isCap && item.tier === 2;
+              const nameText = locale === 'en' ? trEn(item.ancient) : item.ancient;
+              const nameEl = {
+                textContent: nameText,
+                attrs: {},
+                setAttribute(k, v) {
+                  this.attrs[k] = String(v);
+                },
+                getAttribute(k) {
+                  return this.attrs[k] || null;
+                },
+              };
+              const attrs = { 'data-x': sx.toFixed(1), 'data-y': sy.toFixed(1) };
+              return {
+                _item: item,
+                classList: makeCls(['settlement-node', ...(isCap ? ['is-capital'] : isT2 ? ['is-tier2'] : [])]),
+                dataset: {
+                  tier: isCap ? '0' : isT2 ? '2' : '1',
+                  remark: item.remark || '',
+                  prefAlign: item.align || 'r',
+                  ...(item.align ? { explicitAlign: '1' } : {}),
+                  lng: String(item.coord[0]),
+                  lat: String(item.coord[1]),
+                },
+                getAttribute: (k) => (k in attrs ? attrs[k] : null),
+                setAttribute: (k, v) => {
+                  attrs[k] = String(v);
+                },
+                querySelector: (sel) => (sel === '.name' ? nameEl : null),
+              };
+            });
+            const pNodes = (snap.polities || [])
+              .filter((p) => p.anchor)
+              .map((pol) => {
+                const [px, py] = realProj.toScreen(pol.anchor[0], pol.anchor[1]);
+                const pNode = makeCaptionNode(
+                  ['polity-caption', pol.role || 'rival'],
+                  locale === 'en' ? trEn(pol.title) : pol.title,
+                  px.toFixed(1),
+                  py.toFixed(1),
+                  { polityTitle: pol.title, polityRole: pol.role || 'rival' }
+                );
+                pNode._polShape = pol.shape;
+                return pNode;
+              });
+            const makePinNode = (clsList, lng, lat) => {
+              const [mx, my] = realProj.toScreen(lng, lat);
+              const attrs = { 'data-x': mx.toFixed(1), 'data-y': my.toFixed(1) };
+              return {
+                classList: makeCls(clsList),
+                getAttribute: (k) => (k in attrs ? attrs[k] : null),
+                setAttribute: (k, v) => {
+                  attrs[k] = String(v);
+                },
+              };
+            };
+            const pinNodes =
+              snapKey === 's_zhanguo_c' && locale === 'zh'
+                ? [
+                    makePinNode(['milestone-pin', 'is-past'], 112.47, 34.55),
+                    makePinNode(['milestone-pin', 'is-current'], 112.451, 34.621),
+                  ]
+                : [];
+            const zgCtrl = {
+              ...mockCtrl,
+              projector: realProj,
+              locale,
+              camera: { x: 350, y: 260, w: 1000 / 2.94, h: 700 / 2.94, zoom: 2.94 },
+              svg: {
+                classList: makeCls(),
+                querySelectorAll: (sel) =>
+                  sel === '.settlement-node' ? sNodes : sel === '.milestone-pin' ? pinNodes : [],
+              },
+              grpPolities: { classList: makeCls(), querySelectorAll: () => [] },
+              grpPolityLabels: {
+                classList: makeCls(),
+                querySelectorAll: (sel) => (sel === '.polity-caption' ? pNodes : []),
+              },
+              grpNeighbors: { querySelectorAll: () => [] },
+            };
+            proto._rescaleSvgTypography.call(zgCtrl);
+
+            const s = (1 / Math.sqrt(2.94)) * 1.46;
+            const domesticPolBoxes = [];
+            for (const pNode of pNodes) {
+              if (pNode.classList.contains('neighbor')) continue;
+              const px = parseFloat(pNode.getAttribute('data-x'));
+              const py = parseFloat(pNode.getAttribute('data-y'));
+              const bx = parseFloat(pNode.getAttribute('data-base-x'));
+              const by = parseFloat(pNode.getAttribute('data-base-y'));
+              if (pNode._polShape) {
+                const [lngP, latP] = realProj.toGeo(px, py);
+                assert(
+                  pointInShape(lngP, latP, pNode._polShape),
+                  `${snapKey} (${locale}) domestic polity ${pNode.textContent} jumped outside its territory`
+                );
+              }
+              if (pNode.dataset.polityTitle === '魏') {
+                assert(
+                  Math.hypot(px - bx, py - by) <= 18,
+                  `${snapKey} (${locale}) Wei must not be evicted far from its anchor (dist=${Math.hypot(px - bx, py - by).toFixed(1)})`
+                );
+              }
+              const isProt = pNode.classList.contains('protectorate');
+              const isRiv = pNode.classList.contains('rival');
+              let pHw;
+              let pHh;
+              if (locale === 'en') {
+                const enPx = isProt ? 9.5 : isRiv ? 11 : 13;
+                const enLs = enPx * (isProt ? 0.02 : 0.04);
+                pHw = (proto._estimateLocalTextWidth(pNode.textContent, enPx, enLs) * 0.56 + 3.0) * s;
+                pHh = (enPx * 0.54 + 1.0) * s;
+              } else {
+                const zhPx = isProt ? 12 : isRiv ? 15 : 19;
+                const zhLs = isProt ? 1.2 : isRiv ? 2.4 : 3.2;
+                pHw =
+                  (proto._estimateLocalTextWidth(pNode.textContent, zhPx, pNode.textContent.length > 1 ? zhLs : 0) *
+                    0.5 +
+                    2.0) *
+                  s;
+                pHh = (zhPx * 0.52 + 2.0) * s;
+              }
+              domesticPolBoxes.push({
+                title: pNode.textContent,
+                x1: px - pHw,
+                y1: py - pHh,
+                x2: px + pHw,
+                y2: py + pHh,
+              });
+            }
+
+            const visibleSettlementBoxes = [];
+            for (const sNode of sNodes) {
+              if (sNode.classList.contains('is-tier2') || sNode.classList.contains('is-label-crowded')) continue;
+              const nameEl = sNode.querySelector('.name');
+              const dir = sNode.dataset.appliedDir || 'r';
+              const cx = parseFloat(sNode.getAttribute('data-x'));
+              const cy = parseFloat(sNode.getAttribute('data-y'));
+              const f1 = sNode.classList.contains('is-capital') ? 9.6 : 8.2;
+              const wLocal = proto._estimateLocalTextWidth(nameEl.textContent, f1, 0.45) + 7;
+              const box =
+                dir === 'l'
+                  ? { x1: cx - (5.5 + wLocal) * s, y1: cy - 5.5 * s, x2: cx - 3.5 * s, y2: cy + 5.5 * s }
+                  : dir === 'b'
+                    ? { x1: cx - wLocal * 0.52 * s, y1: cy + 2.2 * s, x2: cx + wLocal * 0.52 * s, y2: cy + 12.5 * s }
+                    : dir === 't'
+                      ? { x1: cx - wLocal * 0.52 * s, y1: cy - 13.5 * s, x2: cx + wLocal * 0.52 * s, y2: cy - 2.2 * s }
+                      : { x1: cx + 3.5 * s, y1: cy - 5.5 * s, x2: cx + (5.5 + wLocal) * s, y2: cy + 5.5 * s };
+              const cArea = Math.max(1e-4, (box.x2 - box.x1) * (box.y2 - box.y1));
+              for (const pb of domesticPolBoxes) {
+                const ox = Math.min(box.x2, pb.x2) - Math.max(box.x1, pb.x1);
+                const oy = Math.min(box.y2, pb.y2) - Math.max(box.y1, pb.y1);
+                if (ox > 0 && oy > 0) {
+                  const pArea = Math.max(1e-4, (pb.x2 - pb.x1) * (pb.y2 - pb.y1));
+                  const ratio = Math.max((ox * oy) / cArea, (ox * oy) / pArea);
+                  assert(
+                    ratio <= 0.15,
+                    `${snapKey} (${locale}) visible city "${nameEl.textContent}" overlaps polity "${pb.title}" by ${(ratio * 100).toFixed(1)}%`
+                  );
+                }
+              }
+              if (sNode.classList.contains('is-capital')) {
+                for (const sb of visibleSettlementBoxes) {
+                  const ox = Math.min(box.x2, sb.box.x2) - Math.max(box.x1, sb.box.x1);
+                  const oy = Math.min(box.y2, sb.box.y2) - Math.max(box.y1, sb.box.y1);
+                  if (ox > 0 && oy > 0) {
+                    const ratio = Math.max(
+                      (ox * oy) / cArea,
+                      (ox * oy) / Math.max(1e-4, (sb.box.x2 - sb.box.x1) * (sb.box.y2 - sb.box.y1))
+                    );
+                    assert(
+                      ratio <= 0.2,
+                      `${snapKey} (${locale}) visible capital "${nameEl.textContent}" overlaps "${sb.name}" by ${(ratio * 100).toFixed(1)}%`
+                    );
+                  }
+                }
+                visibleSettlementBoxes.push({ name: nameEl.textContent, box });
+              }
+            }
+            if (snapKey === 's_zhanguo_b' && locale === 'zh') {
+              const zhaoBox = domesticPolBoxes.find((b) => b.title === '赵');
+              const zhongshanBox = domesticPolBoxes.find((b) => b.title === '中山');
+              assert(zhaoBox && zhongshanBox, 'Expected 赵 and 中山 in s_zhanguo_b');
+              const ox = Math.min(zhaoBox.x2, zhongshanBox.x2) - Math.max(zhaoBox.x1, zhongshanBox.x1);
+              const oy = Math.min(zhaoBox.y2, zhongshanBox.y2) - Math.max(zhaoBox.y1, zhongshanBox.y1);
+              assert(!(ox > 0 && oy > 0), 'Expected 赵 and 中山 captions not to overlap in s_zhanguo_b on mobile');
+            }
+
+            if (snapKey === 's_zhanguo_c' && locale === 'zh') {
+              const luoyangNode = sNodes.find((n) => n._item.ancient === '洛阳');
+              assert(
+                luoyangNode && luoyangNode.classList.contains('is-polity-covered'),
+                'Expected 洛阳 dot icon inside 周 caption box to receive is-polity-covered at mobile overview z=2.94'
+              );
+              assert(
+                pinNodes[0].classList.contains('is-polity-covered') &&
+                  pinNodes[1].classList.contains('is-polity-covered') &&
+                  styleCss.includes('.milestone-pin.is-polity-covered:not(.is-current):not(.is-active)') &&
+                  styleCss.includes('.milestone-pin.is-polity-covered.is-current .ev-core') &&
+                  styleCss.includes('.milestone-pin.is-polity-covered.is-current .ev-halo'),
+                'Expected both inactive and active milestone pins inside 周 box to receive is-polity-covered (CSS hides inactive pins and expands the halo ring around active pins without obscuring glyph strokes)'
+              );
+              const crowdedAtOverview = sNodes.filter(
+                (n) => n.classList.contains('is-capital') && n.classList.contains('is-label-crowded')
+              ).length;
+              assert(
+                crowdedAtOverview >= 1,
+                'Expected at least one tightly overlapping capital (e.g., 洛阳) to yield to polity name on mobile overview'
+              );
+              zgCtrl.camera = { x: 350, y: 260, w: 1000 / 1.6, h: 700 / 1.6, zoom: 1.6 };
+              proto._rescaleSvgTypography.call(zgCtrl);
+              const crowdedAtWide = sNodes.filter(
+                (n) => n.classList.contains('is-capital') && n.classList.contains('is-label-crowded')
+              ).length;
+              assert(
+                crowdedAtWide >= 2,
+                `Expected >= 2 capitals to yield at wide mobile overview z=1.6 (got ${crowdedAtWide})`
+              );
+              zgCtrl.camera = { x: 450, y: 290, w: 1000 / 4.5, h: 700 / 4.5, zoom: 4.5 };
+              proto._rescaleSvgTypography.call(zgCtrl, { zoomOnly: true });
+              const crowdedAtMidZoom = sNodes.filter(
+                (n) => n.classList.contains('is-capital') && n.classList.contains('is-label-crowded')
+              ).length;
+              zgCtrl.camera = { x: 450, y: 290, w: 1000 / 12, h: 700 / 12, zoom: 12 };
+              proto._rescaleSvgTypography.call(zgCtrl, { zoomOnly: true });
+              const crowdedAtDeepZoom = sNodes.filter(
+                (n) => n.classList.contains('is-capital') && n.classList.contains('is-label-crowded')
+              ).length;
+              assert(
+                crowdedAtMidZoom < crowdedAtWide && crowdedAtDeepZoom === 0,
+                `Zooming in via zoomOnly must monotonically restore yielded capital labels (${crowdedAtWide} -> ${crowdedAtMidZoom} -> ${crowdedAtDeepZoom})`
+              );
+              assert(
+                !luoyangNode.classList.contains('is-polity-covered'),
+                'Zooming in to z=12 must clear is-polity-covered from 洛阳 so its red capital icon reappears'
+              );
+            }
+          }
+        }
+      } finally {
+        sandbox.window.innerWidth = prevW;
+      }
+    }
   }
 
   // CUJ 32: Timeline & Person Chronicle Playback Speed Control (1x -> 2x -> 0.25x -> 0.5x -> 1x)

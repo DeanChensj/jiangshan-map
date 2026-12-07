@@ -9159,6 +9159,25 @@
                     ? 6
                     : 7;
       const tier2BucketChanged = this._lastTier2Bucket !== tier2Bucket;
+      const primaryCullBucket =
+        effZ < 1.5
+          ? 0
+          : effZ < 2.0
+            ? 1
+            : effZ < 2.6
+              ? 2
+              : effZ < 3.4
+                ? 3
+                : effZ < 4.5
+                  ? 4
+                  : effZ < 6.0
+                    ? 5
+                    : effZ < 8.0
+                      ? 6
+                      : effZ < 11.0
+                        ? 7
+                        : 8;
+      const primaryCullBucketChanged = this._lastPrimaryCullBucket !== primaryCullBucket;
       const showCorridors = !this.grpCorridors.classList.contains('is-hidden');
       this.svg.classList.toggle('is-zoomed-cities', showTier2);
       this.svg.classList.toggle('is-zoomed-passes', showPasses);
@@ -9177,7 +9196,7 @@
           (!this.grpProvNames.classList || !this.grpProvNames.classList.contains('is-hidden'))
       );
       const narrowMobileCull = isNarrowMobile && z < 3.4;
-      const zoomStateKey = `${showTier2 ? 1 : 0}|${tier2Bucket}|${showPasses ? 1 : 0}|${showMobilePrefDetail ? 1 : 0}|${narrowMobileCull ? 1 : 0}|${showCorridors ? 1 : 0}|${showSettlements ? 1 : 0}|${showPrefectures ? 1 : 0}|${showPolities ? 1 : 0}|${showMilestones ? 1 : 0}|${showRivers ? 1 : 0}|${showProvNames ? 1 : 0}`;
+      const zoomStateKey = `${showTier2 ? 1 : 0}|${tier2Bucket}|${primaryCullBucket}|${showPasses ? 1 : 0}|${showMobilePrefDetail ? 1 : 0}|${narrowMobileCull ? 1 : 0}|${showCorridors ? 1 : 0}|${showSettlements ? 1 : 0}|${showPrefectures ? 1 : 0}|${showPolities ? 1 : 0}|${showMilestones ? 1 : 0}|${showRivers ? 1 : 0}|${showProvNames ? 1 : 0}`;
 
       // Fast path for pure zoom frames when no visibility tier threshold crossed:
       // only update scale(invScale) on visible nodes without re-querying DOM or flipping labels.
@@ -9442,8 +9461,282 @@
         });
       }
 
+      const polLabelGroup = this.grpPolityLabels || this.grpPolities;
+      const shapeSpanArea = (shape) => {
+        if (!shape || !shape.coordinates) return Infinity;
+        if (shape._spanArea !== undefined) return shape._spanArea;
+        let minX = Infinity;
+        let minY = Infinity;
+        let maxX = -Infinity;
+        let maxY = -Infinity;
+        const walk = (arr) => {
+          if (!Array.isArray(arr) || !arr.length) return;
+          if (typeof arr[0] === 'number') {
+            if (arr[0] < minX) minX = arr[0];
+            if (arr[0] > maxX) maxX = arr[0];
+            if (arr[1] < minY) minY = arr[1];
+            if (arr[1] > maxY) maxY = arr[1];
+          } else {
+            for (let i = 0; i < arr.length; i++) walk(arr[i]);
+          }
+        };
+        walk(shape.coordinates);
+        const area = minX < maxX && minY < maxY ? (maxX - minX) * (maxY - minY) : Infinity;
+        shape._spanArea = area;
+        return area;
+      };
+      const polNodes = polLabelGroup
+        ? Array.from(polLabelGroup.querySelectorAll('.polity-caption')).sort((a, b) => {
+            const rank = (el) =>
+              el.classList.contains('main')
+                ? 0
+                : el.classList.contains('rival')
+                  ? 1
+                  : el.classList.contains('protectorate')
+                    ? 2
+                    : 3;
+            const dr = rank(a) - rank(b);
+            return dr !== 0 ? dr : shapeSpanArea(a._polShape) - shapeSpanArea(b._polShape);
+          })
+        : [];
+      const domesticPolNodes = polNodes.filter((n) => !n.classList.contains('neighbor'));
+      const neighborPolNodes = polNodes.filter((n) => n.classList.contains('neighbor'));
+      const polOffsets = [
+        [0, 0],
+        [0, 12],
+        [0, -12],
+        [-14, 0],
+        [14, 0],
+        [-12, 10],
+        [12, 10],
+        [-12, -10],
+        [12, -10],
+        [0, -16],
+        [0, 16],
+        [-22, 0],
+        [22, 0],
+        [-20, -15],
+        [20, -15],
+        [-20, 15],
+        [20, 15],
+        [-28, -20],
+        [0, -26],
+        [-34, 0],
+        [34, 0],
+        [28, -20],
+        [-28, 20],
+        [28, 20],
+        [0, 26],
+        [-44, -28],
+        [-48, 0],
+        [0, -42],
+        [44, -28],
+        [-44, 28],
+        [44, 28],
+        [48, 0],
+        [0, 42],
+        [-64, -22],
+        [-64, 22],
+        [64, -22],
+        [64, 22],
+        [0, -60],
+        [0, 60],
+      ];
+
+      const polityBoxes = [];
+      const polityOverlapStats = (box) => {
+        const bArea = Math.max(1e-4, (box.x2 - box.x1) * (box.y2 - box.y1));
+        let area = 0;
+        let maxRatio = 0;
+        for (let i = 0; i < polityBoxes.length; i++) {
+          const p = polityBoxes[i];
+          const ox = Math.min(box.x2, p.x2) - Math.max(box.x1, p.x1);
+          if (ox <= 0) continue;
+          const oy = Math.min(box.y2, p.y2) - Math.max(box.y1, p.y1);
+          if (oy <= 0) continue;
+          const ov = ox * oy;
+          area += ov;
+          const pArea = Math.max(1e-4, (p.x2 - p.x1) * (p.y2 - p.y1));
+          const r = ov / pArea;
+          if (r > maxRatio) maxRatio = r;
+        }
+        const selfRatio = area / bArea;
+        if (selfRatio > maxRatio) maxRatio = selfRatio;
+        return { area, maxRatio };
+      };
+      const pointInPolityBox = (px, py, pad = 0) => {
+        for (let i = 0; i < polityBoxes.length; i++) {
+          const p = polityBoxes[i];
+          if (px >= p.x1 - pad && px <= p.x2 + pad && py >= p.y1 - pad && py <= p.y2 + pad) {
+            return true;
+          }
+        }
+        return false;
+      };
+
+      const layoutPolityCaption = (node, recordDomesticBox) => {
+        const isNeighborCap = node.classList.contains('neighbor');
+        const isProtectorateCap = node.classList.contains('protectorate');
+        const isRivalCap = node.classList.contains('rival');
+        // Keep the conservative box for polity-to-polity spacing in `occupied`; settlement
+        // avoidance measures against the tighter rendered box in `polityBoxes`.
+        const cssFontPx = isNeighborCap
+          ? 14
+          : isProtectorateCap
+            ? 12
+            : isRivalCap
+              ? 15
+              : 19;
+
+        const baseX = parseFloat(node.getAttribute('data-base-x') || node.getAttribute('data-x'));
+        const baseY = parseFloat(node.getAttribute('data-base-y') || node.getAttribute('data-y'));
+        const ls = isNeighborCap ? 2.0 : isProtectorateCap ? 1.4 : 3.2;
+        const hw = (this._estimateLocalTextWidth(node.textContent, cssFontPx, ls) * 0.5 + 5) * s;
+        const hh = (cssFontPx * 0.56 + 3.5) * s;
+
+        const pushPolityBox = (cx, cy) => {
+          if (!recordDomesticBox) return;
+          const text = node.textContent || '';
+          let pHw;
+          let pHh;
+          if (this.locale === 'en') {
+            const enPx = isProtectorateCap ? 9.5 : isRivalCap ? 11 : 13;
+            const enLs = enPx * (isProtectorateCap ? 0.02 : 0.04);
+            pHw = (this._estimateLocalTextWidth(text, enPx, enLs) * 0.56 + 3.0) * s;
+            pHh = (enPx * 0.54 + 1.0) * s;
+          } else {
+            const zhPx = isProtectorateCap ? 12 : isRivalCap ? 15 : 19;
+            const zhLs = isProtectorateCap ? 1.2 : isRivalCap ? 2.4 : 3.2;
+            pHw = (this._estimateLocalTextWidth(text, zhPx, text.length > 1 ? zhLs : 0) * 0.5 + 2.0) * s;
+            pHh = (zhPx * 0.52 + 2.0) * s;
+          }
+          polityBoxes.push({
+            x1: cx - pHw,
+            y1: cy - pHh,
+            x2: cx + pHw,
+            y2: cy + pHh,
+          });
+        };
+
+        if (zoomOnly && node.dataset.placed === '1' && this._lastPolityTier2State === showTier2) {
+          const lockedX = parseFloat(node.getAttribute('data-x'));
+          const lockedY = parseFloat(node.getAttribute('data-y'));
+          const lockedBox = {
+            x1: lockedX - hw,
+            y1: lockedY - hh,
+            x2: lockedX + hw,
+            y2: lockedY + hh,
+          };
+          if (!primaryCullBucketChanged || overlapArea(lockedBox) < 0.05 * s * s) {
+            applyNodeScale(node, lockedX.toFixed(1), lockedY.toFixed(1));
+            occupied.push(lockedBox);
+            pushPolityBox(lockedX, lockedY);
+            return;
+          }
+        }
+
+        let bestX = baseX;
+        let bestY = baseY;
+        let bestBox = { x1: baseX - hw, y1: baseY - hh, x2: baseX + hw, y2: baseY + hh };
+        let bestScore = Infinity;
+
+        for (let i = 0; i < polOffsets.length; i++) {
+          const [ox, oy] = polOffsets[i];
+          const cx = baseX + ox * s;
+          const cy = baseY + oy * s;
+          const candBox = { x1: cx - hw, y1: cy - hh, x2: cx + hw, y2: cy + hh };
+          const ov = overlapArea(candBox) + (ox * ox + oy * oy) * 0.0005 * s * s;
+          if (ov >= bestScore) continue;
+          if ((ox !== 0 || oy !== 0) && node._polShape) {
+            const [lngC, latC] = this.projector.toGeo(cx, cy);
+            if (!MercatorProjector.pointInShape(lngC, latC, node._polShape)) continue;
+            const [lngL, latL] = this.projector.toGeo(cx - hw * 0.42, cy);
+            const [lngR, latR] = this.projector.toGeo(cx + hw * 0.42, cy);
+            const [lngT, latT] = this.projector.toGeo(cx, cy - hh * 0.42);
+            const [lngB, latB] = this.projector.toGeo(cx, cy + hh * 0.42);
+            if (
+              !MercatorProjector.pointInShape(lngL, latL, node._polShape) ||
+              !MercatorProjector.pointInShape(lngR, latR, node._polShape) ||
+              !MercatorProjector.pointInShape(lngT, latT, node._polShape) ||
+              !MercatorProjector.pointInShape(lngB, latB, node._polShape)
+            ) {
+              continue;
+            }
+          }
+          bestScore = ov;
+          bestX = cx;
+          bestY = cy;
+          bestBox = candBox;
+          if (ov < 0.05 * s * s) break;
+        }
+
+        // Fallback for very small or narrow polities (e.g., 周, 韩, 中山) where 4-edge padding
+        // was too tight: relax to center-point containment, but NEVER allow jumping outside _polShape.
+        if (bestScore > 1.0 * s * s) {
+          const fineFallbackOffsets = [
+            [0, 0],
+            [0, -4],
+            [0, 4],
+            [-5, 0],
+            [5, 0],
+            [-5, -4],
+            [5, -4],
+            [-5, 4],
+            [5, 4],
+            [0, -8],
+            [0, 8],
+            [-8, 0],
+            [8, 0],
+            [-7, -6],
+            [7, -6],
+            [-7, 6],
+            [7, 6],
+            [10, 0],
+            [-10, 0],
+            [0, -10],
+            [0, 10],
+            [10, -4],
+            [10, 4],
+            [12, 0],
+            [-12, 0],
+            ...polOffsets.slice(1, 28),
+          ];
+          for (let i = 0; i < fineFallbackOffsets.length; i++) {
+            const [ox, oy] = fineFallbackOffsets[i];
+            const cx = baseX + ox * s;
+            const cy = baseY + oy * s;
+            const candBox = { x1: cx - hw, y1: cy - hh, x2: cx + hw, y2: cy + hh };
+            const ov = overlapArea(candBox) + (ox * ox + oy * oy) * 0.002 * s * s;
+            if (ov >= bestScore) continue;
+            if (node._polShape) {
+              const [lngC, latC] = this.projector.toGeo(cx, cy);
+              if (!MercatorProjector.pointInShape(lngC, latC, node._polShape)) continue;
+            }
+            bestScore = ov;
+            bestX = cx;
+            bestY = cy;
+            bestBox = candBox;
+            if (ov < 0.1 * s * s) break;
+          }
+        }
+
+        node.dataset.placed = '1';
+        const bestXStr = bestX.toFixed(1);
+        const bestYStr = bestY.toFixed(1);
+        setSvgAttribute(node, 'data-x', bestXStr);
+        setSvgAttribute(node, 'data-y', bestYStr);
+        applyNodeScale(node, bestXStr, bestYStr);
+        occupied.push(bestBox);
+        pushPolityBox(bestX, bestY);
+      };
+
+      // Tier 1: Domestic polity captions (main, rival, protectorate) settle before cities so state names are never evicted or covered
+      for (const node of domesticPolNodes) {
+        layoutPolityCaption(node, showPolities);
+      }
+
       const settlementBoxes = [];
-      const layoutSettlementLabel = (node, allowCull, maxOverlapRatio = 0.14) => {
+      const layoutSettlementLabel = (node, allowCull, maxOverlapRatio = 0.14, polityCullRatio = 0) => {
         const cx = parseFloat(node.getAttribute('data-x'));
         const cy = parseFloat(node.getAttribute('data-y'));
         applyNodeScale(node, cx.toFixed(1), cy.toFixed(1));
@@ -9452,7 +9745,6 @@
 
         const nameEl = node.querySelector('.name');
         if (!nameEl) return;
-        node._labelLayout = null;
         if (pinnedCoords.some(([px, py]) => Math.hypot(cx - px, cy - py) < 4.5)) {
           node.classList.add('is-label-crowded');
           return;
@@ -9522,39 +9814,54 @@
             },
           };
         };
-
-        // Hand-set label sides were tuned for two-character Chinese names; in English, let a
-        // capital's hand-set side yield only when it collides (>12% overlap) with another
-        // settlement label, not when it grazes a background river/lake label.
-        if (
-          this.locale === 'en' &&
-          tier === '0' &&
-          node.dataset.explicitAlign === '1' &&
-          settlementBoxes.length
-        ) {
-          const prefSpec = dirSpec(dirs[0]);
-          let prefOv = 0;
+        const settlementOverlapRatio = (box) => {
+          const bArea = Math.max(1e-4, (box.x2 - box.x1) * (box.y2 - box.y1));
+          let ov = 0;
           for (let i = 0; i < settlementBoxes.length; i++) {
             const b = settlementBoxes[i];
-            const ox = Math.min(prefSpec.box.x2, b.x2) - Math.max(prefSpec.box.x1, b.x1);
+            const ox = Math.min(box.x2, b.x2) - Math.max(box.x1, b.x1);
             if (ox <= 0) continue;
-            const oy = Math.min(prefSpec.box.y2, b.y2) - Math.max(prefSpec.box.y1, b.y1);
-            if (oy > 0) prefOv += ox * oy;
+            const oy = Math.min(box.y2, b.y2) - Math.max(box.y1, b.y1);
+            if (oy > 0) ov += ox * oy;
           }
-          const prefArea = Math.max(
-            1e-4,
-            (prefSpec.box.x2 - prefSpec.box.x1) * (prefSpec.box.y2 - prefSpec.box.y1)
-          );
-          if (prefOv > prefArea * 0.12) {
+          return ov / bArea;
+        };
+
+        // Let a hand-set label side yield when it collides (>12%) with a domestic polity
+        // caption in any language, or (in English) when a capital collides with another city.
+        if (
+          node.dataset.explicitAlign === '1' &&
+          (polityBoxes.length || (this.locale === 'en' && tier === '0' && settlementBoxes.length))
+        ) {
+          const prefSpec = dirSpec(dirs[0]);
+          if (polityBoxes.length && polityOverlapStats(prefSpec.box).maxRatio > 0.12) {
             explicitAlignPenalty = 1.0;
+          } else if (this.locale === 'en' && tier === '0' && settlementBoxes.length) {
+            let prefOv = 0;
+            for (let i = 0; i < settlementBoxes.length; i++) {
+              const b = settlementBoxes[i];
+              const ox = Math.min(prefSpec.box.x2, b.x2) - Math.max(prefSpec.box.x1, b.x1);
+              if (ox <= 0) continue;
+              const oy = Math.min(prefSpec.box.y2, b.y2) - Math.max(prefSpec.box.y1, b.y1);
+              if (oy > 0) prefOv += ox * oy;
+            }
+            const prefArea = Math.max(
+              1e-4,
+              (prefSpec.box.x2 - prefSpec.box.x1) * (prefSpec.box.y2 - prefSpec.box.y1)
+            );
+            if (prefOv > prefArea * 0.12) {
+              explicitAlignPenalty = 1.0;
+            }
           }
         }
 
         if (zoomOnly && node.dataset.chosenDir) {
           const bestDir = node.dataset.chosenDir;
           const best = dirSpec(bestDir);
-          if (allowCull && node.classList.contains('is-label-crowded')) {
-            if (!(isTier2City && tier2BucketChanged)) {
+          const isPrimaryCity = !isTier2City && !isPass;
+          const canCull = allowCull || polityCullRatio > 0 || (narrowMobileCull && isPrimaryCity);
+          if (canCull && node.classList.contains('is-label-crowded')) {
+            if (!((isTier2City && tier2BucketChanged) || (isPrimaryCity && primaryCullBucketChanged))) {
               return;
             }
           } else {
@@ -9562,7 +9869,10 @@
             const zoomTol = isTier2City
               ? Math.max(0.05, (best.box.x2 - best.box.x1) * (best.box.y2 - best.box.y1) * maxOverlapRatio)
               : 4.0 * s * s;
-            if (zoomOv <= zoomTol) {
+            const zoomPolOk = polityCullRatio <= 0 || polityOverlapStats(best.box).maxRatio <= polityCullRatio;
+            const zoomSettleOk =
+              !(narrowMobileCull && isPrimaryCity) || settlementOverlapRatio(best.box) <= 0.2;
+            if (zoomOv <= zoomTol && zoomPolOk && zoomSettleOk) {
               node.classList.remove('is-label-crowded');
               if (node.dataset.appliedDir !== bestDir) {
                 node.dataset.appliedDir = bestDir;
@@ -9575,7 +9885,6 @@
                 settlementBoxes.push(best.box);
                 pushCityHalo(best.box, isTier2City ? 1 : 0.45);
               }
-              node._labelLayout = { box: best.box, dirs, dirSpec };
               return;
             }
           }
@@ -9588,7 +9897,11 @@
         for (let i = 0; i < dirs.length; i++) {
           const spec = dirSpec(dirs[i]);
           const rawOv = overlapArea(spec.box) + (useCityHalo ? cityHaloOverlap(spec.box) : 0);
-          const score = rawOv + (node.dataset.explicitAlign === '1' ? explicitAlignPenalty : 0.01) * i * s * s;
+          const polOv = polityBoxes.length ? polityOverlapStats(spec.box).area : 0;
+          const score =
+            rawOv +
+            polOv * 2.0 +
+            (node.dataset.explicitAlign === '1' ? explicitAlignPenalty : 0.01) * i * s * s;
           if (score < bestScore) {
             bestScore = score;
             bestOverlap = rawOv;
@@ -9600,7 +9913,14 @@
         if (bestDir) node.dataset.chosenDir = bestDir;
 
         const boxArea = Math.max(1e-4, (best.box.x2 - best.box.x1) * (best.box.y2 - best.box.y1));
-        if (allowCull && bestOverlap > boxArea * maxOverlapRatio) {
+        const polStats = polityCullRatio > 0 ? polityOverlapStats(best.box) : null;
+        const settleRatio =
+          narrowMobileCull && !isTier2City && !isPass ? settlementOverlapRatio(best.box) : 0;
+        if (
+          (allowCull && bestOverlap > boxArea * maxOverlapRatio) ||
+          (polStats && polStats.maxRatio > polityCullRatio) ||
+          settleRatio > 0.2
+        ) {
           node.classList.add('is-label-crowded');
           return;
         }
@@ -9616,12 +9936,11 @@
           settlementBoxes.push(best.box);
           pushCityHalo(best.box, isTier2City ? 1 : 0.45);
         }
-        node._labelLayout = { box: best.box, dirs, dirSpec };
       };
 
-      // Tier 1: Capitals first (never culled), then Tier-1 primary cities (gently culled on narrow mobile overview if unavoidable)
+      // Tier 2a/2b: Capitals and Tier-1 primary cities dodge domestic polity captions (and yield at overview zoom if unavoidable)
       for (const node of settlementNodes) {
-        if (node.classList.contains('is-capital')) layoutSettlementLabel(node, false);
+        if (node.classList.contains('is-capital')) layoutSettlementLabel(node, false, 0.14, 0.14);
       }
       for (const node of settlementNodes) {
         if (
@@ -9629,273 +9948,41 @@
           !node.classList.contains('is-tier2') &&
           !node.classList.contains('is-pass')
         ) {
-          layoutSettlementLabel(node, narrowMobileCull, 0.26);
+          layoutSettlementLabel(node, narrowMobileCull, 0.26, 0.14);
         }
       }
+      for (const node of settlementNodes) {
+        if (node.classList.contains('is-tier2') || node.classList.contains('is-pass')) continue;
+        const cx = parseFloat(node.getAttribute('data-x'));
+        const cy = parseFloat(node.getAttribute('data-y'));
+        const isCovered =
+          showSettlements &&
+          showPolities &&
+          node.classList.contains('is-label-crowded') &&
+          !isNaN(cx) &&
+          !isNaN(cy) &&
+          pointInPolityBox(cx, cy, 1.5 * s);
+        node.classList.toggle('is-polity-covered', isCovered);
+      }
+      if (showMilestones) {
+        this.svg.querySelectorAll('.milestone-pin').forEach((pin) => {
+          if (!pin.classList) return;
+          const mx = parseFloat(pin.getAttribute('data-x'));
+          const my = parseFloat(pin.getAttribute('data-y'));
+          const isCovered =
+            showPolities &&
+            !isNaN(mx) &&
+            !isNaN(my) &&
+            pointInPolityBox(mx, my, 2.0 * s);
+          pin.classList.toggle('is-polity-covered', isCovered);
+        });
+      }
 
-      // Tier 2: Polity captions (main & rival first, then protectorate & neighbor)
-      const polLabelGroup = this.grpPolityLabels || this.grpPolities;
-      const polNodes = Array.from(polLabelGroup.querySelectorAll('.polity-caption')).sort(
-        (a, b) => {
-          const rank = (el) =>
-            el.classList.contains('main')
-              ? 0
-              : el.classList.contains('rival')
-                ? 1
-                : el.classList.contains('protectorate')
-                  ? 2
-                  : 3;
-          return rank(a) - rank(b);
-        }
-      );
-      const polOffsets = [
-        [0, 0],
-        [0, 12],
-        [0, -12],
-        [-14, 0],
-        [14, 0],
-        [-12, 10],
-        [12, 10],
-        [-12, -10],
-        [12, -10],
-        [0, -16],
-        [0, 16],
-        [-22, 0],
-        [22, 0],
-        [-20, -15],
-        [20, -15],
-        [-20, 15],
-        [20, 15],
-        [-28, -20],
-        [0, -26],
-        [-34, 0],
-        [34, 0],
-        [28, -20],
-        [-28, 20],
-        [28, 20],
-        [0, 26],
-        [-44, -28],
-        [-48, 0],
-        [0, -42],
-        [44, -28],
-        [-44, 28],
-        [44, 28],
-        [48, 0],
-        [0, 42],
-        [-64, -22],
-        [-64, 22],
-        [64, -22],
-        [64, 22],
-        [0, -60],
-        [0, 60],
-      ];
-
-      const prePolityOccupiedLen = occupied.length;
-      const polityBoxes = [];
-      const enCaptions = this.locale === 'en';
-      for (const node of polNodes) {
-        const isNeighborCap = node.classList.contains('neighbor');
-        const isProtectorateCap = node.classList.contains('protectorate');
-        const isRivalCap = node.classList.contains('rival');
-        // Keep the conservative box for polity-to-polity spacing in `occupied`; only the English
-        // post-pass below measures against the tighter rendered sizes from html[lang="en"].
-        const cssFontPx = isNeighborCap
-          ? 14
-          : isProtectorateCap
-            ? 12
-            : isRivalCap
-              ? 15
-              : 19;
-
-        const baseX = parseFloat(node.getAttribute('data-base-x') || node.getAttribute('data-x'));
-        const baseY = parseFloat(node.getAttribute('data-base-y') || node.getAttribute('data-y'));
-        const ls = isNeighborCap ? 2.0 : isProtectorateCap ? 1.4 : 3.2;
-        const hw = (this._estimateLocalTextWidth(node.textContent, cssFontPx, ls) * 0.5 + 5) * s;
-        const hh = (cssFontPx * 0.56 + 3.5) * s;
-
-        const pushEnPolityBox = (cx, cy) => {
-          if (!enCaptions) return;
-          const enPx = isNeighborCap || isProtectorateCap ? 9.5 : isRivalCap ? 11 : 13;
-          const enLs = enPx * (isNeighborCap || isProtectorateCap ? 0.02 : 0.04);
-          const enHw = (this._estimateLocalTextWidth(node.textContent, enPx, enLs) * 0.5 + 1) * s;
-          const enHh = enPx * 0.45 * s;
-          polityBoxes.push({
-            x1: cx - enHw,
-            y1: cy - enHh,
-            x2: cx + enHw,
-            y2: cy + enHh,
-          });
-        };
-
-        if (zoomOnly && node.dataset.placed === '1' && this._lastPolityTier2State === showTier2) {
-          const lockedX = parseFloat(node.getAttribute('data-x'));
-          const lockedY = parseFloat(node.getAttribute('data-y'));
-          applyNodeScale(node, lockedX.toFixed(1), lockedY.toFixed(1));
-          occupied.push({
-            x1: lockedX - hw,
-            y1: lockedY - hh,
-            x2: lockedX + hw,
-            y2: lockedY + hh,
-          });
-          pushEnPolityBox(lockedX, lockedY);
-          continue;
-        }
-
-        let bestX = baseX;
-        let bestY = baseY;
-        let bestBox = { x1: baseX - hw, y1: baseY - hh, x2: baseX + hw, y2: baseY + hh };
-        let bestScore = Infinity;
-
-        for (let i = 0; i < polOffsets.length; i++) {
-          const [ox, oy] = polOffsets[i];
-          const cx = baseX + ox * s;
-          const cy = baseY + oy * s;
-          const candBox = { x1: cx - hw, y1: cy - hh, x2: cx + hw, y2: cy + hh };
-          const ov = overlapArea(candBox) + (ox * ox + oy * oy) * 0.0005 * s * s;
-          if (ov >= bestScore) continue;
-          if ((ox !== 0 || oy !== 0) && node._polShape) {
-            const [lngC, latC] = this.projector.toGeo(cx, cy);
-            if (!MercatorProjector.pointInShape(lngC, latC, node._polShape)) continue;
-            const [lngL, latL] = this.projector.toGeo(cx - hw * 0.42, cy);
-            const [lngR, latR] = this.projector.toGeo(cx + hw * 0.42, cy);
-            const [lngT, latT] = this.projector.toGeo(cx, cy - hh * 0.42);
-            const [lngB, latB] = this.projector.toGeo(cx, cy + hh * 0.42);
-            if (
-              !MercatorProjector.pointInShape(lngL, latL, node._polShape) ||
-              !MercatorProjector.pointInShape(lngR, latR, node._polShape) ||
-              !MercatorProjector.pointInShape(lngT, latT, node._polShape) ||
-              !MercatorProjector.pointInShape(lngB, latB, node._polShape)
-            ) {
-              continue;
-            }
-          }
-          bestScore = ov;
-          bestX = cx;
-          bestY = cy;
-          bestBox = candBox;
-          if (ov < 0.05 * s * s) break;
-        }
-
-        // Fallback for very small or narrow polities (e.g., 周, 韩, 中山) where 4-edge padding
-        // was too tight: relax to center-point containment, but NEVER allow jumping outside _polShape.
-        if (bestScore > 1.0 * s * s) {
-          const fineFallbackOffsets = [
-            [0, 0],
-            [0, -4],
-            [0, 4],
-            [-5, 0],
-            [5, 0],
-            [-5, -4],
-            [5, -4],
-            [-5, 4],
-            [5, 4],
-            [0, -8],
-            [0, 8],
-            [-8, 0],
-            [8, 0],
-            [-7, -6],
-            [7, -6],
-            [-7, 6],
-            [7, 6],
-            ...polOffsets.slice(1, 28),
-          ];
-          for (let i = 0; i < fineFallbackOffsets.length; i++) {
-            const [ox, oy] = fineFallbackOffsets[i];
-            const cx = baseX + ox * s;
-            const cy = baseY + oy * s;
-            const candBox = { x1: cx - hw, y1: cy - hh, x2: cx + hw, y2: cy + hh };
-            const ov = overlapArea(candBox) + (ox * ox + oy * oy) * 0.002 * s * s;
-            if (ov >= bestScore) continue;
-            if (node._polShape) {
-              const [lngC, latC] = this.projector.toGeo(cx, cy);
-              if (!MercatorProjector.pointInShape(lngC, latC, node._polShape)) continue;
-            }
-            bestScore = ov;
-            bestX = cx;
-            bestY = cy;
-            bestBox = candBox;
-            if (ov < 0.1 * s * s) break;
-          }
-        }
-
-        node.dataset.placed = '1';
-        const bestXStr = bestX.toFixed(1);
-        const bestYStr = bestY.toFixed(1);
-        setSvgAttribute(node, 'data-x', bestXStr);
-        setSvgAttribute(node, 'data-y', bestYStr);
-        applyNodeScale(node, bestXStr, bestYStr);
-        occupied.push(bestBox);
-        pushEnPolityBox(bestX, bestY);
+      // Tier 2c: Historical neighboring polities settle after primary cities
+      for (const node of neighborPolNodes) {
+        layoutPolityCaption(node, false);
       }
       this._lastPolityTier2State = showTier2;
-
-      // A caption boxed into a small territory (e.g. "Royal Zhou") cannot dodge a primary-city label
-      // laid out before it, and English names make that collision common. Move such a city label
-      // to a free side, or hide it at this zoom (it reappears on hover or when zoomed in).
-      if (this.locale === 'en' && polityBoxes.length) {
-        const boxOverlap = (a, b) => {
-          const ox = Math.min(a.x2, b.x2) - Math.max(a.x1, b.x1);
-          const oy = Math.min(a.y2, b.y2) - Math.max(a.y1, b.y1);
-          return ox > 0 && oy > 0 ? ox * oy : 0;
-        };
-        const boxArea = (b) => Math.max(1e-4, (b.x2 - b.x1) * (b.y2 - b.y1));
-        const relocatedBoxes = [];
-        const relocatedOverlap = (cand, own) => {
-          let total = 0;
-          for (let i = 0; i < prePolityOccupiedLen; i++) {
-            total += boxOverlap(cand, occupied[i]);
-          }
-          total -= boxOverlap(cand, own);
-          for (let i = 0; i < polityBoxes.length; i++) {
-            total += boxOverlap(cand, polityBoxes[i]);
-          }
-          for (let i = 0; i < relocatedBoxes.length; i++) {
-            total += boxOverlap(cand, relocatedBoxes[i]);
-          }
-          return total;
-        };
-        for (const node of settlementNodes) {
-          const layout = node._labelLayout;
-          if (
-            !layout ||
-            node.classList.contains('is-capital') ||
-            node.classList.contains('is-tier2') ||
-            node.classList.contains('is-pass') ||
-            node.classList.contains('is-label-crowded')
-          ) {
-            continue;
-          }
-          const own = layout.box;
-          let polOv = 0;
-          for (let i = 0; i < polityBoxes.length; i++) polOv += boxOverlap(own, polityBoxes[i]);
-          if (polOv <= boxArea(own) * 0.12) continue;
-          let next = null;
-          let nextDir = null;
-          let nextOv = Infinity;
-          for (const d of layout.dirs) {
-            const spec = layout.dirSpec(d);
-            const ov = relocatedOverlap(spec.box, own);
-            if (ov < nextOv) {
-              nextOv = ov;
-              next = spec;
-              nextDir = d;
-            }
-          }
-          const nameEl = node.querySelector('.name');
-          if (next && nameEl && nextOv <= boxArea(next.box) * 0.12) {
-            node.dataset.chosenDir = nextDir;
-            node.dataset.appliedDir = nextDir;
-            setSvgAttribute(nameEl, 'x', String(next.dx));
-            setSvgAttribute(nameEl, 'y', String(next.dy1));
-            setSvgAttribute(nameEl, 'text-anchor', next.anchor);
-            occupied.push(next.box);
-            relocatedBoxes.push(next.box);
-            layout.box = next.box;
-          } else {
-            node.classList.add('is-label-crowded');
-          }
-        }
-      }
 
       // Reserve Tier-2 city dots now so pass/Tier-2 labels avoid them while primary cities and polities are not displaced by minor dots
       for (const node of settlementNodes) {
@@ -10257,6 +10344,7 @@
       this._zoomScaleNodes = scaleNodes;
       this._lastZoomStateKey = zoomStateKey;
       this._lastTier2Bucket = tier2Bucket;
+      this._lastPrimaryCullBucket = primaryCullBucket;
       this._lastInvScale = invScale;
       // City names may have moved or appeared: let an open event balloon re-check them.
       if (this.activeMilestone && this.milestoneBalloon && !this.milestoneBalloon.classList.contains('is-hidden')) {
