@@ -1007,7 +1007,9 @@
     _resolvePersonInitialIdx(events, initialIdx) {
       if (!Array.isArray(events) || !events.length) return -1;
       if (typeof initialIdx === 'number') {
-        return initialIdx >= 0 && initialIdx < events.length ? initialIdx : -1;
+        if (!Number.isFinite(initialIdx)) return -1;
+        const idx = Math.trunc(initialIdx) || 0;
+        return idx >= 0 && idx < events.length ? idx : -1;
       }
       if (initialIdx && typeof initialIdx === 'object' && Number.isFinite(initialIdx.nearYear)) {
         const targetYear = initialIdx.nearYear;
@@ -1214,11 +1216,15 @@
     }
 
     openJourneyAsPerson(journeyKey, stopIdx = -1) {
+      const normStopIdx =
+        typeof stopIdx === 'number' && Number.isFinite(stopIdx)
+          ? Math.trunc(stopIdx) || 0
+          : -1;
       const needDetail = !this._isLoreDetailLoaded();
       if (!this.openPersonChronicle(journeyKey, -1)) {
         if (needDetail) {
           this._ensureLoreDetail().then(() => {
-            this.openJourneyAsPerson(journeyKey, stopIdx);
+            this.openJourneyAsPerson(journeyKey, normStopIdx);
           });
           return true;
         }
@@ -1226,19 +1232,19 @@
       }
       const applyStop = () => {
         if (
-          stopIdx >= 0 &&
+          normStopIdx >= 0 &&
           this.activePerson &&
           this.activePerson.profile &&
           this.activePerson.profile.key === journeyKey &&
           this.activePerson.events.length
         ) {
-          const matchIdx = this.activePerson.events.findIndex((ev) => ev.journeyStopIdx === stopIdx);
+          const matchIdx = this.activePerson.events.findIndex((ev) => ev.journeyStopIdx === normStopIdx);
           const targetIdx =
-            matchIdx >= 0 ? matchIdx : Math.min(this.activePerson.events.length - 1, stopIdx);
+            matchIdx >= 0 ? matchIdx : Math.min(this.activePerson.events.length - 1, normStopIdx);
           this.selectPersonEvent(targetIdx, true);
         }
       };
-      if (stopIdx >= 0) {
+      if (normStopIdx >= 0) {
         if (needDetail) {
           this._ensureLoreDetail().then(applyStop);
         } else {
@@ -1292,9 +1298,12 @@
 
     selectPersonEvent(idx, panCamera = true) {
       if (!this.activePerson || !this.activePerson.events.length) return;
+      const rawIdx = Number(idx);
+      if (!Number.isFinite(rawIdx)) return;
+      const normIdx = Math.trunc(rawIdx) || 0;
       this._scheduleUrlSync();
       const events = this.activePerson.events;
-      if (idx < 0) {
+      if (normIdx < 0) {
         this.activePersonEventIdx = -1;
         this._renderPersonPinsOverlay();
         this._renderPersonChronicleCard(true);
@@ -1303,7 +1312,7 @@
         }
         return;
       }
-      const clamped = Math.max(0, Math.min(events.length - 1, idx));
+      const clamped = Math.max(0, Math.min(events.length - 1, normIdx));
       this.activePersonEventIdx = clamped;
       const ev = events[clamped];
       if (typeof window !== 'undefined' && window.innerWidth <= 900) {
