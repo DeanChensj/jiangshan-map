@@ -11,6 +11,7 @@
   "event:beisong:963b": [{ "w": "songshi", "loc": "卷483 世家六 漳泉留氏陈氏 乾德元年陈洪进领清源军、改平海军节度使", "url": "https://zh.wikisource.org/wiki/宋史/卷483" }],
   "event:beisong:978b": [{ "w": "songshi", "loc": "卷483 世家六 漳泉留氏陈氏 太平兴国三年陈洪进献漳泉二州十四县归宋", "url": "https://zh.wikisource.org/wiki/宋史/卷483" }],
   "event:beisong:984": [{ "w": "liaoshi", "loc": "卷40 志第十 地理志四 南京道 蓟州尚武军", "url": "https://zh.wikisource.org/wiki/遼史/卷040" }, { "w": "liaoshi", "loc": "卷74 列传第四 韩延徽传附韩匡嗣", "url": "https://zh.wikisource.org/wiki/遼史/卷074", "note": "独乐寺观音阁梁架辽代墨书题记及统和四年（986）刘成撰《重修独乐寺碑》载：统和二年（984）十月由尚父秦王韩匡嗣倡修重建。" }],
+  "milestone:beisong:1036": [{ "w": "songshi", "loc": "卷485 列传第二百四十四 外国一 夏国上 景祐三年", "url": "https://zh.wikisource.org/wiki/宋史/卷485" }],
   "milestone:beisong:1045": [{ "w": "mengxibitan", "loc": "卷18 技艺 庆历中有布衣毕昇又为活板", "url": "https://zh.wikisource.org/wiki/夢溪筆談/卷18", "note": "庆历年间（1041—1048）事，此处系于庆历五年（1045）" }],
   "milestone:beisong:1088": [{ "w": "mengxibitan", "loc": "卷24 杂志一 方家以磁石磨针锋则能指南，然常微偏东", "url": "https://zh.wikisource.org/wiki/夢溪筆談/卷24", "note": "《梦溪笔谈》约成书于元祐年间（1086—1093），此系于元祐三年（1088）" }],
   "milestone:beisong:1094": [{ "w": "songshi", "loc": "卷18 本纪第十八 哲宗二 绍圣元年夏四月改元，以章惇为尚书左仆射，贬谪元祐旧臣", "url": "https://zh.wikisource.org/wiki/宋史/卷018" }]

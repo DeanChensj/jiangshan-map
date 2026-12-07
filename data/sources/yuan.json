@@ -1,5 +1,6 @@
 {
   "event:yuan:1304": [{ "w": "yuanshi", "loc": "卷202 列传八十九 释老传 大德八年授张与材正一教主、主领三山符箓" }],
   "event:yuan:1359b": [{ "w": "mingshi", "loc": "卷123 列传第十一 陈友谅传", "url": "https://zh.wikisource.org/wiki/明史/卷123" }],
-  "milestone:yuan:1288": [{ "w": "yuanshi", "loc": "卷87 志第三十七 百官三 宣政院", "url": "https://zh.wikisource.org/wiki/元史/卷087" }]
+  "milestone:yuan:1288": [{ "w": "yuanshi", "loc": "卷87 志第三十七 百官三 宣政院", "url": "https://zh.wikisource.org/wiki/元史/卷087" }],
+  "milestone:yuan:1296": [{ "w": "chuogenglu", "loc": "卷24 黄道婆", "url": "https://zh.wikisource.org/wiki/南村輟耕錄/卷24" }]
 }

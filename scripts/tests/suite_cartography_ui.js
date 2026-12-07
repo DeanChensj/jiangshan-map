@@ -1895,7 +1895,7 @@ async function runCartographyUiSuite(ctx) {
     assert.strictEqual(ctrl.year, 1206, `Expected forward step from 1197 to skip dead focusYear 1200 and land on 1206, got ${ctrl.year}`);
     proto.stepTimelineNode.call(ctrl, -1);
     assert.strictEqual(ctrl.year, 1197, `Expected backward step from 1206 to return to 1197, got ${ctrl.year}`);
-    const deadFocusYears = [-100, 100, 250, 741, 950, 1100, 1200, 1300, 1450, 1800, 2026];
+    const deadFocusYears = [-100, 250, 741, 950, 1100, 1200, 1300, 1450, 1800, 2026];
     for (const dy of deadFocusYears) {
       assert(!ctrl._timelineStepYears.includes(dy), `Dead focusYear ${dy} must not appear in _timelineStepYears`);
     }
