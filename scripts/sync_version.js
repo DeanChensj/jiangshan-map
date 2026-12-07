@@ -47,20 +47,20 @@ const STATIC_TAG_ASSETS = [
 ];
 
 const LAZY_ATTR_ASSETS = [
-  { attr: 'data-v-snapshots', datasetKey: 'vSnapshots', relPath: 'js/atlas_snapshots.js' },
-  { attr: 'data-v-i18n', datasetKey: 'vI18n', relPath: 'js/i18n_dict.js' },
-  { attr: 'data-v-lore', datasetKey: 'vLore', relPath: 'js/lore_detail.js' },
-  { attr: 'data-v-pinyin', datasetKey: 'vPinyin', relPath: 'js/event_pinyin.js' },
   { attr: 'data-v-hant', datasetKey: 'vHant', relPath: 'js/zh_hant.js' },
-  { attr: 'data-v-quiz', datasetKey: 'vQuiz', relPath: 'js/atlas_quiz.js' },
+  { attr: 'data-v-snapshots', datasetKey: 'vSnapshots', relPath: 'js/atlas_snapshots.js' },
   { attr: 'data-v-quiz-poster', datasetKey: 'vQuizPoster', relPath: 'js/quiz_poster.js' },
-  { attr: 'data-v-narrator', datasetKey: 'vNarrator', relPath: 'js/atlas_narrator.js' },
-  { attr: 'data-v-sources', datasetKey: 'vSources', relPath: 'js/milestone_sources.js' },
-  { attr: 'data-v-person', datasetKey: 'vPerson', relPath: 'js/atlas_person.js' },
+  { attr: 'data-v-lore', datasetKey: 'vLore', relPath: 'js/lore_detail.js' },
   { attr: 'data-v-genealogy', datasetKey: 'vGenealogy', relPath: 'js/atlas_genealogy.js' },
-  { attr: 'data-v-api', datasetKey: 'vApi', relPath: 'js/atlas_api.js' },
-  { attr: 'data-v-feedback', datasetKey: 'vFeedback', relPath: 'js/atlas_feedback.js' },
+  { attr: 'data-v-sources', datasetKey: 'vSources', relPath: 'js/milestone_sources.js' },
   { attr: 'data-v-annotate', datasetKey: 'vAnnotate', relPath: 'js/atlas_annotate.js' },
+  { attr: 'data-v-i18n', datasetKey: 'vI18n', relPath: 'js/i18n_dict.js' },
+  { attr: 'data-v-narrator', datasetKey: 'vNarrator', relPath: 'js/atlas_narrator.js' },
+  { attr: 'data-v-person', datasetKey: 'vPerson', relPath: 'js/atlas_person.js' },
+  { attr: 'data-v-feedback', datasetKey: 'vFeedback', relPath: 'js/atlas_feedback.js' },
+  { attr: 'data-v-pinyin', datasetKey: 'vPinyin', relPath: 'js/event_pinyin.js' },
+  { attr: 'data-v-quiz', datasetKey: 'vQuiz', relPath: 'js/atlas_quiz.js' },
+  { attr: 'data-v-api', datasetKey: 'vApi', relPath: 'js/atlas_api.js' },
 ];
 
 // Lazy bundles that index.html also preloads from an inline script (single-quoted URL).
@@ -113,9 +113,10 @@ function applyHashesToIndexHtml(indexHtml, hashes) {
   const appTagMatch = out.match(appTagRe);
   assert(appTagMatch, 'Expected <script ... src="js/app.js?v=..."> tag in index.html');
   const expectedAppTag =
-    `<script defer id="atlas-app-script" src="js/app.js?v=${hashes['js/app.js']}"` +
-    LAZY_ATTR_ASSETS.map(({ attr, relPath }) => ` ${attr}="${hashes[relPath]}"`).join('') +
-    '></script>';
+    `<script defer id="atlas-app-script"\n` +
+    `    src="js/app.js?v=${hashes['js/app.js']}"\n` +
+    LAZY_ATTR_ASSETS.map(({ attr, relPath }) => `    ${attr}="${hashes[relPath]}"`).join('\n') +
+    '\n  ></script>';
   out = out.replace(appTagRe, expectedAppTag);
   for (const relPath of PRELOADED_LAZY_ASSETS) {
     const matches = out.match(preloadRe(relPath));
