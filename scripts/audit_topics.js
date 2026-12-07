@@ -27,6 +27,7 @@ const {
 const {
   dedupeConsecutive,
   escHtml,
+  formatSourceCitationsHtml,
   loadAtlasRuntime,
   loadSourcesBundle,
   loadTopicsData,
@@ -490,6 +491,24 @@ function auditAllTopics(outputs = generateAllOutputs()) {
       } else if (!html.includes('class="person-bio-card"') || !html.includes('人物小传') || !html.includes(prof.descZh)) {
         fail(f, `Journey page must render reusable .person-bio-card with ${jk} biography`);
       }
+
+      const stops = journeyByKey.get(jk)?.stops || [];
+      const cards = html.split('<div class="stop-card">').slice(1);
+      if (cards.length !== stops.length) {
+        fail(f, `Journey stop card count mismatch (${cards.length} rendered vs ${stops.length} stops)`);
+      }
+      const yearSeen = new Map();
+      stops.forEach((stop, index) => {
+        const occurrence = (yearSeen.get(stop.year) || 0) + 1;
+        yearSeen.set(stop.year, occurrence);
+        const suffix = occurrence > 1 ? `${stop.year}-${occurrence}` : `${stop.year}`;
+        const key = `journey:${jk}:${suffix}`;
+        const expected = formatSourceCitationsHtml(key, sourcesBundle);
+        const actual = cards[index]?.match(/<div class="source-cite">[\s\S]*?<\/div>/g) || [];
+        if (expected ? actual.length !== 1 || actual[0] !== expected : actual.length !== 0) {
+          fail(f, `Journey stop ${index + 1} must render only its own citation (${key})`);
+        }
+      });
     }
 
     if (standalonePersonBySlug.has(f)) {
