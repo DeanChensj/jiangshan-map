@@ -2369,7 +2369,7 @@ window.EN_LOCALE = {
       "Beijing"
     ],
     "ming:1642": [
-      "Hong Taiji crushes Hong Chengchou’s 130,000 Ming troops at Song-Jin outside Shanhaiguan",
+      "Hong Taiji crushes Hong Chengchou at Song-Jin; only Ningyuan holds out beyond Shanhaiguan",
       "Songshan · Jinzhou"
     ],
     "qing:1773": [

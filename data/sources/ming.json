@@ -54,6 +54,7 @@
   "event:ming:1598": [{ "w": "mingshi", "loc": "卷230 列传第一百十八 汤显祖传 万历二十六年投劾归", "url": "https://zh.wikisource.org/wiki/明史/卷230" }, { "w": "mudanting_tici", "loc": "万历戊戌秋署年" }],
   "event:ming:1619": [{ "w": "mingshi", "loc": "卷21 神宗本纪二 万历四十七年七月大清兵克铁岭" }],
   "event:ming:1639b": [{ "w": "xuxiakeyouji", "loc": "滇游日记七 崇祯十二年正月至二月驻丽江" }],
+  "event:ming:1642b": [{ "w": "mingshi", "loc": "卷24 本纪第二十四 庄烈帝二 崇祯十五年二月克松山、三月祖大寿以锦州降、四月克塔山杏山", "url": "https://zh.wikisource.org/wiki/明史/卷024" }],
   "milestone:ming:1399": [{ "w": "mingshi", "loc": "卷4 本纪第四 恭闵帝 建文元年七月", "url": "https://zh.wikisource.org/wiki/明史/卷004" }],
   "milestone:ming:1407": [{ "w": "mingshi", "loc": "卷6 本纪第六 成祖二 永乐五年六月 平交阯，置交趾布政司", "url": "https://zh.wikisource.org/wiki/明史/卷006" }],
   "milestone:ming:1409": [{ "w": "mingshi", "loc": "卷6 本纪第六 成祖二 永乐七年闰四月；卷90 兵二 置奴儿干都司", "url": "https://zh.wikisource.org/wiki/明史/卷006" }],
@@ -63,5 +64,6 @@
   "milestone:ming:1553": [{ "w": "mingshi", "loc": "卷325 外国六 佛郎机传 嘉靖三十二年", "url": "https://zh.wikisource.org/wiki/明史/卷325" }],
   "milestone:ming:1578": [{ "w": "mingshi", "loc": "卷299 方伎传 李时珍传", "url": "https://zh.wikisource.org/wiki/明史/卷299" }],
   "milestone:ming:1607": [{ "w": "mingshi", "loc": "卷251 列传第一百三十九 徐光启传 从利玛窦学天文、历算、火器，尽其术", "url": "https://zh.wikisource.org/wiki/明史/卷251" }, { "w": "mingshi", "loc": "卷326 列传第二百十四 外国七 意大里亚传", "url": "https://zh.wikisource.org/wiki/明史/卷326" }],
+  "milestone:ming:1642": [{ "w": "mingshi", "loc": "卷24 本纪第二十四 庄烈帝二 崇祯十五年二月至四月；十七年三月诏撤宁远防务", "url": "https://zh.wikisource.org/wiki/明史/卷024" }],
   "milestone:ming:1644": [{ "w": "mingshi", "loc": "卷24 本纪第二十四 庄烈帝二 崇祯十七年三月", "url": "https://zh.wikisource.org/wiki/明史/卷024" }]
 }

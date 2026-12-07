@@ -510,7 +510,7 @@ window.ATLAS_EVENT_PINYIN = {
       ["ningyuandajie","yuanchonghuanpingguchenghongyidapaozhongchuangnuerhachi","ningyuandajieyuanchonghuanpingguchenghongyidapaozhongchuangnuerhachi","ningyuan","xingcheng"],
       ["chengchengwangerqishi","shanbeiminbianjiekaimingmonongminzhanzhengxumu","chengchengwangerqishishanbeiminbianjiekaimingmonongminzhanzhengxumu","mizhi"],
       ["huangtaijizaishengjingchengdi","gaiguohao","daqing","huangtaijizaishengjingchengdigaiguohaodaqing","shengjing","shenyang"],
-      ["songjindazhan","huangtaijiweidiandayuanjikuihongchengchoushisanwanmingjun","guanwaifangxianjinshi","songjindazhanhuangtaijiweidiandayuanjikuihongchengchoushisanwanmingjunguanwaifangxianjinshi","songshan","jinzhou"],
+      ["songjindazhan","huangtaijiweidiandayuanjikuihongchengchoushisanwanmingjun","guanwaijincunningyuan","songjindazhanhuangtaijiweidiandayuanjikuihongchengchoushisanwanmingjunguanwaijincunningyuan","songshan","jinzhou"],
       ["lizichengpotongguanruxian","cinianjiandashun","zhangxianzhongjuwuchangchengdaxiwang","lizichengpotongguanruxiancinianjiandashunzhangxianzhongjuwuchangchengdaxiwang","xian","wuchang"],
       ["lizichenggongpobeijing","chongzhendiziyimeishan","mingwang","lizichenggongpobeijingchongzhendiziyimeishanmingwang","beijing"]
     ],
@@ -1070,7 +1070,7 @@ window.ATLAS_EVENT_PINYIN = {
     ["huangchaozhuanzhanlingnangongzhanguangzhou","xuanziguizhoubianfayanxiangjiangbeijinjingxiang","huangchaozhuanzhanlingnangongzhanguangzhouxuanziguizhoubianfayanxiangjiangbeijinjingxiang","guangzhou"],
     ["dajiangjunxudayuchangyuchunbeifagongkeyuandadu","gaizhibeipingfu","dajiangjunxudayuchangyuchunbeifagongkeyuandadugaizhibeipingfu","beiping","beijing"],
     ["nuerhachigongningyuanshoucuo","tongnianbayuebingshiyushenyangjinjiaoaijibao","nuerhachigongningyuanshoucuotongnianbayuebingshiyushenyangjinjiaoaijibao","ningyuan","xingcheng"],
-    ["songjindazhan","qingtaizonghuangtaijiweidiandayuan","shengqinmingjiliaozongduhongchengchouyuzudashou","songjindazhanqingtaizonghuangtaijiweidiandayuanshengqinmingjiliaozongduhongchengchouyuzudashou","songshan","jinzhou"],
+    ["songjindazhan","qingtaizonghuangtaijiweidiandayuan","fumingjiliaozongduhongchengchou","pojiangzudashou","songjindazhanqingtaizonghuangtaijiweidiandayuanfumingjiliaozongduhongchengchoupojiangzudashou","songshan","jinzhou"],
     ["yongzhengdizhongyongeertaiyuxinandaguimotuixing","gaituguiliu","yongzhengdizhongyongeertaiyuxinandaguimotuixinggaituguiliu","yunguichuanbianqu"],
     ["hongxiuquantongtaipingjunshunchangjiangdongxiagongzhanjiangninggaiming","tianjing","dingweiducheng","hongxiuquantongtaipingjunshunchangjiangdongxiagongzhanjiangninggaimingtianjingdingweiducheng","nanjing"],
     ["hongxiuquanzaiheweiduanliangzhongbingshi","zengguofan","zengguoquanshuaixiangjunhongtachengqianggongxiantianjing","hongxiuquanzaiheweiduanliangzhongbingshizengguofanzengguoquanshuaixiangjunhongtachengqianggongxiantianjing","tianjing","nanjing"],
