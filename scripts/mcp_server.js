@@ -15,6 +15,7 @@ const path = require('path');
 const readline = require('readline');
 const vm = require('vm');
 const { CONTROLLER_SCRIPTS } = require('./sync_version');
+const { loadJourneySources } = require('./journey_sources');
 
 const ROOT = path.resolve(__dirname, '..');
 const JS_DIR = path.join(ROOT, 'js');
@@ -132,6 +133,10 @@ const MCP_TOOLS = [
           description:
             'Single figure/monarch (temple title or personal name, e.g. "sushi", "苏轼", "李世民", "赵匡胤"), event storyline key ("anshi", "jingkang", "qintongyi", "chuhan", "changzheng", "taiping", "jingnan", "chibi"), relic ("yuxi", "qingming"), or comma-separated 2–4 figures (e.g. "libai,dufu", "libai,dufu,gaoshi", "caocao,liubei,sunquan", "zhugeliang,simayi") in Chinese, English, or Pinyin.',
         },
+        includeSources: {
+          type: 'boolean',
+          description: 'Include structured citations on sourced curated journey stops (default: false). In comparisons, these pertain to the displayed event text.',
+        },
         stop: {
           type: 'integer',
           description: 'Optional 0-based stop index to focus on a specific life event.',
@@ -208,6 +213,9 @@ function executeMcpTool(runtime, name, args = {}) {
     }
     const res = ctrl.inspect({
       person: String(args.person).trim(),
+      journeySources: args.includeSources === true
+        ? (runtime.journeySources ??= loadJourneySources())
+        : undefined,
       stop:
         args.stop !== undefined && args.stop !== null && args.stop !== ''
           ? args.stop
