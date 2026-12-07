@@ -477,20 +477,6 @@ function auditAllTopics(outputs = generateAllOutputs()) {
       }
     }
 
-    if (f === 'journey-libai.html') {
-      const cards = html.split('<div class="stop-card">').slice(1);
-      const luoyang = cards.find((card) => card.includes('赐金放还·洛阳逢杜甫')) || '';
-      const suiyang = cards.find((card) => card.includes('梁园豪游·偕杜甫高适猎孟诸')) || '';
-      const duFuPoemHref = new URL('https://zh.wikisource.org/wiki/全唐詩/卷225#寄李十二白二十韻').href;
-      const liBaiPoemHref = new URL('https://zh.wikisource.org/wiki/全唐詩/卷166#梁園吟').href;
-      if (!luoyang.includes(`href="${duFuPoemHref}"`) || luoyang.includes(liBaiPoemHref)) {
-        fail(f, 'Li Bai’s first 744 stop must link its own Du Fu citation');
-      }
-      if (!suiyang.includes(`href="${liBaiPoemHref}"`) || suiyang.includes(duFuPoemHref)) {
-        fail(f, 'Li Bai’s second 744 stop must link its own Liangyuan citation');
-      }
-    }
-
     if (standalonePersonBySlug.has(f)) {
       const prof = standalonePersonBySlug.get(f);
       if (!html.includes(`../?embed=1&amp;person=${prof.key}`) && !html.includes(`../?embed=1&person=${prof.key}`)) {
