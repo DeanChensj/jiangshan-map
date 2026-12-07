@@ -96,12 +96,13 @@ import AVFoundation
         try await withStore { store,_ in
             for language in ["zh","en","zh-tw"] {
                 store.setLanguage(language)
-                let detail:HistoricalDetail=try await store.engine.query("detail",store.arguments(["coord":[118.35,36.82]]))
-                let row=try XCTUnwrap(detail.rows.first { $0.id == "zhanguo" })
-                let event=try XCTUnwrap(row.events.first { $0.year == -221 })
-                XCTAssertEqual(event.dynastyID,row.id);XCTAssertEqual(event.navigationYear,-222)
-                store.inspect([118.35,36.82]);store.openGenealogyEvent(event)
-                XCTAssertEqual(store.year,-222);XCTAssertEqual(store.dynasty?.id,row.id)
+                let beijing = [116.401, 39.901]
+                let detail:HistoricalDetail=try await store.engine.query("detail",store.arguments(["coord":beijing]))
+                let row=try XCTUnwrap(detail.rows.first { $0.id == "ming" })
+                let event=try XCTUnwrap(row.events.first { $0.year == 1644 })
+                XCTAssertEqual(event.dynastyID,row.id);XCTAssertEqual(event.navigationYear,1643)
+                store.inspect(beijing);store.openGenealogyEvent(event)
+                XCTAssertEqual(store.year,1643);XCTAssertEqual(store.dynasty?.id,row.id)
                 let changan:HistoricalDetail=try await store.engine.query("detail",store.arguments(["coord":[108.94,34.27]]))
                 let catalogEvent=try XCTUnwrap(changan.rows.flatMap(\.events).first { $0.eventID != nil })
                 store.openGenealogyEvent(catalogEvent)
@@ -264,9 +265,9 @@ import AVFoundation
             let style=try XCTUnwrap(JSONSerialization.jsonObject(with:data) as? [String:Any])
             let sources=try XCTUnwrap(style["sources"] as? [String:[String:Any]])
             let tiles=try XCTUnwrap(sources["reliefTiles"])
-            XCTAssertEqual(tiles["minzoom"] as? Int,5);XCTAssertEqual(tiles["maxzoom"] as? Int,6)
+            XCTAssertEqual(tiles["minzoom"] as? Int,5);XCTAssertEqual(tiles["maxzoom"] as? Int,7)
             let template=try XCTUnwrap((tiles["tiles"] as? [String])?.first)
-            let tileURL=try XCTUnwrap(URL(string:template.replacingOccurrences(of:"{z}",with:"6").replacingOccurrences(of:"{x}",with:"51").replacingOccurrences(of:"{y}",with:"25")))
+            let tileURL=try XCTUnwrap(URL(string:template.replacingOccurrences(of:"{z}",with:"7").replacingOccurrences(of:"{x}",with:"100").replacingOccurrences(of:"{y}",with:"46")))
             XCTAssertNotNil(UIImage(contentsOfFile:tileURL.path))
             try await withRenderedMap(store) { map,coordinator in
                 XCTAssertTrue(map.style?.source(withIdentifier:"reliefTiles") is MLNRasterTileSource)
@@ -300,21 +301,21 @@ import AVFoundation
 
     func testForwardAndBackwardSteppingVisitsEverySharedYearEvent() async throws {
         try await withStore { store,_ in
-            store.setYear(616)
-            let matches=try XCTUnwrap(store.catalog?.events.filter { $0.dynasty == "sui" && $0.source == "milestone" && $0.effectiveYear == 617 }.sorted { $0.year < $1.year })
-            XCTAssertEqual(matches.count,2)
+            store.setYear(1642)
+            let matches=try XCTUnwrap(store.catalog?.events.filter { $0.dynasty == "ming" && $0.source == "milestone" && $0.effectiveYear == 1643 }.sorted { $0.year < $1.year })
+            XCTAssertEqual(matches.map(\.year),[1643,1644])
             store.step(1)
-            XCTAssertEqual(store.year,617);XCTAssertEqual(store.currentMilestone?.id,matches.first?.id)
+            XCTAssertEqual(store.year,1643);XCTAssertEqual(store.currentMilestone?.id,matches.first?.id)
             store.step(1)
-            XCTAssertEqual(store.year,617);XCTAssertEqual(store.currentMilestone?.id,matches.last?.id)
+            XCTAssertEqual(store.year,1643);XCTAssertEqual(store.currentMilestone?.id,matches.last?.id)
             store.step(1)
-            XCTAssertEqual(store.year,618)
+            XCTAssertEqual(store.year,1644)
             store.step(-1)
-            XCTAssertEqual(store.year,617);XCTAssertEqual(store.currentMilestone?.id,matches.last?.id)
+            XCTAssertEqual(store.year,1643);XCTAssertEqual(store.currentMilestone?.id,matches.last?.id)
             store.step(-1)
-            XCTAssertEqual(store.year,617);XCTAssertEqual(store.currentMilestone?.id,matches.first?.id)
+            XCTAssertEqual(store.year,1643);XCTAssertEqual(store.currentMilestone?.id,matches.first?.id)
             store.step(1);store.lockPeriod=true;store.step(1)
-            XCTAssertEqual(store.year,617);XCTAssertEqual(store.currentMilestone?.id,matches.last?.id)
+            XCTAssertEqual(store.year,1643);XCTAssertEqual(store.currentMilestone?.id,matches.last?.id)
         }
     }
 
@@ -490,32 +491,37 @@ import AVFoundation
 
     func testSearchOpensLandmarkAndKeepsAdministrativeIdentity() async throws {
         try await withStore { store,_ in
-            let events:[SearchHit]=try await store.engine.query("search",store.arguments(["query":"萧何营建未央宫成"]))
-            await store.handle(try XCTUnwrap(events.first))
-            XCTAssertEqual(store.activeEventID,"landmark-3")
-            XCTAssertEqual(store.autoEvent?.id,"landmark-3")
+            let title = "萧何营建未央宫成"
+            let landmark = try XCTUnwrap(store.catalog?.events.first {
+                $0.source == "landmark" && $0.year == -200 && $0.title.hasPrefix(title)
+            })
+            let events:[SearchHit]=try await store.engine.query("search",store.arguments(["query":title]))
+            await store.handle(try XCTUnwrap(events.first { $0.kind == "event" }))
+            XCTAssertEqual(store.activeEventID,landmark.id)
+            XCTAssertEqual(store.autoEvent?.id,landmark.id)
             XCTAssertEqual(store.year,-200)
-            if case .event(let event)=store.selection { XCTAssertEqual(event.id,"landmark-3") } else { XCTFail("Expected event details") }
-            store.setYear(-218)
-            let admins:[SearchHit]=try await store.engine.query("search",store.arguments(["query":"云中郡"]))
-            await store.handle(try XCTUnwrap(admins.first))
+            if case .event(let event)=store.selection { XCTAssertEqual(event.id,landmark.id) } else { XCTFail("Expected event details") }
+            store.setYear(750)
+            let admins:[SearchHit]=try await store.engine.query("search",store.arguments(["query":"河北道"]))
+            await store.handle(try XCTUnwrap(admins.first { $0.kind == "region" }))
             for _ in 0..<100 {
                 if store.historicalDetail != nil { break }
                 try await Task.sleep(for:.milliseconds(20))
             }
-            XCTAssertEqual(store.historicalDetail?.adminTitles,["云中郡"])
+            XCTAssertEqual(store.historicalDetail?.adminTitles,["河北道"])
         }
     }
 
     func testTerminalMilestonesUseNavigationDatesAndRetainDisplayDates() async throws {
         try await withStore { store,_ in
-            store.setYear(906)
-            let event=try XCTUnwrap(store.currentMilestone)
-            XCTAssertEqual(event.dynasty,"tang");XCTAssertEqual(event.source,"milestone")
-            XCTAssertEqual(event.year,907)
+            store.setYear(1126)
+            let event=try XCTUnwrap(store.catalog?.events.first {
+                $0.dynasty == "beisong" && $0.source == "milestone" && $0.year == 1127
+            })
+            XCTAssertEqual(event.effectiveYear,1126)
             XCTAssertTrue(store.mappedEvents.contains { $0.id == event.id })
             store.presentEvent(event)
-            XCTAssertEqual(store.year,906);XCTAssertEqual(store.dynasty?.id,"tang")
+            XCTAssertEqual(store.year,1126);XCTAssertEqual(store.dynasty?.id,"beisong")
             for event in store.catalog!.events where event.source == "milestone" {
                 let dynasty=try XCTUnwrap(store.catalog!.dynasties.first { $0.id == event.dynasty })
                 XCTAssertTrue((dynasty.from...dynasty.to).contains(event.effectiveYear))
