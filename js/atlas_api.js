@@ -1213,7 +1213,7 @@
           : [];
       const stopIdx =
         stop !== undefined && stop !== null && stop !== '' && !Number.isNaN(Number(stop))
-          ? Number(stop)
+          ? Math.trunc(Number(stop))
           : -1;
       const activePersonEv =
         personEvents.length > 0

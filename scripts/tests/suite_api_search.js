@@ -131,6 +131,25 @@ async function runApiSearchSuite(ctx) {
     ctrl.locale = originalLocale;
   }
 
+  // Regression: inspect() advertises `stop` as a 0-based index and accepts any numeric
+  // value (!Number.isNaN(Number(stop))). A fractional index must be normalized before it
+  // is used to index the person event array: personEvents[1.9] is undefined, which silently
+  // dropped the person context and fell back to year -403 (Warring States start) with a
+  // null coordinate. URL `?person=liubang&stop=1.9` reaches the same path.
+  const fractionalStop = ctrl.inspect({ person: 'liubang', stop: 1.9 });
+  const integerStop = ctrl.inspect({ person: 'liubang', stop: 1 });
+  assert.strictEqual(
+    fractionalStop.year,
+    integerStop.year,
+    `Fractional stop must resolve like its truncated integer index, got year ${fractionalStop.year} vs ${integerStop.year}`
+  );
+  assert.strictEqual(
+    fractionalStop.person.stop,
+    1,
+    `Fractional stop must be normalized in the payload, got ${fractionalStop.person.stop}`
+  );
+  assert(Array.isArray(fractionalStop.coord), 'Fractional stop must keep the active person event coordinate');
+
   // CUJ 9e: 100% Gazetteer & Alias Resolution Coverage
   for (let gIdx = 0; gIdx < loreData.PLACE_GAZETTEER.length; gIdx++) {
     const g = loreData.PLACE_GAZETTEER[gIdx];
