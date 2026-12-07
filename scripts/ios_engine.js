@@ -61,11 +61,11 @@
     const modern=a._resolveModernLocationAt(lng,lat),closest=a._findNearestSettlement(a._getCanonicalPlaces(),lng,lat,160);
     return a.dynasties.map(d=>{
       const year=d===a.dynasties[a.dynastyIdx]?a.year:d.focusYear;
-      const snap=a.snapshots[a._resolveSnapKey(d,year)] || {polities:[],regions:[],prefectures:[]};
+      const snap=a.snapshots[a._resolveSnapKey(d,year)] || {polities:[],regions:[]};
       const hit=a._resolveEraPlaceAt(lng,lat,d,snap,modern,closest);
       const near=hit.near;
       return {id:d.key,title:a.dynastyName(d),year,polity:tr(hit.polity),
-        admins:[...new Set((d.key==='prc'?[tr(modern.modernTitle||''),near?tr(near.s.ancient,near.s.ancientEn):'']:[...hit.regionObjs,...hit.prefObjs].map(p=>tr(p.title)+(p.category?(a.locale==='en'?(/侨/.test(p.category)?' (Emigre)':''):(p.title.endsWith(p.category)?'':'（'+p.category+'）')):''))).filter(Boolean))].join(' · '),
+        admins:[...new Set((d.key==='prc'?[tr(modern.modernTitle||''),near?tr(near.s.ancient,near.s.ancientEn):'']:hit.regionObjs.map(p=>tr(p.title)+(p.category?(a.locale==='en'?(/侨/.test(p.category)?' (Emigre)':''):(p.title.endsWith(p.category)?'':'（'+p.category+'）')):''))).filter(Boolean))].join(' · '),
         place:near?tr(a._settlementAncient(near.s,year)):'',
         capital:!!(near&&near.km<=38&&near.s.isCapital),
         events:a._collectPlaceEventsForDynasty(d,lng,lat,near).map((e,i)=>({
@@ -93,12 +93,12 @@
     if(op==='search')return a._queryQuickSearch(p.query).slice(0,65).map((h,i)=>({
       id:String(i),kind:h.kind,title:tr(h.titleZh,h.titleEn),subtitle:tr(h.subZh,h.subEn),
       year:h.polityKey?polityNavigationYear(resolvePolity(h.polityKey)):h.year||h.dynasty?.focusYear||a.year,coord:h.coord||null,
-      person:h.personProfiles?.map(p=>p.zh).join(',')||h.personProfile?.zh||h.personKey||'',polity:h.polityKey||'',eventID:eventID(h),prefTitle:h.prefTitle||null,badge:tr(a._quickSearchKindLabel?a._quickSearchKindLabel(h.kind):'',h.kind)}));
+      person:h.personProfiles?.map(p=>p.zh).join(',')||h.personProfile?.zh||h.personKey||'',polity:h.polityKey||'',eventID:eventID(h),adminTitle:h.kind==='region'?h.titleZh:null,badge:tr(a._quickSearchKindLabel?a._quickSearchKindLabel(h.kind):'',h.kind)}));
     if(op==='detail') {
       const d=a.dynasties[a.dynastyIdx],snap=a.snapshots[a._resolveSnapKey(d,a.year)],hit=a._resolveEraPlaceAt(...p.coord,d,snap);
       const info=a.inspect({year:a.year,lng:p.coord[0],lat:p.coord[1]});
-      const selectedAdmin=p.adminTitle&&[...(snap.prefectures||[]),...(snap.regions||[])].some(f=>f.title===p.adminTitle);
-      return {info,rows:genealogy(...p.coord),adminTitles:selectedAdmin?[p.adminTitle]:hit.prefObjs.concat(hit.regionObjs).map(p=>p.title),heading:(p.label&&a.resolvePlace(p.label,a.year))?tr(a.resolvePlace(p.label,a.year).name):[info.modernProvince,info.nearestCity?.modern].filter(Boolean).join(' · ')};
+      const selectedAdmin=p.adminTitle&&(snap.regions||[]).some(f=>f.title===p.adminTitle);
+      return {info,rows:genealogy(...p.coord),adminTitles:selectedAdmin?[p.adminTitle]:hit.regionObjs.map(p=>p.title),heading:(p.label&&a.resolvePlace(p.label,a.year))?tr(a.resolvePlace(p.label,a.year).name):[info.modernProvince,info.nearestCity?.modern].filter(Boolean).join(' · ')};
     }
     if(op==='route') {
       const tokens=a._parsePlaceTokens(p.place,p.years||a.year);
@@ -108,7 +108,7 @@
       if(!r.route||r.route.length<2)throw Error(tr('请至少输入两处地点，以逗号分隔。','Enter at least two places, separated by commas.'));
       const palette=w.HistoricalAtlasController.PERSON_TRACK_PALETTE,trackIDs=[...new Set(r.route.map(s=>s.trackIdx||0))];
       const stops=r.route.map((s,i)=>({id:String(i),year:s.year,coord:s.coord,site:s.resolvedName,
-        modern:s.modern,text:[s.era,s.polity,...s.regions,...s.prefectures].filter(Boolean).join(' · '),
+        modern:s.modern,text:[s.era,s.polity,...s.regions].filter(Boolean).join(' · '),
         quote:'',person:'',encounter:false,via:[],number:String(s.trackStepNum||r.route.slice(0,i+1).filter(t=>(t.trackIdx||0)===(s.trackIdx||0)).length),color:trackIDs.length>1?palette[trackIDs.indexOf(s.trackIdx||0)%palette.length]:'#9e2a2b'}));
       for(let i=0;i<stops.length;i++)for(let j=i+1;j<stops.length;j++){if((r.route[i].trackIdx||0)!==(r.route[j].trackIdx||0)&&a.projector.greatCircleKm(stops[i].coord,stops[j].coord)<=45){stops[i].convergencePeer=j;stops[j].convergencePeer=i;}}
       return {id:p.place,kind:'route',title:tr('自定义路线','Custom route'),subtitle:p.place,
@@ -119,10 +119,11 @@
       const s=q.settlement,d=q.dynasty;
       let y=s.focusYear??d.focusYear;if(s.appear!==undefined)y=Math.max(y,s.appear);if(s.vanish!==undefined)y=Math.min(y,s.vanish);y=a._clampYearToDynasty(d,y);
       const name=a._stripPromptParenthetical(tr(s.ancient,s.ancientEn||a.trTerm(s.ancient)));
-      const nodes={},oldId=a._id,oldChallenge=a.challenge,oldHant=a._applyZhHantDom;
+      const nodes=Object.fromEntries(['challenge-step','challenge-points','challenge-question'].map(id=>[id,{}]));
+      const oldId=a._id,oldChallenge=a.challenge,oldHant=a._applyZhHantDom;
       let clue='';
       try {
-        a._id=id=>nodes[id]||(nodes[id]={});a._applyZhHantDom=()=>{};a.challenge={deck:[q],index:0,score:0};a._renderChallengeQuestionText();
+        a._id=id=>nodes[id]??null;a._applyZhHantDom=()=>{};a.challenge={deck:[q],index:0,score:0};a._renderChallengeQuestionText();
         const html=nodes['challenge-question'].innerHTML;
         clue=(html.match(/class="challenge-clue-box">([\s\S]*?)<\/div>/)||[])[1]||'';
         clue=clue.replace(/<\/span><span>/g,': ').replace(/<[^>]*>/g,'').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&');

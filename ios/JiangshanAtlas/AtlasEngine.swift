@@ -38,8 +38,9 @@ final class AtlasEngine: @unchecked Sendable {
           toString(){return Object.keys(this.values).map(k=>encodeURIComponent(k)+'='+encodeURIComponent(this.values[k])).join('&')}
         }
         """)
-        for name in ["map_data", "china_geo_data", "atlas_snapshots", "lore_data", "i18n_dict", "zh_hant", "app", "atlas_quiz", "native"] {
-            let url = AtlasResources.url("Engine/\(name).js")
+        let manifest = try Data(contentsOf: AtlasResources.url("Engine/scripts.json"))
+        for name in try JSONDecoder().decode([String].self, from: manifest) {
+            let url = AtlasResources.url("Engine/\(name)")
             ctx.evaluateScript(try String(contentsOf: url, encoding: .utf8), withSourceURL: url)
             if let error = ctx.exception { throw EngineError.message("\(name): \(error.toString() ?? "Load failed")") }
         }
@@ -55,7 +56,7 @@ struct SearchHit: Decodable, Identifiable, Sendable {
     let coord: [Double]?
     let person: String, polity: String
     var eventID: String? = nil
-    var prefTitle: String? = nil
+    var adminTitle: String? = nil
     var badge: String? = nil
 }
 struct AtlasExperience: Decodable, Identifiable, Sendable {
@@ -99,7 +100,7 @@ struct HistoricalDetail: Decodable, Sendable {
 struct PlaceInfo: Decodable, Sendable {
     let era: String
     let polity: String?
-    let regions: [String], prefectures: [String]
+    let regions: [String]
     let modernProvince: String?
     let nearestCity: NearestCity?
     let lore: Lore?

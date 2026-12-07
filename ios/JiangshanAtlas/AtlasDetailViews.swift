@@ -51,7 +51,7 @@ struct AtlasInspector: View {
                     }
                     if let detail = store.historicalDetail {
                         Text(detail.info.era).font(AtlasFonts.ui(15)).foregroundStyle(AtlasTheme.vermilion)
-                        Text(([detail.info.polity ?? ""] + detail.info.regions + detail.info.prefectures).filter { !$0.isEmpty }.joined(separator: " · ")).font(AtlasFonts.ui(15))
+                        Text(([detail.info.polity ?? ""] + detail.info.regions).filter { !$0.isEmpty }.joined(separator: " · ")).font(AtlasFonts.ui(15))
                         if let city = detail.info.nearestCity {
                             Text(store.text("附近城邑：", "Nearest settlement: ") + city.ancient + " · \(city.distanceKm) km").font(AtlasFonts.ui(12)).foregroundStyle(AtlasTheme.secondary)
                         }
@@ -214,7 +214,7 @@ struct AtlasSearchView: View {
         }
     }
     private func kindLabel(_ kind:String)->String {
-        switch kind { case "person","multi_person":store.text("人物","Person");case "era":store.text("年号","Reign");case "dynasty":store.text("朝代","Era");case "event":store.text("史事","Event");case "polity":store.text("政权","Polity");case "prefecture","region":store.text("政区","Region");case "pass":store.text("关隘","Pass");case "quiz":store.text("挑战","Challenge");default:store.text("地点","Place") }
+        switch kind { case "person","multi_person":store.text("人物","Person");case "era":store.text("年号","Reign");case "dynasty":store.text("朝代","Era");case "event":store.text("史事","Event");case "polity":store.text("政权","Polity");case "region":store.text("政区","Region");case "pass":store.text("关隘","Pass");case "quiz":store.text("挑战","Challenge");default:store.text("地点","Place") }
     }
     private func icon(_ kind: String) -> String {
         switch kind { case "person", "multi_person": "person.2"; case "era", "dynasty": "calendar"; case "event": "flag"; case "polity": "flag.2.crossed"; default: "mappin.and.ellipse" }
@@ -229,9 +229,9 @@ struct AtlasAboutView: View {
                 Text(store.localChinese("江山时序")).font(AtlasFonts.title(38)).tracking(4)
                 Text("CHRONICLES OF THE REALM").font(AtlasFonts.ui(12)).tracking(2).foregroundStyle(AtlasTheme.secondary)
                 Text(store.text("两千四百年，山河入掌。", "2,400 years of history, in your hands.")).font(AtlasFonts.serif(20))
-                Text(store.text("地图与历史内容随应用提供，支持离线浏览。疆域与州郡边界为历史示意性近似。长按地图可查看任意地点的沿革。古琴音乐需要联网播放。", "Maps and historical content are bundled for offline exploration. Historical boundaries are schematic approximations. Touch and hold the map to explore any location through time. Music requires an internet connection.")).font(AtlasFonts.ui(15)).lineSpacing(6)
+                Text(store.text("地图、历史内容与古琴音乐均可离线使用。历史边界为示意性近似。长按地图可查看任意地点的沿革。", "Maps, historical content and guqin music are available offline. Historical boundaries are schematic approximations. Touch and hold the map to explore any location through time.")).font(AtlasFonts.ui(15)).lineSpacing(6)
                 Link(store.text("原项目与史料说明", "Source project & historical references"), destination: URL(string: "https://github.com/DeanChensj/jiangshan-map")!)
-                Text("Cartography · MapLibre Native\nHistorical data · Jiangshan Atlas, CHGIS & Hartwell").font(AtlasFonts.ui(12)).foregroundStyle(AtlasTheme.secondary)
+                Text("Cartography · MapLibre Native").font(AtlasFonts.ui(12)).foregroundStyle(AtlasTheme.secondary)
                 Text((try? String(contentsOf: AtlasResources.url("NOTICE.txt"), encoding: .utf8)) ?? "").font(AtlasFonts.ui(12)).foregroundStyle(AtlasTheme.secondary)
                 DisclosureGroup(store.text("开源许可", "Open-source license")) { Text((try? String(contentsOf: AtlasResources.url("LICENSE.txt"), encoding: .utf8)) ?? "").font(.system(size: 10, design: .monospaced)).textSelection(.enabled) }
             }.padding(28)

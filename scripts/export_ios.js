@@ -7,13 +7,13 @@ const path = require('node:path');
 const vm = require('node:vm');
 const crypto = require('node:crypto');
 const {svgPathLines} = require('./ios_geometry.cjs');
+const {readNativeSources} = require('./ios_sources.cjs');
 const {execFileSync} = require('node:child_process');
 const root = path.resolve(__dirname, '..');
 const out = path.join(root, 'ios/JiangshanAtlas/Resources/Atlas');
-const sources = ['map_data.js', 'china_geo_data.js', 'atlas_snapshots.js', 'lore_data.js', 'i18n_dict.js', 'zh_hant.js', 'app.js', 'atlas_quiz.js'];
+const sources = readNativeSources(root);
 const hash = crypto.createHash('sha256').update(fs.readFileSync(__filename));
-for (const file of sources) hash.update(fs.readFileSync(path.join(root, 'js', file)));
-hash.update(fs.readFileSync(path.join(__dirname, 'ios_engine.js')));
+for (const [file, source] of sources) hash.update(file).update(source);
 hash.update(fs.readFileSync(path.join(__dirname, 'ios_geometry.cjs')));
 hash.update(fs.readFileSync(path.join(__dirname, 'prepare_ios_terrain.swift')));
 hash.update(fs.readFileSync(path.join(__dirname, 'clip_ios_geometry.swift')));
@@ -34,9 +34,13 @@ if (fs.existsSync(path.join(out, 'version.txt')) && fs.readFileSync(path.join(ou
   console.log('iOS atlas data is current.');
   process.exit(0);
 }
+// A previous build can contain files from a different atlas or engine layout.
+fs.rmSync(out, {recursive: true, force: true});
 const ctx = { window: {addEventListener() {}}, URLSearchParams, URL, console, setTimeout, clearTimeout };
 vm.createContext(ctx);
-for (const file of sources) vm.runInContext(fs.readFileSync(path.join(root, 'js', file), 'utf8'), ctx, { filename: file });
+for (const [file, source] of sources) {
+  if (file !== 'native.js') vm.runInContext(source, ctx, { filename: file });
+}
 const w = ctx.window, lore = w.ATLAS_LORE_DATA, en = w.EN_LOCALE;
 const english = text => en.dict[text] || text || '';
 const write = (name, object) => {
@@ -83,6 +87,7 @@ const snapshots = w.ATLAS_SNAPSHOTS;
 const atlas = Object.create(w.HistoricalAtlasController.prototype);
 Object.assign(atlas,{dynasties:w.DYNASTY_DATA,snapshots,provinces:w.PROVINCE_OUTLINES,hydroData:w.HYDRO_DATA,corridors:w.CORRIDOR_DATA,enLocale:en,year:1415,locale:'zh',minYear:-403,maxYear:2026,dynastyIdx:14,_fullSnapshotsLoaded:true,projector:new w.MercatorProjector(1000,700,{west:66,east:142,south:14,north:55}),camera:{x:0,y:0,w:500,h:420,zoom:2}});
 atlas._hydrateSnapshots();
+atlas._id = () => null;
 catalog.playbackStops = atlas._autoplayStops();
 function pathLines(svg, properties) {
   const lines=svgPathLines(svg,point=>atlas.projector.toGeo(...point).map(v=>Math.round(v*1e4)/1e4));
@@ -95,8 +100,7 @@ function boundsOf(shape) {
 }
 const css=fs.readFileSync(path.join(root,'css/style.css'),'utf8');
 write('theme.json',Object.fromEntries([...css.slice(css.indexOf(':root'),css.indexOf('}')).matchAll(/--([a-z-]+):\s*([^;]+);/g)].map(m=>[m[1],m[2].trim()])));
-for (const [key, snap] of Object.entries(snapshots)) {
-  if (snap.prefRef && !snap.prefectures?.length) snap.prefectures = snapshots[snap.prefRef]?.prefectures || [];
+for (const snap of Object.values(snapshots)) {
   if (snap.regionRef && !snap.regions?.length) snap.regions = snapshots[snap.regionRef]?.regions || [];
 }
 const usedSnapshots = new Set();
@@ -129,7 +133,7 @@ for (const key of usedSnapshots) {
   if (!s) throw new Error(`Missing native atlas snapshot: ${key}`);
   const shapes = [], labels = [];
   atlas._buildRegionBoundaryPath(s);
-  for (const [layer, list] of [['polity', s.polities], ['region', s.regions], ['prefecture', s.prefectures]]) {
+  for (const [layer, list] of [['polity', s.polities], ['region', s.regions]]) {
     for (const [i, f] of (list || []).entries()) {
       if (!f.shape) continue;
       const properties = { signature: crypto.createHash('sha1').update(JSON.stringify(f.shape)).digest('hex'), titleHant: w.ZH_HANT_CONV.toHant(f.title || ''), id: `${key}-${layer}-${i}`, layer, title: f.title || '', titleEn: english(f.title), tint: f.tint || '#c8b48f', role: f.role || '', category:f.category || '', bounds:boundsOf(f.shape), sort: f.role==='main'?0:f.role==='rival'?1:f.role==='protectorate'?2:3 };
@@ -137,7 +141,7 @@ for (const key of usedSnapshots) {
       if (f.anchor && (layer!=='region' || !s._allowRegionAnchor || f.category==='侨州' || s._allowRegionAnchor(...f.anchor))) labels.push(point(f.anchor,f.category === "侨州" ? {...properties,title:properties.title+"·侨",titleEn:properties.titleEn+" (Emigre)",titleHant:properties.titleHant+"·僑"} : properties));
     }
   }
-  const meshes=[pathLines(atlas._buildPrefectureBoundaryPath(s.prefectures),{layer:'prefecture'}),pathLines(atlas._buildRegionBoundaryPath(s),{layer:'region'})];
+  const meshes=[pathLines(atlas._buildRegionBoundaryPath(s),{layer:'region'})];
   write(`meshes/${key}.geojson`,collection(meshes));
   // Overview framing uses the actual territorial stage, independent of device size.
   const bounds = [Infinity, Infinity, -Infinity, -Infinity];
@@ -195,10 +199,10 @@ write('terrain.json',{tileSize:terrain.tileSize,minZoom:Math.min(...levels),maxZ
 const clipper=path.join(root,'ios/.build/clip-geometry');fs.mkdirSync(path.dirname(clipper),{recursive:true});
 execFileSync('/usr/bin/swiftc',['-O',path.join(__dirname,'clip_ios_geometry.swift'),'-o',clipper]);
 execFileSync(clipper,[out],{stdio:'inherit'});
-for(const file of sources) write('Engine/'+file,fs.readFileSync(path.join(root,'js',file),'utf8'));
-write('Engine/native.js',fs.readFileSync(path.join(__dirname,'ios_engine.js'),'utf8'));
+for (const [file, source] of sources) write('Engine/' + file, source);
+write('Engine/scripts.json', Array.from(sources.keys()));
 write('catalog.json', catalog);
 fs.copyFileSync(path.join(root, 'LICENSE'), path.join(out, 'LICENSE.txt'));
-write('NOTICE.txt', '江山时序 · Chronicles of the Realm\nSource: https://github.com/DeanChensj/jiangshan-map\nGPL-3.0; see LICENSE.txt. CHGIS V6 / Hartwell-derived boundaries retain their original academic, non-commercial terms as documented in the source README. Historical borders are schematic approximations.\n');
+write('NOTICE.txt', '江山时序 · Chronicles of the Realm\nSource: https://github.com/DeanChensj/jiangshan-map\nSee LICENSE.txt and the upstream data-source notices. Historical borders are schematic approximations.\n');
 write('version.txt', version);
 console.log(`iOS atlas: ${catalog.dynasties.length} periods, ${usedSnapshots.size} stages, ${catalog.places.length} places, ${catalog.events.length} events, ${catalog.journeys.length} journeys.`);

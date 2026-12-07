@@ -998,11 +998,12 @@ import AVFoundation
 
     func testComparisonSegmentsFollowTheActualPreviousEvent() async throws {
         try await withStore { store,_ in
-            let value:AtlasExperience=try await store.engine.query("people",store.arguments(["query":"qinshihuang,wangjian"]))
-            let track=try XCTUnwrap(value.tracks.first { $0.id == "qinshihuang" })
-            let index=try XCTUnwrap(track.stops.firstIndex { $0.year == -228 && $0.site == "邯郸" })
-            XCTAssertGreaterThan(index,0);XCTAssertEqual(track.stops[index-1].year,-229)
-            XCTAssertEqual(track.stops[index].hasLeg,false)
+            let solo:AtlasExperience=try await store.engine.query("people",store.arguments(["query":"zhugeliang"]))
+            XCTAssertTrue(solo.tracks[0].stops.contains { $0.year == 208 && $0.site == "柴桑" && !$0.via.isEmpty })
+            let value:AtlasExperience=try await store.engine.query("people",store.arguments(["query":"zhugeliang,liubei"]))
+            let track=try XCTUnwrap(value.tracks.first { $0.id == "zhugeliang" })
+            let index=try XCTUnwrap(track.stops.firstIndex { $0.year == 208 && $0.site == "柴桑" })
+            XCTAssertGreaterThan(index,0)
             XCTAssertEqual(track.stops[index].fromCoord,track.stops[index-1].coord)
             XCTAssertTrue(track.stops[index].via.isEmpty)
             XCTAssertTrue(track.stops.contains { $0.hasLeg == true && !$0.via.isEmpty })

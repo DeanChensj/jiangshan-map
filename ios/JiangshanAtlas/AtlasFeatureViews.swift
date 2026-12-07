@@ -166,7 +166,7 @@ struct AtlasOptionsView: View {
                 Toggle(store.text("历史疆域", "Historical territories"), isOn: $store.showTerritories)
                 Toggle(store.text("州郡边界", "Administrative boundaries"), isOn: $store.showBoundaries)
                 Toggle(store.text("古地名", "Historical settlements"), isOn: $store.showPlaces)
-                Toggle(store.text("放大细节 · 州郡名与历史遗址", "Close-up prefectures & historical sites"), isOn:$store.showHistoricalDetail)
+                Toggle(store.text("历史遗址", "Historical sites"), isOn:$store.showHistoricalDetail)
                 Toggle(store.text("关河丝路", "Passes & historical corridors"), isOn: $store.showCorridors)
                 Toggle(store.text("历史事件", "Historical events"), isOn: $store.showEvents)
                 Toggle(store.text("前期疆域残影", "Previous boundary outlines"), isOn: $store.showGhost)
@@ -287,17 +287,19 @@ struct AtlasQuizPanel: View {
                         HStack { Text(store.text("轻点地图放置标记", "Tap the map to place your guess")).font(AtlasFonts.ui(12)); Spacer(); Button(store.text("确认", "Confirm")) { store.confirmQuiz() }.buttonStyle(.borderedProminent).disabled(quiz.guess == nil) }
                     }
                 } else {
-                    Text("\(quiz.score) / \(quiz.questions.count * 100)").font(AtlasFonts.serif(34))
-                    Text(rank(quiz.score)).font(AtlasFonts.ui(17))
+                    let maximum = quiz.questions.count * 100
+                    let title = rank(quiz.score / max(1, quiz.questions.count))
+                    Text("\(quiz.score) / \(maximum)").font(AtlasFonts.serif(34))
+                    Text(title).font(AtlasFonts.ui(17))
                     HStack {
                         Button(store.text("再来一局", "Play again")) { Task { await store.startQuiz() } }.buttonStyle(.borderedProminent)
-                        ShareLink(item: store.text("江山时序·古地名寻址挑战：", "Jiangshan Atlas place challenge: ") + "\(quiz.score)/1000 · " + rank(quiz.score)) { Label(store.text("分享", "Share"), systemImage: "square.and.arrow.up") }
+                        ShareLink(item: store.text("江山时序·古地名寻址挑战：", "Jiangshan Atlas place challenge: ") + "\(quiz.score)/\(maximum) · " + title) { Label(store.text("分享", "Share"), systemImage: "square.and.arrow.up") }
                     }
                 }
             }.padding(20).frame(maxWidth: .infinity, alignment: .leading).background(AtlasTheme.paper).clipShape(UnevenRoundedRectangle(topLeadingRadius: 24, topTrailingRadius: 24))
         }
     }
-    private func rank(_ score: Int) -> String {
-        score >= 850 ? store.text("太史令 · 舆图大家", "Grand Historian · Master Cartographer") : score >= 650 ? store.text("职方郎中 · 熟稔疆理", "Geographer · Realm Expert") : score >= 400 ? store.text("州郡从事 · 略通古今", "Provincial Scholar") : store.text("江湖行客 · 不妨多逛逛时间轴", "Wandering Traveler · Keep exploring")
+    private func rank(_ average: Int) -> String {
+        average >= 85 ? store.text("太史令 · 舆图大家", "Grand Historian · Master Cartographer") : average >= 65 ? store.text("职方郎中 · 熟稔疆理", "Geographer · Realm Expert") : average >= 40 ? store.text("州郡从事 · 略通古今", "Provincial Scholar") : store.text("江湖行客 · 不妨多逛逛时间轴", "Wandering Traveler · Keep exploring")
     }
 }

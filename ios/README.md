@@ -15,14 +15,14 @@ Preparation requires Node.js and XcodeGen (`brew install xcodegen`). It generate
 
 ## Features
 
-- All 18 periods, 191 territorial stages, full source boundary geometry, and zoom-dependent regional/prefectural/city labels.
-- Terrain relief with the web map's edge fade and 144 bundled detail tiles; historical rivers and lakes, 67 landscape labels, 16 corridors, 20 strategic passes, modern province/name overlays, and fading previous boundaries.
+- All 18 periods and 224 territorial stages, with polity and first-level regional boundaries, zoom-dependent regional and city labels, and modern province overlays.
+- Terrain relief with the web map's edge fade and 283 bundled detail tiles, historical rivers and lakes, landscape labels, corridors, strategic passes, and fading previous boundaries.
 - Timeline scrubbing, direct year entry, dynasty/stage stepping, playback speed, period locking, and individual map layer controls. General playback follows milestone/stage stops with longer holds for territorial changes, starting at 4× as on the web. It fits the full territorial stage on start and at territorial changes; person/route playback follows its stops. Overview framing uses native viewport bounds so it adapts to iPhone and iPad.
 - The web search index: places and aliases, events, people, rulers, era names, polities, passes and gazetteer entries, in simplified/traditional Chinese and English.
-- 124 listed people plus dynamically resolved ruler chronicles, seven curated journeys, comparisons of up to four people, contemporary encounters, and quoted source/poetry text.
+- Listed people and dynamically resolved ruler chronicles, ten curated journeys, comparisons of up to four people, contemporary encounters, and quoted source and poetry text.
 - Custom routes with one year or per-stop years, multiple parallel tracks, distances, map pins, and stop-by-stop navigation.
-- Exact administrative genealogy queries at any coordinate across all 18 mapped periods, related local events, city/pass lore, polity dossiers, rulers, territorial stages and related events.
-- Ten-question place challenge with the web question tiers, clue sanitization, distance scoring, answer rings, ranks and sharing.
+- Place history at any coordinate across all 18 periods, with polity and first-level regional attributions, nearby settlements, local events, city and pass lore, and polity dossiers.
+- Five-question place challenge with the web question tiers, clue sanitization, distance scoring, answer rings, ranks and sharing.
 - Five bundled guqin recordings with track selection, pause/resume, automatic next track, volume and playback errors. Music and historical content work offline.
 - Bookmarks including active person/route and exact native camera, saved year/camera/layer preferences, web-compatible sharing, `jiangshan://atlas?...` links, and pasted web links in the route panel.
 
@@ -30,7 +30,7 @@ Touch and hold any map location, or choose “Inspect map center” in the explo
 
 Stage changes fade the previous changed territories while the new map settles. Camera navigation uses eased transitions; scrubbing and Reduce Motion skip the decorative stage effect. Playback waits for stage preparation and transitions. Dragging interrupts camera navigation and temporarily suppresses automatic event framing.
 
-Close-up detail adds the existing prefecture labels and a 12-site Tang Chang’an–Luoyang pack, available from the exploration menu, search or map markers. Each site has dates, context and a source link. Search groups sites by city, historical names follow the timeline where documented, and city Explore actions frame their entire regional pack. “Today · roads & buildings” adds optional OpenFreeMap vector roads, building footprints and modern locality names. It is off by default, requires internet, and has a persistent modern-reference badge and attribution. Historical content stays bundled offline. See [DETAIL-DATA.md](DETAIL-DATA.md) for scope and sources.
+The historical sites layer adds 12 Tang-era sites around Chang’an and Luoyang, available from the exploration menu, search or map markers. Each site has dates, context and a source link. Search groups sites by city, historical names follow the timeline where documented, and city Explore actions frame their entire regional pack. “Today · roads & buildings” adds optional OpenFreeMap vector roads, building footprints and modern locality names. It is off by default, requires internet, and has a persistent modern-reference badge and attribution. Historical content stays bundled offline. See [DETAIL-DATA.md](DETAIL-DATA.md) for scope and sources.
 
 The interface adapts web interactions to native sheets, menus and an iPad inspector. Website hosting features (PWA installation, iframe embedding and browser JavaScript/WebMCP APIs) remain on the web. Additional zoom does not improve the accuracy of existing historical boundaries. See [PARITY.md](PARITY.md) for all 44 audit items and the deliberate renderer differences.
 
@@ -50,7 +50,7 @@ Changing this configuration does not reconfigure DNS or publish a deployment by 
 
 - `AtlasMapView.swift`: native map, background stage preparation, bounded stage cache, labels, routes, quiz overlays and hit selection. Camera gestures stay inside MapLibre.
 - `AtlasStore.swift`, `AtlasFeatures.swift`, `AtlasModels.swift`: native state, navigation, persistence, music and shared data models.
-- `AtlasEngine.swift`: a per-window serial JavaScriptCore context for historical queries, off the main thread. It loads the existing web data and controller without creating a DOM or running the web UI.
+- `AtlasEngine.swift` runs the shared historical queries off the main thread in a per-window JavaScriptCore context using the filtered native data and bundled query modules.
 - `../scripts/ios_engine.js`: small pure-query adapter using the original search, person, encounter, route, genealogy, polity and quiz rules.
 - `ContentView.swift`, `AtlasDetailViews.swift`, `AtlasFeatureViews.swift`: native SwiftUI interface.
 - `AtlasCartography.swift`, `AtlasGeometry.swift`, `AtlasPulseOverlay.swift`: map styling, trajectories and idle marker animations.
@@ -60,6 +60,8 @@ Changing this configuration does not reconfigure DNS or publish a deployment by 
 
 See [FONTS.md](FONTS.md) for bundled font sources, licenses and optional regeneration.
 
-This port bundles the full web query data in addition to the native map stage files. Memory/storage optimization remains separate work. See [PERFORMANCE.md](PERFORMANCE.md) for physical-device camera captures and their limits, and [TESTING.md](TESTING.md) for the Node, native state and UI regression tests and CI. The signed release build was installed on the paired iPhone 18 Pro Max. Focused simulator checks covered the immersive iPhone/iPad layouts, expanded timeline, floating/docked inspector, playback overview, site details/source links, and the modern reference layer.
+The native exporter excludes the CHGIS and Hartwell prefecture layer, its reference chains, and identical polygon rings reused by other layers. It builds both render resources and the offline query engine from the filtered snapshots. See [upstream data provenance](../data/atlas/README.md).
+
+See [PERFORMANCE.md](PERFORMANCE.md) for earlier physical-device measurements and [TESTING.md](TESTING.md) for simulator validation.
 
 Content licenses and historical-source restrictions remain applicable; see the repository README and bundled notices.

@@ -225,7 +225,7 @@ struct AtlasMapView: UIViewRepresentable {
             }
             if labelLanguage != store.language {
                 labelLanguage = store.language
-                for name in ["realm-labels","region-labels","prefecture-labels","focus-labels","capital-labels","city-labels","town-labels","pass-labels","hydro-labels","corridor-labels","modern-labels","neighbor-labels","selected-label","journey-labels"] {
+                for name in ["realm-labels","region-labels","focus-labels","capital-labels","city-labels","town-labels","pass-labels","hydro-labels","corridor-labels","modern-labels","neighbor-labels","selected-label","journey-labels"] {
                     (style.layer(withIdentifier:name) as? MLNSymbolStyleLayer)?.text = NSExpression(forKeyPath:store.english ? "titleEn" : store.traditional ? "titleHant" : "title")
                 }
             }
@@ -243,7 +243,7 @@ struct AtlasMapView: UIViewRepresentable {
             if adminKey != nextAdminKey {
                 adminKey = nextAdminKey
                 let titles = store.historicalDetail?.adminTitles ?? []
-                for name in ["selected-admin","selected-admin-outline"] { (style.layer(withIdentifier:name) as? MLNVectorStyleLayer)?.predicate = NSPredicate(format:"layer IN {'prefecture','region'} AND title IN %@",titles) }
+                for name in ["selected-admin","selected-admin-outline"] { (style.layer(withIdentifier:name) as? MLNVectorStyleLayer)?.predicate = NSPredicate(format:"layer == 'region' AND title IN %@",titles) }
             }
             let nextInsetKey="\(store.mapTopHeight)|\(store.mapBottomHeight)|\(store.mapCardHeight)|\(store.mapRightWidth)|\(map.bounds.height)"
             if insetKey != nextInsetKey {
@@ -309,14 +309,12 @@ struct AtlasMapView: UIViewRepresentable {
             if span < 0 { span += 360 }; let webZoom=76/max(0.01,span)
             let width=map.window?.bounds.width ?? map.bounds.width, mobile=width <= 900
             let town=webZoom >= (mobile ? 3.15 : 2.18), pass=webZoom >= (mobile ? 3.25 : 2.28)
-            let key="\(map.zoomLevel < 8)|\(store.showHistoricalDetail)|\(store.capitalHintSeen)|\(town)|\(pass)|\(webZoom >= 3.55)|\(store.showBoundaries)|\(store.showWater)|\(store.showModern)|\(store.showProvinceNames)|\(store.showPlaces)|\(store.showCorridors)|\(store.showTerrain)|\(store.showTerritories)|\(store.showGhost)|\(store.showEvents)|\(store.quiz?.revision ?? "")|\(store.dynasty?.id ?? "")"
+            let key="\(map.zoomLevel < 8)|\(store.showHistoricalDetail)|\(store.capitalHintSeen)|\(town)|\(pass)|\(store.showBoundaries)|\(store.showWater)|\(store.showModern)|\(store.showProvinceNames)|\(store.showPlaces)|\(store.showCorridors)|\(store.showTerrain)|\(store.showTerritories)|\(store.showGhost)|\(store.showEvents)|\(store.quiz?.revision ?? "")|\(store.dynasty?.id ?? "")"
             if lodKey != key {
                 lodKey=key;let quizHidden=store.quiz == nil, answered=store.quiz?.answered == true
                 func visible(_ names:[String],_ flag:Bool){for name in names{style.layer(withIdentifier:name)?.isVisible=flag}}
-                visible(["prefectures"],store.showBoundaries && (!mobile || webZoom >= 3.55))
                 visible(["regions","regions-casing","admin-hit"],store.showBoundaries)
                 visible(["region-labels"],store.showBoundaries && (quizHidden || answered))
-                visible(["prefecture-labels"],store.showHistoricalDetail && store.showBoundaries && webZoom >= 3.55 && (quizHidden || answered))
                 visible(["focus-dots","focus-labels"],store.showHistoricalDetail && store.showPlaces && quizHidden)
                 visible(["rivers","rivers-casing","lakes","lake-outlines","hydro-labels"],store.showWater)
                 visible(["modern","modern-casing","modern-outer","modern-maritime"],store.showModern)
@@ -338,12 +336,12 @@ struct AtlasMapView: UIViewRepresentable {
                 visibilityKey=scaleKey
                 let boost=width <= 640 ? 1.46 : mobile ? 1.22 : 1
                 let coefficient=Double(map.bounds.width)/1000 * boost * sqrt(108.088/max(1,Double(map.bounds.width)))
-                for (name,size) in [("realm-labels",19.0),("region-labels",9),("prefecture-labels",8),("city-labels",8.8),("capital-labels",9.8),("town-labels",8),("pass-labels",8.8),("hydro-labels",7.2),("corridor-labels",8.8),("neighbor-labels",8),("modern-labels",9.5)] {
+                for (name,size) in [("realm-labels",19.0),("region-labels",9),("city-labels",8.8),("capital-labels",9.8),("town-labels",8),("pass-labels",8.8),("hydro-labels",7.2),("corridor-labels",8.8),("neighbor-labels",8),("modern-labels",9.5)] {
                     var expression:[Any] = ["interpolate",["linear"],["zoom"]]
                     for zoom in 0...14 {
                         let factor=coefficient*pow(2,Double(zoom)/2)
                         if name == "realm-labels" { expression += [zoom,["match",["get","role"],"rival",max(7,min(48,15*factor)),"protectorate",max(7,min(48,12*factor)),"neighbor",max(7,min(48,14*factor)),max(7,min(48,19*factor))] as [Any]] }
-                        else { expression += [zoom,max(7,min(name == "prefecture-labels" ? 16 : 24,size*factor))] }
+                        else { expression += [zoom,max(7,min(24,size*factor))] }
                     }
                     (style.layer(withIdentifier:name) as? MLNSymbolStyleLayer)?.textFontSize=NSExpression(mglJSONObject:expression)
                 }

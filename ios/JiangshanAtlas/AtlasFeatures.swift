@@ -125,7 +125,7 @@ extension AtlasStore {
             return
         }
         if !preserveYear { lockPeriod=false;linkYearRange=nil;setYear(hit.year) }
-        if let coord=hit.coord { inspect(coord,title:hit.title,move:true,adminTitle:hit.prefTitle,navigation:request) }
+        if let coord=hit.coord { inspect(coord,title:hit.title,move:true,adminTitle:hit.adminTitle,navigation:request) }
     }
     func setLanguage(_ language: String, navigation:Int? = nil) {
         let request=navigation ?? beginNavigation()

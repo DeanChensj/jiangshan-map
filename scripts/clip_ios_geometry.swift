@@ -122,7 +122,7 @@ if CommandLine.arguments.dropFirst().first == "--test" {
         guard let mask else { continue }
         data["features"] = features.compactMap { feature -> Object? in
             let p = feature["properties"] as! Object
-            guard ["prefecture","region"].contains(p["layer"] as? String ?? "") else { return feature }
+            guard p["layer"] as? String == "region" else { return feature }
             guard let clipped = polygonGeometry(makePath(feature["geometry"] as! Object).intersection(mask, using: .evenOdd)) else { return nil }
             var result = feature; result["geometry"] = clipped; return result
         }

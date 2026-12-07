@@ -9,7 +9,9 @@ on:
       - 'assets/audio/**'
       - 'assets/terrain/**'
       - 'assets/terrain_relief.webp'
+      - 'data/atlas/**'
       - 'css/style.css'
+      - 'scripts/build_atlas.js'
       - 'scripts/*ios*'
       - 'tests/**'
       - '.github/workflows/ios.yml'
@@ -60,7 +62,7 @@ jobs:
           xcodebuild -project ios/JiangshanAtlas.xcodeproj -scheme JiangshanAtlas \
             -destination 'platform=iOS Simulator,id=${{ steps.simulator.outputs.id }}' \
             -derivedDataPath ios/.build/DerivedData -resultBundlePath ios/.build/Tests.xcresult \
-            -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO \
+            -parallel-testing-enabled NO -maximum-concurrent-test-simulator-destinations 1 CODE_SIGNING_ALLOWED=NO \
             ATLAS_BUNDLE_IDENTIFIER=org.example.jiangshan.ci test
       - uses: actions/upload-artifact@v4
         if: failure()
