@@ -133,6 +133,14 @@ def build_query(args):
     params.append(("person", normalized_person))
     if getattr(args, "stop", None) is not None and args.stop >= 0:
       params.append(("stop", str(args.stop)))
+  event_key = getattr(args, "event", "").strip()
+  if event_key:
+    params.append(("event", event_key))
+    if getattr(args, "stop", None) is not None and args.stop >= 0:
+      params.append(("stop", str(args.stop)))
+  polity_key = getattr(args, "polity", "").strip()
+  if polity_key:
+    params.append(("polity", polity_key))
   normalized_place = normalize_places(args.place)
   if normalized_place:
     params.append(("place", normalized_place))
@@ -226,6 +234,13 @@ def _chrome_common_flags():
 
 
 def _validate_inspect_result(data, args):
+  event_key = getattr(args, "event", "").strip()
+  if event_key and not data.get("person"):
+    raise RuntimeError(
+        f"Could not resolve event storyline '{args.event}' in the atlas. "
+        "Valid storyline keys include: anshi, jingkang, qintongyi, chuhan, "
+        "changzheng, taiping, jingnan, chibi."
+    )
   normalized_person = normalize_persons(getattr(args, "person", ""))
   if normalized_person:
     person_data = data.get("person")
@@ -264,6 +279,38 @@ def _validate_inspect_result(data, args):
         "Use a canonical ancient/modern Chinese, English, or Pinyin place name "
         "(e.g. 九江 / Jiujiang, 蓝关 / Lantian Pass, 长安 / Chang'an)."
     )
+
+
+def _resolve_public_inspect_url(data, args, public_url):
+  raw_url = str((data or {}).get("url") or "")
+  if (
+      raw_url
+      and ("?event=" in raw_url or "&event=" in raw_url)
+      and not getattr(args, "event", "").strip()
+  ):
+    parsed_pub = urllib.parse.urlsplit(public_url)
+    pub_params = urllib.parse.parse_qsl(parsed_pub.query, keep_blank_values=True)
+    event_key = (
+        ((data.get("person") or {}).get("key"))
+        or next(
+            (v for k, v in urllib.parse.parse_qsl(urllib.parse.urlsplit(raw_url).query) if k == "event"),
+            "",
+        )
+    )
+    rewritten = []
+    replaced = False
+    for k, v in pub_params:
+      if k == "person" and not replaced:
+        rewritten.append(("event", event_key or v))
+        replaced = True
+      else:
+        rewritten.append((k, v))
+    if replaced:
+      new_query = urllib.parse.urlencode(rewritten, safe=",;")
+      return urllib.parse.urlunsplit(
+          (parsed_pub.scheme, parsed_pub.netloc, parsed_pub.path, new_query, "")
+      )
+  return public_url
 
 
 def inspect_context(args, query, public_url):
@@ -312,14 +359,16 @@ for (const rel of [
   vm.runInContext(fs.readFileSync(path.join(root, rel), "utf8"), sandbox);
 }
 const ctrl = Object.create(sandbox.HistoricalAtlasController.prototype);
-ctrl.minYear = -403;
-ctrl.maxYear = 2026;
+ctrl.dynasties = sandbox.DYNASTY_DATA;
+ctrl.minYear = ctrl.dynasties[0].fromYear;
+ctrl.maxYear = ctrl.dynasties[ctrl.dynasties.length - 1].toYear;
 ctrl.year = 1102;
 ctrl.locale = process.env.JS_LANG === "en" ? "en" : process.env.JS_LANG === "zh-tw" ? "zh-tw" : "zh";
-ctrl.enLocale = sandbox.EN_LOCALE;
-ctrl.dynasties = sandbox.DYNASTY_DATA;
+ctrl._setEnglishLocale(sandbox.EN_LOCALE);
 ctrl.snapshots = sandbox.ATLAS_SNAPSHOTS;
 ctrl.provinces = sandbox.PROVINCE_OUTLINES || [];
+ctrl._fullSnapshotsLoaded = true;
+ctrl._loreDetailLoaded = true;
 ctrl.projector = new sandbox.MercatorProjector(1000, 700, {
   west: 66,
   east: 142,
@@ -331,7 +380,7 @@ ctrl.camera = { x: 0, y: 0, w: 1000, h: 700, zoom: 1 };
 const res = ctrl.inspect({
   year: process.env.JS_YEAR || undefined,
   place: process.env.JS_PLACE || undefined,
-  person: process.env.JS_PERSON || undefined,
+  person: process.env.JS_EVENT || process.env.JS_PERSON || undefined,
   stop: process.env.JS_STOP !== "" ? Number(process.env.JS_STOP) : undefined
 });
 process.stdout.write(JSON.stringify(res));
@@ -341,6 +390,7 @@ process.stdout.write(JSON.stringify(res));
     env["JS_YEAR"] = normalized_years
     env["JS_PLACE"] = normalized_place
     env["JS_PERSON"] = normalize_persons(getattr(args, "person", "") or "")
+    env["JS_EVENT"] = (getattr(args, "event", "") or "").strip()
     env["JS_STOP"] = (
         str(args.stop)
         if getattr(args, "stop", None) is not None and args.stop >= 0
@@ -356,7 +406,7 @@ process.stdout.write(JSON.stringify(res));
     )
     if proc.returncode == 0 and proc.stdout.strip():
       data = json.loads(proc.stdout.strip())
-      data["url"] = public_url
+      data["url"] = _resolve_public_inspect_url(data, args, public_url)
       _validate_inspect_result(data, args)
       return data
 
@@ -401,7 +451,7 @@ process.stdout.write(JSON.stringify(res));
     if not match or not match.group(1).strip():
       raise RuntimeError("Failed to extract #atlas-inspect-json from rendered DOM.")
     data = json.loads(html_lib.unescape(match.group(1).strip()))
-    data["url"] = public_url
+    data["url"] = _resolve_public_inspect_url(data, args, public_url)
     _validate_inspect_result(data, args)
     return data
   finally:
@@ -532,13 +582,25 @@ def main():
       "--person",
       type=str,
       default="",
-      help="Single figure or comma-separated figures (2–4) in Chinese, English, or Pinyin (e.g. sushi / 苏轼, or libai,dufu / 李白,杜甫 / zhugeliang,simayi) to open Person Chronicle or Shared Encounters / Parallel Lives comparison",
+      help="Single figure, relic (yuxi / qingming), or comma-separated figures (2–4) in Chinese, English, or Pinyin (e.g. sushi / 苏轼, or libai,dufu / 李白,杜甫 / zhugeliang,simayi) to open Person Chronicle or Shared Encounters / Parallel Lives comparison",
+  )
+  parser.add_argument(
+      "--event",
+      type=str,
+      default="",
+      help="Event storyline key (点事溯局), e.g. anshi, jingkang, qintongyi, chuhan, changzheng, taiping, jingnan, chibi",
+  )
+  parser.add_argument(
+      "--polity",
+      type=str,
+      default="",
+      help="Regional or rival polity key (e.g. caowei, houtang, dali) to open its regime profile and monarch reign timeline",
   )
   parser.add_argument(
       "--stop",
       type=int,
       default=None,
-      help="Optional 0-based event index when using --person (omit for full-map overview)",
+      help="Optional 0-based event index when using --person or --event (omit for full-map overview)",
   )
   parser.add_argument(
       "--hover",
@@ -564,8 +626,15 @@ def main():
       help="Optional output PNG path for rendered map screenshot",
   )
   args = parser.parse_args()
-  if not args.year.strip() and not args.person.strip():
-    parser.error("Either --year or --person is required.")
+  if args.person.strip() and args.event.strip():
+    parser.error("Use either --person or --event, not both.")
+  if (
+      not args.year.strip()
+      and not args.person.strip()
+      and not args.event.strip()
+      and not args.polity.strip()
+  ):
+    parser.error("At least one of --year, --person, --event, or --polity is required.")
 
   query = build_query(args)
   public_url = f"{PUBLIC_BASE_URL.rstrip('/')}/?{query}"
