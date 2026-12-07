@@ -58,6 +58,16 @@ function buildIndexNowPayload(urlList) {
   };
 }
 
+function buildBaiduEndpoint(site, token) {
+  const parsed = new URL(String(site || '').trim());
+  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+    throw new Error(`Invalid Baidu site protocol: ${parsed.protocol}`);
+  }
+  const cleanPath = parsed.pathname === '/' ? '' : parsed.pathname;
+  const normalizedSite = `${parsed.protocol}//${parsed.host}${cleanPath}`;
+  return `http://data.zz.baidu.com/urls?site=${normalizedSite}&token=${encodeURIComponent(String(token || '').trim())}`;
+}
+
 function chunkArray(items, size) {
   const chunks = [];
   for (let i = 0; i < items.length; i += size) {
@@ -99,7 +109,7 @@ async function submitBaidu(urls, { dryRun = false } = {}) {
     console.log('Baidu push skipped: BAIDU_PUSH_TOKEN is not set.');
     return;
   }
-  const endpoint = `http://data.zz.baidu.com/urls?site=${encodeURIComponent(site)}&token=${encodeURIComponent(token)}`;
+  const endpoint = buildBaiduEndpoint(site, token);
   const batches = chunkArray(urls, BAIDU_BATCH_SIZE);
   for (let i = 0; i < batches.length; i++) {
     if (dryRun) {
@@ -148,11 +158,27 @@ async function main() {
   }
   console.log(`Loaded ${urls.length} URLs from sitemap.xml`);
 
+  const errors = [];
   if (!baiduOnly) {
-    await submitIndexNow(urls, { dryRun });
+    try {
+      await submitIndexNow(urls, { dryRun });
+    } catch (err) {
+      const msg = err && err.message ? err.message : String(err);
+      errors.push(`IndexNow: ${msg}`);
+      console.error(`IndexNow submission failed: ${msg}`);
+    }
   }
   if (!indexNowOnly) {
-    await submitBaidu(urls, { dryRun });
+    try {
+      await submitBaidu(urls, { dryRun });
+    } catch (err) {
+      const msg = err && err.message ? err.message : String(err);
+      errors.push(`Baidu: ${msg}`);
+      console.error(`Baidu submission failed: ${msg}`);
+    }
+  }
+  if (errors.length > 0) {
+    throw new Error(errors.join('; '));
   }
 }
 
@@ -171,4 +197,5 @@ module.exports = {
   extractSitemapUrls,
   verifyIndexNowKeyFile,
   buildIndexNowPayload,
+  buildBaiduEndpoint,
 };

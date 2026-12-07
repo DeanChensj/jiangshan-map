@@ -7,7 +7,7 @@ const vm = require('vm');
 const { verifyIndexHtmlAssetHashes } = require('../sync_version');
 const { generateAllOutputs } = require('../build_seo_topics');
 const { computeIndexHtml, computeSitemapXml } = require('../topics/sync_site');
-const { verifyIndexNowKeyFile, extractSitemapUrls } = require('../push_search_engines');
+const { verifyIndexNowKeyFile, extractSitemapUrls, buildBaiduEndpoint } = require('../push_search_engines');
 
 async function runCoreDataSuite(ctx) {
   const {
@@ -663,6 +663,11 @@ async function runCoreDataSuite(ctx) {
     'topics/about.html must link to topics/index.html, topics/persons.html, and topics/places.html'
   );
   verifyIndexNowKeyFile(ROOT);
+  assert.strictEqual(
+    buildBaiduEndpoint('https://deanchen.me', 'tok123'),
+    'http://data.zz.baidu.com/urls?site=https://deanchen.me&token=tok123',
+    'buildBaiduEndpoint() must preserve unencoded site URL for Baidu Ziyuan API'
+  );
   const sitemapPushUrls = extractSitemapUrls(sitemapXml);
   assert(
     sitemapPushUrls.length >= expectedTopicFiles.length + 2 &&
