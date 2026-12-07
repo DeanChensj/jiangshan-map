@@ -1276,7 +1276,6 @@
     "jinghai_jiaozhou": {"rulersZh":"曲承裕 → 曲颢 → 曲承美 → 杨廷艺 → 矫公羡","rulersEn":"Khúc Thừa Dụ → Khúc Hạo → Khúc Thừa Mỹ → Dương Đình Nghệ → Kiều Công Tiễn","keywords":["静海军","交州","安南","曲承裕","杨廷艺","吴权","白藤江"],"summaryZh":"唐咸通七年（866年）高骈击败南诏收复交州，升安南都护府为静海军节度使。905年交州土豪曲承裕自称静海军节度使，开启曲氏三代（曲承裕、曲颢、曲承美）自主管辖；930年南汉刘龑攻灭曲承美，931年牙将杨廷艺驱逐南汉守军复据交州。938年杨廷艺旧将吴权于白藤江大败南汉水军，939年称王建吴朝，安南自此脱离中国直接郡县统辖。","summaryEn":"Upgraded from the Annam Protectorate to Jinghai Military Circuit after Gao Pian recaptured Jiaozhou in 866. From 905 the local Khúc clan (Khúc Thừa Dụ, Khúc Hạo, Khúc Thừa Mỹ) and general Dương Đình Nghệ governed Jiaozhou autonomously as military governors until Ngô Quyền defeated the Southern Han fleet at Bạch Đằng River in 938 and proclaimed himself king in 939."}
   },
   "PERSON_PROFILES_LAZY": [
-    {"key":"tangxianzu","zh":"汤显祖","en":"Tang Xianzu","courtesyZh":"明代戏曲家 · 临川四梦","courtesyEn":"Ming Playwright","dynastyKey":"ming","span":[1550,1616],"aliases":["汤义仍","汤若士","汤遂昌","汤玉茗","清远道人","tangxianzu"],"evCount":3},
     {"key":"mengzi","zh":"孟子","en":"Mencius","courtesyZh":"孟轲 · 亚圣 · 仁政民本","courtesyEn":"Meng Ke, Second Sage of Confucianism","dynastyKey":"zhanguo","span":[-372,-289],"aliases":["孟轲","亚圣","孟子舆"],"evCount":3},
     {"key":"sunbin","zh":"孙膑","en":"Sun Bin","courtesyZh":"齐国军师 · 兵家代表","courtesyEn":"Strategist of Qi","dynastyKey":"zhanguo","span":[-380,-316],"spanUnknown":"both","aliases":["孙子兵法孙膑"],"evCount":3},
     {"key":"quyuan","zh":"屈原","en":"Qu Yuan","courtesyZh":"楚大夫 · 字灵均","courtesyEn":"Patriot Poet of Chu","dynastyKey":"zhanguo","span":[-340,-278],"aliases":["屈平","灵均","三闾大夫"],"evCount":4},
@@ -1302,6 +1301,7 @@
     {"key":"luyou","zh":"陆游","en":"Lu You","courtesyZh":"放翁 · 字务观 · 爱国诗宗","courtesyEn":"Patriot Poet of Southern Song","dynastyKey":"nansong","span":[1125,1210],"aliases":["放翁","陆放翁","陆务观"],"evCount":4},
     {"key":"zhenghe","zh":"郑和","en":"Zheng He","courtesyZh":"三宝太监 · 七下西洋","courtesyEn":"Admiral of the Treasure Fleet","dynastyKey":"ming","span":[1371,1433],"aliases":["马三保","三宝太监","三保太监"],"evCount":4},
     {"key":"yuqian","zh":"于谦","en":"Yu Qian","courtesyZh":"于忠肃 · 字廷益 · 再造社稷","courtesyEn":"Minister of War of Ming","dynastyKey":"ming","span":[1398,1457],"aliases":["于廷益","于忠肃","于少保"],"evCount":4},
+    {"key":"tangxianzu","zh":"汤显祖","en":"Tang Xianzu","courtesyZh":"明代戏曲家 · 临川四梦","courtesyEn":"Ming Playwright","dynastyKey":"ming","span":[1550,1616],"aliases":["汤义仍","汤若士","汤遂昌","汤玉茗","清远道人","tangxianzu"],"evCount":3},
     {"key":"zhengchenggong","zh":"郑成功","en":"Zheng Chenggong","courtesyZh":"延平王 · 国姓爷 · 收复台湾","courtesyEn":"Koxinga, Prince of Yanping","dynastyKey":"ming","span":[1624,1662],"aliases":["国姓爷","郑森","延平王","koxinga"],"evCount":4},
     {"key":"linzexu","zh":"林则徐","en":"Lin Zexu","courtesyZh":"林文忠公 · 字元抚 · 虎门销烟","courtesyEn":"Imperial Commissioner","dynastyKey":"qing","span":[1785,1850],"aliases":["林元抚","林少穆","林文忠公"],"evCount":3},
     {"key":"zengguofan","zh":"曾国藩","en":"Zeng Guofan","courtesyZh":"曾文正公 · 字伯涵 · 湘军统帅","courtesyEn":"Statesman & Founder of Hunan Army","dynastyKey":"qing","span":[1811,1872],"aliases":["曾伯涵","曾涤生","曾文正公"],"evCount":4},
