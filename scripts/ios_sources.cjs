@@ -15,19 +15,31 @@ function polygonsOf(shape) {
   return shape.type === 'Polygon' ? [shape.coordinates] : shape.coordinates;
 }
 
+// Match shared closed rings regardless of their starting vertex or winding.
+function ringKey(ring) {
+  const edges = [];
+  let previous = ring[0].join(',');
+  for (const point of ring.slice(1)) {
+    const next = point.join(',');
+    edges.push(previous < next ? previous + '>' + next : next + '>' + previous);
+    previous = next;
+  }
+  return edges.sort().join(';');
+}
+
 function readNativeSources(root) {
   const { doc } = loadSources(root);
   // The web sources mix CHGIS and Hartwell features without per-feature provenance.
   // Some Warring States and Qin commanderies also appear as regions.
   const prefectures = new Set(Object.values(doc.snapshots).flatMap((snapshot) => snapshot.prefectures ?? []));
   const restrictedRings = new Set([...prefectures].flatMap((id) =>
-    polygonsOf(doc.features[id].shape).flat().map((ring) => JSON.stringify(ring))
+    polygonsOf(doc.features[id].shape).flat().map(ringKey)
   ));
   doc.features = doc.features.map((feature, id) => {
     if (prefectures.has(id)) return null;
     const polygons = polygonsOf(feature.shape);
     const retained = polygons.filter((polygon) =>
-      polygon.every((ring) => !restrictedRings.has(JSON.stringify(ring)))
+      polygon.every((ring) => !restrictedRings.has(ringKey(ring)))
     );
     if (retained.length === polygons.length) return feature;
     if (!retained.length) return null;

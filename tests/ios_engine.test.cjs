@@ -52,7 +52,10 @@ test('native snapshots exclude prefecture features reused by other layers',()=> 
   const original=Object.values(web.window.ATLAS_SNAPSHOTS);
   const prefectures=new Set(original.flatMap(snapshot=>snapshot.prefectures||[]));
   const rings=f=>!f.shape?[]:f.shape.type==='Polygon'?f.shape.coordinates:f.shape.coordinates.flat();
-  const restricted=new Set([...prefectures].flatMap(rings).map(r=>JSON.stringify(r)));
+  const edges=ring=>ring.slice(1).map((point,index)=>
+    [point.join(','),ring[index].join(',')].sort().join('>')
+  ).sort().join(';');
+  const restricted=new Set([...prefectures].flatMap(rings).map(edges));
   assert.ok(restricted.size>0);
   assert.ok(original.some(snapshot=>snapshot.regions?.some(f=>prefectures.has(f))));
   const native=Object.values(context.window.ATLAS_SNAPSHOTS);
@@ -64,7 +67,7 @@ test('native snapshots exclude prefecture features reused by other layers',()=> 
   assert.ok(included.size>0);
   for (const feature of included) {
     for (const ring of rings(feature)) {
-      assert.ok(!restricted.has(JSON.stringify(ring)),feature.title);
+      assert.ok(!restricted.has(edges(ring)),feature.title);
     }
   }
   assert.ok(query('search',{year:-218,query:'云中郡'}).every(hit=>hit.kind!=='prefecture'));
