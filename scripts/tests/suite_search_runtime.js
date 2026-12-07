@@ -287,6 +287,27 @@ async function runSearchRuntimeSuite(ctx) {
         jiangweiEvs.some((e) => e.year === 255 && e.siteZh === '狄道' && Math.abs(e.coord[0] - 104.62) < 1),
         'Jiang Wei 255 CE event must locate at 狄道 in Longxi (not 寿春)'
       );
+      const tangXianzu = ctrl._resolvePersonProfile('汤显祖');
+      assert.strictEqual(tangXianzu?.key, 'tangxianzu');
+      for (const name of ['湯顯祖', '汤若士', 'Tang Xianzu']) {
+        assert.strictEqual(ctrl._resolvePersonProfile(name), tangXianzu, `Tang Xianzu must resolve for "${name}"`);
+        const firstHit = ctrl._queryQuickSearch(name)[0];
+        assert(firstHit?.kind === 'person' && firstHit.personKey === 'tangxianzu',
+          `Tang Xianzu must lead map search results for "${name}"`);
+      }
+      assert.deepStrictEqual(Array.from(tangXianzu.span), [1550, 1616]);
+      const tangEvents = ctrl._collectPersonEvents(tangXianzu);
+      assert.deepStrictEqual(
+        Array.from(tangEvents, (ev) => [ev.year, ev.siteZh]),
+        [[1591, '雷州府徐闻县'], [1593, '处州府遂昌县'], [1598, '抚州临川']],
+        'Tang Xianzu must reuse the 1598 Linchuan landmark exactly once after the Xuwen and Suichang posts'
+      );
+      assert(
+        tangEvents[2].textZh.includes('《牡丹亭》题词署万历戊戌秋') &&
+          tangEvents[2].textEn.includes('preface to The Peony Pavilion is dated autumn 1598'),
+        "The 1598 person's landmark must preserve the independently dated preface in both languages"
+      );
+
       const yuxiProfile = ctrl._resolvePersonProfile('传国玉玺');
       assert(
         yuxiProfile && yuxiProfile.isRelic && ctrl._resolvePersonProfile('玉玺') === yuxiProfile && ctrl._resolvePersonProfile('和氏璧') === yuxiProfile,

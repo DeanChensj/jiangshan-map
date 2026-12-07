@@ -125,6 +125,7 @@
   "person:sushi": [{ "w": "songshi", "loc": "卷338 列传第九十七 苏轼传", "url": "https://zh.wikisource.org/wiki/宋史/卷338" }],
   "person:suwu": [{ "w": "hanshu", "loc": "卷54 李广苏建传第二十四 苏武传", "url": "https://zh.wikisource.org/wiki/漢書/卷054" }],
   "person:taiping": [{ "w": "qingshigao", "loc": "卷20 文宗本纪、卷21 穆宗本纪一、卷475 列传二百六十二 洪秀全传", "url": "https://zh.wikisource.org/wiki/清史稿/卷475" }],
+  "person:tangxianzu": [{ "w": "mingshi", "loc": "卷230 列传第一百十八 汤显祖传", "url": "https://zh.wikisource.org/wiki/明史/卷230" }, { "w": "tangxianzu_museum", "loc": "汤显祖生卒年（1550—1616）与临川四梦" }],
   "person:tangxuanzong": [{ "w": "jiutangshu", "loc": "卷8–9 本纪第八、九 玄宗上 玄宗下" }, { "w": "xintangshu", "loc": "卷5 本纪第五 玄宗" }],
   "person:taoyuanming": [{ "w": "songshu", "loc": "卷93 列传第五十三 隐逸 陶潜传", "url": "https://zh.wikisource.org/wiki/宋書/卷93" }, { "w": "jinshu", "loc": "卷94 列传第六十四 隐逸 陶潜传" }],
   "person:tuobagui": [{ "w": "weishu", "loc": "卷2 帝纪第二 太祖纪", "url": "https://zh.wikisource.org/wiki/魏書/卷2" }],
