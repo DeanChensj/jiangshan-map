@@ -586,6 +586,51 @@ async function runApiSearchSuite(ctx) {
       decodedCliOut.includes('URL: https://deanchen.me/jiangshan-map/?year=1079,1080,1094,1097&place=湖州,黄州,惠州,儋州'),
       `Unexpected jiangshan.py CLI output: ${decodedCliOut}`
     );
+
+    const chibiCliOut = execFileSync(
+      'python3',
+      [skillPyPath, '--event', 'chibi', '--stop', '4', '--inspect'],
+      { encoding: 'utf8' }
+    ).trim();
+    assert(
+      chibiCliOut.includes('URL: https://deanchen.me/jiangshan-map/?event=chibi&stop=4'),
+      `Expected --event chibi --stop 4 URL, got: ${chibiCliOut}`
+    );
+    const chibiMatch = chibiCliOut.match(/^Inspect:\s*(.+)$/m);
+    assert(chibiMatch, `Missing Inspect line in --event chibi output: ${chibiCliOut}`);
+    const chibiInspect = JSON.parse(chibiMatch[1]);
+    assert.strictEqual(chibiInspect.year, 208);
+    assert.strictEqual(chibiInspect.person && chibiInspect.person.key, 'chibi');
+    assert.strictEqual(chibiInspect.person && chibiInspect.person.stop, 4);
+    assert(
+      chibiInspect.url && chibiInspect.url.includes('?event=chibi&stop=4'),
+      `Expected ?event=chibi&stop=4 in inspect url, got: ${chibiInspect.url}`
+    );
+
+    const personChibiOut = execFileSync(
+      'python3',
+      [skillPyPath, '--person', 'chibi', '--inspect'],
+      { encoding: 'utf8' }
+    ).trim();
+    const personChibiMatch = personChibiOut.match(/^Inspect:\s*(.+)$/m);
+    assert(personChibiMatch, `Missing Inspect line in --person chibi output: ${personChibiOut}`);
+    const personChibiInspect = JSON.parse(personChibiMatch[1]);
+    assert(
+      personChibiInspect.url &&
+        personChibiInspect.url.includes('?event=chibi') &&
+        !personChibiInspect.url.includes('?person=chibi'),
+      `--person chibi --inspect must preserve ?event=chibi in url, got: ${personChibiInspect.url}`
+    );
+
+    const polityCliOut = execFileSync(
+      'python3',
+      [skillPyPath, '--polity', 'houtang'],
+      { encoding: 'utf8' }
+    ).trim();
+    assert(
+      polityCliOut.includes('URL: https://deanchen.me/jiangshan-map/?polity=houtang'),
+      `Expected --polity houtang URL, got: ${polityCliOut}`
+    );
   }
 
   // CUJ 9k2: GeoJSON export keeps the CHGIS-derived prefecture layer out by default, and any exported

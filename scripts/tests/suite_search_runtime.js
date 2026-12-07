@@ -1093,6 +1093,12 @@ async function runSearchRuntimeSuite(ctx) {
         assert(fs.existsSync(mcpServerPath), 'scripts/mcp_server.js must exist');
         new vm.Script(fs.readFileSync(mcpServerPath, 'utf8'), { filename: 'mcp_server.js' });
         if (!FAST_MODE) {
+          const mcpMod = require(mcpServerPath);
+          assert.strictEqual(
+            mcpMod.createMcpRuntime().ctrl._hasEnDict(),
+            true,
+            'MCP runtime must mark English dictionary as loaded (_hasEnDict() === true)'
+          );
           const mcpPinyinCases = [
             { query: 'nanjingtiaoyue', year: 1842, title: '南京条约' },
             { query: 'nán jīng tiáo yuē', year: 1842, title: '南京条约' },
@@ -1125,6 +1131,24 @@ async function runSearchRuntimeSuite(ctx) {
               method: 'tools/call',
               params: { name: 'search_atlas', arguments: { query } },
             })),
+            {
+              jsonrpc: '2.0',
+              id: 100,
+              method: 'tools/call',
+              params: { name: 'search_atlas', arguments: { query: '赤壁', limit: 3 } },
+            },
+            {
+              jsonrpc: '2.0',
+              id: 101,
+              method: 'tools/call',
+              params: { name: 'search_atlas', arguments: { query: '后唐', limit: 3 } },
+            },
+            {
+              jsonrpc: '2.0',
+              id: 102,
+              method: 'tools/call',
+              params: { name: 'inspect_person', arguments: { person: '苏轼', stop: '6' } },
+            },
           ]
             .map((r) => JSON.stringify(r))
             .join('\n') + '\n';
@@ -1140,7 +1164,7 @@ async function runSearchRuntimeSuite(ctx) {
             .map((line) => JSON.parse(line));
           assert.strictEqual(
             mcpLines.length,
-            5 + mcpPinyinCases.length,
+            8 + mcpPinyinCases.length,
             'mcp_server.js must return a JSON-RPC response for every request'
           );
           assert.strictEqual(mcpLines[0].result.serverInfo.name, 'jiangshan-atlas-mcp');
@@ -1174,6 +1198,14 @@ async function runSearchRuntimeSuite(ctx) {
               `MCP search_atlas(${query}) must find the ${year} ${title} event`
             );
           }
+          const chibiSearchRes = JSON.parse(mcpLines[5 + mcpPinyinCases.length].result.content[0].text);
+          assert.strictEqual(chibiSearchRes.results[0].kind, 'story');
+          assert.strictEqual(chibiSearchRes.results[0].storyKey, 'chibi');
+          const houtangSearchRes = JSON.parse(mcpLines[6 + mcpPinyinCases.length].result.content[0].text);
+          assert.strictEqual(houtangSearchRes.results[0].kind, 'polity');
+          assert.strictEqual(houtangSearchRes.results[0].polityKey, 'houtang');
+          const strStopRes = JSON.parse(mcpLines[7 + mcpPinyinCases.length].result.content[0].text);
+          assert.strictEqual(strStopRes.resolvedName, '徐州', 'inspect_person(苏轼, stop="6") must accept string stop');
         }
 
         // CUJ 40: English Mode Zero-CJK Leak & Clue Integrity Guard
