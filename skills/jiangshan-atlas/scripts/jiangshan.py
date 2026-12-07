@@ -381,6 +381,9 @@ const res = ctrl.inspect({
   year: process.env.JS_YEAR || undefined,
   place: process.env.JS_PLACE || undefined,
   person: process.env.JS_EVENT || process.env.JS_PERSON || undefined,
+  journeySources: process.env.JS_SOURCES === "1"
+    ? require(path.join(root, "scripts", "journey_sources.js")).loadJourneySources()
+    : undefined,
   stop: process.env.JS_STOP !== "" ? Number(process.env.JS_STOP) : undefined
 });
 process.stdout.write(JSON.stringify(res));
@@ -397,6 +400,7 @@ process.stdout.write(JSON.stringify(res));
         else ""
     )
     env["JS_LANG"] = args.lang
+    env["JS_SOURCES"] = "1" if args.sources else "0"
     proc = subprocess.run(
         [node_bin, "-e", node_script],
         env=env,
@@ -409,6 +413,11 @@ process.stdout.write(JSON.stringify(res));
       data["url"] = _resolve_public_inspect_url(data, args, public_url)
       _validate_inspect_result(data, args)
       return data
+
+  if args.sources:
+    raise RuntimeError(
+        "--sources requires a local atlas checkout and a working Node.js inspection."
+    )
 
   chrome = find_chrome()
   if not chrome:
@@ -620,12 +629,19 @@ def main():
       help="Return structured JSON from atlasAPI.inspect (era, dynasty, polity, regions, prefectures, modernProvince, nearestCity with remark, lore, route, person) and verify resolution",
   )
   parser.add_argument(
+      "--sources",
+      action="store_true",
+      help="Include structured citations for sourced journey stops; requires --person, --inspect and local Node.js",
+  )
+  parser.add_argument(
       "--out",
       type=str,
       default="",
       help="Optional output PNG path for rendered map screenshot",
   )
   args = parser.parse_args()
+  if args.sources and (not args.inspect or not args.person.strip()):
+    parser.error("--sources requires --person and --inspect.")
   if args.person.strip() and args.event.strip():
     parser.error("Use either --person or --event, not both.")
   if (
