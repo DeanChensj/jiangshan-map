@@ -131,6 +131,35 @@ async function runApiSearchSuite(ctx) {
     ctrl.locale = originalLocale;
   }
 
+  // Regression: inspect() advertises `stop` as a 0-based index and accepts any numeric
+  // value (!Number.isNaN(Number(stop))). A fractional index must be normalized before it
+  // is used to index the person event array: personEvents[1.9] is undefined, which silently
+  // dropped the person context and fell back to year -403 (Warring States start) with a
+  // null coordinate. URL `?person=liubang&stop=1.9` reaches the same path.
+  const fractionalStop = ctrl.inspect({ person: 'liubang', stop: 1.9 });
+  const integerStop = ctrl.inspect({ person: 'liubang', stop: 1 });
+  assert.strictEqual(
+    fractionalStop.year,
+    integerStop.year,
+    `Fractional stop must resolve like its truncated integer index, got year ${fractionalStop.year} vs ${integerStop.year}`
+  );
+  assert.strictEqual(
+    fractionalStop.person.stop,
+    1,
+    `Fractional stop must be normalized in the payload, got ${fractionalStop.person.stop}`
+  );
+  assert(Array.isArray(fractionalStop.coord), 'Fractional stop must keep the active person event coordinate');
+
+  // Follow-up guard: non-finite stops and -0 normalization in inspect()
+  const infStop = ctrl.inspect({ person: 'liubang', stop: Infinity });
+  assert.strictEqual(infStop.person.stop, -1, `Non-finite stop must normalize to -1, got ${infStop.person.stop}`);
+  assert(!infStop.url.includes('Infinity'), `Non-finite stop must not leak into URL: ${infStop.url}`);
+
+  const negZeroStop = ctrl.inspect({ person: 'liubang', stop: -0.5 });
+  const zeroStop = ctrl.inspect({ person: 'liubang', stop: 0 });
+  assert(Object.is(negZeroStop.person.stop, 0), `Expected -0.5 stop to normalize to +0, got ${negZeroStop.person.stop}`);
+  assert.strictEqual(negZeroStop.year, zeroStop.year, 'Truncated -0.5 stop must match stop 0 year');
+
   // CUJ 9e: 100% Gazetteer & Alias Resolution Coverage
   for (let gIdx = 0; gIdx < loreData.PLACE_GAZETTEER.length; gIdx++) {
     const g = loreData.PLACE_GAZETTEER[gIdx];
@@ -2513,6 +2542,52 @@ async function runApiSearchSuite(ctx) {
     ctrl.locale = prevLocale;
     ctrl.enLocale = prevEn;
     ctrl.closeMilestoneBalloon();
+  }
+
+  // Interactive deep-link fractional & non-finite stop index guards (hydrated controller)
+  {
+    const prevYearBeforeStopTest = ctrl.year;
+    const prevCameraBeforeStopTest = { ...ctrl.camera };
+    try {
+      assert(ctrl.openPersonChronicle('liubang', 1.9), 'openPersonChronicle(liubang, 1.9) must succeed');
+      assert.strictEqual(
+        ctrl.activePersonEventIdx,
+        1,
+        `openPersonChronicle(liubang, 1.9) must resolve to stop 1, got ${ctrl.activePersonEventIdx}`
+      );
+      assert.strictEqual(
+        ctrl._clampYearToDynasty(
+          ctrl.activePerson.events[ctrl.activePersonEventIdx].dynasty,
+          ctrl.activePerson.events[ctrl.activePersonEventIdx].year
+        ),
+        integerStop.year,
+        'openPersonChronicle(liubang, 1.9) must match integer stop year'
+      );
+
+      assert(ctrl.openPersonChronicle('liubang', Infinity), 'openPersonChronicle(liubang, Infinity) must succeed');
+      assert.strictEqual(
+        ctrl.activePersonEventIdx,
+        -1,
+        `openPersonChronicle(liubang, Infinity) must fall back to overview (-1), got ${ctrl.activePersonEventIdx}`
+      );
+
+      ctrl.selectPersonEvent(1.9, false);
+      assert.strictEqual(ctrl.activePersonEventIdx, 1, 'selectPersonEvent(1.9) must truncate to stop 1');
+      ctrl.selectPersonEvent(NaN, false);
+      assert.strictEqual(ctrl.activePersonEventIdx, 1, 'selectPersonEvent(NaN) must be ignored');
+
+      assert(ctrl.openJourneyAsPerson('zhangqian', 1.9), 'openJourneyAsPerson(zhangqian, 1.9) must succeed');
+      const zqStop1Idx = ctrl.activePerson.events.findIndex((ev) => ev.journeyStopIdx === 1);
+      assert.strictEqual(
+        ctrl.activePersonEventIdx,
+        zqStop1Idx >= 0 ? zqStop1Idx : 1,
+        'openJourneyAsPerson(zhangqian, 1.9) must select journeyStopIdx 1'
+      );
+    } finally {
+      ctrl.closeGenealogyCard({ skipMilestoneRestore: true });
+      ctrl.jumpToYear(prevYearBeforeStopTest);
+      ctrl.camera = prevCameraBeforeStopTest;
+    }
   }
 
   ctx.stats.sweptYears = sweptYears;

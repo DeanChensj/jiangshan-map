@@ -33,7 +33,9 @@
     selectCustomRouteStop(idx, panCamera = true) {
       if (!Array.isArray(this.activeCustomRoute) || !this.activeCustomRoute.length) return;
       const stops = this.activeCustomRoute;
-      const clampedIdx = Math.max(0, Math.min(stops.length - 1, idx));
+      const rawIdx = Number(idx);
+      if (!Number.isFinite(rawIdx)) return;
+      const clampedIdx = Math.max(0, Math.min(stops.length - 1, Math.trunc(rawIdx) || 0));
       this.customRouteStopIdx = clampedIdx;
       const st = stops[clampedIdx];
       if (!st) return;
@@ -1212,8 +1214,8 @@
           ? this._collectPersonEvents(personProfile)
           : [];
       const stopIdx =
-        stop !== undefined && stop !== null && stop !== '' && !Number.isNaN(Number(stop))
-          ? Number(stop)
+        stop !== undefined && stop !== null && stop !== '' && Number.isFinite(Number(stop))
+          ? Math.trunc(Number(stop)) || 0
           : -1;
       const activePersonEv =
         personEvents.length > 0
@@ -1810,7 +1812,10 @@
             if (typeof this._ensurePerson === 'function') await this._ensurePerson();
             if (this.locale === 'en') await this._ensureEnglishLocale();
             if (this.locale === 'zh-tw' || !this._hasZhHant()) await this._ensureZhHant();
-            const stopIdx = typeof args.stop === 'number' ? args.stop : -1;
+            const stopIdx =
+              typeof args.stop === 'number' && Number.isFinite(args.stop)
+                ? Math.trunc(args.stop) || 0
+                : -1;
             this._openPerson(args.person, stopIdx);
             return this.inspect({
               person: args.person,
