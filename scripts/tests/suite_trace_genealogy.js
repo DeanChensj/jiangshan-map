@@ -371,6 +371,87 @@ async function runTraceGenealogySuite(ctx) {
   }
   ctrl.year = prevYearGen;
   ctrl.dynastyIdx = prevDynastyIdxGen;
+  // 23a-2b. Verify multi-polity / non-eponymous polity attribution includes sampled year without cluttering unified eras
+  {
+    const savedYear = ctrl.year;
+    const savedDynIdx = ctrl.dynastyIdx;
+    const savedLoc = ctrl.locale;
+
+    ctrl.locale = 'zh';
+    ctrl.year = 2026;
+    ctrl.dynastyIdx = 17;
+    ctrl.openGenealogyAt(112.451, 34.621, '洛阳', { fromYearSync: true });
+    const lyWudai950 = mockTimelineItems[10].innerHTML;
+    const lyTang = mockTimelineItems[9].innerHTML;
+    const lyXihan = mockTimelineItems[2].innerHTML;
+    const lyNansong = mockTimelineItems[12].innerHTML;
+    assert(
+      lyWudai950.includes('属 后汉（950年）') &&
+        lyWudai950.includes('后唐都城') &&
+        lyWudai950.includes('兴教门之变'),
+      `Expected Luoyang Five Dynasties row at 2026 CE to show 属 后汉（950年） with capital badge and Xingjiao Gate event, got ${lyWudai950}`
+    );
+    assert(
+      lyTang.includes('属 唐') && !lyTang.includes('属 唐（741年）'),
+      `Expected unified Tang row at Luoyang to stay clean as 属 唐, got ${lyTang}`
+    );
+    assert(
+      lyXihan.includes('属 汉') && !lyXihan.includes('属 汉（前100年）'),
+      `Expected unified Western Han row at Luoyang to stay clean as 属 汉, got ${lyXihan}`
+    );
+    assert(
+      lyNansong.includes('属 金（1200年）'),
+      `Expected Southern Song row at Luoyang to show 属 金（1200年）, got ${lyNansong}`
+    );
+
+    ctrl.year = 926;
+    ctrl.dynastyIdx = 10;
+    ctrl.openGenealogyAt(112.451, 34.621, '洛阳', { fromYearSync: true });
+    const lyWudai926 = mockTimelineItems[10].innerHTML;
+    assert(
+      lyWudai926.includes('属 后唐（926年）'),
+      `Expected Luoyang Five Dynasties row at 926 CE to dynamically switch to 属 后唐（926年）, got ${lyWudai926}`
+    );
+
+    ctrl.locale = 'en';
+    ctrl.year = 950;
+    ctrl.dynastyIdx = 10;
+    ctrl.openGenealogyAt(112.451, 34.621, 'Luoyang', { fromYearSync: true });
+    const lyWudai950En = mockTimelineItems[10].innerHTML;
+    assert(
+      lyWudai950En.includes('Realm: Later Han (950 CE)'),
+      `Expected English Luoyang Five Dynasties row at 950 CE to show Realm: Later Han (950 CE), got ${lyWudai950En}`
+    );
+    ctrl.year = 926;
+    ctrl.openGenealogyAt(112.451, 34.621, 'Luoyang', { fromYearSync: true });
+    const lyWudai926En = mockTimelineItems[10].innerHTML;
+    assert(
+      lyWudai926En.includes('Realm: Later Tang (926 CE)'),
+      `Expected English Luoyang Five Dynasties row at 926 CE to show Realm: Later Tang (926 CE), got ${lyWudai926En}`
+    );
+
+    // Trailing parenthesis merge check: Changsha in 950 CE belongs to 楚（马楚）
+    ctrl.locale = 'zh';
+    ctrl.year = 950;
+    ctrl.dynastyIdx = 10;
+    ctrl.openGenealogyAt(112.941, 28.231, '长沙', { fromYearSync: true });
+    const csWudai950 = mockTimelineItems[10].innerHTML;
+    assert(
+      csWudai950.includes('楚（马楚 · 950年）') && !csWudai950.includes('）（'),
+      `Expected Changsha Five Dynasties row at 950 CE to merge trailing parenthesis cleanly, got ${csWudai950}`
+    );
+    ctrl.locale = 'en';
+    ctrl.openGenealogyAt(112.941, 28.231, 'Changsha', { fromYearSync: true });
+    const csWudai950En = mockTimelineItems[10].innerHTML;
+    assert(
+      csWudai950En.includes('Chu (Ma Chu, 950 CE)') && !csWudai950En.includes(') ('),
+      `Expected English Changsha Five Dynasties row at 950 CE to merge trailing parenthesis cleanly, got ${csWudai950En}`
+    );
+
+    ctrl.year = savedYear;
+    ctrl.dynastyIdx = savedDynIdx;
+    ctrl.locale = savedLoc;
+  }
   const prevLocaleGen = ctrl.locale;
   ctrl.locale = 'en';
   const genSampleSettlements = FAST_MODE
