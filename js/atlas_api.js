@@ -1200,7 +1200,13 @@
       });
     }
 
-    inspect({ year, place, lng, lat, zoom, person, stop } = {}) {
+    inspect({ year, place, lng, lat, zoom, person, stop, journeySources } = {}) {
+      const citationsFor = (ev) => {
+        const citations = ev.journeySourceKey && journeySources?.get(ev.journeySourceKey);
+        return citations?.length
+          ? { citations: citations.map((citation) => ({ ...citation })) }
+          : {};
+      };
       const isEn = this.locale === 'en';
       const personProfiles = person ? this._resolvePersonProfiles(person) : [];
       const personProfile = personProfiles[0] || null;
@@ -1279,6 +1285,7 @@
                     ? ev.personEn
                     : this._zh(ev.personZh),
                 text: isEn ? ev.textEn : this._zh(ev.textZh),
+                ...citationsFor(ev),
                 ...(ev.quoteZh || ev.quoteEn
                   ? { quote: isEn ? ev.quoteEn || ev.quoteZh : this._zh(ev.quoteZh || ev.quoteEn) }
                   : {}),
@@ -1304,6 +1311,7 @@
                     : this._zh(ev.modernZh || ''),
                   coord: ev.coord,
                   text: isEn ? ev.textEn : this._zh(ev.textZh),
+                  ...citationsFor(ev),
                   ...(ev.quoteZh || ev.quoteEn
                     ? { quote: isEn ? ev.quoteEn || ev.quoteZh : this._zh(ev.quoteZh || ev.quoteEn) }
                     : {}),
