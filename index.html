@@ -871,7 +871,7 @@
           <span class="star-mark" aria-hidden="true">★</span>
           <span id="lbl-github-star">Star</span>
         </a>
-        <button id="act-more-menu" class="action-btn subtle more-menu-btn" type="button" aria-expanded="false" aria-controls="more-popover" title="创作手记与更多链接" aria-label="创作手记与更多链接">
+        <button id="act-more-menu" class="action-btn subtle more-menu-btn" type="button" aria-expanded="false" aria-controls="more-popover" title="更多操作与关于" aria-label="更多操作与关于">
           <span class="more-dots-mark" aria-hidden="true">⋯</span>
         </button>
       </div>
@@ -912,7 +912,15 @@
         </button>
       </div>
 
-      <div id="more-popover" class="more-popover is-hidden" role="menu" aria-label="创作手记与更多链接">
+      <div id="more-popover" class="more-popover is-hidden" role="menu" aria-label="更多操作与关于">
+        <button id="act-more-copy-link" class="more-pop-link more-mobile-only" type="button" role="menuitem">
+          <svg class="btn-svg" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M6.3 9.7l3.4-3.4M8.5 4.2l1.2-1.2a2.5 2.5 0 0 1 3.5 3.5L12 7.7M7.5 11.8l-1.2 1.2a2.5 2.5 0 0 1-3.5-3.5L4 8.3" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="more-link-text">
+            <span id="lbl-more-copy-link" class="more-link-title">复制当前链接</span>
+            <span id="sub-more-copy-link" class="more-link-sub">含当前年份、人物或事件定位</span>
+          </span>
+        </button>
+        <div class="more-pop-divider more-mobile-only" role="separator"></div>
         <a id="lnk-more-guide" class="more-pop-link" role="menuitem" href="topics/about.html" target="_blank" rel="noopener">
           <svg class="btn-svg" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.35"/><line x1="8" y1="7.2" x2="8" y2="11.2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="4.9" r="0.9" fill="currentColor"/></svg>
           <span class="more-link-text">
@@ -925,13 +933,6 @@
           <span class="more-link-text">
             <span id="lbl-more-story" class="more-link-title">创作手记 · 幕后故事</span>
             <span id="sub-more-story" class="more-link-sub">从课本插图到开源历史地图</span>
-          </span>
-        </a>
-        <a id="lnk-more-about" class="more-pop-link" role="menuitem" href="https://deanchen.me/about/" target="_blank" rel="noopener noreferrer">
-          <svg class="btn-svg" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.35"/><polygon points="6.6,6.6 10.9,5.1 9.4,9.4 5.1,10.9" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"/></svg>
-          <span class="more-link-text">
-            <span id="lbl-more-about" class="more-link-title">作者博客 · 更多作品</span>
-            <span id="sub-more-about" class="more-link-sub">deanchen.me</span>
           </span>
         </a>
         <a id="lnk-more-contact" class="more-pop-link" role="menuitem" href="mailto:deancsj@gmail.com?subject=%E6%B1%9F%E5%B1%B1%E6%97%B6%E5%BA%8F%E5%8F%8D%E9%A6%88">

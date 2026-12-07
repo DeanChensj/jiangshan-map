@@ -437,7 +437,8 @@ h2 {
   transition: background 0.15s ease, color 0.15s ease;
 }
 
-.more-pop-link:hover {
+.more-pop-link:hover,
+.more-pop-link.is-copied {
   background: rgba(181, 69, 47, 0.09);
   color: var(--vermilion);
 }
@@ -447,7 +448,8 @@ h2 {
   transition: color 0.15s ease;
 }
 
-.more-pop-link:hover .btn-svg {
+.more-pop-link:hover .btn-svg,
+.more-pop-link.is-copied .btn-svg {
   color: var(--vermilion);
 }
 
