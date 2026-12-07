@@ -4,6 +4,7 @@ const assert = require('assert');
 const { execFileSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
+const vm = require('vm');
 const { buildRegionBoundaryReference } = require('./boundary_worker');
 
 async function runApiSearchSuite(ctx) {
@@ -1188,9 +1189,7 @@ async function runApiSearchSuite(ctx) {
     !scrubbedZibo.includes('淄博') && !scrubbedZibo.includes('山东'),
     `Expected modern spoilers "山东/淄博" to be scrubbed from clue, got: ${scrubbedZibo}`
   );
-  let sawPassInDeck = false;
-  for (let run = 0; run < 45; run++) {
-    const deck = ctrl._buildChallengeDeck();
+  const assertDeckInvariants = (deck) => {
     assert.strictEqual(deck.length, 5, `Expected 5 questions in challenge deck, got ${deck.length}`);
     assert(
       deck.every((q, i) => i === 0 || deck[i - 1].tier <= q.tier) && deck[0].tier === 0,
@@ -1198,7 +1197,6 @@ async function runApiSearchSuite(ctx) {
     );
     for (let i = 0; i < deck.length; i++) {
       const q = deck[i];
-      if (q.settlement.isPass) sawPassInDeck = true;
       const evs = ctrl._collectPlaceEventsForDynasty(
         q.dynasty,
         q.settlement.coord[0],
@@ -1220,8 +1218,40 @@ async function runApiSearchSuite(ctx) {
         );
       }
     }
+  };
+  const vmMath = vm.runInContext('Math', sandbox);
+  const origRandom = vmMath.random;
+  try {
+    let seed = 0x12345678;
+    const nextRand = () => {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      return seed / 0x100000000;
+    };
+    vmMath.random = nextRand;
+    for (let run = 0; run < 45; run++) {
+      const deck = ctrl._buildChallengeDeck();
+      assertDeckInvariants(deck);
+    }
+    const tier0 = (ctrl._challengeBaseTiers && ctrl._challengeBaseTiers[0]) || [];
+    const passIdx = tier0.findIndex((q) => q.settlement && q.settlement.isPass);
+    assert(passIdx >= 0, 'Expected STRATEGIC_PASSES to be registered in Tier 0 challenge pool');
+    let forcedFirst = true;
+    vmMath.random = () => {
+      if (forcedFirst) {
+        forcedFirst = false;
+        return (passIdx + 0.5) / tier0.length;
+      }
+      return nextRand();
+    };
+    const passDeck = ctrl._buildChallengeDeck();
+    assertDeckInvariants(passDeck);
+    assert(
+      passDeck.some((q) => q.settlement && q.settlement.isPass),
+      'Expected STRATEGIC_PASSES to be selectable in _buildChallengeDeck()'
+    );
+  } finally {
+    vmMath.random = origRandom;
   }
-  assert(sawPassInDeck, 'Expected STRATEGIC_PASSES to appear in challenge decks across 45 runs');
 
   // CUJ 9q: Onboarding Persistence (#2), Traced Prefecture Highlight (#5), Custom Route Dock (#3) & Mobile/Challenge UX (#6)
   assert(
