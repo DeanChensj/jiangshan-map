@@ -7,6 +7,7 @@ const vm = require('vm');
 const { verifyIndexHtmlAssetHashes } = require('../sync_version');
 const { generateAllOutputs } = require('../build_seo_topics');
 const { computeIndexHtml, computeSitemapXml } = require('../topics/sync_site');
+const { verifyIndexNowKeyFile, extractSitemapUrls, buildBaiduEndpoint } = require('../push_search_engines');
 
 async function runCoreDataSuite(ctx) {
   const {
@@ -620,28 +621,64 @@ async function runCoreDataSuite(ctx) {
     'battle-chibi.html',
     'battle-feishui.html',
   ];
+  const hubTopicFiles = new Set(['index.html', 'persons.html', 'places.html', 'about.html', 'about-en.html']);
+  const topicHubDirHtmls = [
+    generatedTopicMap.get('index.html') || '',
+    generatedTopicMap.get('persons.html') || '',
+    generatedTopicMap.get('places.html') || '',
+  ];
   for (const tf of expectedTopicFiles) {
     const tfHtml = generatedTopicMap.get(tf);
     assert(typeof tfHtml === 'string' && tfHtml.length > 0, `Missing static SEO topic page: topics/${tf}`);
     const expectedCanon = `https://deanchen.me/jiangshan-map/topics/${tf}`;
+    const isHub = hubTopicFiles.has(tf);
     assert(
       tfHtml.includes(`rel="canonical" href="${expectedCanon}"`) &&
         tfHtml.includes('application/ld+json') &&
-        (tf === 'index.html' ||
-          tf === 'persons.html' ||
-          tf === 'places.html' ||
-          tf === 'about.html' ||
-          tf === 'about-en.html' ||
-          tfHtml.includes('../?embed=1&')) &&
+        (isHub || tfHtml.includes('../?embed=1&')) &&
         !tfHtml.toLowerCase().includes('deanchensj.github.io') &&
         !tfHtml.includes('undefined') &&
         !tfHtml.includes('NaN') &&
         !/\b(zhanguo|xihan|donghan|sanguo|xijin|dongjin|nanbei|wudai|beisong|nansong|roc|prc)\s+Historical/i.test(tfHtml) &&
         sitemapXml.includes(`<loc>${expectedCanon}</loc>`) &&
-        indexHtml.includes(expectedCanon),
-      `Static topic page topics/${tf} must have canonical ${expectedCanon}, JSON-LD, ?embed=1 preview iframe, zero undefined/NaN, clean English naming, and be linked in sitemap.xml and index.html`
+        (isHub
+          ? indexHtml.includes(expectedCanon)
+          : !indexHtml.includes(expectedCanon) &&
+            topicHubDirHtmls.some((hubHtml) => hubHtml.includes(`href="${tf}"`))),
+      `Static topic page topics/${tf} must have canonical ${expectedCanon}, JSON-LD, ?embed=1 preview iframe, zero undefined/NaN, clean English naming, exist in sitemap.xml, and ${isHub ? 'be linked as a hub in index.html' : 'be linked from a static topic hub directory without hidden-link dumping in index.html'}`
     );
   }
+  assert(
+    indexHtml.includes('id="lnk-dynasty-topic"') &&
+      indexHtml.includes('href="topics/zhanguo.html"') &&
+      indexHtml.includes('id="lnk-more-guide"') &&
+      indexHtml.includes('href="topics/about.html"'),
+    'index.html must expose visible crawlable links to topics/zhanguo.html and topics/about.html'
+  );
+  const aboutTopicHtml = generatedTopicMap.get('about.html') || '';
+  assert(
+    aboutTopicHtml.includes('href="index.html"') &&
+      aboutTopicHtml.includes('href="persons.html"') &&
+      aboutTopicHtml.includes('href="places.html"'),
+    'topics/about.html must link to topics/index.html, topics/persons.html, and topics/places.html'
+  );
+  verifyIndexNowKeyFile(ROOT);
+  assert.strictEqual(
+    buildBaiduEndpoint('https://deanchen.me', 'tok123'),
+    'http://data.zz.baidu.com/urls?site=https://deanchen.me&token=tok123',
+    'buildBaiduEndpoint() must preserve unencoded site URL for Baidu Ziyuan API'
+  );
+  const sitemapPushUrls = extractSitemapUrls(sitemapXml);
+  assert(
+    sitemapPushUrls.length >= expectedTopicFiles.length + 2 &&
+      sitemapPushUrls.includes('https://deanchen.me/jiangshan-map/') &&
+      sitemapPushUrls.includes('https://deanchen.me/jiangshan-map/topics/index.html'),
+    'extractSitemapUrls() must extract all Jiangshan Atlas URLs from sitemap.xml'
+  );
+  assert(
+    llmsTxt.includes('https://deanchen.me/jiangshan-map/topics/index.html'),
+    'llms.txt must link to https://deanchen.me/jiangshan-map/topics/index.html'
+  );
   verifyIndexHtmlAssetHashes(ROOT, indexHtml, appCode);
 
   // CRLF regression check for Windows checkouts of index.html & sitemap.xml

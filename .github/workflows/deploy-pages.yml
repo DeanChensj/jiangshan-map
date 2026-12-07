@@ -68,6 +68,7 @@ jobs:
             ./ _site/
           test -f _site/topics/index.html
           test -f _site/topics/ming.html
+          test -f _site/8f4c2a91e6b34d70a5c81f29d3e76b04.txt
           du -sh _site
           echo "Staged file count: $(find _site -type f | wc -l)"
 
@@ -90,3 +91,24 @@ jobs:
         uses: actions/deploy-pages@v4
         with:
           timeout: 1200000
+
+  notify-search-engines:
+    name: Notify IndexNow & Baidu
+    needs: deploy
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    continue-on-error: true
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Push sitemap URLs to search engines
+        env:
+          BAIDU_PUSH_TOKEN: ${{ secrets.BAIDU_PUSH_TOKEN }}
+        run: node scripts/push_search_engines.js

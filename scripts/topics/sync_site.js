@@ -236,29 +236,6 @@ function computeIndexHtml(
     `          <li><a href="${BASE_URL}/topics/places.html"><strong>江山时序历代地区志与雄关总录（${placeMeta.length}篇核心名城沿革图志）</strong></a></li>`,
     `          <li><a href="${BASE_URL}/topics/about.html"><strong>关于江山时序 · 交互玩法指南、快捷操作、数据来源与授权声明</strong></a></li>`,
     `          <li><a href="${BASE_URL}/topics/about-en.html"><strong>About Jiangshan Atlas · Interactive Guide, Controls &amp; Data Notices</strong></a></li>`,
-    ...storyMeta.map(
-      (s) =>
-        `          <li><a href="${s.url}"><strong>${escHtml(s.titleZh)}双阵营始末沙盘图志（静态专题页）</strong></a></li>`
-    ),
-    ...featuredMeta.map(
-      (f) => `          <li><a href="${f.url}"><strong>${escHtml(f.titleZh)}（静态图文考据专题）</strong></a></li>`
-    ),
-    ...dynMeta.map(
-      (d) =>
-        `          <li><a href="${d.url}"><strong>${escHtml(d.titleZh)}疆域政区与古今地名表（静态专题页）</strong></a></li>`
-    ),
-    ...journeyMeta.map(
-      (j) =>
-        `          <li><a href="${j.url}"><strong>${escHtml(j.titleZh)}生平行迹与诗词路线图志（静态专题页）</strong></a></li>`
-    ),
-    ...placeMeta.map(
-      (pl) =>
-        `          <li><a href="${pl.url}"><strong>${escHtml(pl.titleZh)}十八朝政区沿革与历代史事地区志（静态专题页）</strong></a></li>`
-    ),
-    ...personMeta.map(
-      (p) =>
-        `          <li><a href="${p.url}"><strong>${escHtml(p.titleZh)}时空轨迹与生平史事图志（静态专题页）</strong></a></li>`
-    ),
   ].join('\n');
 
   const sectionFive = `      <section id="seo-static-topics-section">

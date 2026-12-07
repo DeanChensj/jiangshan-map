@@ -108,3 +108,31 @@ For person inspections, `person.span` (solo) and `person.profiles[].span` (multi
 | `qing` | 清 / Qing | `1644` to `1912` | 京师顺天府 (今北京) |
 | `roc` | 中华民国 / Republic of China | `1912` to `1949` | 北京(北洋) · 南京(国民政府) · 重庆(陪都) |
 | `prc` | 中华人民共和国 / Modern China | `1949` to `2027` | 北京 |
+
+## 4. Static Topic Monographs & Encyclopedia Index (静态专题图志入口)
+
+For crawlers, AI search engines, and readers preferring plain HTML encyclopedias without running JavaScript, all static monographs are hosted under `https://deanchen.me/jiangshan-map/topics/` (full inventory in `https://deanchen.me/jiangshan-map/sitemap.xml`):
+
+### Hub Directories (枢纽总览)
+- 专题图志总览 (All Topics Hub): https://deanchen.me/jiangshan-map/topics/index.html
+- 历代人物志与国器流转总录 (Historical Figures & Relics Hub): https://deanchen.me/jiangshan-map/topics/persons.html
+- 历代地区志与雄关总录 (Cities & Strategic Passes Hub): https://deanchen.me/jiangshan-map/topics/places.html
+- 关于与玩法指南 (About & Guide ZH): https://deanchen.me/jiangshan-map/topics/about.html
+- About & Interactive Guide (EN): https://deanchen.me/jiangshan-map/topics/about-en.html
+
+### Two-Camp Event Storyline Sandtables (双阵营事件始末沙盘)
+- 安史之乱 (An Lushan Rebellion, 755–763): https://deanchen.me/jiangshan-map/topics/story-anshi.html
+- 靖康之变 (Jingkang Incident, 1125–1142): https://deanchen.me/jiangshan-map/topics/story-jingkang.html
+- 秦灭六国 (Qin's Wars of Unification, 238–221 BCE): https://deanchen.me/jiangshan-map/topics/story-qintongyi.html
+- 楚汉之争 (Chu–Han Contention, 207–202 BCE): https://deanchen.me/jiangshan-map/topics/story-chuhan.html
+- 红军长征 (Long March, 1934–1936): https://deanchen.me/jiangshan-map/topics/story-changzheng.html
+- 太平天国 (Taiping Rebellion, 1851–1864): https://deanchen.me/jiangshan-map/topics/story-taiping.html
+- 靖难之役 (Jingnan Campaign, 1399–1402): https://deanchen.me/jiangshan-map/topics/story-jingnan.html
+- 赤壁之战 (Battle of Red Cliffs, 208–209): https://deanchen.me/jiangshan-map/topics/story-chibi.html
+
+### URL Patterns for Static Monographs (静态专题命名规则)
+- Dynasties (18 periods): `https://deanchen.me/jiangshan-map/topics/<dynastyKey>.html` (e.g. `zhanguo.html`, `tang.html`, `beisong.html`, `ming.html`)
+- Curated Journeys (10 routes): `https://deanchen.me/jiangshan-map/topics/journey-<key>.html` (e.g. `journey-zhangqian.html`, `journey-xuanzang.html`, `journey-sushi.html`)
+- City & Prefecture Genealogies (80+ cities): `https://deanchen.me/jiangshan-map/topics/place-<slug>.html` (e.g. `place-xian.html`, `place-nanjing.html`, `place-kaifeng.html`)
+- Historical Figures & Relics (70+ monographs): `https://deanchen.me/jiangshan-map/topics/person-<key>.html` (e.g. `person-qinshihuang.html`, `person-lishimin.html`, `person-yuxi.html`)
+
