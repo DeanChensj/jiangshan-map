@@ -28,7 +28,7 @@
   "journey:liuyu:420": [{ "w": "zztj", "loc": "卷118 晋纪四十 义熙十四年十二月", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷118" }, { "w": "zztj", "loc": "卷119 宋纪一 永初元年六月；永初二年九月；永初三年五月", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷119" }],
   "journey:sushi:1085": [{ "w": "songshi", "loc": "卷338 列传第九十七 苏轼传", "note": "元丰七年量移汝州，八年起知登州，到郡五日以礼部郎中召还" }],
   "journey:sushi:1089": [{ "w": "songshi", "loc": "卷338 列传第九十七 苏轼传", "note": "元祐四年以龙图阁学士知杭州，取葑田积湖中为长堤（苏堤）" }],
-  "journey:wangyangming:1527": [{ "w": "chuanxilu", "loc": "卷下 第315节 丁亥年九月·天泉桥论学", "url": "https://zh.wikisource.org/zh-hans/傳習錄/卷下#315" }, { "w": "wangyangmingnianpu", "loc": "《王文成公全书》卷33 正德十六年条", "url": "https://zh.wikisource.org/zh-hans/王文成公全書_(四庫全書本)/卷33", "note": "此条为1521年始揭致良知之教的背景，不是1527年天泉桥论学的日期。" }],
+  "journey:wangyangming:1527": [{ "w": "chuanxilu", "loc": "卷下 第315节 丁亥年九月·天泉桥论学", "url": "https://zh.wikisource.org/wiki/傳習錄/卷下#315" }, { "w": "wangyangmingnianpu", "loc": "《王文成公全书》卷33 正德十六年条", "url": "https://zh.wikisource.org/wiki/王文成公全書_(四庫全書本)/卷33", "note": "此条为1521年始揭致良知之教的背景，不是1527年天泉桥论学的日期。" }],
   "journey:xuanzang:627": [{ "w": "ciensizhuan", "loc": "卷1 贞观三年秋八月", "url": "https://zh.wikisource.org/wiki/大唐大慈恩寺三藏法師傳/卷01", "note": "传作贞观三年秋八月首途、时年二十六；地图从贞观元年说" }, { "w": "xugaosengzhuan", "loc": "卷4 京大慈恩寺释玄奘传 贞观三年时遭霜俭", "url": "https://zh.wikisource.org/wiki/續高僧傳/卷04" }],
   "journey:xuanzang:627-2": [{ "w": "ciensizhuan", "loc": "卷1 凉州 停月余日 惠威法师 昼伏夜行", "url": "https://zh.wikisource.org/wiki/大唐大慈恩寺三藏法師傳/卷01" }],
   "journey:xuanzang:627-3": [{ "w": "ciensizhuan", "loc": "卷1 瓜州 李昌 五烽 莫贺延碛 四夜五日", "url": "https://zh.wikisource.org/wiki/大唐大慈恩寺三藏法師傳/卷01" }],
