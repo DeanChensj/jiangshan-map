@@ -1396,10 +1396,30 @@
           } = r;
           const li = document.createElement('li');
           if (isCurDyn) li.classList.add('is-current');
+          const showPolityYear = Boolean(
+            polityHit && d && d.title && !d.title.endsWith(polityHit) && Number.isFinite(r.targetYear)
+          );
+          const formatPolityWithYear = (polTitle) => {
+            const polText = this.trTerm(polTitle);
+            if (!showPolityYear) return polText;
+            const yrNum = Math.round(r.targetYear);
+            const yrStr =
+              this.locale === 'en'
+                ? this.formatYear(yrNum)
+                : `${yrNum <= 0 ? '前' + (-yrNum || 1) : yrNum}年`;
+            if (this.locale === 'en') {
+              return polText.endsWith(')')
+                ? `${polText.slice(0, -1)}, ${yrStr})`
+                : `${polText} (${yrStr})`;
+            }
+            return polText.endsWith('）')
+              ? `${polText.slice(0, -1)} · ${yrStr}）`
+              : `${polText}（${yrStr}）`;
+          };
           const mainStr = adminHits.length
             ? adminHits.join(' · ')
             : polityHit
-              ? this.trTerm(polityHit)
+              ? formatPolityWithYear(polityHit)
               : coastalFallback
                 ? this.uiStr('coastal_unaccreted', '（古海岸线外 / 滨海）')
                 : this.uiStr('beyond_recorded', '（域外 / 未设郡县）');
@@ -1415,7 +1435,7 @@
 
           const subParts = [];
           if (adminHits.length && polityHit) {
-            subParts.push(`${this.uiStr('belongs_to', '属 ')}${this.trTerm(polityHit)}`);
+            subParts.push(`${this.uiStr('belongs_to', '属 ')}${formatPolityWithYear(polityHit)}`);
           } else if (coastalFallback) {
             const shoreParts = [];
             if (coastalFallback.shorePolity) {
