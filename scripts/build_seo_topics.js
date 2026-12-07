@@ -113,8 +113,8 @@ function buildPeerCooccurrenceMap(stdPersons, dynasties, loreData, eventsByKey, 
   return peersByKey;
 }
 
-function generateAllOutputs() {
-  const { ctrl, dynasties, snapshots, loreData, enLocale, provinces } = loadAtlasRuntime();
+function generateAllOutputs({ jsDirectory } = {}) {
+  const { ctrl, dynasties, snapshots, loreData, enLocale, provinces } = loadAtlasRuntime(jsDirectory);
   const sourcesBundle = loadSourcesBundle();
   const { dynastyNotes, featuredTopics, geoOverrides, placesCatalog } = loadTopicsData();
   const assetHashes = computeTopicAssetHashes();

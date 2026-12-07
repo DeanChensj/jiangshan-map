@@ -144,7 +144,7 @@ function formatSourceCitationsHtml(recordKey, sourcesBundle) {
   return `<div class="source-cite"><strong>史料出处：</strong>${parts.join('；')}</div>`;
 }
 
-function loadAtlasRuntime() {
+function loadAtlasRuntime(jsDirectory = JS_DIR) {
   const sandbox = {
     window: {},
     URLSearchParams,
@@ -172,7 +172,7 @@ function loadAtlasRuntime() {
     'zh_hant.js',
     ...CONTROLLER_SCRIPTS.map((rel) => path.basename(rel)),
   ]) {
-    const code = fs.readFileSync(path.join(JS_DIR, file), 'utf8');
+    const code = fs.readFileSync(path.join(jsDirectory, file), 'utf8');
     vm.runInContext(code, sandbox, { filename: file });
   }
 

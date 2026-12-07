@@ -16,3 +16,4 @@ _snap_skill_tmp_*.html
 /ios/**/xcuserdata/
 # Generated static SEO topic pages (built by scripts/build_seo_topics.js)
 /topics/*.html
+/public/
