@@ -4,5 +4,6 @@
   "event:nansong:1190": [{ "w": "songshi", "loc": "卷429 列传第一百八十八 道学三 朱熹传 绍熙元年差知漳州", "url": "https://zh.wikisource.org/wiki/宋史/卷429" }],
   "event:nansong:1217": [{ "w": "songshi", "loc": "卷430 列传第一百八十九 道学四 黄榦传" }],
   "event:nansong:1262": [{ "w": "yuanshi", "loc": "卷58 志第十 地理一 河东山西道 晋宁路河中府芮城县", "url": "https://zh.wikisource.org/wiki/元史/卷058" }, { "w": "yuanshi", "loc": "卷202 列传第八十九 释老 全真教", "url": "https://zh.wikisource.org/wiki/元史/卷202", "note": "永乐宫现存元中统三年（1262）《大纯阳万寿宫碑》载自乃马真后三年（1244）至中统三年（1262）建成大纯阳万寿宫主体殿宇，三清殿《朝元图》壁画成于泰定二年（1325）。" }],
-  "event:nansong:1278": [{ "w": "songshi", "loc": "卷418 列传一百七十七 文天祥传 祥兴元年十二月五坡岭被执" }]
+  "event:nansong:1278": [{ "w": "songshi", "loc": "卷418 列传一百七十七 文天祥传 祥兴元年十二月五坡岭被执" }],
+  "milestone:nansong:1243": [{ "w": "songshi", "loc": "卷416 余玠传 淳祐三年", "url": "https://zh.wikisource.org/wiki/宋史/卷416" }]
 }

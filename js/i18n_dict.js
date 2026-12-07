@@ -2309,7 +2309,7 @@ window.EN_LOCALE = {
       "Pingcheng"
     ],
     "nanbei:574": [
-      "After slaying regent Yuwen Hu, Zhou Emperor Wu proscribes Buddhism and Daoism to rebuild power",
+      "Northern Zhou Emperor Wu proscribes Buddhism and Daoism to build strength",
       "Chang'an"
     ],
     "tang:622": [
@@ -2383,6 +2383,114 @@ window.EN_LOCALE = {
     "yuan:1295": [
       "Emperor Chengzong halts overseas campaigns, honors Confucius, and consolidates Yuan governance",
       "Dadu"
+    ],
+    "zhanguo:-364": [
+      "King Hui of Wei moves his capital to Daliang and digs the Honggou Canal",
+      "Daliang (Kaifeng)"
+    ],
+    "zhanguo:-293": [
+      "Battle of Yique: Qin general Bai Qi crushes 240,000 Han-Wei coalition troops",
+      "Yique (Longmen)"
+    ],
+    "xihan:-158": [
+      "Emperor Wen inspects Xiliu Camp and praises Zhou Yafu as a true general",
+      "Xiliu Camp (Xianyang)"
+    ],
+    "xihan:-145": [
+      "Emperor Jing strips princely kingdoms of rule; Emperor Wu ascends in 141 BCE",
+      "Chang'an"
+    ],
+    "xihan:-66": [
+      "The Huo clan plot is crushed as Emperor Xuan begins full personal rule",
+      "Chang'an"
+    ],
+    "donghan:27": [
+      "Feng Yi routs the Red Eyebrows at Xiaodi, securing Guanzhong for Han",
+      "Xiaodi (Luoning)"
+    ],
+    "donghan:57": [
+      "Emperor Guangwu grants the King of Na gold seal; Emperor Ming ascends",
+      "Luoyang"
+    ],
+    "donghan:100": [
+      "Scholar Xu Shen compiles Shuowen Jiezi, the foundational Chinese dictionary",
+      "Shaoling (Luohe)"
+    ],
+    "donghan:118": [
+      "Han ends the twelve-year First Qiang Rebellion after draining its treasury",
+      "Liangzhou (Longyou)"
+    ],
+    "donghan:146": [
+      "Regent Liang Ji poisons young Emperor Zhi and enthrones Emperor Huan",
+      "Luoyang"
+    ],
+    "nanbei:453": [
+      "Liu Jun crushes Liu Shao's parricidal coup at Jiankang, ending Yuanjia",
+      "Jiankang"
+    ],
+    "nanbei:460": [
+      "Northern Wei commissions Monk Tanyao to carve the Yungang Grottoes",
+      "Pingcheng (Datong)"
+    ],
+    "nanbei:543": [
+      "Battle of Mount Mang: Gao Huan and Yuwen Tai clash north of Luoyang",
+      "Mount Mang (Luoyang)"
+    ],
+    "nanbei:564": [
+      "Relief of Jinyong: Prince of Lanling Gao Changgong breaks the Zhou siege",
+      "Jinyong Fortress (Luoyang)"
+    ],
+    "nanbei:572": [
+      "Zhou Emperor Wu slays Yuwen Hu; Northern Qi executes general Hulü Guang",
+      "Chang'an · Ye"
+    ],
+    "sui:585": [
+      "Emperor Wen enforces household audits and granaries to build Kaihuang rule",
+      "Daxing"
+    ],
+    "sui:590": [
+      "Yang Su quells Jiangnan revolts as Lady Xian brings Lingnan under Sui",
+      "Kuaiji · Gaoliang"
+    ],
+    "sui:598": [
+      "Emperor Wen sends 300,000 troops against Goguryeo, stalling in Liaoxi",
+      "Linyu Pass (Shanhaiguan)"
+    ],
+    "tang:765": [
+      "Pact of Jingyang: Guo Ziyi rides alone into the Uyghur camp to win peace",
+      "Jingyang"
+    ],
+    "tang:794": [
+      "Mount Diancang Covenant: Nanzhao allies with Tang and routs Tibetans",
+      "Mount Diancang (Dali)"
+    ],
+    "beisong:1036": [
+      "Tangut ruler Li Yuanhao captures Gua, Sha, and Su prefectures, ending the Cao-clan Guiyi Circuit",
+      "Shazhou (Dunhuang)"
+    ],
+    "nansong:1243": [
+      "Yu Jie builds Sichuan's mountain fortress network at Luzhou against Mongols",
+      "Shenbicheng (Luzhou)"
+    ],
+    "yuan:1296": [
+      "Huang Daopo spreads cotton-spinning tools in Songjiang near Shanghai",
+      "Songjiang (Shanghai)"
+    ],
+    "ming:1553": [
+      "Portuguese merchants lease shore facilities at Macau for maritime trade",
+      "Macau"
+    ],
+    "ming:1578": [
+      "Li Shizhen completes Compendium of Materia Medica (Bencao Gangmu)",
+      "Qizhou (Qichun)"
+    ],
+    "qing:1776": [
+      "Agui subdues Greater and Lesser Jinchuan and abolishes native chieftains",
+      "Greater & Lesser Jinchuan"
+    ],
+    "qing:1872": [
+      "Li Hongzhang founds the China Merchants Steam Navigation Company in Shanghai",
+      "Shanghai"
     ]
   },
   "corridors": {
