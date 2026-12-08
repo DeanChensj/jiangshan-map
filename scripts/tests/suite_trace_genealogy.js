@@ -2453,6 +2453,590 @@ async function runTraceGenealogySuite(ctx) {
     }
   }
 
+  // Regression tests for Place Genealogy & Person Chronicles fixes (8 bug fixes)
+  {
+    const prevIdFn = ctrl._id;
+    const prevSvg = ctrl.svg;
+    const prevDoc = sandbox.document;
+    const prevSetInterval = sandbox.setInterval;
+    const prevClearInterval = sandbox.clearInterval;
+    const prevOpenGenealogy = ctrl._openGenealogy;
+    const prevOpenPerson = ctrl._openPerson;
+    const prevEnsureFullSnaps = ctrl._ensureFullSnapshots;
+    const prevEnsureLoreDetail = ctrl._ensureLoreDetail;
+    const prevIsLoreDetailLoaded = ctrl._isLoreDetailLoaded;
+    const prevJumpToYear = ctrl.jumpToYear;
+    const prevStopAutoplay = ctrl.stopAutoplay;
+    const prevUpdateAutoplayUi = ctrl._updateAutoplayUi;
+    const prevRenderPins = ctrl._renderPersonPinsOverlay;
+    const prevRenderCard = ctrl._renderPersonChronicleCard;
+    const prevStepPersonEvent = ctrl.stepPersonEvent;
+    const prevGrpJourney = ctrl.grpJourney;
+    const prevGrpGenealogy = ctrl.grpGenealogy;
+
+    try {
+      // 1. Bug 1: dblclick & touch double-tap on .journey-node must not exit Person Chronicle to Place Genealogy
+      {
+        const svgHandlers = {};
+        const stubCache = new Map();
+        const mkStubEl = (id) => {
+          if (stubCache.has(id)) return stubCache.get(id);
+          const el = {
+            id,
+            dataset: {},
+            style: { setProperty() {}, removeProperty() {} },
+            classList: { add() {}, remove() {}, toggle() {}, contains: () => false },
+            addEventListener() {},
+            contains: () => false,
+            querySelector: () => null,
+            querySelectorAll: () => [],
+            getBoundingClientRect: () => ({ left: 0, top: 0, width: 1000, height: 700, right: 1000, bottom: 700 }),
+            setAttribute() {},
+            removeAttribute() {},
+          };
+          stubCache.set(id, el);
+          return el;
+        };
+        const svgStub = {
+          classList: { add() {}, remove() {}, toggle() {}, contains: () => false },
+          addEventListener(type, fn) {
+            svgHandlers[type] = fn;
+          },
+          getBoundingClientRect: () => ({ left: 0, top: 0, width: 1000, height: 700 }),
+          setPointerCapture() {},
+          releasePointerCapture() {},
+        };
+        const traceCalls = [];
+        const selectedEvents = [];
+        const journeyPinTarget = {
+          dataset: { stopIdx: '2', peerIdxs: ',0,2,4,' },
+          closest(sel) {
+            return sel === '.journey-node' ? this : null;
+          },
+        };
+        const mapBgTarget = {
+          dataset: {},
+          closest: () => null,
+        };
+        let activeDocTarget = journeyPinTarget;
+        sandbox.document = {
+          elementFromPoint: () => activeDocTarget,
+          elementsFromPoint: () => [activeDocTarget],
+          createElement: () => mkStubEl('dyn'),
+          addEventListener() {},
+          body: mkStubEl('body'),
+        };
+        const bindSandboxCtrl = Object.assign(Object.create(Object.getPrototypeOf(ctrl)), {
+          ...ctrl,
+          svg: svgStub,
+          milestoneBalloon: mkStubEl('milestone-balloon'),
+          hoverTip: mkStubEl('hover-tip'),
+          camera: { x: 0, y: 0, w: 1000, h: 700, zoom: 1 },
+          activePointers: new Map(),
+          activePerson: { profile: { key: 'libai', zh: '李白', en: 'Li Bai' }, events: [{}, {}, {}, {}, {}] },
+          activePersonEventIdx: 0,
+          _id: (id) => mkStubEl(id),
+          _attachQuickSearchListeners: () => {},
+          _bindScrubberDrag: () => {},
+          _bindScrubberNavigator: () => {},
+          _recordGestureClick: () => {},
+          _clearQuickSearchInput: () => {},
+          _syncScrubberUi: () => {},
+          _applyCamera: () => {},
+          _scheduleCameraUpdate: () => {},
+          _cancelCameraAnimation: () => {},
+          _clientToSvgPoint: (x, y) => [x, y],
+          _findNearestTouchNode: () => ({ settlementEl: null, milestoneEl: null }),
+          _findNearestPersonPin: () => (activeDocTarget === journeyPinTarget ? journeyPinTarget : null),
+          selectPersonEvent: (idx) => {
+            bindSandboxCtrl.activePersonEventIdx = idx;
+            selectedEvents.push(idx);
+          },
+          _openGenealogy: (lng, lat) => traceCalls.push([lng, lat]),
+        });
+        bindSandboxCtrl._attachListeners();
+        assert(typeof svgHandlers.dblclick === 'function' && typeof svgHandlers.pointerup === 'function');
+
+        // Desktop dblclick on .journey-node must be ignored (even if grpJourney rebuild detaches target onto mapBgTarget)
+        svgHandlers.dblclick({ clientX: 500, clientY: 350, target: journeyPinTarget });
+        assert.strictEqual(traceCalls.length, 0, 'Desktop dblclick on .journey-node must not open genealogy');
+
+        // Touch double-tap on .journey-node must cycle peer stops instead of opening genealogy
+        svgHandlers.pointerup({ pointerType: 'touch', pointerId: 1, clientX: 500, clientY: 350, target: journeyPinTarget });
+        svgHandlers.pointerup({ pointerType: 'touch', pointerId: 1, clientX: 500, clientY: 350, target: journeyPinTarget });
+        assert.strictEqual(traceCalls.length, 0, 'Touch double-tap on .journey-node must not open genealogy');
+        assert.deepStrictEqual(selectedEvents, [2, 4], 'Touch double-tap on .journey-node must cycle co-city stops');
+
+        // Immediate dblclick after journey pin pointerup with target fallen through to mapBgTarget must also be ignored
+        svgHandlers.dblclick({ clientX: 500, clientY: 350, target: mapBgTarget });
+        assert.strictEqual(traceCalls.length, 0, 'dblclick immediately following journey-pin pointerup must not open genealogy');
+        bindSandboxCtrl._lastJourneyPinClickTime = 0;
+
+        // Touch double-tap on empty map space still opens genealogy
+        activeDocTarget = mapBgTarget;
+        svgHandlers.pointerup({ pointerType: 'touch', pointerId: 2, clientX: 400, clientY: 300, target: mapBgTarget });
+        svgHandlers.pointerup({ pointerType: 'touch', pointerId: 2, clientX: 400, clientY: 300, target: mapBgTarget });
+        assert.strictEqual(traceCalls.length, 1, 'Touch double-tap on empty map must still open genealogy');
+      }
+
+      // 2. Bug 2: _collectPlaceEventsForDynasty must not drop unrelated same-year journey stops
+      {
+        const tangD = dynasties.find((d) => d.key === 'tang');
+        const caCoord = [108.94, 34.26];
+        const caNear = ctrl._findNearestSettlement(tangD.settlements, caCoord[0], caCoord[1], 170);
+        const caEvs = ctrl._collectPlaceEventsForDynasty(tangD, caCoord[0], caCoord[1], caNear);
+        assert(
+          caEvs.some((e) => e.year === 627 && String(e.text || '').includes('玄奘')),
+          'Chang’an 627 CE must retain 玄奘 departure alongside 贞观 milestone'
+        );
+        assert(
+          caEvs.some((e) => e.year === 742 && String(e.text || '').includes('李白')),
+          'Chang’an 742 CE must retain 李白 arrival alongside 天宝 milestone'
+        );
+        assert.strictEqual(
+          caEvs.filter((e) => e.year === 645 && String((e.milestone && e.milestone.headline) || e.text || '').includes('玄奘')).length,
+          1,
+          'Chang’an 645 CE 玄奘 translation return must remain deduplicated'
+        );
+
+        const bsD = dynasties.find((d) => d.key === 'beisong');
+        const kfCoord = [114.31, 34.8];
+        const kfNear = ctrl._findNearestSettlement(bsD.settlements, kfCoord[0], kfCoord[1], 170);
+        const kfEvs = ctrl._collectPlaceEventsForDynasty(bsD, kfCoord[0], kfCoord[1], kfNear);
+        assert.strictEqual(
+          kfEvs.filter((e) => e.year === 1057 && String((e.milestone && e.milestone.headline) || e.text || '').includes('苏轼')).length,
+          1,
+          'Kaifeng 1057 CE 苏轼 jinshi exam must remain deduplicated'
+        );
+      }
+
+      // 3. Bug 3 & Bug 7: _returnStoryState leak/round-trip + 沿革 › labelEn & no duplicate 南京
+      {
+        const mockElems = {};
+        const mkDom = (id) => {
+          const listeners = {};
+          const cls = new Set();
+          return (mockElems[id] = {
+            id,
+            innerHTML: '',
+            textContent: '',
+            scrollTop: 0,
+            scrollHeight: 0,
+            clientHeight: 100,
+            children: [],
+            dataset: {},
+            style: { setProperty() {} },
+            classList: {
+              add: (...xs) => xs.forEach((x) => cls.add(x)),
+              remove: (...xs) => xs.forEach((x) => cls.delete(x)),
+              toggle: (x, f) => (typeof f === 'boolean' ? (f ? cls.add(x) : cls.delete(x)) : cls.has(x) ? cls.delete(x) : cls.add(x)),
+              contains: (x) => cls.has(x),
+            },
+            addEventListener(type, fn) {
+              (listeners[type] = listeners[type] || []).push(fn);
+            },
+            click() {
+              (listeners.click || []).forEach((fn) => fn({ stopPropagation() {} }));
+            },
+            appendChild(ch) {
+              this.children.push(ch);
+            },
+            querySelector(sel) {
+              if (sel === '.gen-ev-toggle' || sel === '.person-place-btn') return null;
+              return null;
+            },
+            querySelectorAll: () => [],
+          });
+        };
+        [
+          'genealogy-card',
+          'genealogy-heading',
+          'genealogy-sub',
+          'genealogy-lore',
+          'genealogy-timeline',
+          'genealogy-body',
+          'genealogy-foot',
+          'txt-genealogy-kicker',
+          'viewport-frame',
+          'act-person-overview',
+        ].forEach(mkDom);
+        let nextClickFn = null;
+        let retPersonClickFn = null;
+        let dotClickFn = null;
+        const createdRows = [];
+        sandbox.document = {
+          createElement: () => {
+            const rowListeners = {};
+            let placeBtnProxy = null;
+            const row = {
+              className: '',
+              dataset: {},
+              style: { setProperty() {} },
+              _innerHTML: '',
+              get innerHTML() {
+                return this._innerHTML;
+              },
+              set innerHTML(v) {
+                this._innerHTML = v;
+              },
+              classList: { add() {}, remove() {}, toggle() {}, contains: () => false },
+              addEventListener(type, fn) {
+                rowListeners[type] = fn;
+              },
+              click() {
+                if (rowListeners.click) rowListeners.click({ stopPropagation() {} });
+              },
+              querySelector(sel) {
+                if (sel === '.person-place-btn' && row._innerHTML.includes('person-place-btn')) {
+                  if (!placeBtnProxy) {
+                    let placeBtnClick = null;
+                    placeBtnProxy = {
+                      addEventListener(type, fn) {
+                        if (type === 'click') placeBtnClick = fn;
+                      },
+                      click() {
+                        if (placeBtnClick) placeBtnClick({ stopPropagation() {} });
+                      },
+                    };
+                  }
+                  return placeBtnProxy;
+                }
+                return null;
+              },
+              querySelectorAll: () => [],
+              scrollIntoView() {},
+            };
+            createdRows.push(row);
+            return row;
+          },
+        };
+        ctrl._id = (id) => {
+          if (id === 'act-return-person') {
+            return {
+              addEventListener(type, fn) {
+                if (type === 'click') retPersonClickFn = fn;
+              },
+            };
+          }
+          if (id === 'person-step-dots') {
+            return {
+              classList: { add() {}, remove() {} },
+              innerHTML: '',
+              querySelectorAll() {
+                return [
+                  {
+                    dataset: { stepIdx: '1' },
+                    addEventListener(type, fn) {
+                      if (type === 'click') dotClickFn = fn;
+                    },
+                  },
+                ];
+              },
+            };
+          }
+          return mockElems[id] || null;
+        };
+        mockElems['genealogy-foot'].querySelector = (sel) => {
+          if (sel === '#act-person-next') {
+            return {
+              addEventListener(type, fn) {
+                if (type === 'click') nextClickFn = fn;
+              },
+            };
+          }
+          if (sel === '#act-person-play') return { addEventListener() {} };
+          return null;
+        };
+        ctrl.grpJourney = { innerHTML: '' };
+        ctrl.grpGenealogy = { innerHTML: '' };
+        ctrl._renderPersonPinsOverlay = () => {};
+
+        // Story -> actor -> closeGenealogyCard -> open unrelated person must NOT leak _returnStoryState
+        ctrl._returnStoryState = { key: 'chibi', zh: '赤壁之战', en: 'Battle of Red Cliffs', stopIdx: 2 };
+        ctrl.openPersonChronicle('caocao', {
+          returnStory: { key: 'chibi', zh: '赤壁之战', en: 'Battle of Red Cliffs', stopIdx: 2 },
+        });
+        assert(
+          mockElems['genealogy-sub'].innerHTML.includes('act-return-story'),
+          'Actor opened with returnStory must render #act-return-story'
+        );
+        ctrl.closeGenealogyCard();
+        assert.strictEqual(ctrl._returnStoryState, null, 'closeGenealogyCard must clear _returnStoryState');
+        assert(ctrl.openPersonChronicle('sushi', -1));
+        assert(
+          !mockElems['genealogy-sub'].innerHTML.includes('act-return-story'),
+          'Opening unrelated person after closing story actor must not show stale #act-return-story'
+        );
+
+        // Round-trip: person with returnMilestone -> 沿革 › -> ‹ 返回人物 must preserve returnMilestone
+        createdRows.length = 0;
+        ctrl.openPersonChronicle('zhuyuanzhang', {
+          returnMilestone: { dynastyKey: 'ming', year: 1368, mIdx: 0 },
+        });
+        const yingtianRow = createdRows.find((r) => r.innerHTML.includes('应天府'));
+        assert(yingtianRow, 'Expected Zhu Yuanzhang chronicle to include 应天府');
+        const placeBtn = yingtianRow.querySelector('.person-place-btn');
+        assert(placeBtn);
+        placeBtn.click();
+        assert(
+          typeof retPersonClickFn === 'function',
+          'Expected #act-return-person click listener on genealogy card opened from person'
+        );
+        retPersonClickFn({ stopPropagation() {} });
+        assert(
+          ctrl.activePerson &&
+            ctrl.activePersonEventIdx >= 0 &&
+            ctrl._returnMilestoneState &&
+            ctrl._returnMilestoneState.year === 1368 &&
+            mockElems['genealogy-sub'].innerHTML.includes('act-return-milestone'),
+          'Returning from Place Genealogy must restore both eventIdx and _returnMilestoneState pill'
+        );
+
+        // Bug 7: Parenthetical siteZh ("应天府（南京）") must not produce "应天府（南京） · 江苏省 · 今南京" and must use labelEn in English
+        ctrl.locale = 'zh';
+        ctrl.openGenealogyAt(118.8, 32.06, '应天府（南京）');
+        assert(
+          !mockElems['genealogy-heading'].textContent.includes('今南京'),
+          `Parenthetical site label must not duplicate 今南京, got: ${mockElems['genealogy-heading'].textContent}`
+        );
+        ctrl.locale = 'en';
+        ctrl.openGenealogyAt(118.8, 32.06, '应天府', { labelEn: 'Yingtian' });
+        assert(
+          mockElems['genealogy-heading'].textContent.startsWith('Yingtian'),
+          `English genealogy heading from person place link must use labelEn, got: ${mockElems['genealogy-heading'].textContent}`
+        );
+        ctrl.locale = 'zh';
+
+        // Bug 6: Manual navigation stops personTimer and syncs _updateAutoplayUi
+        sandbox.setInterval = () => 999;
+        sandbox.clearInterval = () => {};
+        let uiSyncCount = 0;
+        ctrl._updateAutoplayUi = () => {
+          uiSyncCount++;
+        };
+        ctrl.openPersonChronicle('sushi', 0);
+        ctrl.personTimer = 999;
+        uiSyncCount = 0;
+        createdRows[createdRows.length - 1].click();
+        assert.strictEqual(ctrl.personTimer, null, 'Clicking chronicle row must stop personTimer');
+        assert(uiSyncCount >= 1, 'Stopping personTimer on row click must call _updateAutoplayUi');
+
+        ctrl.personTimer = 999;
+        uiSyncCount = 0;
+        nextClickFn();
+        assert.strictEqual(ctrl.personTimer, null, 'Clicking #act-person-next must stop personTimer');
+        assert(uiSyncCount >= 1);
+
+        if (dotClickFn) {
+          ctrl.personTimer = 999;
+          uiSyncCount = 0;
+          dotClickFn();
+          assert.strictEqual(ctrl.personTimer, null, 'Clicking .psd-dot must stop personTimer');
+          assert(uiSyncCount >= 1);
+        }
+
+        ctrl.personTimer = 999;
+        uiSyncCount = 0;
+        ctrl.stopAutoplay = () => {};
+        ctrl.stepPersonEvent = () => {};
+        ctrl.stepTimelineNode(1);
+        assert.strictEqual(ctrl.personTimer, null, 'stepTimelineNode must clear personTimer');
+        assert(uiSyncCount >= 1, 'stepTimelineNode clearing personTimer must call _updateAutoplayUi');
+      }
+
+      // 4. Bug 4: jumpToYear must skip _openGenealogy during isScrubbing
+      {
+        const genCalls = [];
+        const mockGenCard = { classList: { contains: () => false } };
+        const scrubCtrl = Object.assign(Object.create(Object.getPrototypeOf(ctrl)), {
+          ...ctrl,
+          snapshotCache: {},
+          dynastyIdx: ctrl._findDynastyIndex(750),
+          year: 750,
+          grpSettlements: { firstChild: true },
+          grpGhostDiff: { innerHTML: '' },
+          milestoneBalloon: { innerHTML: '', classList: { add() {}, remove() {}, contains: () => true } },
+          _id: (id) => (id === 'genealogy-card' ? mockGenCard : null),
+          _openGenealogy: (...args) => genCalls.push(args),
+          _runWithDeferredTypography: (fn) => fn(),
+          _renderDynasty: () => {},
+          _renderChroniclePane: () => {},
+          _renderPolitiesAndPrefectures: () => {},
+          _renderLegendBox: () => {},
+          _renderSettlements: () => {},
+          _renderCorridors: () => {},
+          _buildTerrainRivers: () => {},
+          _updateMilestoneStates: () => {},
+          _highlightCurrentMilestone: () => {},
+          _syncAutoMilestoneBalloon: () => {},
+          _revealScrubberYear: () => {},
+          _syncScrubberUi: () => {},
+          _clearQuickSearchInput: () => {},
+          _scheduleUrlSync: () => {},
+          activeTrace: [108.94, 34.26],
+          isScrubbing: true,
+        });
+        Object.getPrototypeOf(ctrl).jumpToYear.call(scrubCtrl, 755);
+        assert.strictEqual(genCalls.length, 0, 'jumpToYear must skip _openGenealogy while isScrubbing is true');
+        scrubCtrl.isScrubbing = false;
+        Object.getPrototypeOf(ctrl).jumpToYear.call(scrubCtrl, 756);
+        assert.strictEqual(genCalls.length, 1, 'jumpToYear must sync _openGenealogy when not scrubbing');
+      }
+
+      // 5. Bug 5: Lazy-load reload preserves scroll/fromYearSync (genealogy) & active stop (person)
+      {
+        const mkStubNode = () => ({
+          innerHTML: '',
+          textContent: '',
+          scrollTop: 0,
+          scrollHeight: 0,
+          clientHeight: 100,
+          children: [],
+          classList: { add() {}, remove() {}, toggle() {}, contains: () => false },
+          addEventListener() {},
+          appendChild(ch) { this.children.push(ch); },
+          querySelector: () => null,
+          querySelectorAll: () => [],
+        });
+        const lazyElems = {};
+        for (const id of [
+          'genealogy-card',
+          'genealogy-heading',
+          'genealogy-sub',
+          'genealogy-lore',
+          'genealogy-timeline',
+          'genealogy-body',
+          'genealogy-foot',
+          'txt-genealogy-kicker',
+          'viewport-frame',
+        ]) {
+          lazyElems[id] = mkStubNode();
+        }
+        sandbox.document = { createElement: () => mkStubNode() };
+        ctrl._id = (id) => lazyElems[id] || null;
+        ctrl.grpGenealogy = { innerHTML: '' };
+        ctrl.grpJourney = { innerHTML: '' };
+
+        const reloadCalls = [];
+        let resolveSnap = null;
+        let resolveLore = null;
+        ctrl._fullSnapshotsLoaded = false;
+        ctrl._isLoreDetailLoaded = () => false;
+        ctrl._ensureFullSnapshots = () => new Promise((r) => { resolveSnap = r; });
+        ctrl._ensureLoreDetail = () => new Promise((r) => { resolveLore = r; });
+        ctrl.activeTrace = [118.8, 32.06];
+        ctrl.activeTraceLabel = '应天府';
+        ctrl.activeTraceLabelEn = 'Yingtian';
+        const origOpenGen = Object.getPrototypeOf(ctrl).openGenealogyAt;
+        let callCount = 0;
+        ctrl.openGenealogyAt = function (...args) {
+          callCount++;
+          if (callCount === 1) return origOpenGen.apply(this, args);
+          reloadCalls.push(args);
+        };
+        ctrl.openGenealogyAt(118.8, 32.06, '应天府', { eventsOnly: true, labelEn: 'Yingtian' });
+        resolveSnap();
+        resolveLore();
+        await Promise.resolve();
+        await Promise.resolve();
+        assert.strictEqual(reloadCalls.length, 2, 'Expected both lazy promises to trigger genealogy reload');
+        for (const call of reloadCalls) {
+          assert.strictEqual(call[3].fromYearSync, true, 'Lazy genealogy reload must set fromYearSync: true');
+          assert.strictEqual(call[3].preserveScroll, true, 'Lazy genealogy reload must set preserveScroll: true');
+          assert.strictEqual(call[3].eventsOnly, undefined, 'Lazy genealogy reload must not force stale eventsOnly');
+          assert.strictEqual(call[3].labelEn, 'Yingtian', 'Lazy genealogy reload must preserve labelEn');
+        }
+        delete ctrl.openGenealogyAt;
+
+        // Person lazy-reload preserves active stop when user navigated, but resolves initialIdx on cold deep-link
+        let resolvePersonLore = null;
+        ctrl._fullSnapshotsLoaded = true;
+        ctrl._ensureLoreDetail = () => new Promise((r) => { resolvePersonLore = r; });
+        ctrl._isLoreDetailLoaded = () => false;
+        ctrl._renderPersonPinsOverlay = () => {};
+        ctrl._renderPersonChronicleCard = () => {};
+        ctrl.openPersonChronicle('sushi', 0);
+        const pickedEv = ctrl.activePerson.events[2];
+        ctrl.activePersonEventIdx = 2;
+        ctrl._isLoreDetailLoaded = () => true;
+        resolvePersonLore();
+        await Promise.resolve();
+        assert(
+          ctrl.activePersonEventIdx >= 0 &&
+            ctrl.activePerson.events[ctrl.activePersonEventIdx].year === pickedEv.year &&
+            ctrl.activePerson.events[ctrl.activePersonEventIdx].siteZh === pickedEv.siteZh,
+          'Person lazy-reload must preserve user-selected stop instead of resetting to initialIdx'
+        );
+
+        // Cold deep-link (?person=libai&stop=0) without user navigation must re-resolve stop 0 after hydration
+        let resolveColdLore = null;
+        const preEv = { year: 742, siteZh: '长安', personKey: 'libai', dynasty: ctrl.dynasties[0] };
+        const hydratedStop0 = { year: 725, siteZh: '蜀中', personKey: 'libai', dynasty: ctrl.dynasties[0] };
+        const libaiProf = ctrl._resolvePersonProfile('libai');
+        let hydratedFlag = false;
+        const prevBuildTracks = ctrl._buildPersonTracksAndEvents;
+        ctrl._isLoreDetailLoaded = () => hydratedFlag;
+        ctrl._ensureLoreDetail = () => new Promise((r) => { resolveColdLore = r; });
+        ctrl._buildPersonTracksAndEvents = () => ({
+          profile: libaiProf,
+          profiles: [libaiProf],
+          isMulti: false,
+          tracks: [],
+          events: hydratedFlag ? [hydratedStop0, preEv] : [preEv],
+        });
+        ctrl.openPersonChronicle('libai', 0);
+        assert.strictEqual(ctrl.activePersonEventIdx, 0);
+        hydratedFlag = true;
+        resolveColdLore();
+        await Promise.resolve();
+        assert.strictEqual(ctrl.activePersonEventIdx, 0, 'Cold deep-link must resolve to hydrated stop 0');
+        assert.strictEqual(
+          ctrl.activePerson.events[0].year,
+          725,
+          'Cold deep-link must land on hydrated journey stop 0 (725 CE) rather than staying on pre-lore milestone'
+        );
+        ctrl._buildPersonTracksAndEvents = prevBuildTracks;
+      }
+
+      // 6. Bug 8: South China Sea fallback text must not leak onto Lingdingyang (零丁洋)
+      {
+        const lingdingBanner = ctrl._resolvePlaceLoreBanner(113.8, 22.42, null, '珠江口伶仃洋', []);
+        assert(
+          !lingdingBanner || !String(lingdingBanner.desc || '').includes('南海诸岛海域重镇'),
+          `Non-South-China-Sea place must not emit 南海诸岛海域重镇 fallback, got: ${JSON.stringify(lingdingBanner)}`
+        );
+        const sanshaBanner = ctrl._resolvePlaceLoreBanner(112.331, 16.831, null, '三沙', []);
+        assert(
+          sanshaBanner && String(sanshaBanner.desc || '').includes('南海诸岛海域重镇'),
+          'Sansha must still retain 南海诸岛海域重镇 fallback'
+        );
+      }
+    } finally {
+      ctrl._id = prevIdFn;
+      ctrl.svg = prevSvg;
+      sandbox.document = prevDoc;
+      sandbox.setInterval = prevSetInterval;
+      sandbox.clearInterval = prevClearInterval;
+      ctrl._openGenealogy = prevOpenGenealogy;
+      ctrl._openPerson = prevOpenPerson;
+      ctrl._ensureFullSnapshots = prevEnsureFullSnaps;
+      ctrl._ensureLoreDetail = prevEnsureLoreDetail;
+      ctrl._isLoreDetailLoaded = prevIsLoreDetailLoaded;
+      ctrl.jumpToYear = prevJumpToYear;
+      ctrl.stopAutoplay = prevStopAutoplay;
+      ctrl._updateAutoplayUi = prevUpdateAutoplayUi;
+      ctrl._renderPersonPinsOverlay = prevRenderPins;
+      ctrl._renderPersonChronicleCard = prevRenderCard;
+      ctrl.stepPersonEvent = prevStepPersonEvent;
+      ctrl.grpJourney = prevGrpJourney;
+      ctrl.grpGenealogy = prevGrpGenealogy;
+      ctrl._fullSnapshotsLoaded = true;
+      ctrl.isScrubbing = false;
+      ctrl.locale = 'zh';
+      ctrl.closeGenealogyCard();
+    }
+  }
+
 }
 
 module.exports = { runTraceGenealogySuite };

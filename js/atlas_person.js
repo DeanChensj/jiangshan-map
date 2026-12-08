@@ -181,21 +181,22 @@
       if (!this.openPersonChronicle([...profiles, candidate], -1)) this._returnStoryState = story;
     }
 
+    _stopPersonAutoplay() {
+      if (!this.personTimer) return;
+      clearInterval(this.personTimer);
+      this.personTimer = null;
+      if (typeof this.silenceNarrator === 'function') this.silenceNarrator();
+      this._updateAutoplayUi();
+    }
+
     _clearActivePerson() {
       if (this._personCompare) this._closeQuickSearch();
-      const hadTimer = Boolean(this.personTimer);
-      if (this.personTimer) {
-        clearInterval(this.personTimer);
-        this.personTimer = null;
-      }
-      if (hadTimer) {
-        if (typeof this.silenceNarrator === 'function') this.silenceNarrator();
-        this._updateAutoplayUi();
-      }
+      this._stopPersonAutoplay();
       if (!this.activePerson) return;
       this.activePerson = null;
       this.activePersonEventIdx = -1;
       this._returnMilestoneState = null;
+      this._returnStoryState = null;
       this._scheduleUrlSync();
       if (this.embed) this._syncEmbedBadge();
       this._hidePersonFooter();
@@ -1011,6 +1012,11 @@
         const idx = Math.trunc(initialIdx) || 0;
         return idx >= 0 && idx < events.length ? idx : -1;
       }
+      if (initialIdx && typeof initialIdx === 'object' && typeof initialIdx.idx === 'number') {
+        if (!Number.isFinite(initialIdx.idx)) return -1;
+        const idx = Math.trunc(initialIdx.idx) || 0;
+        return idx >= 0 && idx < events.length ? idx : -1;
+      }
       if (initialIdx && typeof initialIdx === 'object' && Number.isFinite(initialIdx.nearYear)) {
         const targetYear = initialIdx.nearYear;
         let bestIdx = -1;
@@ -1074,23 +1080,47 @@
           }
         });
       }
+      let openedIdx = -1;
       if (!this._isLoreDetailLoaded()) {
         this._ensureLoreDetail().then(() => {
           if (
             this.activePerson &&
             this.activePerson.profiles.map((p) => p.key).join(',') === stateKey
           ) {
-            const rebuilt = this._buildPersonTracksAndEvents(profiles);
+            const prevIdx = this.activePersonEventIdx;
+            const prevEv =
+              prevIdx >= 0 && Array.isArray(this.activePerson.events)
+                ? this.activePerson.events[prevIdx]
+                : null;
+            const userNavigated = prevIdx !== openedIdx && Boolean(prevEv);
+            const refreshedProfiles = this._resolvePersonProfiles(stateKey);
+            const activeProfiles =
+              refreshedProfiles.length === profiles.length ? refreshedProfiles : profiles;
+            const rebuilt = this._buildPersonTracksAndEvents(activeProfiles);
             if (rebuilt && rebuilt.events.length) {
               this.activePerson = rebuilt;
-              const resolvedIdx = this._resolvePersonInitialIdx(rebuilt.events, initialIdx);
-              if (resolvedIdx >= 0) {
-                this.activePersonEventIdx = resolvedIdx;
-                const targetEv = rebuilt.events[resolvedIdx];
-                if (targetEv && targetEv.dynasty) {
-                  this._inPersonSync = true;
-                  this.jumpToYear(this._clampYearToDynasty(targetEv.dynasty, targetEv.year));
-                  this._inPersonSync = false;
+              if (userNavigated) {
+                const matchedIdx = rebuilt.events.findIndex(
+                  (e) =>
+                    e.year === prevEv.year &&
+                    e.siteZh === prevEv.siteZh &&
+                    (e.personKey === prevEv.personKey ||
+                      (e.isSharedEncounter &&
+                        Array.isArray(e.participants) &&
+                        e.participants.some((pt) => pt.personKey === prevEv.personKey)))
+                );
+                this.activePersonEventIdx =
+                  matchedIdx >= 0 ? matchedIdx : Math.min(prevIdx, rebuilt.events.length - 1);
+              } else {
+                const resolvedIdx = this._resolvePersonInitialIdx(rebuilt.events, initialIdx);
+                if (resolvedIdx >= 0) {
+                  this.activePersonEventIdx = resolvedIdx;
+                  const targetEv = rebuilt.events[resolvedIdx];
+                  if (targetEv && targetEv.dynasty) {
+                    this._inPersonSync = true;
+                    this.jumpToYear(this._clampYearToDynasty(targetEv.dynasty, targetEv.year));
+                    this._inPersonSync = false;
+                  }
                 }
               }
             }
@@ -1140,18 +1170,24 @@
       if (state.profile && state.profile.isStory) {
         this._returnStoryState = null;
         this._returnMilestoneState = null;
-      } else if (
-        initialIdx &&
-        typeof initialIdx === 'object' &&
-        initialIdx.returnMilestone &&
-        initialIdx.returnMilestone.dynastyKey
-      ) {
-        this._returnStoryState = null;
-        this._returnMilestoneState = initialIdx.returnMilestone;
       } else {
-        this._returnMilestoneState = null;
+        this._returnStoryState =
+          initialIdx &&
+          typeof initialIdx === 'object' &&
+          initialIdx.returnStory &&
+          initialIdx.returnStory.key
+            ? initialIdx.returnStory
+            : null;
+        this._returnMilestoneState =
+          initialIdx &&
+          typeof initialIdx === 'object' &&
+          initialIdx.returnMilestone &&
+          initialIdx.returnMilestone.dynastyKey
+            ? initialIdx.returnMilestone
+            : null;
       }
       this.activePersonEventIdx = this._resolvePersonInitialIdx(events, initialIdx);
+      openedIdx = this.activePersonEventIdx;
       this._scheduleUrlSync();
 
       const cardEl = this._id('genealogy-card');
@@ -1257,12 +1293,7 @@
     _personAutoplayTick() {
       if (this.narrating && this._narratorSpeaking) return;
       if (!this.activePerson || this.activePersonEventIdx + 1 >= this.activePerson.events.length) {
-        if (this.personTimer) {
-          clearInterval(this.personTimer);
-          this.personTimer = null;
-        }
-        if (typeof this.silenceNarrator === 'function') this.silenceNarrator();
-        this._updateAutoplayUi();
+        this._stopPersonAutoplay();
         return;
       }
       this.stepPersonEvent(1);
@@ -1271,10 +1302,7 @@
     togglePersonAutoplay() {
       if (!this.activePerson || !this.activePerson.events.length) return;
       if (this.personTimer) {
-        clearInterval(this.personTimer);
-        this.personTimer = null;
-        if (typeof this.silenceNarrator === 'function') this.silenceNarrator();
-        this._updateAutoplayUi();
+        this._stopPersonAutoplay();
         return;
       }
       if (this.playing) {
@@ -2958,6 +2986,7 @@
         const ovBtn = this._id('act-person-overview');
         if (ovBtn) {
           ovBtn.addEventListener('click', () => {
+            this._stopPersonAutoplay();
             this.selectPersonEvent(-1, true);
           });
         }
@@ -3084,13 +3113,14 @@
             e.stopPropagation();
             const aKey = btn.dataset.actorKey;
             if (aKey) {
-              this._returnStoryState = {
-                key: profile.key,
-                zh: profile.zh,
-                en: profile.en,
-                stopIdx: curIdx >= 0 ? curIdx : idx,
-              };
-              this.openPersonChronicle(aKey, -1);
+              this.openPersonChronicle(aKey, {
+                returnStory: {
+                  key: profile.key,
+                  zh: profile.zh,
+                  en: profile.en,
+                  stopIdx: curIdx >= 0 ? curIdx : idx,
+                },
+              });
             }
           });
         });
@@ -3102,6 +3132,7 @@
           if (e.pointerType !== 'touch') this._setHoveredPersonPin(-1);
         });
         li.addEventListener('click', () => {
+          this._stopPersonAutoplay();
           this.selectPersonEvent(idx, true);
         });
         const traceBtnEl = li.querySelector('.person-place-btn');
@@ -3113,10 +3144,17 @@
               labelZh: isMulti ? profiles.map((p) => p.zh).join('×') : profile.zh,
               labelEn: isMulti ? profiles.map((p) => p.en).join(' × ') : profile.en,
               eventIdx: idx,
+              returnStory: this._returnStoryState || null,
+              returnMilestone: this._returnMilestoneState || null,
             };
+            const traceLabelZh =
+              String(ev.siteZh || '').replace(/\s*[（(][^）)]*[）)]\s*/g, '').trim() || ev.siteZh;
+            const traceLabelEn =
+              String(ev.siteEn || '').replace(/\s*[（(][^）)]*[）)]\s*/g, '').trim() || '';
             this.jumpToYear(this._clampYearToDynasty(ev.dynasty, ev.year));
-            this._openGenealogy(ev.coord[0], ev.coord[1], ev.siteZh, {
+            this._openGenealogy(ev.coord[0], ev.coord[1], traceLabelZh, {
               returnPerson: savedReturn,
+              ...(traceLabelEn ? { labelEn: traceLabelEn } : {}),
             });
           });
         }
@@ -3193,7 +3231,10 @@
       }
       const nextBtn = footEl.querySelector('#act-person-next');
       if (nextBtn) {
-        nextBtn.addEventListener('click', () => this.selectPersonEvent(next ? nextIdx : -1, true));
+        nextBtn.addEventListener('click', () => {
+          this._stopPersonAutoplay();
+          this.selectPersonEvent(next ? nextIdx : -1, true);
+        });
       }
     }
 
@@ -3242,6 +3283,7 @@
       if (typeof dotsEl.querySelectorAll === 'function') {
         dotsEl.querySelectorAll('.psd-dot').forEach((btn) => {
           btn.addEventListener('click', () => {
+            this._stopPersonAutoplay();
             const targetIdx = Number(btn.dataset.stepIdx);
             if (!Number.isNaN(targetIdx)) this.selectPersonEvent(targetIdx, true);
           });
