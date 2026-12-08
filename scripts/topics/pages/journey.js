@@ -44,12 +44,15 @@ function buildJourneyPage({
   const pageDesc = `${j.titleZh}（${j.titleEn}，${cleanSpanZh}）历史地图时空轨迹，全线共 ${stops.length} 站：${stopsChainZh}。提供逐站帝王年号、古今政区对照、经典史料诗词与交互式路线回放。`;
 
   const yearSeen = new Map();
-  const rawStopCites = stops.map((s) => {
+  // Use the citation key suffix for share links as well, independent of map stop indexes.
+  const stopKeySuffixes = stops.map((s) => {
     const cnt = (yearSeen.get(s.year) || 0) + 1;
     yearSeen.set(s.year, cnt);
-    const stopKeySuffix = cnt > 1 ? `${s.year}-${cnt}` : `${s.year}`;
-    return formatSourceCitationsHtml(`journey:${j.key}:${stopKeySuffix}`, sourcesBundle);
+    return cnt > 1 ? `${s.year}-${cnt}` : `${s.year}`;
   });
+  const rawStopCites = stopKeySuffixes.map((suffix) =>
+    formatSourceCitationsHtml(`journey:${j.key}:${suffix}`, sourcesBundle)
+  );
 
   const personSourceHtml = formatSourceCitationsHtml(`person:${j.key}`, sourcesBundle);
   let promotedSourceHtml = personSourceHtml;
@@ -78,13 +81,16 @@ function buildJourneyPage({
         lang,
         base: mapBase,
       });
-      return `        <div class="stop-card">
+      const stopId = `stop-${stopKeySuffixes[sIdx]}`;
+      const linkLabel = `本站链接：${s.ancientZh} · ${s.titleZh}`;
+      return `        <div class="stop-card" id="${escHtml(stopId)}">
           <div class="stop-header">
             <div>
               <strong>${escHtml(s.ancientZh)}（今${escHtml(s.modernZh)}）· ${escHtml(s.titleZh)}</strong>
             </div>
             <div>
               <a class="stop-map-link" href="${escHtml(stopMapHref)}" title="在交互地图中定位此站">${fmtYearShortZh(s.year)}年（${escHtml(s.eraZh)}） ↗</a>
+              <a class="stop-permalink" href="#${escHtml(stopId)}" aria-label="${escHtml(linkLabel)}">本站链接</a>
             </div>
           </div>
           <p class="stop-desc-zh">${escHtml(s.descZh)}</p>
