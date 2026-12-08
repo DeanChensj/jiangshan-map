@@ -753,6 +753,17 @@ table.data-table a:hover {
   background: var(--bg-elevated);
 }
 
+.stop-card[id]:target {
+  border-color: var(--vermilion);
+}
+
+.stop-permalink {
+  margin-inline-start: 0.55rem;
+  color: var(--ink-secondary);
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
 .stop-header {
   display: flex;
   flex-wrap: wrap;
