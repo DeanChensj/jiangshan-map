@@ -1170,6 +1170,16 @@ async function runSearchRuntimeSuite(ctx) {
               method: 'tools/call',
               params: { name: 'inspect_person', arguments: { person: '苏轼', stop: '6' } },
             },
+            ...[
+              { person: 'dufu,libai', lang: 'en', includeSources: true },
+              { person: 'sushi', includeSources: true },
+              { person: 'sushi' },
+            ].map((args, index) => ({
+              jsonrpc: '2.0',
+              id: 103 + index,
+              method: 'tools/call',
+              params: { name: 'inspect_person', arguments: args },
+            })),
           ]
             .map((r) => JSON.stringify(r))
             .join('\n') + '\n';
@@ -1185,7 +1195,7 @@ async function runSearchRuntimeSuite(ctx) {
             .map((line) => JSON.parse(line));
           assert.strictEqual(
             mcpLines.length,
-            8 + mcpPinyinCases.length,
+            11 + mcpPinyinCases.length,
             'mcp_server.js must return a JSON-RPC response for every request'
           );
           assert.strictEqual(mcpLines[0].result.serverInfo.name, 'jiangshan-atlas-mcp');
@@ -1227,6 +1237,23 @@ async function runSearchRuntimeSuite(ctx) {
           assert.strictEqual(houtangSearchRes.results[0].polityKey, 'houtang');
           const strStopRes = JSON.parse(mcpLines[7 + mcpPinyinCases.length].result.content[0].text);
           assert.strictEqual(strStopRes.resolvedName, '徐州', 'inspect_person(苏轼, stop="6") must accept string stop');
+          const resultById = (id) => JSON.parse(mcpLines.find((r) => r.id === id).result.content[0].text);
+          const comparison = resultById(103).person.events;
+          const shared744 = comparison.filter((e) => e.year === 744 && e.isSharedEncounter);
+          assert.deepStrictEqual(shared744.map((e) => e.site), ['Luoyang', 'Suiyang']);
+          // The comparison starts with Du Fu, but the copied encounter in Suiyang displays
+          // Li Bai's own journey text. Its citation must follow that text, not the first track.
+          assert.deepStrictEqual(shared744.map((e) => e.citations[0].sourceKey), [
+            'journey:dufu:744', 'journey:libai:744-2',
+          ]);
+          const suShiStops = resultById(104).person.events;
+          const dengzhou = suShiStops.find((e) => e.year === 1085 && e.citations);
+          const hangzhou = suShiStops.find((e) => e.year === 1089 && e.citations);
+          assert.notStrictEqual(dengzhou.citations[0].note, hangzhou.citations[0].note);
+          assert(!('url' in dengzhou.citations[0]), 'Never substitute a generic work URL');
+          assert(!('url' in hangzhou.citations[0]), 'Never substitute a generic work URL');
+          assert(resultById(105).person.events.every((e) => !('citations' in e)),
+            'An opt-in request must not leak sources into a later default request');
         }
 
         // CUJ 40: English Mode Zero-CJK Leak & Clue Integrity Guard

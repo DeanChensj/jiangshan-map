@@ -622,6 +622,27 @@ async function runApiSearchSuite(ctx) {
       `--person chibi --inspect must preserve ?event=chibi in url, got: ${personChibiInspect.url}`
     );
 
+    const inspectLiBai = (...flags) => JSON.parse(execFileSync(
+      'python3', [skillPyPath, '--person', 'libai', '--stop', '8', '--inspect', ...flags],
+      { encoding: 'utf8' }
+    ).match(/^Inspect:\s*(.+)$/m)[1]);
+    const plainLiBai = inspectLiBai('--lang', 'en');
+    const citedLiBai = inspectLiBai('--lang', 'en', '--sources');
+    assert.strictEqual(citedLiBai.person.stop, 8);
+    assert.strictEqual(citedLiBai.url, plainLiBai.url);
+    const liBaiStops = citedLiBai.person.events.filter((e) => e.year === 744);
+    assert.deepStrictEqual(liBaiStops.map((e) => e.citations[0].sourceKey), [
+      'journey:libai:744', 'journey:libai:744-2',
+    ]);
+    assert.deepStrictEqual(liBaiStops.map((e) => e.citations[0].locator.split(' ')[0]), [
+      '卷225', '卷166',
+    ]);
+    assert(liBaiStops[1].citations[0].url.endsWith('#梁園吟'));
+    assert(liBaiStops[1].citations[0].titleEn.includes('Tang'));
+    assert(citedLiBai.person.events.filter((e) => e.year !== 744).every((e) => !('citations' in e)));
+    for (const event of liBaiStops) delete event.citations;
+    assert.deepStrictEqual(citedLiBai, plainLiBai);
+
     const polityCliOut = execFileSync(
       'python3',
       [skillPyPath, '--polity', 'houtang'],

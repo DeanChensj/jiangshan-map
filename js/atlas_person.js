@@ -546,10 +546,20 @@
               ) || {}
             ).stops
           : null;
+      // Number repeated years in the original journey, before any filtering or sorting.
+      const journeySourceKey = (key) => {
+        const byYear = new Map();
+        return (year) => {
+          const n = (byYear.get(year) || 0) + 1;
+          byYear.set(year, n);
+          return `journey:${key}:${year}${n > 1 ? `-${n}` : ''}`;
+        };
+      };
       const hasJourneyStops = Array.isArray(journeyStops) && journeyStops.length > 0;
       const jMinY = hasJourneyStops ? Math.min(...journeyStops.map((s) => s.year)) : Infinity;
       const jMaxY = hasJourneyStops ? Math.max(...journeyStops.map((s) => s.year)) : -Infinity;
       if (hasJourneyStops) {
+        const sourceKey = journeySourceKey(profile.journeyKey || profile.key);
         journeyStops.forEach((st, sIdx) => {
           const dyn =
             (st.dynastyKey && this.dynasties.find((d) => d.key === st.dynastyKey)) ||
@@ -575,6 +585,7 @@
             textEn: `${st.titleEn}: ${st.descEn}`,
             isMapChange: Boolean(st.isMapChange),
             byPersonsTag: matchesPersonsTag(st),
+            journeySourceKey: sourceKey(st.year),
             journeyStopIdx: sIdx,
             prio: 3,
           });
@@ -583,13 +594,16 @@
       if (isMulti && !profile.isRelic) {
         for (const j of HistoricalAtlasController.HISTORICAL_JOURNEYS) {
           if (j.key === profile.key || j.key === profile.journeyKey) continue;
+          const sourceKey = journeySourceKey(j.key);
           (j.stops || []).forEach((st, sIdx) => {
+            const key = sourceKey(st.year);
             if (!st.coord || st.year < minY - 2 || st.year > maxY + 3) return;
             if (!matchesPersonsTag(st)) return;
             const dyn =
               this.dynasties[this._findDynastyIndex(st.year)] || this.dynasties[0];
             raw.push({
               src: 'J_CO',
+              journeySourceKey: key,
               year: st.year,
               month: st.month || 6 + sIdx * 0.01,
               coord: st.coord,
@@ -970,6 +984,7 @@
             ...primary,
             textZh: textSource.textZh,
             textEn: textSource.textEn,
+            journeySourceKey: textSource.journeySourceKey,
             isSharedEncounter: true,
             isMapChange: group.some((gEv) => gEv.isMapChange),
             participants,
