@@ -490,6 +490,25 @@ function auditAllTopics(outputs = generateAllOutputs()) {
       } else if (!html.includes('class="person-bio-card"') || !html.includes('人物小传') || !html.includes(prof.descZh)) {
         fail(f, `Journey page must render reusable .person-bio-card with ${jk} biography`);
       }
+      const stops = journeyByKey.get(jk)?.stops || [];
+      const cards = [...html.matchAll(/<div class="stop-card"([^>]*)>([\s\S]*?)(?=<div class="stop-card"|<\/section>)/g)];
+      if (cards.length !== stops.length) {
+        fail(f, `Journey stop card count mismatch (${cards.length} rendered vs ${stops.length} configured)`);
+      }
+      const yearSeen = new Map();
+      for (const [i, s] of stops.entries()) {
+        const count = (yearSeen.get(s.year) || 0) + 1;
+        yearSeen.set(s.year, count);
+        const expectedId = `stop-${s.year}${count > 1 ? `-${count}` : ''}`;
+        const [, attrs = '', body = ''] = cards[i] || [];
+        if (
+          !attrs.includes(` id="${expectedId}"`) ||
+          !body.includes(`class="stop-permalink" href="#${expectedId}"`) ||
+          !body.includes(`?person=${encodeURIComponent(jk)}&amp;stop=${i}`)
+        ) {
+          fail(f, `Journey stop ${i + 1} must link to its own #${expectedId} and preserve its map stop index`);
+        }
+      }
     }
 
     if (standalonePersonBySlug.has(f)) {
