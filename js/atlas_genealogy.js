@@ -67,6 +67,7 @@
       if (this.activeTrace) this._scheduleUrlSync();
       this.activeTrace = null;
       this.activeTraceLabel = '';
+      this.activeTraceLabelEn = '';
       this.activeReturnPerson = null;
       if (this.grpGenealogy) this.grpGenealogy.innerHTML = '';
       if (this.grpSettlements && typeof this.grpSettlements.querySelectorAll === 'function') {
@@ -294,7 +295,7 @@
             }
           }
         }
-        if (!roleGroupsZh.length && identityModern) {
+        if (!roleGroupsZh.length && identityModern && (identityModern === '三沙' || lat <= 18.5)) {
           roleGroupsZh.push({ dyns: ['现代'], rem: `${identityModern}及南海诸岛海域重镇` });
           roleGroupsEn.push({
             dyns: ['Modern'],
@@ -403,6 +404,16 @@
         }
       }
 
+      const sharesCjkBigram = (a, b) => {
+        const s1 = String(a || '');
+        const s2 = String(b || '');
+        for (let i = 0; i < s1.length - 1; i++) {
+          const bg = s1.slice(i, i + 2);
+          if (/^[\u4e00-\u9fa5]{2}$/.test(bg) && s2.includes(bg)) return true;
+        }
+        return false;
+      };
+
       // 2. Historical journeys. Stop titles are headings ("外放通判·寄情西湖"), so
       // they are shown as "苏轼：外放通判，寄情西湖" to read like the other events;
       // the place is already the panel's subject.
@@ -416,7 +427,13 @@
           const inDynSpan = st.year >= d.fromYear && st.year <= d.toYear;
           if (!inDynSpan && j.dynastyKey !== d.key) return;
           if (j.key === 'zhugeliang' && !inDynSpan) return;
-          if (isNearby(st.coord, 45) && !results.some((r) => r.year === st.year)) {
+          const isDupStop = results.some(
+            (r) =>
+              r.year === st.year &&
+              (String((r.milestone && r.milestone.headline) || r.text || '').includes(nameZh) ||
+                sharesCjkBigram((r.milestone && r.milestone.headline) || r.text, st.titleZh))
+          );
+          if (isNearby(st.coord, 45) && !isDupStop) {
             // Descriptions that already name the person ("黄河决口逼城，苏轼……") need no prefix.
             const descZh = st.descZh.split(/[；。]/)[0];
             const descEn = `${st.descEn.split('.')[0]}.`;
@@ -440,15 +457,6 @@
       }
 
       // 3. Curated landmark events
-      const sharesCjkBigram = (a, b) => {
-        const s1 = String(a || '');
-        const s2 = String(b || '');
-        for (let i = 0; i < s1.length - 1; i++) {
-          const bg = s1.slice(i, i + 2);
-          if (/^[\u4e00-\u9fa5]{2}$/.test(bg) && s2.includes(bg)) return true;
-        }
-        return false;
-      };
       for (const lm of HistoricalAtlasController.PLACE_LANDMARK_EVENTS) {
         const dynMatch = lm.dynastyKey
           ? (lm.dynastyKey === d.key || (lm.dynastyKey === 'nanbeichao' && d.key === 'nanbei'))
@@ -1046,21 +1054,37 @@
         this.activeTrace &&
         Math.hypot(this.activeTrace[0] - lng, this.activeTrace[1] - lat) < 0.01;
       if (customLabel !== null) {
-        this.activeTraceLabel = String(customLabel).trim();
+        const nextLabel = String(customLabel).trim();
+        const sameLabel = isSamePlace && nextLabel === this.activeTraceLabel;
+        this.activeTraceLabel = nextLabel;
+        if (opts && opts.labelEn) {
+          this.activeTraceLabelEn = String(opts.labelEn).trim();
+        } else if (!sameLabel) {
+          this.activeTraceLabelEn = '';
+        }
       } else if (!isSamePlace) {
         this.activeTraceLabel = '';
+        this.activeTraceLabelEn = '';
+      } else if (opts && opts.labelEn) {
+        this.activeTraceLabelEn = String(opts.labelEn).trim();
       }
+      const makeReloadOpts = () => {
+        const reloadOpts = { ...opts, fromYearSync: true, preserveScroll: true };
+        delete reloadOpts.eventsOnly;
+        if (this.activeTraceLabelEn) reloadOpts.labelEn = this.activeTraceLabelEn;
+        return reloadOpts;
+      };
       if (!this._fullSnapshotsLoaded) {
         this._ensureFullSnapshots().then(() => {
           if (this.activeTrace && Math.hypot(this.activeTrace[0] - lng, this.activeTrace[1] - lat) < 0.01) {
-            this.openGenealogyAt(lng, lat, this.activeTraceLabel, opts);
+            this.openGenealogyAt(lng, lat, this.activeTraceLabel, makeReloadOpts());
           }
         });
       }
       if (!this._isLoreDetailLoaded()) {
         this._ensureLoreDetail().then(() => {
           if (this.activeTrace && Math.hypot(this.activeTrace[0] - lng, this.activeTrace[1] - lat) < 0.01) {
-            this.openGenealogyAt(lng, lat, this.activeTraceLabel, opts);
+            this.openGenealogyAt(lng, lat, this.activeTraceLabel, makeReloadOpts());
           }
         });
       }
@@ -1112,7 +1136,11 @@
             { class: 'trace-pin-label', x: '0', y: '22', 'text-anchor': 'middle' },
             g
           );
-          lbl.textContent = this._mapText(this.trTerm(this.activeTraceLabel));
+          const pinLabelText =
+            this.locale === 'en' && this.activeTraceLabelEn
+              ? this.activeTraceLabelEn
+              : this.trTerm(this.activeTraceLabel);
+          lbl.textContent = this._mapText(pinLabelText);
         }
       }
       this._invalidateTypographyLayout();
@@ -1168,7 +1196,7 @@
           : '';
       const traceLblText = this.activeTraceLabel
         ? this.locale === 'en'
-          ? this.trTerm(this.activeTraceLabel)
+          ? this.activeTraceLabelEn || this.trTerm(this.activeTraceLabel)
           : this.activeTraceLabel
         : '';
       if (traceLblText && traceLblText !== titleMain) {
@@ -1183,7 +1211,8 @@
           if (
             identityModern &&
             identityModern !== this.activeTraceLabel &&
-            identityModern !== modernTitle
+            identityModern !== modernTitle &&
+            (this.locale === 'en' || !traceLblText.includes(identityModern))
           ) {
             const modCityStr =
               this.locale === 'en'
@@ -1344,7 +1373,11 @@
           if (retBtn && retP) {
             retBtn.addEventListener('click', (e) => {
               e.stopPropagation();
-              this._openPerson(retP.profile, retP.eventIdx);
+              this._openPerson(retP.profile, {
+                idx: retP.eventIdx,
+                returnStory: retP.returnStory || null,
+                returnMilestone: retP.returnMilestone || null,
+              });
             });
           }
           const filterBtn = subEl.querySelector('.gen-ev-toggle');

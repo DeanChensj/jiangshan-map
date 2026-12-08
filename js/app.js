@@ -7604,10 +7604,15 @@
         const x = cancel ? null : pendingX, dragged = Boolean(this.isScrubbing);
         stopRaf(); scrubbing = this._scrubberPointerDown = this.isScrubbing = false; rect = null;
         if (this.svg && this.svg.classList) this.svg.classList.remove('is-scrubbing');
+        const yearBeforeFlush = this.year;
         if (x !== null) scrubAt(x);
         if (h && h.z) this._setScrubberView(h.prev.start, h.prev.end);
         if (!cancel) this._revealScrubberYear();
         if (dragged && !this.activePerson && this.dynasties && this.dynasties[this.dynastyIdx]) this._syncAutoMilestoneBalloon(this.dynasties[this.dynastyIdx]);
+        const genCard = this._id('genealogy-card');
+        if (dragged && this.year === yearBeforeFlush && this.activeTrace && genCard && !genCard.classList.contains('is-hidden')) {
+          this._openGenealogy(this.activeTrace[0], this.activeTrace[1], null, { fromYearSync: true });
+        }
         if (h && h.z) this._syncScrubberUi();
       };
       track.addEventListener('pointerup', (e) => end(e, false));
@@ -8130,7 +8135,7 @@
       const preserveScroll = Boolean(this._preserveGenealogyScrollOnce);
       this._preserveGenealogyScrollOnce = false;
       const genCard = this._id('genealogy-card');
-      if (this.activeTrace && genCard && !genCard.classList.contains('is-hidden')) {
+      if (!this.isScrubbing && this.activeTrace && genCard && !genCard.classList.contains('is-hidden')) {
         this._openGenealogy(this.activeTrace[0], this.activeTrace[1], null, {
           fromYearSync: true,
           preserveScroll,
@@ -8241,6 +8246,7 @@
           clearInterval(this.personTimer);
           this.personTimer = null;
           if (typeof this.silenceNarrator === 'function') this.silenceNarrator();
+          this._updateAutoplayUi();
         }
         if (typeof this.stepPersonEvent === 'function') this.stepPersonEvent(dir > 0 ? 1 : -1);
         return;
@@ -12534,7 +12540,15 @@
           this._recordGestureClick();
           if (e.pointerType === 'touch') {
             const now = Date.now();
+            const hitJourneyPin =
+              Boolean(e.target && e.target.closest && e.target.closest('.journey-node')) ||
+              Boolean(
+                this.activePerson &&
+                  typeof this._findNearestPersonPin === 'function' &&
+                  this._findNearestPersonPin(e.clientX, e.clientY, 26)
+              );
             if (
+              !hitJourneyPin &&
               this.lastTouchTap &&
               now - this.lastTouchTap.time <= 340 &&
               Math.hypot(e.clientX - this.lastTouchTap.x, e.clientY - this.lastTouchTap.y) <= 28
@@ -12557,7 +12571,7 @@
               this._openGenealogy(lng, lat);
               return;
             }
-            this.lastTouchTap = { time: now, x: e.clientX, y: e.clientY };
+            this.lastTouchTap = hitJourneyPin ? null : { time: now, x: e.clientX, y: e.clientY };
           }
 
           const hitTarget = document.elementFromPoint(e.clientX, e.clientY) || e.target;
@@ -12582,6 +12596,7 @@
             journeyNodeEl = this._findNearestPersonPin(e.clientX, e.clientY, 26);
           }
           if (journeyNodeEl && journeyNodeEl.dataset.stopIdx !== undefined) {
+            this._lastJourneyPinClickTime = Date.now();
             if (this.activeCustomRoute) {
               this.selectCustomRouteStop(Number(journeyNodeEl.dataset.stopIdx), true);
               return;
@@ -12698,6 +12713,12 @@
       this.svg.addEventListener('pointercancel', endPointer);
       this.svg.addEventListener('dblclick', (e) => {
         if (this.challenge) return;
+        if (
+          (e.target && e.target.closest && e.target.closest('.journey-node')) ||
+          (this._lastJourneyPinClickTime && Date.now() - this._lastJourneyPinClickTime < 500)
+        ) {
+          return;
+        }
         if (this._annotActiveTool && this._annotActiveTool !== 'pan') return;
         this._recordGestureClick();
         const [sx, sy] = this._clientToSvgPoint(e.clientX, e.clientY);
