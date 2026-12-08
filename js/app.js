@@ -2407,7 +2407,7 @@
       const moreBtn = this._id('act-more-menu');
       if (moreBtn) {
         const moreLbl =
-          this.locale === 'en' ? 'Story & author links' : this._zh('创作手记与更多链接');
+          this.locale === 'en' ? 'More actions & about' : this._zh('更多操作与关于');
         moreBtn.title = moreLbl;
         if (typeof moreBtn.setAttribute === 'function') {
           moreBtn.setAttribute('aria-label', moreLbl);
@@ -2417,8 +2417,10 @@
         const el = this._id(id);
         if (el) el.textContent = this.locale === 'en' ? enTxt : this._zh(zhTxt);
       };
-      setMoreCopy('lbl-more-guide', 'About & Guide', '关于本站 · 玩法指南');
-      setMoreCopy('sub-more-guide', 'Shortcuts · Sources & notices', '快捷操作 · 数据来源与声明');
+      setMoreCopy('lbl-more-copy-link', 'Copy Share Link', '复制当前链接');
+      setMoreCopy('sub-more-copy-link', 'Current year, person, or event', '含当前年份、人物或事件定位');
+      setMoreCopy('lbl-more-guide', 'About', '关于本站');
+      setMoreCopy('sub-more-guide', 'Guide · Sources & notices', '玩法指南 · 数据来源与声明');
       const aboutHrefBase =
         this.locale === 'en'
           ? 'topics/about-en.html'
@@ -2427,12 +2429,10 @@
             : 'topics/about.html';
       const guideLink = this._id('lnk-more-guide');
       if (guideLink) guideLink.href = aboutHrefBase;
-      setMoreCopy('lbl-more-story', 'Making-Of Essay', '创作手记 · 幕后故事');
+      setMoreCopy('lbl-more-story', 'Making-Of', '创作手记');
       setMoreCopy('sub-more-story', 'From textbook maps to Jiangshan (ZH)', '从课本插图到开源历史地图');
-      setMoreCopy('lbl-more-about', 'Author Blog', '作者博客 · 更多作品');
-      setMoreCopy('sub-more-about', 'More projects · deanchen.me', 'deanchen.me');
-      setMoreCopy('lbl-more-contact', 'Guestbook & Errata', '访客留言 · 史料勘误');
-      setMoreCopy('sub-more-contact', 'Public notes · Report errors', '留言交流 · 纠错与建议反馈');
+      setMoreCopy('lbl-more-contact', 'Feedback', '留言勘误');
+      setMoreCopy('sub-more-contact', 'Guestbook · Report errors', '访客留言 · 纠错与建议反馈');
       setMoreCopy('lbl-more-github', 'GitHub Repository', 'GitHub 开源仓库');
       setMoreCopy('sub-more-github', 'DeanChensj/jiangshan-map · ★ Star', 'DeanChensj/jiangshan-map · ★ Star');
       if (typeof this._updateFeedbackUi === 'function') this._updateFeedbackUi();
@@ -2579,7 +2579,7 @@
       }
       const ariaMap = [
         ['layers-popover', 'Map layers', '地图图层开关'],
-        ['more-popover', 'Story & author links', '创作手记与更多链接'],
+        ['more-popover', 'More actions & about', '更多操作与关于'],
         ['challenge-card', 'Ancient Place Quiz', '古地名小试挑战'],
         ['genealogy-card', 'Place administrative genealogy', '古今地点沿革卡片'],
         ['journey-card', 'Historical route overlay', '行迹叠图卡片'],
@@ -10898,9 +10898,21 @@
       return true;
     }
 
+    _resetMoreCopyUi() {
+      if (this._moreCopyTimer) {
+        clearTimeout(this._moreCopyTimer);
+        this._moreCopyTimer = null;
+      }
+      const btn = this._id('act-more-copy-link');
+      const lbl = this._id('lbl-more-copy-link');
+      if (btn) btn.classList.remove('is-copied');
+      if (lbl) lbl.textContent = this.locale === 'en' ? 'Copy Share Link' : this._zh('复制当前链接');
+    }
+
     _closeMorePopover() {
       const morePopover = this._id('more-popover');
       const moreBtn = this._id('act-more-menu');
+      this._resetMoreCopyUi();
       if (
         !morePopover ||
         morePopover.classList.contains('is-hidden') ||
@@ -11562,6 +11574,49 @@
         morePopover.addEventListener('click', () => {
           this._closeMorePopover();
         });
+        const copyLinkBtn = this._id('act-more-copy-link');
+        if (copyLinkBtn) {
+          copyLinkBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            if (!this.challenge && typeof this._writeUrlState === 'function') this._writeUrlState();
+            const shareUrl = typeof window !== 'undefined' && window.location ? window.location.href : '';
+            const showResult = (ok) => {
+              if (this._moreCopyTimer) clearTimeout(this._moreCopyTimer);
+              const lbl = this._id('lbl-more-copy-link');
+              copyLinkBtn.classList.toggle('is-copied', Boolean(ok));
+              if (lbl) {
+                lbl.textContent = ok
+                  ? (this.locale === 'en' ? 'Link Copied' : this._zh('已复制当前链接'))
+                  : (this.locale === 'en' ? 'Copy Failed' : this._zh('复制失败，请手动复制地址栏'));
+              }
+              this._moreCopyTimer = setTimeout(() => {
+                this._moreCopyTimer = null;
+                if (ok) this._closeMorePopover();
+                else this._resetMoreCopyUi();
+              }, ok ? 850 : 1500);
+            };
+            const legacyCopy = () => {
+              if (typeof document === 'undefined' || !document.body || typeof document.execCommand !== 'function') return false;
+              const ta = document.createElement('textarea');
+              ta.value = shareUrl;
+              ta.setAttribute('readonly', '');
+              ta.style.cssText = 'position:fixed;left:-9999px;opacity:0';
+              document.body.appendChild(ta);
+              ta.select();
+              let ok = false;
+              try { ok = document.execCommand('copy'); } catch (_) {}
+              ta.remove();
+              return ok;
+            };
+            if (!shareUrl) { showResult(false); return; }
+            if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+              navigator.clipboard.writeText(shareUrl).then(() => showResult(true)).catch(() => showResult(legacyCopy()));
+            } else {
+              showResult(legacyCopy());
+            }
+          });
+        }
         const contactLink = this._id('lnk-more-contact');
         if (contactLink) {
           contactLink.addEventListener('click', (e) => {
