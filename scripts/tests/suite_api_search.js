@@ -639,9 +639,26 @@ async function runApiSearchSuite(ctx) {
     ]);
     assert(liBaiStops[1].citations[0].url.endsWith('#梁園吟'));
     assert(liBaiStops[1].citations[0].titleEn.includes('Tang'));
-    assert(citedLiBai.person.events.filter((e) => e.year !== 744).every((e) => !('citations' in e)));
-    for (const event of liBaiStops) delete event.citations;
+    assert.strictEqual(citedLiBai.person.events.length, 12);
+    for (const event of citedLiBai.person.events) {
+      assert(event.citations.length > 0, `Missing Li Bai stop citations for ${event.year}`);
+      delete event.citations;
+    }
     assert.deepStrictEqual(citedLiBai, plainLiBai);
+
+    // Both views of Weishui use the same map year and retain their existing stop links.
+    for (const [mode, key, stop] of [['person', 'hanxin', 5], ['event', 'chuhan', 7]]) {
+      const out = execFileSync(
+        'python3', [skillPyPath, `--${mode}`, key, '--stop', String(stop), '--inspect'],
+        { encoding: 'utf8' }
+      );
+      const match = out.match(/^Inspect:\s*(.+)$/m);
+      assert(match, `Missing Inspect line for ${key} stop ${stop}`);
+      const inspect = JSON.parse(match[1]);
+      assert.strictEqual(inspect.year, -203);
+      assert.strictEqual(inspect.person.stop, stop);
+      assert(inspect.url.includes(`?${mode}=${key}&stop=${stop}`));
+    }
 
     const polityCliOut = execFileSync(
       'python3',
