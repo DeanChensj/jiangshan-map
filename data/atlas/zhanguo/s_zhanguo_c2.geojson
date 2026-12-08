@@ -3,7 +3,7 @@
   "license": "Approximate historical boundaries for illustration, not surveyed borders. When reusing, credit Jiangshan Atlas (https://github.com/DeanChensj/jiangshan-map) and the sources in data/atlas/README.md. Prefecture-level (郡/州/府) boundaries derive from CHGIS V6 and the Hartwell China Historical GIS: academic, non-commercial use only; do not redistribute; not licensed under GPL-3.0.",
   "snapshot": {
     "caption": "战国晚期（前249年 · 楚考烈王灭鲁与秦灭两周置三川郡）",
-    "note": "前256—前249年秦灭西周国与东周公国置三川郡；前249年楚考烈王伐鲁灭之、迁鲁顷公于莒，春申君黄歇徙封兰陵，礼乐宗邦鲁国并入楚境。",
+    "note": "前256—前249年秦灭西周国与东周公国置三川郡；楚考烈王前256年取曲阜迁鲁顷公于莒、前249年废为家人而鲁绝祀，春申君黄歇徙封兰陵，礼乐宗邦鲁国尽入楚境。",
     "polities": [
       "秦",
       "s_zhanguo_c/魏",
