@@ -71,7 +71,8 @@ https://deanchen.me/jiangshan-map/?year=<YEAR>&place=<PLACE>
 For browser agents, Playwright scripts, WebMCP browsers, or desktop MCP clients (Claude Desktop, Cursor, Windsurf, Gemini CLI):
 
 - **Local Stdio MCP Server (`node scripts/mcp_server.js`)**:
-  Zero-dependency JSON-RPC 2.0 MCP server exposing `inspect_place({ year, place, lang? })`, `inspect_person({ person, stop?, lang? })`, and `search_atlas({ query, limit?, lang? })`.
+  Zero-dependency JSON-RPC 2.0 MCP server exposing `inspect_place({ year, place, lang? })`, `inspect_person({ person, stop?, lang?, includeSources? })`, and `search_atlas({ query, limit?, lang? })`.
+  Set `includeSources: true` to add `person.events[].citations` on sourced curated journey rows. Records carry a canonical `sourceKey`, `workId`, bilingual titles, and the original `locator` plus optional `note` and record-level `url`. Uncited and non-journey rows omit the field. On shared rows sources follow the displayed event text, not every participant. The local Node-backed CLI exposes this via `--person ... --inspect --sources`.
 - **In-Browser WebMCP (`navigator.modelContext`)**:
   Automatically registers `jiangshan_locate`, `jiangshan_inspect`, and `jiangshan_open_person` when opened in a WebMCP-enabled browser.
 - `window.atlasAPI.locate({ year, place, zoom?, lng?, lat? })`:

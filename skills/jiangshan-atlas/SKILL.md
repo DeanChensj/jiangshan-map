@@ -56,6 +56,8 @@ python3 skills/jiangshan-atlas/scripts/jiangshan.py --event chibi --stop 4 --ins
 python3 skills/jiangshan-atlas/scripts/jiangshan.py --polity houtang
 ```
 
+To add structured citations on sourced curated journey stops, run `--person ... --inspect --sources` from a local checkout with Node.js. For example: `--person libai,dufu --inspect --sources`. On a shared comparison row, citations follow the displayed event text. Locators and notes retain their original language; URLs appear only if supplied by the citation record. Default inspection, browser-only output, stories, and relics are unchanged.
+
 | User Prompt | Step 1: Historical & Geographic Deduction (先考据) | Step 2: Deep-Link URL (后构建 URL) |
 | :--- | :--- | :--- |
 | *"找到水浒传宋江江州劫法场的地方"* | 《水浒传》宋江刺配江州、浔阳楼题反诗、劫法场背景为**北宋徽宗崇宁年间**（约 `1102` 年）；宋代江南西路**江州**治所为**浔阳**（今**江西九江**，非巴郡重庆） | `https://deanchen.me/jiangshan-map/?year=1102&place=浔阳&hover=江州` |
