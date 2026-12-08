@@ -2419,8 +2419,8 @@
       };
       setMoreCopy('lbl-more-copy-link', 'Copy Share Link', '复制当前链接');
       setMoreCopy('sub-more-copy-link', 'Current year, person, or event', '含当前年份、人物或事件定位');
-      setMoreCopy('lbl-more-guide', 'About & Guide', '关于本站 · 玩法指南');
-      setMoreCopy('sub-more-guide', 'Shortcuts · Sources & notices', '快捷操作 · 数据来源与声明');
+      setMoreCopy('lbl-more-guide', 'About', '关于本站');
+      setMoreCopy('sub-more-guide', 'Guide · Sources & notices', '玩法指南 · 数据来源与声明');
       const aboutHrefBase =
         this.locale === 'en'
           ? 'topics/about-en.html'
@@ -2429,10 +2429,10 @@
             : 'topics/about.html';
       const guideLink = this._id('lnk-more-guide');
       if (guideLink) guideLink.href = aboutHrefBase;
-      setMoreCopy('lbl-more-story', 'Making-Of Essay', '创作手记 · 幕后故事');
+      setMoreCopy('lbl-more-story', 'Making-Of', '创作手记');
       setMoreCopy('sub-more-story', 'From textbook maps to Jiangshan (ZH)', '从课本插图到开源历史地图');
-      setMoreCopy('lbl-more-contact', 'Guestbook & Errata', '访客留言 · 史料勘误');
-      setMoreCopy('sub-more-contact', 'Public notes · Report errors', '留言交流 · 纠错与建议反馈');
+      setMoreCopy('lbl-more-contact', 'Feedback', '留言勘误');
+      setMoreCopy('sub-more-contact', 'Guestbook · Report errors', '访客留言 · 纠错与建议反馈');
       setMoreCopy('lbl-more-github', 'GitHub Repository', 'GitHub 开源仓库');
       setMoreCopy('sub-more-github', 'DeanChensj/jiangshan-map · ★ Star', 'DeanChensj/jiangshan-map · ★ Star');
       if (typeof this._updateFeedbackUi === 'function') this._updateFeedbackUi();
