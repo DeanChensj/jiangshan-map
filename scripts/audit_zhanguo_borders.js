@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Warring States (战国) Border Straightness & Historical Anchor Audit
- * Zero external dependencies. Evaluates all 16 zhanguo snapshots for:
+ * Zero external dependencies. Evaluates all 17 zhanguo snapshots for:
  *   1. Geometric straightness: Douglas-Peucker (0.03 deg / 0.08 deg) effective vertex density,
  *      long straight segments (>= threshold km, default 110 km), and axis-aligned latitude/
  *      longitude cuts (>= 80 km).
@@ -27,13 +27,14 @@ const { loadSources } = require('./build_atlas');
 const ROOT = path.resolve(__dirname, '..');
 const CORE_ROLES = new Set(['main', 'rival', 'protectorate']);
 const SNAP_ORDER = [
-  's_zhanguo_a', 's_zhanguo_a2', 's_zhanguo_b0', 's_zhanguo_b1',
+  's_zhanguo_a', 's_zhanguo_a1', 's_zhanguo_a2', 's_zhanguo_b0', 's_zhanguo_b1',
   's_zhanguo_b', 's_zhanguo_b2', 's_zhanguo_c', 's_zhanguo_c2',
   's_zhanguo_c3', 's_zhanguo_d', 's_zhanguo_e1', 's_zhanguo_e2',
   's_zhanguo_e3', 's_zhanguo_e4', 's_zhanguo_e5', 's_zhanguo_e6',
 ];
 const SNAP_META = {
-  s_zhanguo_a:  { short: 'a',  year: -403, span: '前403—前331' },
+  s_zhanguo_a:  { short: 'a',  year: -403, span: '前403—前376' },
+  s_zhanguo_a1: { short: 'a1', year: -375, span: '前375—前331' },
   s_zhanguo_a2: { short: 'a2', year: -330, span: '前330—前317' },
   s_zhanguo_b0: { short: 'b0', year: -316, span: '前316—前307' },
   s_zhanguo_b1: { short: 'b1', year: -306, span: '前306—前301' },
@@ -82,10 +83,10 @@ const ZHANGUO_ANCHORS = [
   { name: '栎阳', coord: [109.25, 34.62], kind: 'capital', expect: phases(['a', 'e6', '秦']), src: '史记·秦本纪（前383献公迁栎阳）' },
   { name: '陈仓', coord: [107.14, 34.36], kind: 'pass', expect: phases(['a', 'e6', '秦']), src: '史记·秦本纪（秦西陲关中重镇）' },
   { name: '函谷关', coord: [110.92, 34.63], kind: 'pass', expect: phases(['a', 'e6', '秦']), src: '史记·秦本纪 / suite_cartography_ui.js（秦东门）' },
-  { name: '武关', coord: [110.67, 33.24], kind: 'pass', expect: phases(['a', 'a', ['秦', '楚']], ['a2', 'e6', '秦']), src: '史记·商君列传·楚世家（前340封商於，商於东门武关）' },
-  { name: '阴晋', coord: [110.09, 34.56], kind: 'border', expect: phases(['a', 'a', ['魏', '秦']], ['a2', 'e6', '秦']), src: '史记·秦本纪（前332魏纳阴晋；首屏保留函谷关属秦口径）' },
-  { name: '少梁', coord: [110.44, 35.48], kind: 'border', expect: phases(['a', 'a', '魏'], ['a2', 'e6', '秦']), src: '史记·秦本纪（前330雕阴之战后魏入河西）' },
-  { name: '阳周', coord: [109.32, 37.05], kind: 'border', expect: phases(['a', 'a', ['魏', '义渠']], ['a2', 'e6', '秦']), src: '史记·秦本纪（前328魏纳上郡十五县）' },
+  { name: '武关', coord: [110.67, 33.24], kind: 'pass', expect: phases(['a', 'a1', ['秦', '楚']], ['a2', 'e6', '秦']), src: '史记·商君列传·楚世家（前340封商於，商於东门武关）' },
+  { name: '阴晋', coord: [110.09, 34.56], kind: 'border', expect: phases(['a', 'a1', ['魏', '秦']], ['a2', 'e6', '秦']), src: '史记·秦本纪（前332魏纳阴晋；首屏保留函谷关属秦口径）' },
+  { name: '少梁', coord: [110.44, 35.48], kind: 'border', expect: phases(['a', 'a1', '魏'], ['a2', 'e6', '秦']), src: '史记·秦本纪（前330雕阴之战后魏入河西）' },
+  { name: '阳周', coord: [109.32, 37.05], kind: 'border', expect: phases(['a', 'a1', ['魏', '义渠']], ['a2', 'e6', '秦']), src: '史记·秦本纪（前328魏纳上郡十五县）' },
   { name: '义渠', coord: [107.64, 35.71], kind: 'capital', expect: phases(['a', 'b2', '义渠'], ['c', 'e6', '秦']), src: '史记·匈奴列传（前272秦灭义渠置北地郡）' },
   { name: '朐衍', coord: [107.40, 37.78], kind: 'border', expect: phases(['a', 'b2', ['义渠', '-']], ['c', 'e6', '秦']), src: '史记·匈奴列传（秦灭义渠后置北地郡）' },
 
@@ -105,7 +106,7 @@ const ZHANGUO_ANCHORS = [
   { name: '濮阳', coord: [115.03, 35.76], kind: 'border', expect: phases(['a', 'c3', '魏'], ['d', 'e6', '秦']), src: '史记·秦始皇本纪（前242蒙骜拔魏二十城置东郡）' },
   { name: '野王', coord: [112.94, 35.09], kind: 'border', expect: phases(['a', 'b2', ['魏', '韩']], ['c', 'e6', '秦']), src: '史记·白起列传（前262白起拔韩野王绝上党道）' },
   { name: '邺城', coord: [114.351, 36.321], kind: 'border', expect: phases(['a', 'b2', '魏'], ['c', 'c3', '赵'], ['d', 'd', ['赵', '秦']], ['e1', 'e6', '秦']), src: '史记·赵世家·秦始皇本纪（前236秦拔赵邺九城）' },
-  { name: '新郑', coord: [113.741, 34.401], kind: 'capital', expect: phases(['a', 'd', '韩'], ['e1', 'e6', '秦']), src: '史记·韩世家（前375灭郑迁新郑，前230韩亡）' },
+  { name: '新郑', coord: [113.741, 34.401], kind: 'capital', expect: phases(['a', 'a', '郑'], ['a1', 'd', '韩'], ['e1', 'e6', '秦']), src: '史记·韩世家（前375灭郑迁新郑，前230韩亡）' },
   { name: '阳翟', coord: [113.471, 34.211], kind: 'capital', expect: phases(['a', 'd', '韩'], ['e1', 'e6', '秦']), src: '史记·韩世家（韩初都，后为秦颍川郡治）' },
   { name: '荥阳', coord: [113.38, 34.79], kind: 'border', expect: phases(['a', 'c', '韩'], ['c2', 'e6', '秦']), src: '史记·秦本纪（前249韩献成皋巩，秦置三川郡）' },
   { name: '宜阳', coord: [112.18, 34.52], kind: 'border', expect: phases(['a', 'a2', '韩'], ['b0', 'b0', ['韩', '秦']], ['b1', 'e6', '秦']), src: '史记·秦本纪（前307甘茂拔韩宜阳）' },
@@ -130,12 +131,12 @@ const ZHANGUO_ANCHORS = [
   { name: '临淄', coord: [118.351, 36.821], kind: 'capital', expect: phases(['a', 'e6', '齐']), src: '史记·田敬仲完世家（齐都，前221乃亡）' },
   { name: '即墨', coord: [120.451, 36.391], kind: 'border', expect: phases(['a', 'e6', '齐']), src: '史记·田单列传（齐东重镇）' },
   { name: '之罘', coord: [120.76, 37.8], kind: 'border', expect: phases(['a', 'e6', '齐']), src: '史记·封禅书（齐八神祠阳主于之罘）' },
-  { name: '琅琊', coord: [119.98, 35.65], kind: 'border', expect: phases(['a', 'a', '越'], ['a2', 'e6', '齐']), src: 'suite_cartography_ui.js（越勾践北徙琅琊，前330后属齐）' },
+  { name: '琅琊', coord: [119.98, 35.65], kind: 'border', expect: phases(['a', 'a1', '越'], ['a2', 'e6', '齐']), src: 'suite_cartography_ui.js（越勾践北徙琅琊，前330后属齐）' },
   { name: '蓟城', coord: [116.321, 39.901], kind: 'capital', expect: phases(['a', 'e2', '燕'], ['e3', 'e6', '秦']), src: '史记·燕召公世家（前226王翦拔蓟）' },
   { name: '襄平', coord: [123.171, 41.271], kind: 'border', expect: phases(['a', 'b1', '-'], ['b', 'e5', '燕'], ['e6', 'e6', '秦']), src: '史记·匈奴列传（前300秦开置辽东郡，前222灭燕）' },
   { name: '吴', coord: [120.621, 31.301], kind: 'capital', expect: phases(['a', 'b0', '越'], ['b1', 'e4', '楚'], ['e5', 'e6', '秦']), src: '史记·越王勾践世家（前306楚灭越置吴）' },
   { name: '会稽', coord: [120.58, 30.0], kind: 'border', expect: phases(['a', 'b0', '越'], ['b1', 'e4', '楚'], ['e5', 'e6', '秦']), src: '史记·越王勾践世家（越都，前306入楚）' },
-  { name: '金陵邑', coord: [118.801, 32.061], kind: 'border', expect: phases(['a', 'a', '越'], ['a2', 'e4', '楚'], ['e5', 'e6', '秦']), src: '太平寰宇记 / 史记（前333楚威王灭越置金陵邑）' },
+  { name: '金陵邑', coord: [118.801, 32.061], kind: 'border', expect: phases(['a', 'a1', '越'], ['a2', 'e4', '楚'], ['e5', 'e6', '秦']), src: '太平寰宇记 / 史记（前333楚威王灭越置金陵邑）' },
 
   // 楚腹地与南境
   { name: '郢都', coord: [112.201, 30.351], kind: 'capital', expect: phases(['a', 'b2', '楚'], ['c', 'e6', '秦']), src: '史记·白起列传（前278白起拔郢置南郡）' },

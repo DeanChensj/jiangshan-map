@@ -1222,6 +1222,8 @@ window.ATLAS_EVENT_PINYIN = {
     ["songgongyanziliweisongkangwang","dongbaiqinanbaichuhao","wuqianshengzhijinsong","songgongyanziliweisongkangwangdongbaiqinanbaichuhaowuqianshengzhijinsong","shangqiu","pengcheng"],
     ["daojiazongshizhuangzhoudanyusongguomengyi","renqiyuanlizhu","zhuangzi","xiaoyaoyou","daojiazongshizhuangzhoudanyusongguomengyirenqiyuanlizhuzhuangzixiaoyaoyou","songguomengyi"],
     ["lumugongyuqufutuixingbianfayisanhuan","zunlizisi","mozidengdarumingxian","lumugongyuqufutuixingbianfayisanhuanzunlizisimozidengdarumingxian","qufu"],
+    ["zhengxugongershisannianfabingweihanyangzhai","zhenghanjiaobinglaju","zhengxugongershisannianfabingweihanyangzhaizhenghanjiaobinglaju","yangzhai","yuzhou"],
+    ["siziyangzhidangyuxinzhengshizhengxugong","liyougongdiyiweizhengkanggong","siziyangzhidangyuxinzhengshizhengxugongliyougongdiyiweizhengkanggong","xinzheng"],
     ["zhongshanhuangongfuguoqiandulingshou","zhutiezudadingyuzhaoyututongbanchuanshi","zhongshanhuangongfuguoqiandulingshouzhutiezudadingyuzhaoyututongbanchuanshi","lingshou"],
     ["baguoyugushulianbingdonggongchuguozifang","chusuwangzhuhanguaneshousanxiashuidao","baguoyugushulianbingdonggongchuguozifangchusuwangzhuhanguaneshousanxiashuidao","hanguan","yichang"],
     ["gushukaimingshijiushiwangshilizongmiaodingduchengdu","beiquhanzhongnanzhengzhidi","gushukaimingshijiushiwangshilizongmiaodingduchengdubeiquhanzhongnanzhengzhidi","chengdu"],
