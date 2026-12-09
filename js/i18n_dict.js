@@ -585,7 +585,7 @@ window.EN_LOCALE = {
       "Jiankang"
     ],
     "sui:605": [
-      "The Daye era begins; Yang orders Dongjing and Tongji Canal built, and founds the Jinshi exam",
+      "Daye era begins; Emperor Yang orders Dongjing and Tongji Canal built and sets Jinshi exam",
       "Luoyang"
     ],
     "sui:610": [
@@ -1121,7 +1121,7 @@ window.EN_LOCALE = {
       "Shuozhou · Dalicheng"
     ],
     "sui:608": [
-      "Yang orders Yongji Canal dug, fed by the Qin River, south to the Yellow River and north to Zhuo",
+      "Emperor Yang orders Yongji Canal dug from Qin River south to Yellow River and north to Zhuo",
       "Zhuo · Luoyang"
     ],
     "sui:609": [
