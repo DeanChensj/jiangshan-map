@@ -17,20 +17,20 @@ const {
   renderTocSidebar,
   renderEmbedMapSection,
   renderPersonBioCard,
+  renderGroupedSourcesSection,
   renderRelatedStrip,
   renderFooter,
 } = require('../layout');
 
-function resolveEventSourceHtml(profile, ev, yearSeen, loreData, sourcesBundle) {
-  if (!sourcesBundle || !sourcesBundle.refs) return '';
+function resolvePersonEventSourceKey(profile, ev, yearSeen, loreData) {
   if (profile.isRelic) {
     const cnt = (yearSeen.get(ev.year) || 0) + 1;
     yearSeen.set(ev.year, cnt);
     const suf = cnt > 1 ? `${ev.year}-${cnt}` : `${ev.year}`;
-    return formatSourceCitationsHtml(`journey:${profile.key}:${suf}`, sourcesBundle);
+    return `journey:${profile.key}:${suf}`;
   }
   if (ev.src === 'M' && ev.dynasty) {
-    return formatSourceCitationsHtml(`milestone:${ev.dynasty.key}:${ev.year}`, sourcesBundle);
+    return `milestone:${ev.dynasty.key}:${ev.year}`;
   }
   if (ev.src === 'L') {
     const landmarks = (loreData && loreData.PLACE_LANDMARK_EVENTS) || [];
@@ -44,10 +44,10 @@ function resolveEventSourceHtml(profile, ev, yearSeen, loreData, sourcesBundle) 
             Math.hypot(lm.coord[0] - ev.coord[0], lm.coord[1] - ev.coord[1]) < 0.08))
     );
     if (hit) {
-      return formatSourceCitationsHtml(`event:${hit.id}`, sourcesBundle);
+      return `event:${hit.id}`;
     }
   }
-  return '';
+  return null;
 }
 
 // A life is dated by the calendar the person lived under, not by whoever held the spot where an
@@ -110,6 +110,7 @@ function buildPersonPage({
   const pageDesc = `${profile.zh}（${profile.en}，${spanZh} · ${introTextZh.replace(/[。！？…；.!?;]+$/, '')}）。收录 ${events.length} 处关联时空节点（${sampleSitesZh}等），提供交互式轨迹地图、逐条历史纪年、古今地名与正史出处。`;
 
   const yearSeen = new Map();
+  const sourceEntries = [];
   const stopCardsHtml = events
     .map((ev, eIdx) => {
       const dynTitle = (ev.dynasty && ev.dynasty.title) || primaryDyn.title;
@@ -119,7 +120,12 @@ function buildPersonPage({
         lang,
         base: mapBase,
       });
-      const srcCiteHtml = resolveEventSourceHtml(profile, ev, yearSeen, loreData, sourcesBundle);
+      const recordKey = resolvePersonEventSourceKey(profile, ev, yearSeen, loreData);
+      const placeLabel = ev.siteZh || ev.modernZh || '';
+      sourceEntries.push({
+        recordKey,
+        label: `${fmtYearShortZh(ev.year)}年 ${placeLabel}`.trim(),
+      });
       const quoteBlock = ev.quoteZh
         ? `\n          <blockquote class="poem-box">${escHtml(ev.quoteZh)}</blockquote>`
         : '';
@@ -133,12 +139,16 @@ function buildPersonPage({
               <a class="stop-map-link" href="${escHtml(evMapHref)}" title="在交互地图中定位此节点">${fmtYearShortZh(ev.year)}年 · ${escHtml(eraZh)} ↗</a>
             </div>
           </div>
-          <p class="stop-desc-zh">${escHtml(ev.textZh)}</p>${quoteBlock}${
-            srcCiteHtml ? `\n          ${srcCiteHtml}` : ''
-          }
+          <p class="stop-desc-zh">${escHtml(ev.textZh)}</p>${quoteBlock}
         </div>`;
     })
     .join('\n');
+
+  const personSourcesSectionHtml = renderGroupedSourcesSection(sourceEntries, sourcesBundle, {
+    summaryPrefix: isRelic ? '史料出处与逐站考据' : '史料出处与逐条考据',
+    unitZh: isRelic ? '站' : '条',
+    allLabel: isRelic ? `全线 ${events.length} 站` : `全部 ${events.length} 条`,
+  });
 
   const peerList = Array.isArray(peers) ? peers : [];
   const peersSectionHtml = peerList.length
@@ -276,7 +286,7 @@ ${renderEmbedMapSection({
       <section id="sec-events" class="section-card">
         <h2>一、「${escHtml(profile.zh)}」${isRelic ? '历代流转节点' : '生平代表史事'}</h2>
 ${stopCardsHtml}
-      </section>${peersSectionHtml}
+      </section>${peersSectionHtml}${personSourcesSectionHtml}
 
 ${renderFooter(allDynasties, { showDynastyChips: false, lang, mapBase })}
     </main>
@@ -309,4 +319,4 @@ ${renderFooter(allDynasties, { showDynastyChips: false, lang, mapBase })}
   };
 }
 
-module.exports = { buildPersonPage };
+module.exports = { buildPersonPage, resolvePersonEventSourceKey };

@@ -31,6 +31,7 @@ const {
   loadSourcesBundle,
   loadTopicsData,
 } = require('./topics/runtime');
+const { resolvePersonEventSourceKey } = require('./topics/pages/person');
 const { generateAllOutputs } = require('./build_seo_topics');
 
 function auditAllTopics(outputs = generateAllOutputs()) {
@@ -490,6 +491,35 @@ function auditAllTopics(outputs = generateAllOutputs()) {
       } else if (!html.includes('class="person-bio-card"') || !html.includes('人物小传') || !html.includes(prof.descZh)) {
         fail(f, `Journey page must render reusable .person-bio-card with ${jk} biography`);
       }
+      const stops = journeyByKey.get(jk)?.stops || [];
+      const stopsSection = (html.match(/<section id="sec-stops"[\s\S]*?<\/section>/) || [''])[0];
+      if (stopsSection.includes('class="source-cite"')) {
+        fail(f, 'Journey stop cards must not repeat .source-cite lines (consolidated in #sec-sources)');
+      }
+      const expectedWorks = new Set();
+      const yearSeen = new Map();
+      for (const s of stops) {
+        const cnt = (yearSeen.get(s.year) || 0) + 1;
+        yearSeen.set(s.year, cnt);
+        const suf = cnt > 1 ? `${s.year}-${cnt}` : `${s.year}`;
+        const list = sourcesBundle.refs.get(`journey:${jk}:${suf}`) || [];
+        for (const r of list) {
+          const w = sourcesBundle.works && sourcesBundle.works[r.w];
+          expectedWorks.add(w ? w.zh : r.w);
+        }
+      }
+      const sourcesSection = (html.match(/<section id="sec-sources"[\s\S]*?<\/section>/) || [''])[0];
+      if (expectedWorks.size > 0) {
+        if (!sourcesSection || !sourcesSection.includes('<details class="carto-details">')) {
+          fail(f, 'Journey page with stop citations must render collapsible #sec-sources (.carto-details)');
+        } else {
+          for (const wTitle of expectedWorks) {
+            if (!sourcesSection.includes(escHtml(wTitle))) {
+              fail(f, `Consolidated #sec-sources missing cited work "${wTitle}"`);
+            }
+          }
+        }
+      }
     }
 
     if (standalonePersonBySlug.has(f)) {
@@ -512,6 +542,34 @@ function auditAllTopics(outputs = generateAllOutputs()) {
       }
       if (!/<h1>[\s\S]*?<\/h1>/.test(html)) {
         fail(f, 'Missing <h1> heading on person monograph');
+      }
+      const eventsSection = (html.match(/<section id="sec-events"[\s\S]*?<\/section>/) || [''])[0];
+      if (eventsSection.includes('class="source-cite"')) {
+        fail(f, 'Person event cards must not repeat .source-cite lines (consolidated in #sec-sources)');
+      }
+      const expectedWorks = new Set();
+      const yearSeen = new Map();
+      for (const ev of ctrl._collectPersonEvents(prof)) {
+        const rk = resolvePersonEventSourceKey(prof, ev, yearSeen, loreData);
+        const list = (rk && sourcesBundle.refs.get(rk)) || [];
+        for (const r of list) {
+          const w = sourcesBundle.works && sourcesBundle.works[r.w];
+          expectedWorks.add(w ? w.zh : r.w);
+        }
+      }
+      const sourcesSection = (html.match(/<section id="sec-sources"[\s\S]*?<\/section>/) || [''])[0];
+      if (expectedWorks.size > 0) {
+        if (!sourcesSection || !sourcesSection.includes('<details class="carto-details">')) {
+          fail(f, 'Person page with event citations must render collapsible #sec-sources (.carto-details)');
+        } else {
+          for (const wTitle of expectedWorks) {
+            if (!sourcesSection.includes(escHtml(wTitle))) {
+              fail(f, `Consolidated #sec-sources missing cited work "${wTitle}"`);
+            }
+          }
+        }
+      } else if (sourcesSection) {
+        fail(f, 'Person page without event citations must not render empty #sec-sources');
       }
     }
 

@@ -639,9 +639,26 @@ async function runApiSearchSuite(ctx) {
     ]);
     assert(liBaiStops[1].citations[0].url.endsWith('#梁園吟'));
     assert(liBaiStops[1].citations[0].titleEn.includes('Tang'));
-    assert(citedLiBai.person.events.filter((e) => e.year !== 744).every((e) => !('citations' in e)));
-    for (const event of liBaiStops) delete event.citations;
+    assert.strictEqual(citedLiBai.person.events.length, 12);
+    for (const event of citedLiBai.person.events) {
+      assert(event.citations.length > 0, `Missing Li Bai stop citations for ${event.year}`);
+      delete event.citations;
+    }
     assert.deepStrictEqual(citedLiBai, plainLiBai);
+
+    // Both views of Weishui use the same map year and retain their existing stop links.
+    for (const [mode, key, stop] of [['person', 'hanxin', 5], ['event', 'chuhan', 7]]) {
+      const out = execFileSync(
+        'python3', [skillPyPath, `--${mode}`, key, '--stop', String(stop), '--inspect'],
+        { encoding: 'utf8' }
+      );
+      const match = out.match(/^Inspect:\s*(.+)$/m);
+      assert(match, `Missing Inspect line for ${key} stop ${stop}`);
+      const inspect = JSON.parse(match[1]);
+      assert.strictEqual(inspect.year, -203);
+      assert.strictEqual(inspect.person.stop, stop);
+      assert(inspect.url.includes(`?${mode}=${key}&stop=${stop}`));
+    }
 
     const polityCliOut = execFileSync(
       'python3',
@@ -1723,7 +1740,7 @@ async function runApiSearchSuite(ctx) {
       `Snapshot ${sk} must have non-empty regions after _hydrateSnapshots(), got ${(snap.regions || []).length}`
     );
     const minPref =
-      sk === 's_zhanguo_a' || sk === 's_zhanguo_a2'
+      sk === 's_zhanguo_a' || sk === 's_zhanguo_a1' || sk === 's_zhanguo_a2'
         ? 3
         : sk === 's_zhanguo_b0' || sk === 's_zhanguo_b1'
           ? 6
@@ -1737,6 +1754,7 @@ async function runApiSearchSuite(ctx) {
   }
   assert(
     snapshots.s_zhanguo_a.prefectures.length === 3 &&
+      snapshots.s_zhanguo_a1.prefectures.length === 3 &&
       snapshots.s_zhanguo_a2.prefectures.length === 3 &&
       snapshots.s_zhanguo_b0.prefectures.length === 6 &&
       snapshots.s_zhanguo_b1.prefectures.length === 6 &&
@@ -1759,7 +1777,7 @@ async function runApiSearchSuite(ctx) {
     'Warring States, Qin, and Han snapshots must reflect chronological commandery (郡) progression including 薛郡'
   );
   // Regression guard: Early Warring States (-403..-317 BCE) only has 关中（内史）, 上郡, 上党郡; later commanderies appear at historical establishment phases
-  for (const earlyZgSnap of ['s_zhanguo_a', 's_zhanguo_a2']) {
+  for (const earlyZgSnap of ['s_zhanguo_a', 's_zhanguo_a1', 's_zhanguo_a2']) {
     for (const laterCmd of ['汉中郡', '蜀郡', '巴郡', '渔阳郡', '上谷郡', '代郡', '河东郡', '陇西郡', '南阳郡', '太原郡']) {
       assert(
         !snapshots[earlyZgSnap].prefectures.some((p) => p.title === laterCmd) &&

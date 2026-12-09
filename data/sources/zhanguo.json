@@ -4,6 +4,8 @@
   "event:zhanguo:-257b": [{ "w": "shiji", "loc": "卷85 吕不韦列传第二十五", "url": "https://zh.wikisource.org/wiki/史記/卷085" }],
   "event:zhanguo:-260": [{ "w": "shiji", "loc": "卷73 白起王翦列传 长平之战 坑赵降卒四十万", "url": "https://zh.wikisource.org/wiki/史記/卷073" }, { "w": "shiji", "loc": "卷81 廉颇蔺相如列传 冯亭以城市邑十七降赵 赵括代廉颇", "url": "https://zh.wikisource.org/wiki/史記/卷081" }, { "w": "zztj", "loc": "卷5 周纪五 赧王五十三年至五十五年 上党归赵与长平之战", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷005" }],
   "event:zhanguo:-340": [{ "w": "shiji", "loc": "卷68 商君列传 卫鞅虏魏公子卬 封商十五邑", "url": "https://zh.wikisource.org/wiki/史記/卷068" }],
+  "event:zhanguo:-396": [{ "w": "shiji", "loc": "卷42 郑世家 繻公二十七年 子阳之党共弑繻公骀而立康公", "url": "https://zh.wikisource.org/wiki/史記/卷042" }],
+  "event:zhanguo:-400c": [{ "w": "shiji", "loc": "卷42 郑世家 繻公二十三年 郑围韩之阳翟", "url": "https://zh.wikisource.org/wiki/史記/卷042" }, { "w": "shiji", "loc": "卷45 韩世家 景侯九年 郑围我阳翟", "url": "https://zh.wikisource.org/wiki/史記/卷045" }],
   "milestone:zhanguo:-223": [{ "w": "shiji", "loc": "卷6 秦始皇本纪 二十三年虏荆王 二十四年昌平君死项燕自杀", "url": "https://zh.wikisource.org/wiki/史記/卷006" }, { "w": "shiji", "loc": "卷73 白起王翦列传 王翦将六十万破荆", "url": "https://zh.wikisource.org/wiki/史記/卷073" }],
   "milestone:zhanguo:-246": [{ "w": "shiji", "loc": "卷29 河渠书 郑国渠 三百余里 关中沃野", "url": "https://zh.wikisource.org/wiki/史記/卷029" }],
   "milestone:zhanguo:-249": [{ "w": "shiji", "loc": "卷33 鲁周公世家 顷公二十四年 楚考烈王伐灭鲁 为家人绝祀", "url": "https://zh.wikisource.org/wiki/史記/卷033" }, { "w": "zztj", "loc": "卷6 秦纪一 庄襄王元年 楚灭鲁 迁鲁顷公于卞为家人 秦灭东周置三川郡", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷006" }],
