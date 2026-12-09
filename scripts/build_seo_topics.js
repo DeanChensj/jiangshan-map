@@ -5,10 +5,10 @@
  * Modular architecture under `scripts/topics/` + `data/topics/` + `topics/assets/`.
  * Generates all static HTML pages (`topics/*.html`, including dynasty, story, journey,
  * featured, person/relic monographs, `index.html`, and `persons.html`) and synchronizes
- * `sitemap.xml`, `index.html`, and `llms.txt`.
+ * `sitemap.xml` and `index.html`.
  *
  * Usage:
- *   node scripts/build_seo_topics.js              # Build topic HTMLs & sync tracked sitemap.xml / index.html / llms.txt
+ *   node scripts/build_seo_topics.js              # Build topic HTMLs & sync tracked sitemap.xml / index.html
  *   node scripts/build_seo_topics.js --html-only  # Build gitignored topics/*.html only (used on deploy)
  *   node scripts/build_seo_topics.js --check      # Verify generator output & tracked sync files (CI)
  */
@@ -28,7 +28,7 @@ const { buildPlacePage } = require('./topics/pages/place');
 const { buildPlacesIndexPage } = require('./topics/pages/places_index');
 const { buildTopicsIndexPage } = require('./topics/pages/index_page');
 const { buildAboutPage } = require('./topics/pages/about');
-const { computeSitemapXml, computeLlmsTxt, computeIndexHtml } = require('./topics/sync_site');
+const { computeSitemapXml, computeIndexHtml } = require('./topics/sync_site');
 
 function buildPeerCooccurrenceMap(stdPersons, dynasties, loreData, eventsByKey, ctrl) {
   const stdByKey = new Map(stdPersons.map((p) => [p.key, p]));
@@ -532,7 +532,6 @@ function generateAllOutputs() {
     personMeta,
     placeMeta
   );
-  const llmsRes = computeLlmsTxt(dynasties, snapshots, loreData);
   const indexHtmlRes = computeIndexHtml(
     dynMeta,
     storyMeta,
@@ -559,7 +558,7 @@ function generateAllOutputs() {
       totalNonStoryPersons: allNonStoryPersons.length,
       sitemapUrls: sitemapRes.addedCount,
     },
-    extraFiles: [sitemapRes, llmsRes, indexHtmlRes].filter(Boolean),
+    extraFiles: [sitemapRes, indexHtmlRes].filter(Boolean),
   };
 }
 
@@ -588,7 +587,7 @@ function runCheck(outputs) {
   const totalPages =
     counts.dyn + counts.story + counts.journey + counts.featured + counts.person + counts.place + 5;
   console.log(
-    `✓ Verified ${totalPages} generated topic pages; tracked sitemap.xml, index.html, and llms.txt are up to date`
+    `✓ Verified ${totalPages} generated topic pages; tracked sitemap.xml and index.html are up to date`
   );
   return 0;
 }
