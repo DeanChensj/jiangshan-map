@@ -191,7 +191,7 @@ ${linkedPersons
     return `          <a class="chip-link" href="${escHtml(href)}">${escHtml(lp.zh)}</a>`;
   })
   .join('\n')}
-          <a class="chip-link" href="persons.html">浏览历代人物志 →</a>
+          <a class="chip-link" href="persons.html">浏览历代人物志</a>
         </div>
       </section>`
     : '';
