@@ -17,71 +17,27 @@ const {
   renderTocSidebar,
   renderEmbedMapSection,
   renderPersonBioCard,
+  renderGroupedSourcesSection,
   renderRelatedStrip,
   renderFooter,
 } = require('../layout');
 
 function renderJourneySourcesSection(j, stops, sourcesBundle) {
-  if (!sourcesBundle || !sourcesBundle.refs) return '';
-  const byWork = new Map();
   const yearSeen = new Map();
-  let citedStopCount = 0;
-  for (const s of stops) {
+  const entries = stops.map((s) => {
     const cnt = (yearSeen.get(s.year) || 0) + 1;
     yearSeen.set(s.year, cnt);
     const stopKeySuffix = cnt > 1 ? `${s.year}-${cnt}` : `${s.year}`;
-    const list = sourcesBundle.refs.get(`journey:${j.key}:${stopKeySuffix}`);
-    if (!Array.isArray(list) || list.length === 0) continue;
-    citedStopCount += 1;
-    const stopLabel = `${fmtYearShortZh(s.year)}年 ${s.ancientZh}`;
-    for (const r of list) {
-      const w = sourcesBundle.works && sourcesBundle.works[r.w];
-      const wTitle = w ? w.zh : r.w;
-      const loc = (r.loc || '').trim();
-      if (!byWork.has(wTitle)) byWork.set(wTitle, new Map());
-      const byLoc = byWork.get(wTitle);
-      if (!byLoc.has(loc)) byLoc.set(loc, []);
-      const labels = byLoc.get(loc);
-      if (!labels.includes(stopLabel)) labels.push(stopLabel);
-    }
-  }
-  if (byWork.size === 0) return '';
-
-  const groupsHtml = [];
-  for (const [wTitle, byLoc] of byWork.entries()) {
-    const itemsHtml = [];
-    for (const [loc, labels] of byLoc.entries()) {
-      const stopsText =
-        labels.length === stops.length ? `全线 ${stops.length} 站` : labels.join('、');
-      if (!loc) {
-        itemsHtml.push(`            <li><span class="journey-source-stops">${escHtml(stopsText)}</span></li>`);
-      } else if (labels.length === 1) {
-        itemsHtml.push(
-          `            <li><span class="journey-source-stops">${escHtml(labels[0])}</span>：${escHtml(loc)}</li>`
-        );
-      } else {
-        itemsHtml.push(
-          `            <li>${escHtml(loc)} <span class="journey-source-stops">（${escHtml(stopsText)}）</span></li>`
-        );
-      }
-    }
-    groupsHtml.push(`        <div class="journey-source-group">
-          <div class="journey-source-work">${escHtml(wTitle)}</div>
-          <ul class="journey-source-list">
-${itemsHtml.join('\n')}
-          </ul>
-        </div>`);
-  }
-
-  return `
-      <section id="sec-sources" class="section-card carto-notes-card">
-        <details class="carto-details">
-          <summary>史料出处与逐站考据（${byWork.size} 部典籍 · ${citedStopCount} 站）</summary>
-          <div class="journey-sources-body">
-${groupsHtml.join('\n')}
-          </div>
-        </details>
-      </section>`;
+    return {
+      recordKey: `journey:${j.key}:${stopKeySuffix}`,
+      label: `${fmtYearShortZh(s.year)}年 ${s.ancientZh}`,
+    };
+  });
+  return renderGroupedSourcesSection(entries, sourcesBundle, {
+    summaryPrefix: '史料出处与逐站考据',
+    unitZh: '站',
+    allLabel: `全线 ${stops.length} 站`,
+  });
 }
 
 function buildJourneyPage({
