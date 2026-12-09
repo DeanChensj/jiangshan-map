@@ -208,7 +208,7 @@ customPinyin({
   都东冶: 'dū dōng yě',
   后周皆都于此: 'hòu zhōu jiē dū yú cǐ',
   最南端都会: 'zuì nán duān dū huì',
-  攀登天都: 'pān dēng tiān dū',
+  天都峰: 'tiān dū fēng',
   都点检: 'dū diǎn jiǎn',
   都司: 'dū sī',
   行都司: 'xíng dū sī',
