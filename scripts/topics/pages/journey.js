@@ -21,6 +21,69 @@ const {
   renderFooter,
 } = require('../layout');
 
+function renderJourneySourcesSection(j, stops, sourcesBundle) {
+  if (!sourcesBundle || !sourcesBundle.refs) return '';
+  const byWork = new Map();
+  const yearSeen = new Map();
+  let citedStopCount = 0;
+  for (const s of stops) {
+    const cnt = (yearSeen.get(s.year) || 0) + 1;
+    yearSeen.set(s.year, cnt);
+    const stopKeySuffix = cnt > 1 ? `${s.year}-${cnt}` : `${s.year}`;
+    const list = sourcesBundle.refs.get(`journey:${j.key}:${stopKeySuffix}`);
+    if (!Array.isArray(list) || list.length === 0) continue;
+    citedStopCount += 1;
+    const stopLabel = `${fmtYearShortZh(s.year)}年 ${s.ancientZh}`;
+    for (const r of list) {
+      const w = sourcesBundle.works && sourcesBundle.works[r.w];
+      const wTitle = w ? w.zh : r.w;
+      const loc = (r.loc || '').trim();
+      if (!byWork.has(wTitle)) byWork.set(wTitle, new Map());
+      const byLoc = byWork.get(wTitle);
+      if (!byLoc.has(loc)) byLoc.set(loc, []);
+      const labels = byLoc.get(loc);
+      if (!labels.includes(stopLabel)) labels.push(stopLabel);
+    }
+  }
+  if (byWork.size === 0) return '';
+
+  const groupsHtml = [];
+  for (const [wTitle, byLoc] of byWork.entries()) {
+    const itemsHtml = [];
+    for (const [loc, labels] of byLoc.entries()) {
+      const stopsText =
+        labels.length === stops.length ? `全线 ${stops.length} 站` : labels.join('、');
+      if (!loc) {
+        itemsHtml.push(`            <li><span class="journey-source-stops">${escHtml(stopsText)}</span></li>`);
+      } else if (labels.length === 1) {
+        itemsHtml.push(
+          `            <li><span class="journey-source-stops">${escHtml(labels[0])}</span>：${escHtml(loc)}</li>`
+        );
+      } else {
+        itemsHtml.push(
+          `            <li>${escHtml(loc)} <span class="journey-source-stops">（${escHtml(stopsText)}）</span></li>`
+        );
+      }
+    }
+    groupsHtml.push(`        <div class="journey-source-group">
+          <div class="journey-source-work">${escHtml(wTitle)}</div>
+          <ul class="journey-source-list">
+${itemsHtml.join('\n')}
+          </ul>
+        </div>`);
+  }
+
+  return `
+      <section id="sec-sources" class="section-card carto-notes-card">
+        <details class="carto-details">
+          <summary>史料出处与逐站考据（${byWork.size} 部典籍 · ${citedStopCount} 站）</summary>
+          <div class="journey-sources-body">
+${groupsHtml.join('\n')}
+          </div>
+        </details>
+      </section>`;
+}
+
 function buildJourneyPage({
   j,
   profile = null,
@@ -43,37 +106,11 @@ function buildJourneyPage({
   const pageTitle = `${j.titleZh}路线图（${cleanSpanZh}）· ${stops.length}站古今地名对照与诗词纪事 | 江山时序`;
   const pageDesc = `${j.titleZh}（${j.titleEn}，${cleanSpanZh}）历史地图时空轨迹，全线共 ${stops.length} 站：${stopsChainZh}。提供逐站帝王年号、古今政区对照、经典史料诗词与交互式路线回放。`;
 
-  const yearSeen = new Map();
-  const rawStopCites = stops.map((s) => {
-    const cnt = (yearSeen.get(s.year) || 0) + 1;
-    yearSeen.set(s.year, cnt);
-    const stopKeySuffix = cnt > 1 ? `${s.year}-${cnt}` : `${s.year}`;
-    return formatSourceCitationsHtml(`journey:${j.key}:${stopKeySuffix}`, sourcesBundle);
-  });
-
   const personSourceHtml = formatSourceCitationsHtml(`person:${j.key}`, sourcesBundle);
-  let promotedSourceHtml = personSourceHtml;
-  if (!promotedSourceHtml) {
-    const citeFreq = new Map();
-    for (const c of rawStopCites) {
-      if (c) citeFreq.set(c, (citeFreq.get(c) || 0) + 1);
-    }
-    let bestCite = '';
-    let bestCount = 0;
-    for (const [c, n] of citeFreq.entries()) {
-      if (n > bestCount) {
-        bestCite = c;
-        bestCount = n;
-      }
-    }
-    if (bestCount >= 2) {
-      promotedSourceHtml = bestCite;
-    }
-  }
+  const journeySourcesSectionHtml = renderJourneySourcesSection(j, stops, sourcesBundle);
 
   const stopCardsHtml = stops
     .map((s, sIdx) => {
-      const stopCiteHtml = rawStopCites[sIdx] === promotedSourceHtml ? '' : rawStopCites[sIdx];
       const stopMapHref = buildMapHref(`?person=${encodeURIComponent(j.key)}&stop=${sIdx}`, {
         lang,
         base: mapBase,
@@ -92,7 +129,7 @@ function buildJourneyPage({
             s.quoteZh
               ? `<blockquote class="poem-box">${escHtml(s.quoteZh)}</blockquote>`
               : ''
-          }${stopCiteHtml}
+          }
         </div>`;
     })
     .join('\n');
@@ -183,7 +220,7 @@ ${renderTocSidebar(tocItems)}
         <div class="meta-pills">
           <span class="meta-pill"><strong>起讫：</strong>${escHtml(stops[0].ancientZh)} → ${escHtml(stops[stops.length - 1].ancientZh)}</span>
         </div>
-        ${promotedSourceHtml}
+        ${personSourceHtml}
 ${renderRelatedStrip(relatedLinks)}
       </article>
 
@@ -198,7 +235,7 @@ ${renderEmbedMapSection({
       <section id="sec-stops" class="section-card">
         <h2>逐站史事与古今地名录</h2>
 ${stopCardsHtml}
-      </section>
+      </section>${journeySourcesSectionHtml}
 
 ${renderFooter(allDynasties, { showDynastyChips: false, lang, mapBase })}
     </main>
