@@ -143,7 +143,7 @@ function renderEmbedMapSection({
   fullHref = '',
   titleZh,
   labelZh = '交互舆图',
-  openLabelZh = '全屏打开 ↗',
+  openLabelZh = '全屏打开',
 }) {
   return `      <section id="${escHtml(id)}" class="embed-card" aria-label="交互式历史地图预览">
         <div class="embed-header">
