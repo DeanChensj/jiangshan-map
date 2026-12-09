@@ -585,11 +585,11 @@ window.EN_LOCALE = {
       "Jiankang"
     ],
     "sui:605": [
-      "Yang Guang ascends as Emperor Yang, builds Luoyang, digs Tongji Canal, founds Jinshi exam",
+      "Daye era begins; Emperor Yang orders Dongjing and Tongji Canal built and sets Jinshi exam",
       "Luoyang"
     ],
     "sui:610": [
-      "Emperor Yang completes the Grand Canal linking Jiangnan and the north",
+      "Emperor Yang orders the Jiangnan Canal dug from Jingkou to Yuhang",
       "Jiangdu"
     ],
     "tang:627": [
@@ -1121,7 +1121,7 @@ window.EN_LOCALE = {
       "Shuozhou · Dalicheng"
     ],
     "sui:608": [
-      "Emperor Yang constructs the Yongji Canal north to Zhuo Commandery",
+      "Emperor Yang orders Yongji Canal dug from Qin River south to Yellow River and north to Zhuo",
       "Zhuo · Luoyang"
     ],
     "sui:609": [
@@ -5752,7 +5752,7 @@ window.EN_LOCALE = {
     "马鞍山·和县": "Hexian, Ma'anshan",
     "蒙古·哈拉和林": "Karakorum, Mongolia",
     "邯郸·永年": "Yongnian, Handan",
-    "隋东都（605年始建），运河与天下之中": "Eastern Capital of Sui (built 605 CE), central hub of the Grand Canal",
+    "605年始建东京，609年改称东都；隋运河枢纽": "Construction of Dongjing began in 605; renamed the Eastern Capital in 609. A Sui canal hub",
     "杜伏威据江淮称吴王，治历阳": "Seat of Du Fuwei’s Jianghuai Wu state",
     "薛举自称西秦霸王，称帝建都金城": "Capital of Xue Ju’s Western Qin empire",
     "刘武周依附突厥起兵马邑，自称定阳可汗": "Where Liu Wuzhou rebelled aligned with the Turks as Dingyang Khagan",
