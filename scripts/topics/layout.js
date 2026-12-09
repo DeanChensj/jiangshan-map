@@ -192,6 +192,74 @@ function renderPersonBioCard({ badgeLabel = '人物小传', metaText = '', descZ
   );
 }
 
+function renderGroupedSourcesSection(
+  entries,
+  sourcesBundle,
+  { summaryPrefix = '史料出处与逐站考据', unitZh = '站', allLabel = null } = {}
+) {
+  if (!sourcesBundle || !sourcesBundle.refs || !Array.isArray(entries) || entries.length === 0) {
+    return '';
+  }
+  const byWork = new Map();
+  let citedCount = 0;
+  for (const entry of entries) {
+    if (!entry || !entry.recordKey) continue;
+    const list = sourcesBundle.refs.get(entry.recordKey);
+    if (!Array.isArray(list) || list.length === 0) continue;
+    citedCount += 1;
+    const label = entry.label || '';
+    for (const r of list) {
+      const w = sourcesBundle.works && sourcesBundle.works[r.w];
+      const wTitle = w ? w.zh : r.w;
+      const loc = (r.loc || '').trim();
+      if (!byWork.has(wTitle)) byWork.set(wTitle, new Map());
+      const byLoc = byWork.get(wTitle);
+      if (!byLoc.has(loc)) byLoc.set(loc, []);
+      const labels = byLoc.get(loc);
+      if (label && !labels.includes(label)) labels.push(label);
+    }
+  }
+  if (byWork.size === 0) return '';
+
+  const groupsHtml = [];
+  for (const [wTitle, byLoc] of byWork.entries()) {
+    const itemsHtml = [];
+    for (const [loc, labels] of byLoc.entries()) {
+      const stopsText =
+        allLabel && labels.length === entries.length && entries.length >= 2
+          ? allLabel
+          : labels.join('、');
+      if (!loc) {
+        itemsHtml.push(`            <li><span class="journey-source-stops">${escHtml(stopsText)}</span></li>`);
+      } else if (labels.length === 1) {
+        itemsHtml.push(
+          `            <li><span class="journey-source-stops">${escHtml(labels[0])}</span>：${escHtml(loc)}</li>`
+        );
+      } else {
+        itemsHtml.push(
+          `            <li>${escHtml(loc)} <span class="journey-source-stops">（${escHtml(stopsText)}）</span></li>`
+        );
+      }
+    }
+    groupsHtml.push(`        <div class="journey-source-group">
+          <div class="journey-source-work">${escHtml(wTitle)}</div>
+          <ul class="journey-source-list">
+${itemsHtml.join('\n')}
+          </ul>
+        </div>`);
+  }
+
+  return `
+      <section id="sec-sources" class="section-card carto-notes-card">
+        <details class="carto-details">
+          <summary>${escHtml(summaryPrefix)}（${byWork.size} 部典籍 · ${citedCount} ${escHtml(unitZh)}）</summary>
+          <div class="journey-sources-body">
+${groupsHtml.join('\n')}
+          </div>
+        </details>
+      </section>`;
+}
+
 function renderRelatedStrip(links) {
   if (!Array.isArray(links) || !links.length) return '';
   const chipsHtml = links
@@ -258,6 +326,7 @@ module.exports = {
   renderTableFilterBar,
   renderFilterPresetChips,
   renderPersonBioCard,
+  renderGroupedSourcesSection,
   renderRelatedStrip,
   renderFooter,
 };
