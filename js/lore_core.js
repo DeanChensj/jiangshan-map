@@ -996,6 +996,7 @@ window.ATLAS_LORE_DATA = Object.assign(window.ATLAS_LORE_DATA || {}, {
     {"key":"yiqu","zh":"义渠","en":"Yiqu Kingdom","titles":["义渠"],"from":-403,"to":-272,"seatZh":"义渠城（今甘肃庆阳宁县）","seatEn":"Yiqu (Ningxian, Qingyang)","aliases":["义渠戎"]},
     {"key":"dongzhou","zh":"东周（周王室）","en":"Eastern Zhou Royal Domain","titles":["周"],"from":-403,"to":-256,"matchTo":-249,"seatZh":"洛邑（成周 · 王城）","seatEn":"Luoyi (Chengzhou / Wangcheng)","aliases":["周王室","东周"]},
     {"key":"lu_state","zh":"鲁国","en":"State of Lu","titles":["鲁"],"from":-403,"to":-249,"seatZh":"曲阜","seatEn":"Qufu","aliases":["姬姓鲁","邹鲁"]},
+    {"key":"zheng_state","zh":"郑国","en":"State of Zheng","titles":["郑"],"from":-403,"to":-375,"seatZh":"新郑","seatEn":"Xinzheng","aliases":["姬姓郑","郑国"]},
     {"key":"han_state","zh":"韩国","en":"State of Han","titles":["韩"],"from":-403,"to":-230,"seatZh":"阳翟 → 新郑（前375）","seatEn":"Yangzhai → Xinzheng (375 BCE)","aliases":["韩国"]},
     {"key":"wei_state","zh":"魏国","en":"State of Wei","titles":["魏"],"from":-403,"to":-225,"seatZh":"安邑 → 大梁","seatEn":"Anyi → Daliang","aliases":["魏国","梁国"]},
     {"key":"chu_state","zh":"楚国","en":"State of Chu","titles":["楚"],"from":-403,"to":-223,"seatZh":"郢 → 陈（前278）→ 寿春（前241）","seatEn":"Ying → Chen (278 BCE) → Shouchun (241 BCE)","aliases":["楚国","荆楚"]},

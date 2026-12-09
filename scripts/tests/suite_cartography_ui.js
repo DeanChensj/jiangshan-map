@@ -4210,8 +4210,8 @@ async function runCartographyUiSuite(ctx) {
       );
     }
 
-    // CUJ 37: Warring States (Zizhi Tongjian) territorial & settlement alignment across all 14 snapshots
-    for (const sk of ['s_zhanguo_a', 's_zhanguo_a2']) {
+    // CUJ 37: Warring States (Zizhi Tongjian) territorial & settlement alignment across all 17 snapshots
+    for (const sk of ['s_zhanguo_a', 's_zhanguo_a1', 's_zhanguo_a2']) {
       assert(
         hasPolPt(sk, '蜀', 104.071, 30.571) &&
           hasPolPt(sk, '蜀', 105.84, 32.44) &&
@@ -4237,13 +4237,31 @@ async function runCartographyUiSuite(ctx) {
       );
     }
     assert(
+      hasPolPt('s_zhanguo_a', '郑', 113.741, 34.401) &&
+        hasPolPt('s_zhanguo_a', '韩', 113.471, 34.211) &&
+        !hasPolPt('s_zhanguo_a', '韩', 113.741, 34.401) &&
+        !snapshots.s_zhanguo_a1.polities.some((p) => p.title === '郑') &&
+        hasPolPt('s_zhanguo_a1', '韩', 113.741, 34.401) &&
+        hasPolPt('s_zhanguo_a1', '韩', 113.471, 34.211),
+      'Xinzheng ([113.741, 34.401]) must belong to State of Zheng (郑) in s_zhanguo_a (-403..-376 BCE) while Yangzhai stays in 韩, then transfer to 韩 in s_zhanguo_a1 (-375..-331 BCE)'
+    );
+    {
+      const zgDynReg = dynasties.find((d) => d.key === 'zhanguo');
+      assert.strictEqual(ctrl._resolveSnapKey(zgDynReg, -403), 's_zhanguo_a', 'zhanguo at -403 BCE must resolve to s_zhanguo_a');
+      assert.strictEqual(ctrl._resolveSnapKey(zgDynReg, -375), 's_zhanguo_a1', 'zhanguo at -375 BCE must resolve to s_zhanguo_a1');
+      const zhengPol403 = ctrl._resolvePolity('郑', -403);
+      assert(zhengPol403 && zhengPol403.key === 'zheng_state', '郑 at -403 BCE must resolve to zheng_state profile');
+    }
+    assert(
       hasPolPt('s_zhanguo_a', '魏', 110.44, 35.48) &&
         hasPolPt('s_zhanguo_a', '秦', 110.92, 34.63) &&
+        hasPolPt('s_zhanguo_a1', '魏', 110.44, 35.48) &&
+        hasPolPt('s_zhanguo_a1', '秦', 110.92, 34.63) &&
         hasPolPt('s_zhanguo_a2', '秦', 110.44, 35.48) &&
         hasPolPt('s_zhanguo_a2', '秦', 110.92, 34.63),
-      'Shaoliang (Hexi Commandery) must belong to 魏 in s_zhanguo_a (-403..-331 BCE) and transfer to 秦 in s_zhanguo_a2 (-330 BCE), while Hangu Pass ([110.92, 34.63]) is held by 秦 as its eastern gate from s_zhanguo_a onward'
+      'Shaoliang (Hexi Commandery) must belong to 魏 in s_zhanguo_a & s_zhanguo_a1 (-403..-331 BCE) and transfer to 秦 in s_zhanguo_a2 (-330 BCE), while Hangu Pass ([110.92, 34.63]) is held by 秦 as its eastern gate from s_zhanguo_a onward'
     );
-    for (const sk of ['s_zhanguo_a', 's_zhanguo_a2', 's_zhanguo_b0', 's_zhanguo_b1', 's_zhanguo_b']) {
+    for (const sk of ['s_zhanguo_a', 's_zhanguo_a1', 's_zhanguo_a2', 's_zhanguo_b0', 's_zhanguo_b1', 's_zhanguo_b']) {
       assert(
         hasPolPt(sk, '宋', 115.65, 34.42) &&
           hasPolPt(sk, '宋', 115.57, 35.07) &&
@@ -4270,6 +4288,7 @@ async function runCartographyUiSuite(ctx) {
       's_zhanguo_e4 (-225 BCE fall of Wei) must transfer Daliang & Shangqiu to 秦 while keeping Chenying & Pengcheng in 楚'
     );
     assert(hasPolPt('s_zhanguo_a', '越', 119.98, 35.65), 's_zhanguo_a must include Langya ([119.98, 35.65]) inside 越');
+    assert(hasPolPt('s_zhanguo_a1', '越', 119.98, 35.65), 's_zhanguo_a1 must include Langya ([119.98, 35.65]) inside 越');
     for (const sk of [
       's_zhanguo_a2',
       's_zhanguo_b0',

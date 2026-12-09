@@ -10,7 +10,8 @@ window.DYNASTY_DATA = [
     "seat": "咸阳（秦）· 洛阳（周）· 七雄都城",
     "summary": "公元前403年周威烈王册命韩、赵、魏为诸侯（《资治通鉴》开篇），前386年田氏代齐，战国七雄（秦、楚、齐、燕、赵、魏、韩）并立争雄。各国推行变法、修筑长城、兴修水利，百家争鸣；秦经商鞅变法与并巴蜀后崛起，秦王嬴政自前230年至前221年十年间次第攻灭韩、赵、魏、楚、燕、齐，终结列国纷争。",
     "phases": [
-      {"until":-330,"snap":"s_zhanguo_a","overview":"前 403 — 前 331 · 三家分晋、田氏代齐与魏霸中原：七雄并立，宋、巴、蜀、越、中山尚存"},
+      {"until":-375,"snap":"s_zhanguo_a","overview":"前 403 — 前 376 · 三家分晋、田氏代齐与魏霸中原：七雄并立，郑、宋、巴、蜀、越、中山尚存"},
+      {"until":-330,"snap":"s_zhanguo_a1","overview":"前 375 — 前 331 · 韩灭郑迁都新郑、商鞅变法与桂陵马陵之战：宋、巴、蜀、越、中山尚存"},
       {"until":-316,"snap":"s_zhanguo_a2","overview":"前 330 — 前 317 · 雕阴之战秦尽取河西、继纳上郡与五国相王：宋、巴、蜀、越、中山、义渠尚存"},
       {"until":-306,"snap":"s_zhanguo_b0","overview":"前 316 — 前 307 · 秦司马错灭巴蜀、丹阳之战取汉中：宋、越、中山、义渠尚存"},
       {"until":-300,"snap":"s_zhanguo_b1","overview":"前 306 — 前 301 · 楚怀王灭越尽取旧吴之地：宋、中山、义渠尚存，燕尚未东辟辽东"},
@@ -75,7 +76,7 @@ window.DYNASTY_DATA = [
       {"ancient":"洛阳","modern":"洛阳","coord":[112.451,34.621],"isCapital":true,"align":"b","vanish":-256,"remark":"东周王室都城","aliases":["王城","洛阳（王城）"]},
       {"ancient":"邯郸","modern":"邯郸","coord":[114.491,36.611],"isCapital":true,"capitalPeriods":[[-386,-228]],"tier":2,"vanish":-228,"remark":"赵国都城"},
       {"ancient":"大梁","modern":"开封","coord":[114.351,34.791],"isCapital":true,"capitalPeriods":[[-364,-225]],"tier":2,"vanish":-225,"remark":"魏国都城（前364迁此）"},
-      {"ancient":"新郑","modern":"新郑","coord":[113.741,34.401],"isCapital":true,"capitalPeriods":[[-375,-230]],"tier":2,"align":"b","vanish":-230,"remark":"韩国都城（前375灭郑迁此）"},
+      {"ancient":"新郑","modern":"新郑","coord":[113.741,34.401],"isCapital":true,"capitalPeriods":[[-375,-230]],"tier":2,"align":"b","vanish":-230,"remark":"郑国都城，前375年韩哀侯灭郑迁都于此"},
       {"ancient":"临淄","modern":"淄博","coord":[118.351,36.821],"isCapital":true,"remark":"齐国都城 · 稷下学宫"},
       {"ancient":"郢都","modern":"荆州","coord":[112.201,30.351],"isCapital":true,"align":"l","vanish":-278,"remark":"楚国都城（前278白起拔郢）"},
       {"ancient":"寿春","modern":"寿县","coord":[116.781,32.581],"isCapital":true,"appear":-241,"vanish":-223,"remark":"楚国后期都城（前241迁此）"},
