@@ -115,7 +115,6 @@ function buildPersonPage({
     .map((ev, eIdx) => {
       const dynTitle = (ev.dynasty && ev.dynasty.title) || primaryDyn.title;
       const eraZh = ev.subEraZh || (ev.dynasty ? personEraLabel(ctrl, profile, ev) : dynTitle);
-      const siteDisplayZh = ev.modernZh ? `${ev.siteZh}（今${ev.modernZh}）` : ev.siteZh;
       const evMapHref = buildMapHref(`?person=${encodeURIComponent(profile.key)}&stop=${eIdx}`, {
         lang,
         base: mapBase,
@@ -127,19 +126,24 @@ function buildPersonPage({
         label: `${fmtYearShortZh(ev.year)}年 ${placeLabel}`.trim(),
       });
       const quoteBlock = ev.quoteZh
-        ? `\n          <blockquote class="poem-box">${escHtml(ev.quoteZh)}</blockquote>`
+        ? `\n            <blockquote class="poem-box">${escHtml(ev.quoteZh)}</blockquote>`
         : '';
 
       return `        <div class="stop-card">
-          <div class="stop-header">
-            <div>
-              <strong>${escHtml(siteDisplayZh)}</strong>
+          <span class="stop-index" aria-hidden="true">${eIdx + 1}</span>
+          <div class="stop-body">
+            <div class="stop-header">
+              <div class="stop-meta-group">
+                <span class="stop-year">${fmtYearShortZh(ev.year)}年</span>
+                <span class="stop-era">${escHtml(eraZh)}</span>
+                <strong class="stop-place">${escHtml(ev.siteZh)}</strong>${
+                  ev.modernZh ? `\n                <span class="stop-modern">今${escHtml(ev.modernZh)}</span>` : ''
+                }
+              </div>
+              <a class="stop-map-link" href="${escHtml(evMapHref)}" title="在交互地图中定位此节点">定位</a>
             </div>
-            <div>
-              <a class="stop-map-link" href="${escHtml(evMapHref)}" title="在交互地图中定位此节点">${fmtYearShortZh(ev.year)}年 · ${escHtml(eraZh)} ↗</a>
-            </div>
+            <p class="stop-desc-zh">${escHtml(ev.textZh)}</p>${quoteBlock}
           </div>
-          <p class="stop-desc-zh">${escHtml(ev.textZh)}</p>${quoteBlock}
         </div>`;
     })
     .join('\n');
@@ -154,7 +158,7 @@ function buildPersonPage({
   const peersSectionHtml = peerList.length
     ? `\n      <section id="sec-peers" class="section-card">
         <h2>二、同见史事的人物</h2>
-        <div class="person-peer-grid">
+        <div class="person-peer-grid${peerList.length === 1 ? ' is-single' : ''}">
 ${peerList
   .map((peer) => {
     const peerPageHref = peer.journeyKey
@@ -163,17 +167,17 @@ ${peerList
         ? `person-${peer.key}.html`
         : buildMapHref(`?person=${encodeURIComponent(peer.key)}`, { lang, base: mapBase });
     const peerPageLabel = peer.journeyKey
-      ? '行迹图志 →'
+      ? '行迹图志'
       : isStandalonePersonMonograph(peer)
-        ? '人物图志 →'
-        : '单人轨迹 →';
+        ? '人物图志'
+        : '单人轨迹';
     const dualHref = buildMapHref(
       `?person=${encodeURIComponent(profile.key)},${encodeURIComponent(peer.key)}`,
       { lang, base: mapBase }
     );
     const peerSpan = Array.isArray(peer.span) ? fmtPersonSpanZh(peer) : '';
     return `          <div class="person-peer-card">
-            <div>
+            <div class="person-peer-info">
               <div class="person-peer-head">
                 <span class="person-peer-name">${escHtml(peer.zh)}</span>
                 <span class="person-peer-shared">同见史事 ${peer.sharedCount} 件</span>
@@ -181,7 +185,7 @@ ${peerList
               <div class="person-peer-sub">${escHtml(peerSpan)}${peer.courtesyZh ? ` · ${escHtml(peer.courtesyZh)}` : ''}</div>
             </div>
             <div class="person-peer-actions">
-              <a href="${escHtml(dualHref)}">双人同看 →</a>
+              <a class="is-primary" href="${escHtml(dualHref)}">双人同看</a>
               <a href="${escHtml(peerPageHref)}">${peerPageLabel}</a>
             </div>
           </div>`;
@@ -285,7 +289,9 @@ ${renderEmbedMapSection({
 
       <section id="sec-events" class="section-card">
         <h2>一、「${escHtml(profile.zh)}」${isRelic ? '历代流转节点' : '生平代表史事'}</h2>
+        <div class="stop-timeline">
 ${stopCardsHtml}
+        </div>
       </section>${peersSectionHtml}${personSourcesSectionHtml}
 
 ${renderFooter(allDynasties, { showDynastyChips: false, lang, mapBase })}

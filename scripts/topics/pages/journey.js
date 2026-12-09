@@ -72,20 +72,24 @@ function buildJourneyPage({
         base: mapBase,
       });
       return `        <div class="stop-card">
-          <div class="stop-header">
-            <div>
-              <strong>${escHtml(s.ancientZh)}（今${escHtml(s.modernZh)}）· ${escHtml(s.titleZh)}</strong>
+          <span class="stop-index" aria-hidden="true">${sIdx + 1}</span>
+          <div class="stop-body">
+            <div class="stop-header">
+              <div class="stop-meta-group">
+                <span class="stop-year">${fmtYearShortZh(s.year)}年</span>
+                <span class="stop-era">${escHtml(s.eraZh)}</span>
+                <strong class="stop-place">${escHtml(s.ancientZh)}</strong>${
+                  s.modernZh ? `\n                <span class="stop-modern">今${escHtml(s.modernZh)}</span>` : ''
+                }${
+                  s.titleZh ? `\n                <span class="stop-title">${escHtml(s.titleZh)}</span>` : ''
+                }
+              </div>
+              <a class="stop-map-link" href="${escHtml(stopMapHref)}" title="在交互地图中定位此站">定位</a>
             </div>
-            <div>
-              <a class="stop-map-link" href="${escHtml(stopMapHref)}" title="在交互地图中定位此站">${fmtYearShortZh(s.year)}年（${escHtml(s.eraZh)}） ↗</a>
-            </div>
+            <p class="stop-desc-zh">${escHtml(s.descZh)}</p>${
+              s.quoteZh ? `\n            <blockquote class="poem-box">${escHtml(s.quoteZh)}</blockquote>` : ''
+            }
           </div>
-          <p class="stop-desc-zh">${escHtml(s.descZh)}</p>
-          ${
-            s.quoteZh
-              ? `<blockquote class="poem-box">${escHtml(s.quoteZh)}</blockquote>`
-              : ''
-          }
         </div>`;
     })
     .join('\n');
@@ -190,7 +194,9 @@ ${renderEmbedMapSection({
 
       <section id="sec-stops" class="section-card">
         <h2>逐站史事与古今地名录</h2>
+        <div class="stop-timeline">
 ${stopCardsHtml}
+        </div>
       </section>${journeySourcesSectionHtml}
 
 ${renderFooter(allDynasties, { showDynastyChips: false, lang, mapBase })}
