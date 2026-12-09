@@ -490,6 +490,35 @@ function auditAllTopics(outputs = generateAllOutputs()) {
       } else if (!html.includes('class="person-bio-card"') || !html.includes('人物小传') || !html.includes(prof.descZh)) {
         fail(f, `Journey page must render reusable .person-bio-card with ${jk} biography`);
       }
+      const stops = journeyByKey.get(jk)?.stops || [];
+      const stopsSection = (html.match(/<section id="sec-stops"[\s\S]*?<\/section>/) || [''])[0];
+      if (stopsSection.includes('class="source-cite"')) {
+        fail(f, 'Journey stop cards must not repeat .source-cite lines (consolidated in #sec-sources)');
+      }
+      const expectedWorks = new Set();
+      const yearSeen = new Map();
+      for (const s of stops) {
+        const cnt = (yearSeen.get(s.year) || 0) + 1;
+        yearSeen.set(s.year, cnt);
+        const suf = cnt > 1 ? `${s.year}-${cnt}` : `${s.year}`;
+        const list = sourcesBundle.refs.get(`journey:${jk}:${suf}`) || [];
+        for (const r of list) {
+          const w = sourcesBundle.works && sourcesBundle.works[r.w];
+          expectedWorks.add(w ? w.zh : r.w);
+        }
+      }
+      const sourcesSection = (html.match(/<section id="sec-sources"[\s\S]*?<\/section>/) || [''])[0];
+      if (expectedWorks.size > 0) {
+        if (!sourcesSection || !sourcesSection.includes('<details class="carto-details">')) {
+          fail(f, 'Journey page with stop citations must render collapsible #sec-sources (.carto-details)');
+        } else {
+          for (const wTitle of expectedWorks) {
+            if (!sourcesSection.includes(escHtml(wTitle))) {
+              fail(f, `Consolidated #sec-sources missing cited work "${wTitle}"`);
+            }
+          }
+        }
+      }
     }
 
     if (standalonePersonBySlug.has(f)) {
