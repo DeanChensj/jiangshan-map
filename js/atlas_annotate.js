@@ -1,8 +1,8 @@
 /**
- * Desktop Map Annotation Module (桌面标注 · 画笔、标记与文字)
+ * Desktop Map Annotation Module (桌面标注 · 画笔与标记)
  * Lazy-loaded on demand when opening the desktop annotation toolbar.
  * Anchors freehand brush strokes, unlabeled markers (sandtable flag / flat parchment pin),
- * parchment-slip labels, and lightweight text notes in SVG geographic coordinates
+ * and parchment-slip labels in SVG geographic coordinates
  * so annotations stay aligned across zoom, pan, and dynasty switches.
  * Zero external dependencies, XSS-safe DOM creation, no emojis.
  */
@@ -64,15 +64,6 @@
       tipEn: 'Drop marker (choose Flag or Pin; drag to move)',
       tipZh: '落点标记（可选小旗或图钉，可按住拖动）',
       svg: MARKER_STYLES[0].svg,
-    },
-    {
-      id: 'text',
-      track: 'annot-tool-text',
-      en: 'Text',
-      zh: '文字',
-      tipEn: 'Add parchment text note (Shift+Enter for newline; drag to move)',
-      tipZh: '添加地图题注（Shift+Enter 换行，可按住拖动）',
-      svg: '<path d="M3.2 4.2V3h9.6v1.2M8 3v10M5.8 13h4.4" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>',
     },
   ];
 
@@ -155,7 +146,6 @@
       if (this.svg && this.svg.classList) {
         this.svg.classList.toggle('annot-mode-pen', st.open && st.tool === 'pen');
         this.svg.classList.toggle('annot-mode-pin', st.open && st.tool === 'pin');
-        this.svg.classList.toggle('annot-mode-text', st.open && st.tool === 'text');
         this.svg.classList.toggle('annot-space-pan', st.open && st.tool !== 'pan' && st.spacePan);
       }
     }
@@ -173,20 +163,6 @@
         rect.left + padX + (sx - cam.x) * scale,
         rect.top + padY + (sy - cam.y) * scale,
       ];
-    }
-
-    _syncTextareaRows() {
-      const st = this._ensureAnnotState();
-      if (!st.inputEl) return;
-      const editingItem = st.editingId
-        ? st.items.find((it) => it.id === st.editingId)
-        : null;
-      if (editingItem && editingItem.type === 'text') {
-        const lines = (st.inputEl.value || '').split('\n').length;
-        st.inputEl.rows = Math.max(1, Math.min(3, lines));
-      } else {
-        st.inputEl.rows = 1;
-      }
     }
 
     _closeMarkerMenu() {
@@ -417,7 +393,7 @@
         const inp = createEl('textarea');
         inp.id = 'annotate-pin-input';
         inp.rows = 1;
-        inp.maxLength = 60;
+        inp.maxLength = 24;
         inp.autocomplete = 'off';
         ed.appendChild(inp);
 
@@ -444,9 +420,6 @@
           e.stopPropagation();
           this._deleteEditingItem();
         });
-        inp.addEventListener('input', () => {
-          this._syncTextareaRows();
-        });
         inp.addEventListener('keydown', (e) => {
           if (e.isComposing || e.keyCode === 229) return;
           if (e.key === 'Escape') {
@@ -455,7 +428,7 @@
             this._commitItemEditor(false);
             return;
           }
-          if (e.key === 'Enter' && !e.shiftKey) {
+          if (e.key === 'Enter') {
             e.preventDefault();
             e.stopPropagation();
             this._commitItemEditor(true);
@@ -487,7 +460,7 @@
             st.editorEl &&
             !st.editorEl.classList.contains('is-hidden') &&
             !st.editorEl.contains(e.target) &&
-            !(e.target && e.target.closest && e.target.closest('.annot-pin, .annot-text'))
+            !(e.target && e.target.closest && e.target.closest('.annot-pin'))
           ) {
             this._commitItemEditor(true);
           }
@@ -633,14 +606,8 @@
       }
 
       if (st.inputEl) {
-        const editingItem = st.editingId
-          ? st.items.find((it) => it.id === st.editingId)
-          : null;
-        const isText = Boolean(editingItem && editingItem.type === 'text');
-        st.inputEl.maxLength = isText ? 60 : 24;
-        st.inputEl.placeholder = isText
-          ? this._annotText('Enter note (Shift+Enter for newline)', '输入题注文字（Shift+Enter 换行）')
-          : this._annotText('Label (optional)', '题签文字（可留空）');
+        st.inputEl.maxLength = 24;
+        st.inputEl.placeholder = this._annotText('Label (optional)', '题签文字（可留空）');
       }
       const saveBtn = this._id('act-annot-pin-save');
       if (saveBtn) saveBtn.textContent = this._annotText('Save', '确定');
@@ -686,7 +653,7 @@
 
     setAnnotateTool(tool) {
       const st = this._ensureAnnotState();
-      if (tool !== 'pan' && tool !== 'pen' && tool !== 'pin' && tool !== 'text') return;
+      if (tool !== 'pan' && tool !== 'pen' && tool !== 'pin') return;
       if (tool !== 'pin') this._closeMarkerMenu();
       this._commitItemEditor(true);
       st.tool = tool;
@@ -917,69 +884,6 @@
       txtEl.textContent = text;
     }
 
-    _renderTextSvg(item) {
-      if (!item || !item.el) return;
-      clearChildren(item.el);
-      const raw = (item.label || '').trim();
-      const lines = raw
-        .split('\n')
-        .map((s) => s.trim())
-        .filter(Boolean)
-        .slice(0, 3);
-      if (!lines.length) return;
-
-      const lineH = 16;
-      const padX = 8;
-      const padY = 5;
-      let maxW = 0;
-      for (const ln of lines) {
-        const w =
-          typeof this._estimateLocalTextWidth === 'function'
-            ? this._estimateLocalTextWidth(ln, 12.5, 0.3)
-            : ln.length * 12;
-        if (w > maxW) maxW = w;
-      }
-      const boxW = Math.max(32, maxW + padX * 2);
-      const boxH = lines.length * lineH + padY * 2;
-      const leftX = -boxW * 0.5;
-      const topY = -boxH * 0.5;
-
-      createSvgEl(
-        'rect',
-        {
-          class: 'annot-text-bg',
-          x: leftX.toFixed(1),
-          y: topY.toFixed(1),
-          width: boxW.toFixed(1),
-          height: boxH.toFixed(1),
-          rx: 4,
-        },
-        item.el
-      );
-      const txtEl = createSvgEl(
-        'text',
-        {
-          class: 'annot-text-body',
-          x: 0,
-          y: (topY + padY + 11.8).toFixed(1),
-          'text-anchor': 'middle',
-          fill: item.color,
-        },
-        item.el
-      );
-      lines.forEach((ln, idx) => {
-        const ts = createSvgEl(
-          'tspan',
-          {
-            x: 0,
-            dy: idx === 0 ? '0' : String(lineH),
-          },
-          txtEl
-        );
-        ts.textContent = ln;
-      });
-    }
-
     _createPinItem(sx, sy, color) {
       this._ensureAnnotateDom();
       const st = this._ensureAnnotState();
@@ -1014,30 +918,6 @@
       return item;
     }
 
-    _createTextItem(sx, sy, color) {
-      this._ensureAnnotateDom();
-      const st = this._ensureAnnotState();
-      if (!this.grpAnnotations) return null;
-      const id = `annot-${++st.seq}`;
-      const g = createSvgEl(
-        'g',
-        {
-          class: 'annot-text',
-          'data-annot-id': id,
-          'data-x': sx.toFixed(2),
-          'data-y': sy.toFixed(2),
-        },
-        this.grpAnnotations
-      );
-      const item = { id, type: 'text', color, sx, sy, label: '', el: g };
-      st.items.push(item);
-      if (typeof this._rescaleSvgTypography === 'function') {
-        this._rescaleSvgTypography();
-      }
-      this._updateAnnotateUi();
-      return item;
-    }
-
     _openItemEditor(item, isNew, sourceEvent = null) {
       this._ensureAnnotateDom();
       const st = this._ensureAnnotState();
@@ -1050,7 +930,6 @@
       st.inputEl.value = item.label || '';
       st.editorEl.classList.remove('is-hidden');
       this._updateAnnotateUi();
-      this._syncTextareaRows();
 
       const vfRect = this.viewportFrame.getBoundingClientRect();
       const [cx, cy] = this._svgPointToClient(item.sx, item.sy);
@@ -1104,25 +983,8 @@
       }
 
       const nextVal = save && st.inputEl ? st.inputEl.value.trim() : st.prevLabel;
-      if (item.type === 'text') {
-        const cleaned = nextVal
-          .split('\n')
-          .map((s) => s.trim())
-          .filter(Boolean)
-          .slice(0, 3)
-          .join('\n');
-        if (!cleaned && (isNew || save)) {
-          const idToRemove = item.id;
-          this._hideItemEditor();
-          this._removeItemById(idToRemove);
-          return;
-        }
-        item.label = cleaned;
-        this._renderTextSvg(item);
-      } else {
-        item.label = nextVal.replace(/\n+/g, ' ').trim();
-        this._renderPinSvg(item);
-      }
+      item.label = nextVal.replace(/\n+/g, ' ').trim();
+      this._renderPinSvg(item);
       this._hideItemEditor();
     }
 
@@ -1141,7 +1003,7 @@
 
       if (!st.spacePan && !(st.open && st.tool === 'pen')) {
         const hitEl =
-          e.target && e.target.closest ? e.target.closest('.annot-pin, .annot-text') : null;
+          e.target && e.target.closest ? e.target.closest('.annot-pin') : null;
         if (hitEl && hitEl.dataset && hitEl.dataset.annotId) {
           const item = st.items.find((it) => it.id === hitEl.dataset.annotId);
           if (item) {
@@ -1210,13 +1072,10 @@
         return true;
       }
 
-      if (st.tool === 'pin' || st.tool === 'text') {
+      if (st.tool === 'pin') {
         this._commitItemEditor(true);
         const [sx, sy] = this._clientToSvgPoint(e.clientX, e.clientY);
-        const item =
-          st.tool === 'pin'
-            ? this._createPinItem(sx, sy, st.color)
-            : this._createTextItem(sx, sy, st.color);
+        const item = this._createPinItem(sx, sy, st.color);
         if (item) {
           this._openItemEditor(item, true, e);
         }

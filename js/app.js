@@ -1062,8 +1062,8 @@
             ? 'Annotation toolbar open · Click to close'
             : this._zh('标注工具栏已展开 · 点击收起')
           : isEn
-            ? 'Desktop Annotate · Brush, Markers & Text'
-            : this._zh('桌面标注 · 画笔、标记与文字');
+            ? 'Desktop Annotate · Brush & Markers'
+            : this._zh('桌面标注 · 画笔与标记');
       }
       if (lbl) {
         lbl.textContent = isEn ? 'Annotate' : this._zh('标注');

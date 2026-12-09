@@ -8073,10 +8073,6 @@ html.has-mirror-banner #atlas-shell {
   cursor: crosshair;
 }
 
-#atlas-svg.annot-mode-text {
-  cursor: text;
-}
-
 #atlas-svg.annot-space-pan {
   cursor: grab;
 }
@@ -8090,13 +8086,11 @@ html.has-mirror-banner #atlas-shell {
   opacity: 0.86;
 }
 
-#grp-annotations .annot-pin,
-#grp-annotations .annot-text {
+#grp-annotations .annot-pin {
   cursor: grab;
 }
 
-#grp-annotations .annot-pin:active,
-#grp-annotations .annot-text:active {
+#grp-annotations .annot-pin:active {
   cursor: grabbing;
 }
 
@@ -8119,24 +8113,6 @@ html.has-mirror-banner #atlas-shell {
   font-size: 11px;
   font-weight: 600;
   fill: #2c2620;
-  pointer-events: none;
-}
-
-#grp-annotations .annot-text-bg {
-  fill: rgba(250, 246, 237, 0.82);
-  stroke: rgba(43, 38, 34, 0.16);
-  stroke-width: 0.8;
-  stroke-dasharray: 2.5 2;
-}
-
-#grp-annotations .annot-text-body {
-  font-family: var(--serif-stack);
-  font-size: 12.5px;
-  font-weight: 600;
-  stroke: rgba(250, 246, 237, 0.92);
-  stroke-width: 2.6;
-  stroke-linejoin: round;
-  paint-order: stroke;
   pointer-events: none;
 }
 

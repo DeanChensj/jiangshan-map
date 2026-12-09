@@ -125,7 +125,6 @@
       method: '_createPinItem',
       name: (app) => (app._annot && app._annot.markerStyle === 'drop' ? 'annot:drop' : 'annot:flag'),
     },
-    { method: '_createTextItem', name: () => 'annot:text' },
   ];
 
   function controlName(el) {
