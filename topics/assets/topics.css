@@ -617,12 +617,6 @@ table.data-table.is-wide-table {
     min-width: 120px;
   }
 
-  #tbl-stories th:first-child,
-  #tbl-stories td:first-child {
-    width: 28%;
-    min-width: 215px;
-  }
-
   #tbl-dynasties th:first-child,
   #tbl-dynasties td:first-child {
     width: 26%;
@@ -646,14 +640,8 @@ table.data-table.is-wide-table {
     width: 28%;
   }
 
-  #tbl-stories th:first-child,
-  #tbl-stories td:first-child,
-  #tbl-featured th:first-child,
-  #tbl-featured td:first-child,
   #tbl-dynasties th:first-child,
-  #tbl-dynasties td:first-child,
-  #tbl-journeys th:first-child,
-  #tbl-journeys td:first-child {
+  #tbl-dynasties td:first-child {
     width: 34%;
   }
 
@@ -671,8 +659,9 @@ table.data-table.is-wide-table {
 
 table.data-table th,
 table.data-table td {
-  border: 1px solid var(--hairline);
-  padding: 0.5rem 0.65rem;
+  border: none;
+  border-bottom: 1px solid rgba(90, 74, 58, 0.18);
+  padding: 0.56rem 0.72rem;
   text-align: left;
   vertical-align: top;
 }
@@ -680,10 +669,22 @@ table.data-table td {
 table.data-table th {
   background: #ece3d1;
   font-weight: 600;
+  color: var(--ink-main);
+  border-top: 1.5px solid var(--hairline-strong);
+  border-bottom: 1.5px solid var(--hairline-strong);
+}
+
+table.data-table tbody tr:last-child td {
+  border-bottom: 1.5px solid var(--hairline-strong);
 }
 
 table.data-table tr:nth-child(even) td {
-  background: rgba(236, 227, 208, 0.32);
+  background: rgba(236, 227, 208, 0.24);
+}
+
+table.data-table tbody tr:hover td {
+  background: rgba(236, 227, 208, 0.48);
+  transition: background 0.12s ease;
 }
 
 table.data-table tr.is-filtered-out,
@@ -732,9 +733,11 @@ table.data-table a:hover {
   color: var(--ink-muted);
   font-size: 0.88em;
   letter-spacing: 0.06em;
-  padding: 0.42rem 0.65rem;
+  padding: 0.44rem 0.72rem;
   text-align: left;
   white-space: normal;
+  border-top: 1px solid var(--hairline);
+  border-bottom: 1px solid var(--hairline);
 }
 
 /* Chips & Stop Cards */
@@ -954,6 +957,121 @@ table.data-table a:hover {
   font-size: 0.96rem;
   background: rgba(39, 93, 82, 0.06);
   color: #243632;
+}
+
+.stop-timeline.is-story-timeline .camp-badge {
+  font-size: 0.72rem;
+  padding: 0.06rem 0.44rem;
+  margin-right: 0;
+  vertical-align: baseline;
+}
+
+.stop-meta-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.32rem 0.48rem;
+  margin: 0.32rem 0 0.18rem;
+}
+
+.stop-meta-chip {
+  display: inline-block;
+  font-size: 0.79rem;
+  line-height: 1.5;
+  color: var(--ink-secondary);
+  background: rgba(90, 74, 58, 0.065);
+  border: 1px solid rgba(90, 74, 58, 0.14);
+  border-radius: 4px;
+  padding: 0.12rem 0.48rem;
+}
+
+.stop-meta-chip strong {
+  font-weight: 600;
+  color: var(--ink-muted);
+  margin-right: 0.3rem;
+}
+
+/* Curated Topic Card Grid (topics/index.html) */
+.topic-card-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.8rem;
+  margin-top: 0.6rem;
+}
+
+.topic-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.38rem;
+  padding: 0.88rem 1rem;
+  border-radius: 7px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--hairline);
+  border-left: 3px solid var(--vermilion);
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.topic-card.is-teal {
+  border-left-color: var(--accent-teal);
+}
+
+.topic-card:hover {
+  border-color: rgba(181, 69, 47, 0.45);
+  background: #fffdf8;
+  box-shadow: 0 3px 10px rgba(43, 38, 34, 0.06);
+}
+
+.topic-card.is-teal:hover {
+  border-color: rgba(39, 93, 82, 0.5);
+}
+
+.topic-card-head {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.topic-card-title {
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--ink-main);
+  line-height: 1.4;
+  transition: color 0.14s ease;
+}
+
+.topic-card:hover .topic-card-title {
+  color: var(--vermilion);
+}
+
+.topic-card.is-teal:hover .topic-card-title {
+  color: var(--accent-teal);
+}
+
+.topic-card-span {
+  font-size: 0.76rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-muted);
+  background: rgba(90, 74, 58, 0.075);
+  padding: 0.04rem 0.44rem;
+  border-radius: 4px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.topic-card-desc {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.6;
+  color: var(--ink-secondary);
+}
+
+@media (max-width: 720px) {
+  .topic-card-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 .event-note {
@@ -1229,7 +1347,7 @@ table.data-table a:hover {
 }
 
 .act-heading {
-  margin: 1.25rem 0 0.65rem;
+  margin: 1.35rem 0 0.55rem;
   padding: 0.4rem 0.75rem;
   background: #ece3d1;
   border-left: 4px solid var(--vermilion);
@@ -1237,6 +1355,10 @@ table.data-table a:hover {
   font-size: 1.02rem;
   font-weight: 700;
   color: var(--ink-main);
+}
+
+.act-heading:first-of-type {
+  margin-top: 0.35rem;
 }
 
 .act-heading small {
@@ -1715,6 +1837,7 @@ footer.page-footer a:hover {
   .hero-card,
   .section-card,
   .stop-card,
+  .topic-card,
   .carto-note-item {
     background: #fff;
     box-shadow: none;

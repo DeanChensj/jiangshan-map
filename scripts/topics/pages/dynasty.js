@@ -55,7 +55,7 @@ function renderDynastyPersonsSection(d, personLinks, num) {
         <h2>${num}、${escHtml(d.title)}人物志与行迹</h2>
         <div class="chip-grid">
           ${chipsHtml}
-          <a class="chip-link" href="persons.html">浏览历代人物志 →</a>
+          <a class="chip-link" href="persons.html">浏览历代人物志</a>
         </div>
       </section>\n\n`;
 }
@@ -214,7 +214,7 @@ function buildDynastyPage({
           ? ctrl._findStoryForMilestone(d.key, m)
           : null;
       const storyBadgeHtml = storyMatch
-        ? `<a class="story-link-pill" href="story-${escHtml(storyMatch.key)}.html">始末沙盘 →</a>`
+        ? `<a class="story-link-pill" href="story-${escHtml(storyMatch.key)}.html">始末沙盘</a>`
         : '';
       const citeHtml = formatSourceCitationsHtml(`milestone:${mk}`, sourcesBundle);
       return `            <tr${enPair[0] ? ` data-search="${escHtml(enPair[0])}"` : ''}>

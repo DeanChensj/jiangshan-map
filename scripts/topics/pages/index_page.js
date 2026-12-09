@@ -11,6 +11,32 @@ const {
   renderFooter,
 } = require('../layout');
 
+function splitTitleSpan(titleZh) {
+  const m = String(titleZh || '').match(/^(.+?)（([^（）]+)）$/);
+  if (!m) return { title: String(titleZh || ''), span: '' };
+  const rawSpan = m[2].split(/\s*[·•]\s*/)[0].trim();
+  const compactSpan = rawSpan.replace(/年\s*[—–-]\s*/g, '—');
+  return { title: m[1], span: compactSpan };
+}
+
+function renderCuratedCardGrid(items, { accentClass = '' } = {}) {
+  const cls = accentClass ? `topic-card ${accentClass}` : 'topic-card';
+  const cards = items
+    .map((item) => {
+      const { title, span } = splitTitleSpan(item.titleZh);
+      return `          <a class="${cls}" href="${escHtml(item.slug)}.html">
+            <div class="topic-card-head">
+              <strong class="topic-card-title">${escHtml(title)}</strong>${
+                span ? `\n              <span class="topic-card-span">${escHtml(span)}</span>` : ''
+              }
+            </div>
+            <p class="topic-card-desc">${escHtml(item.descZh)}</p>
+          </a>`;
+    })
+    .join('\n');
+  return `        <div class="topic-card-grid">\n${cards}\n        </div>`;
+}
+
 function buildTopicsIndexPage({
   dynMeta,
   storyMeta,
@@ -26,23 +52,8 @@ function buildTopicsIndexPage({
   const pageDesc =
     '江山时序（Jiangshan Historical Atlas）静态历史地理百科与专题图志总览：涵盖战国至现代18个时期版图政区，秦灭六国、楚汉之争、安史之乱、靖康之变、红军长征5大双阵营始末沙盘，张骞、诸葛亮、玄奘、李白、苏轼、王阳明人物行迹，以及古诗词路线与长平、赤壁、淝水大战地图。';
 
-  const storyListHtml = storyMeta
-    .map(
-      (s) => `            <tr data-search="${escHtml(s.titleEn)}">
-              <td><a href="${escHtml(s.slug)}.html"><strong>${escHtml(s.titleZh)}</strong></a></td>
-              <td>${escHtml(s.descZh)}</td>
-            </tr>`
-    )
-    .join('\n');
-
-  const featListHtml = featuredMeta
-    .map(
-      (f) => `            <tr data-search="${escHtml(f.titleEn)}">
-              <td><a href="${escHtml(f.slug)}.html"><strong>${escHtml(f.titleZh)}</strong></a></td>
-              <td>${escHtml(f.descZh)}</td>
-            </tr>`
-    )
-    .join('\n');
+  const storiesGridHtml = renderCuratedCardGrid(storyMeta);
+  const featuredGridHtml = renderCuratedCardGrid(featuredMeta, { accentClass: 'is-teal' });
 
   const dynListHtml = dynMeta
     .map(
@@ -53,14 +64,7 @@ function buildTopicsIndexPage({
     )
     .join('\n');
 
-  const jListHtml = journeyMeta
-    .map(
-      (j) => `            <tr data-search="${escHtml(j.titleEn)}">
-              <td><a href="${escHtml(j.slug)}.html"><strong>${escHtml(j.titleZh)}</strong></a></td>
-              <td>${escHtml(j.descZh)}</td>
-            </tr>`
-    )
-    .join('\n');
+  const journeysGridHtml = renderCuratedCardGrid(journeyMeta, { accentClass: 'is-teal' });
 
   const tocItems = [
     { id: 'sec-stories', label: '一、事件始末' },
@@ -113,36 +117,12 @@ ${renderTocSidebar(tocItems)}
 
       <section id="sec-stories" class="section-card">
         <h2>一、重大历史事件始末 · 双阵营沙盘</h2>
-        <div class="table-wrap">
-          <table id="tbl-stories" class="data-table">
-            <thead>
-              <tr>
-                <th>事件始末</th>
-                <th>时代跨度与脉络</th>
-              </tr>
-            </thead>
-            <tbody>
-${storyListHtml}
-            </tbody>
-          </table>
-        </div>
+${storiesGridHtml}
       </section>
 
       <section id="sec-featured" class="section-card">
         <h2>二、古诗词路线与著名战役</h2>
-        <div class="table-wrap">
-          <table id="tbl-featured" class="data-table">
-            <thead>
-              <tr>
-                <th>专题名称</th>
-                <th>考据提要</th>
-              </tr>
-            </thead>
-            <tbody>
-${featListHtml}
-            </tbody>
-          </table>
-        </div>
+${featuredGridHtml}
       </section>
 
       <section id="sec-dynasties" class="section-card">
@@ -165,19 +145,7 @@ ${dynListHtml}
 
       <section id="sec-journeys" class="section-card">
         <h2>四、点人溯事：历史人物精修行迹</h2>
-        <div class="table-wrap">
-          <table id="tbl-journeys" class="data-table">
-            <thead>
-              <tr>
-                <th>人物行迹</th>
-                <th>主要途经站点</th>
-              </tr>
-            </thead>
-            <tbody>
-${jListHtml}
-            </tbody>
-          </table>
-        </div>
+${journeysGridHtml}
       </section>
 
       <p class="index-editorial-note">制图与考据说明：历代疆域依自然山川、分水岭与关隘划定（非现代省界），分期复原古海岸线与河口演变，史事出处以《资治通鉴》与历代正史为主，逐条核对仍在进行。</p>

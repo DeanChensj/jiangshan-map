@@ -61,64 +61,99 @@ function buildStorylinePage({
 
   let lastActZh = '';
   const actTocItems = [];
-  const stopCardsHtml = stops
-    .map((st, sIdx) => {
-      let actHeaderHtml = '';
-      if (st.actZh && st.actZh !== lastActZh) {
-        lastActZh = st.actZh;
-        const actId = `sec-act-${actTocItems.length + 1}`;
-        actTocItems.push({ id: actId, label: st.actZh });
-        actHeaderHtml = `        <div id="${actId}" class="act-heading">${escHtml(st.actZh)}</div>\n`;
+  const actGroups = [];
+  stops.forEach((st, sIdx) => {
+    const actName = st.actZh || '';
+    if (actGroups.length === 0 || (actName && actName !== lastActZh)) {
+      let actId = '';
+      if (actName && actName !== lastActZh) {
+        lastActZh = actName;
+        actId = `sec-act-${actTocItems.length + 1}`;
+        actTocItems.push({ id: actId, label: actName });
       }
-      const campObj = campMap.get(st.camp);
-      const campBadgeHtml = campObj
-        ? `<span class="camp-badge" style="background:${escHtml(campObj.color || '#9e2a22')};">${escHtml(campObj.zh)}</span>`
-        : '';
-      const stopMapHref = buildMapHref(`?event=${encodeURIComponent(s.key)}&stop=${sIdx}`, {
-        lang,
-        base: mapBase,
-      });
-      // The Long March storyline only links the two 20th-century profiles in the atlas, so
-      // labelling them "key figures" on every stop (e.g. Xiang River, Huining) misleads.
-      const actorsList =
-        s.key !== 'changzheng' && Array.isArray(st.actors) && st.actors.length
-          ? `<div class="stop-meta-line"><strong>核心人物：</strong>${st.actors
-              .map((a) => escHtml(a.zh))
-              .join('、')}</div>`
-          : '';
-      const vectorParts = [];
-      if (st.fromLabelZh) vectorParts.push(st.fromLabelZh);
-      if (Array.isArray(st.prongs)) {
-        for (const pr of st.prongs) {
-          if (pr.fromLabelZh) vectorParts.push(pr.fromLabelZh);
-        }
-      }
-      const vectorHtml = vectorParts.length
-        ? `<div class="stop-meta-line"><strong>进军方向：</strong>自 ${escHtml(
-            vectorParts.join(' / ')
-          )} 推进至 ${escHtml(st.ancientZh)}</div>`
-        : '';
-      const yrPrefix = `${fmtYearShortZh(st.year)}年`;
-      const timeLabelZh = st.subEraZh && st.subEraZh.startsWith(yrPrefix) ? st.subEraZh : `${yrPrefix}${st.subEraZh ? ` · ${st.subEraZh}` : ''}`;
+      actGroups.push({ actId, actZh: actName, items: [] });
+    }
+    actGroups[actGroups.length - 1].items.push({ st, sIdx });
+  });
 
-      return `${actHeaderHtml}        <div class="stop-card">
-          <div class="stop-header">
-            <div>
-              ${campBadgeHtml}
-              <strong>${escHtml(st.ancientZh)}（今${escHtml(st.modernZh)}）· ${escHtml(st.titleZh)}</strong>
-            </div>
-            <div>
-              <a class="stop-map-link" href="${escHtml(stopMapHref)}" title="在交互沙盘中定位此节点">${escHtml(timeLabelZh)} ↗</a>
-            </div>
-          </div>
-          ${actorsList}${vectorHtml}
-          <p class="stop-desc-zh">${escHtml(st.descZh)}</p>
-          ${
-            st.quoteZh
-              ? `<blockquote class="poem-box">${escHtml(st.quoteZh)}</blockquote>`
-              : ''
+  const stopCardsHtml = actGroups
+    .map((grp) => {
+      const actHeaderHtml = grp.actZh
+        ? `        <div id="${grp.actId}" class="act-heading">${escHtml(grp.actZh)}</div>\n`
+        : '';
+      const groupCardsHtml = grp.items
+        .map(({ st, sIdx }) => {
+          const campObj = campMap.get(st.camp);
+          const campColor = (campObj && campObj.color) || '#9e2a22';
+          const campBadgeHtml = campObj
+            ? `<span class="camp-badge" style="background:${escHtml(campColor)};">${escHtml(campObj.zh)}</span>`
+            : '';
+          const stopMapHref = buildMapHref(`?event=${encodeURIComponent(s.key)}&stop=${sIdx}`, {
+            lang,
+            base: mapBase,
+          });
+          // The Long March storyline only links the two 20th-century profiles in the atlas, so
+          // labelling them "key figures" on every stop (e.g. Xiang River, Huining) misleads.
+          const metaChips = [];
+          if (s.key !== 'changzheng' && Array.isArray(st.actors) && st.actors.length) {
+            metaChips.push(
+              `<span class="stop-meta-chip"><strong>核心人物</strong>${st.actors
+                .map((a) => escHtml(a.zh))
+                .join('、')}</span>`
+            );
           }
-        </div>`;
+          const vectorParts = [];
+          if (st.fromLabelZh) vectorParts.push(st.fromLabelZh);
+          if (Array.isArray(st.prongs)) {
+            for (const pr of st.prongs) {
+              if (pr.fromLabelZh) vectorParts.push(pr.fromLabelZh);
+            }
+          }
+          if (vectorParts.length) {
+            metaChips.push(
+              `<span class="stop-meta-chip"><strong>进军</strong>自 ${escHtml(
+                vectorParts.join(' / ')
+              )} 推进至 ${escHtml(st.ancientZh)}</span>`
+            );
+          }
+          const metaChipsHtml = metaChips.length
+            ? `\n            <div class="stop-meta-chips">\n              ${metaChips.join('\n              ')}\n            </div>`
+            : '';
+
+          const yrPrefix = `${fmtYearShortZh(st.year)}年`;
+          const eraPart =
+            st.subEraZh && st.subEraZh.startsWith(yrPrefix)
+              ? st.subEraZh.slice(yrPrefix.length).replace(/^[\s·•\-—]+/, '')
+              : st.subEraZh || '';
+
+          return `          <div class="stop-card">
+            <span class="stop-index" aria-hidden="true" style="background:${escHtml(campColor)};border-color:${escHtml(campColor)};color:#fffaf2;">${sIdx + 1}</span>
+            <div class="stop-body">
+              <div class="stop-header">
+                <div class="stop-meta-group">
+                  <span class="stop-year">${escHtml(yrPrefix)}</span>${
+                    eraPart ? `\n                  <span class="stop-era">${escHtml(eraPart)}</span>` : ''
+                  }
+                  ${campBadgeHtml}
+                  <strong class="stop-place">${escHtml(st.ancientZh)}</strong>${
+                    st.modernZh ? `\n                  <span class="stop-modern">今${escHtml(st.modernZh)}</span>` : ''
+                  }${
+                    st.titleZh ? `\n                  <span class="stop-title">${escHtml(st.titleZh)}</span>` : ''
+                  }
+                </div>
+                <a class="stop-map-link" href="${escHtml(stopMapHref)}" title="在交互沙盘中定位此节点">定位</a>
+              </div>${metaChipsHtml}
+              <p class="stop-desc-zh">${escHtml(st.descZh)}</p>${
+                st.quoteZh
+                  ? `\n              <blockquote class="poem-box">${escHtml(st.quoteZh)}</blockquote>`
+                  : ''
+              }
+            </div>
+          </div>`;
+        })
+        .join('\n');
+
+      return `${actHeaderHtml}        <div class="stop-timeline is-story-timeline">\n${groupCardsHtml}\n        </div>`;
     })
     .join('\n');
 
