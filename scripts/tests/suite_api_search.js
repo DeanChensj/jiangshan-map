@@ -809,7 +809,8 @@ async function runApiSearchSuite(ctx) {
       Array.isArray(lm.coord) &&
         lm.coord.length === 2 &&
         lm.coord[0] >= 60 &&
-        lm.coord[0] <= 135 &&
+        // The atlas also covers sourced sites east of mainland China, including Tokyo.
+        lm.coord[0] <= ctrl.projector.bounds.east &&
         lm.coord[1] >= 15 &&
         lm.coord[1] <= 55,
       `Out-of-bounds landmark coord ${JSON.stringify(lm.coord)} in ${lm.zh}`
