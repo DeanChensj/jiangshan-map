@@ -71,20 +71,6 @@ function computeCalligraphySubsetText(dynasties, enLocale) {
   return Array.from(new Set(sources.join(''))).sort().join('');
 }
 
-function computeLlmsTxt(dynasties, snapshots, loreData) {
-  const llmsPath = path.join(ROOT, 'llms.txt');
-  if (!fs.existsSync(llmsPath)) return null;
-  const histSnapCount = Object.keys(snapshots).filter((k) => k !== 'neighbors').length;
-  const totalMilestones = dynasties.reduce((sum, d) => sum + (d.milestones || []).length, 0);
-  const totalLandmarks = (loreData.PLACE_LANDMARK_EVENTS || []).length;
-  const llmsSrc = fs.readFileSync(llmsPath, 'utf8');
-  const updatedLlms = llmsSrc.replace(
-    /共 \d+ 个历史时期、\d+ 幅多阶段疆域与州郡政区快照、\d+ 条编年大事、\d+ 处城池地标/,
-    `共 ${dynasties.length} 个历史时期、${histSnapCount} 幅多阶段疆域与州郡政区快照、${totalMilestones} 条编年大事、${totalLandmarks} 处城池地标`
-  );
-  return { path: llmsPath, content: updatedLlms };
-}
-
 function computeIndexHtml(
   dynMeta,
   storyMeta,
@@ -132,14 +118,7 @@ function computeIndexHtml(
     `<ul id="milestone-list">\n${milestoneItemsHtml}\n          </ul>`
   );
 
-  // 3. Synchronize live dataset counts in FAQ JSON-LD & ItemList directory in JSON-LD
-  const histSnapCount = Object.keys(snapshots).filter((k) => k !== 'neighbors').length;
-  const totalMilestones = dynasties.reduce((sum, d) => sum + (d.milestones || []).length, 0);
-  const totalLandmarks = (loreData.PLACE_LANDMARK_EVENTS || []).length;
-  html = html.replace(
-    /共\d+个历史时期、\d+幅多阶段疆域与州郡政区快照、\d+条编年大事、\d+处城池地标/,
-    `共${dynasties.length}个历史时期、${histSnapCount}幅多阶段疆域与州郡政区快照、${totalMilestones}条编年大事、${totalLandmarks}处城池地标`
-  );
+  // 3. Synchronize ItemList directory in JSON-LD
   const ldMatch = html.match(/(<script type="application\/ld\+json">\r?\n)([\s\S]*?)(\r?\n\s*<\/script>)/);
   if (ldMatch) {
     const ldObj = JSON.parse(ldMatch[2]);
@@ -257,6 +236,5 @@ ${allItems}
 
 module.exports = {
   computeSitemapXml,
-  computeLlmsTxt,
   computeIndexHtml,
 };
