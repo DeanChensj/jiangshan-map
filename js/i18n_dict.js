@@ -1284,6 +1284,10 @@ window.EN_LOCALE = {
       "Han Shizhong traps Jin Wuzhu's fleet at Huangtiandang for 48 days, deterring crossings",
       "Huangtiandang (Zhenjiang)"
     ],
+    "nansong:1131": [
+      "After losing Guanzhong and Jin's puppet Qi, Wu Jie routs Wuzhu at Heshangyuan",
+      "Heshangyuan (Baoji)"
+    ],
     "nansong:1138": [
       "Emperor Gaozong settles his temporary capital at Lin'an Prefecture as Qin Hui leads peace talks",
       "Lin'an (Hangzhou)"
@@ -1293,7 +1297,7 @@ window.EN_LOCALE = {
       "Yancheng · Zhuxianzhen"
     ],
     "nansong:1161": [
-      "Yu Yunwen repels Jin Emperor Hailing at Caishi; Wanyan Liang is slain and Jin retreats",
+      "Yu Yunwen halts Jin ruler Hailing at Caishi; Jin Shizong takes throne, Hailing is slain",
       "Caishi (Ma'anshan)"
     ],
     "nansong:1163": [
@@ -3278,13 +3282,17 @@ window.EN_LOCALE = {
     "辽五京之一": "One of the Five Capitals of Liao",
     "大理国都": "Capital of the Dali Kingdom",
     "南宋行在": "Provisional capital of Southern Song",
+    "1129年升杭州为临安府，1138年宋高宗正式定为南宋行在": "Hangzhou elevated to Lin'an Fu in 1129; formally fixed as Southern Song's provisional capital in 1138",
     "抗蒙六年之战": "Resisted Mongol siege for six years (1267–1273)",
     "蒙哥汗战死于此": "Fortress where Möngke Khan died in 1259",
     "东方第一大港": "Premier seaport of the East in the Song–Yuan era",
     "1279 年崖山海战": "Site of the final naval battle of Song (1279)",
     "金都城": "Central Capital of the Jin dynasty (from 1153)",
+    "1153年金海陵王自上京迁都燕京改名中都，1214年金宣宗南迁汴京；1271年忽必烈定为元大都": "Jin moved its capital here from Shangjing in 1153 (renamed Zhongdu), south to Bianjing in 1214; named Yuan Dadu in 1271",
     "金南京": "Southern Capital of Jin (from 1214)",
+    "金南京，1214—1233年金宣宗、哀宗南迁主都": "Southern Capital of Jin; primary imperial seat from 1214 to 1233 under Emperors Xuanzong and Aizong",
     "金上京": "Early Supreme Capital of Jin",
+    "金初都城（上京会宁府），1153年海陵王迁都中都": "Early Supreme Capital of Jin (Huining Fu); capital moved to Zhongdu in 1153",
     "蒙古帝国都城": "Capital of the Mongol Empire",
     "元都，今北京城格局由此奠定": "Yuan capital; laid out the axis of modern Beijing",
     "元夏都": "Summer capital of Yuan (Xanadu)",
@@ -4779,6 +4787,7 @@ window.EN_LOCALE = {
     "辽西京道治所": "Seat of Liao Xijing Circuit",
     "金东京路治所": "Seat of Jin Dongjing Circuit",
     "金京兆府路治所": "Seat of Jin Jingzhaofu Circuit",
+    "关中重镇，1130年富平之战后为金京兆府路治所": "Key stronghold of Guanzhong; became seat of Jin's Jingzhaofu Circuit after the 1130 Battle of Fuping",
     "金山东西路治所": "Seat of Jin Shandong West Circuit",
     "金河东北路治所": "Seat of Jin Hedong North Circuit",
     "长沙国都": "Capital of Changsha Kingdom",
@@ -4795,7 +4804,8 @@ window.EN_LOCALE = {
     "齐州治所": "Seat of Qizhou",
     "齐郡治所": "Seat of Qi Commandery",
     "1038 — 1071 · 宋、辽、西夏三足并立：1038 年李元昊称帝建大夏": "1038–1071 · Song, Liao & Western Xia Tripartite Balance: Li Yuanhao proclaims Western Xia in 1038",
-    "1127 — 1134 · 宋室南渡与金据襄阳六郡：康王赵构南渡称帝，金与伪齐南据襄阳、随、郢、唐、邓、信阳，逼近荆鄂": "1127–1134 · Southern Flight & Jin Occupation of Xiangyang: Emperor Gaozong Reestablishes Song while Jin & Puppet Qi Hold the Six Xiangyang Prefectures",
+    "1127 — 1130 · 宋室南渡与关中尚存：康王赵构南渡称帝，富平之战前南宋仍据关中陕西五路与襄阳六郡，东以黄河潼关及江淮与金对峙": "1127–1130 · Southern Crossing & Guanzhong Retained: Emperor Gaozong Reestablishes Song while Retaining Shaanxi–Guanzhong and Xiangyang before Fuping",
+    "1131 — 1134 · 富平失关中与金齐据襄阳六郡：富平之战后宋失关中五路，金与伪齐南据襄阳、随、郢、唐、邓、信阳，吴玠和尚原力保巴蜀": "1131–1134 · Loss of Guanzhong & Jin–Qi Occupation of Xiangyang: After Fuping, Jin and Puppet Qi Hold Shaanxi and the Six Xiangyang Prefectures while Wu Jie Secures Heshangyuan",
     "1134 — 1141 · 岳飞收复襄阳六郡与北伐中原：南宋收复襄阳、随、郢、唐、邓、信阳，前线推进至商州、郾城一线": "1134–1141 · Yue Fei Recovers the Six Xiangyang Prefectures & Northern Campaigns: Frontline Advances to Tang, Deng, Shangzhou & Yancheng",
     "1141 — 1206 · 绍兴和议定界：宋金东以淮水、西以大散关为界，南北对峙": "1141–1206 · Treaty of Shaoxing Boundary: Song and Jin fix the border along the Huai River and Dasan Pass",
     "945 — 947 · 南唐灭闽：南唐攻灭闽国，与吴越瓜分福建之地": "945–947 · Conquest of Min: Southern Tang annexes Min and partitions Fujian with Wuyue",
@@ -6846,7 +6856,8 @@ window.EN_LOCALE = {
     "1104 — 1115 · 崇宁河湟开边：王厚、童贯收复青唐吐蕃，置西宁州、廓州": "1104–1115 · Hehuang Expansion: recovery of Qingtang (Xiningzhou) and the Huangshui valley",
     "1115 — 1125 · 阿骨打建金与海上之盟：金军席卷辽土，北宋宣和伐辽": "1115–1125 · Founding of Jin by Aguda & Alliance on the Sea against the Liao Empire",
     "1125 — 1127 · 金灭辽、耶律大石西征建西辽与靖康之变：金军两度南下围汴京": "1125–1127 · Jin destroys Liao, Yelü Dashi founds Western Liao, and the Jingkang Incident ends Northern Song",
-    "1127 — 1134 · 康王赵构南渡、韩世忠黄天荡阻金与吴玠和尚原抗金，金与伪齐据襄阳六郡": "1127–1134 · Southern transition under Gaozong, Huangtiandang and Heshangyuan defenses while Jin & Qi hold the Six Xiangyang Prefectures",
+    "1127 — 1130 · 康王赵构南渡、韩世忠黄天荡阻金，富平之战前南宋仍据关中陕西与襄阳六郡": "1127–1130 · Southern transition under Gaozong and Huangtiandang defense while Song retains Guanzhong and Xiangyang before Fuping",
+    "1131 — 1134 · 富平失关中、金立伪齐据中原及襄阳六郡，吴玠和尚原力保巴蜀": "1131–1134 · Post-Fuping loss of Guanzhong, Jin & Qi control of Xiangyang, and Wu Jie’s defense of Sichuan at Heshangyuan",
     "1134 — 1141 · 岳飞收复襄阳六郡并北伐郾城、颍昌，宋金前线北推至唐邓商州一线": "1134–1141 · Yue Fei recovers the Six Xiangyang Prefectures and advances north to Yancheng, Tang, Deng & Shangzhou",
     "1141 — 1206 · 绍兴和议划淮河—大散关为界、1153 金迁都中都与隆兴和议南北对峙": "1141–1206 · Treaty of Shaoxing along the Huai–Dasanguan line, Jin capital move to Zhongdu (1153), and Longxing Peace",
     "1206 — 1215 · 铁木真统一蒙古建大蒙古国、韩侂胄开禧北伐与嘉定和议": "1206–1215 · Rise of Genghis Khan’s Mongol Empire, Kaixi Northern Expedition, and Treaty of Jiading",
