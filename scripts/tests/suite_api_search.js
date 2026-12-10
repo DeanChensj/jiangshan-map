@@ -445,7 +445,7 @@ async function runApiSearchSuite(ctx) {
     const weixiaoRival = xihanE.polities.find((p) => p.title.includes('隗嚣'));
     assert(
       pointInShape(108.9, 34.3, gengshiMain.shape) && !pointInShape(108.9, 34.3, weixiaoRival.shape),
-      's_xihan_e: Chang\'an (108.9, 34.3) must belong exclusively to 更始（汉） rather than 隗嚣 · 窦融'
+      's_xihan_e: Chang\'an (108.9, 34.3) must belong exclusively to 更始（汉） rather than 隗嚣'
     );
   }
 
@@ -1850,12 +1850,39 @@ async function runApiSearchSuite(ctx) {
       snapshots.s_qin_chuhan.polities.some((p) => p.title === '西楚（项羽）'),
     's_qin_chuhan must map both Han (Liu Bang) and Western Chu (Xiang Yu)'
   );
+  const donghanDyn = dynasties.find((d) => d.key === 'donghan');
+  assert.strictEqual(ctrl._resolveSnapKey(xihanDyn, 17), 's_xihan_d', 'Western Han at 17 CE must resolve to s_xihan_d');
+  assert.strictEqual(ctrl._resolveSnapKey(xihanDyn, 18), 's_xihan_d2', 'Western Han at 18 CE must resolve to s_xihan_d2');
+  assert.strictEqual(ctrl._resolveSnapKey(xihanDyn, 22), 's_xihan_d2', 'Western Han at 22 CE must resolve to s_xihan_d2');
+  assert(
+    snapshots.s_xihan_d2.polities.some((p) => p.title === '新（王莽）') &&
+      snapshots.s_xihan_d2.polities.some((p) => p.title === '赤眉军') &&
+      snapshots.s_xihan_d2.polities.some((p) => p.title === '绿林军'),
+    's_xihan_d2 must map Xin, Chimei Army, and Lulin Army'
+  );
   assert.strictEqual(ctrl._resolveSnapKey(xihanDyn, 24), 's_xihan_e', 'Western Han at 24 CE must resolve to s_xihan_e');
   assert(
     snapshots.s_xihan_e.polities.some((p) => p.title === '更始（汉）') &&
       snapshots.s_xihan_e.polities.some((p) => p.title === '刘秀') &&
-      snapshots.s_xihan_e.polities.some((p) => p.title === '赤眉军'),
-    's_xihan_e must map Gengshi, Liu Xiu (Hebei), and Chimei Army'
+      snapshots.s_xihan_e.polities.some((p) => p.title === '赤眉军') &&
+      snapshots.s_xihan_e.polities.some((p) => p.title === '公孙述（蜀）') &&
+      snapshots.s_xihan_e.polities.some((p) => p.title === '隗嚣') &&
+      snapshots.s_xihan_e.polities.some((p) => p.title === '窦融'),
+    's_xihan_e must map Gengshi, Liu Xiu (Hebei), Chimei, Gongsun Shu (Shu), Wei Xiao, and Dou Rong'
+  );
+  assert.strictEqual(ctrl._resolveSnapKey(donghanDyn, 25), 's_donghan_a0', 'Eastern Han at 25 CE must resolve to s_donghan_a0');
+  assert(
+    snapshots.s_donghan_a0.polities.some((p) => p.title === '东汉') &&
+      snapshots.s_donghan_a0.polities.some((p) => p.title === '赤眉（刘盆子）') &&
+      snapshots.s_donghan_a0.polities.some((p) => p.title === '成家（公孙述）') &&
+      snapshots.s_donghan_a0.polities.some((p) => p.title === '隗嚣') &&
+      snapshots.s_donghan_a0.polities.some((p) => p.title === '窦融'),
+    's_donghan_a0 must map Eastern Han, Chimei (Liu Penzi), Chengjia, Wei Xiao, and Dou Rong'
+  );
+  assert.strictEqual(ctrl._resolveSnapKey(donghanDyn, 27), 's_donghan_a', 'Eastern Han at 27 CE must resolve to s_donghan_a');
+  assert(
+    loreData.POLITY_PROFILES.some((r) => r.key === 'gengshi' && r.zh === '更始（玄汉）'),
+    'POLITY_PROFILES must include gengshi (更始（玄汉）)'
   );
   assert.strictEqual(ctrl._resolveSnapKey(tangDyn, 881), 's_tang_d1', 'Tang at 881 CE must resolve to s_tang_d1');
   assert(

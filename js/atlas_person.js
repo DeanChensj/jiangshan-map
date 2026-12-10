@@ -658,6 +658,9 @@
           }
           const rawSite = m.site || d.seat || '';
           if (profile.key === 'liubang' && m.year === -207 && rawSite.startsWith('巨鹿')) continue;
+          if (profile.key === 'wangmang' && m.year === 22 && rawSite.startsWith('成昌')) continue;
+          if (profile.key === 'gongsunshu' && m.year === 24 && rawSite.startsWith('邯郸')) continue;
+          if (profile.key === 'gongsunshu' && m.year === 25 && rawSite.startsWith('洛阳')) continue;
           if (profile.key === 'sunquan' && m.year === 230 && rawSite.startsWith('夷洲')) continue;
           if (profile.key === 'yuefei' && m.year === 1141 && rawSite.startsWith('淮河')) continue;
           const mKey = `${d.key}:${m.year}`;

@@ -220,5 +220,7 @@
   "s_wudai_955": { "overlap": 134, "outside": 413 },
   "s_roc_1938": { "overlap": 282, "outside": 1270 },
   "s_nansong_e0": { "overlap": 539, "outside": 199 },
-  "s_nansong_f": { "overlap": 539, "outside": 195 }
+  "s_nansong_f": { "overlap": 539, "outside": 195 },
+  "s_xihan_d2": { "overlap": 11, "outside": 898 },
+  "s_donghan_a0": { "overlap": 17, "outside": 853 }
 }
