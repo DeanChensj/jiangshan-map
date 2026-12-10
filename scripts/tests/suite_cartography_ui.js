@@ -1460,6 +1460,39 @@ async function runCartographyUiSuite(ctx) {
         !ctrl._isSettlementCapital(nsLinan, 1277),
       'Expected zhanguo/qin/wudai/nansong capitalPeriods to track documented capital relocations and dynastic transitions'
     );
+    {
+      const nsHuining = nsDynCap.settlements.find((s) => s.ancient === '会宁府');
+      const nsZhongdu = nsDynCap.settlements.find((s) => s.ancient === '中都');
+      const nsBianjing = nsDynCap.settlements.find((s) => s.ancient === '汴京');
+      assert(
+        ctrl._settlementAncient(nsLinan, 1127) === '杭州' &&
+          ctrl._settlementAncient(nsLinan, 1130) === '临安' &&
+          !ctrl._isSettlementCapital(nsLinan, 1131) &&
+          ctrl._isSettlementCapital(nsLinan, 1138) &&
+          nsHuining &&
+          ctrl._isSettlementCapital(nsHuining, 1131) &&
+          !ctrl._isSettlementCapital(nsHuining, 1153) &&
+          nsZhongdu &&
+          ctrl._settlementAncient(nsZhongdu, 1131) === '燕京' &&
+          !ctrl._isSettlementCapital(nsZhongdu, 1131) &&
+          ctrl._settlementAncient(nsZhongdu, 1153) === '中都' &&
+          ctrl._isSettlementCapital(nsZhongdu, 1153) &&
+          !ctrl._isSettlementCapital(nsZhongdu, 1214) &&
+          ctrl._settlementAncient(nsZhongdu, 1271) === '大都' &&
+          ctrl._isSettlementCapital(nsZhongdu, 1271) &&
+          nsBianjing &&
+          !ctrl._isSettlementCapital(nsBianjing, 1200) &&
+          ctrl._isSettlementCapital(nsBianjing, 1214) &&
+          !ctrl._isSettlementCapital(nsBianjing, 1234),
+        'Expected Southern Song & Jin settlements to track Hangzhou->Lin\'an (1129/1138), Huining (1127-1152), Yanjing->Zhongdu->Dadu (1153/1214/1271), and Bianjing (1214-1233)'
+      );
+      const ms1131 = nsDynCap.milestones.find((m) => m.year === 1131);
+      const ms1161 = nsDynCap.milestones.find((m) => m.year === 1161);
+      assert(
+        ms1131 && ms1131.headline.includes('和尚原') && ms1161 && ms1161.headline.includes('金世宗'),
+        'Expected Southern Song milestones to include 1131 Heshangyuan and 1161 Jin Shizong accession'
+      );
+    }
 
     sandbox.setInterval = setInterval;
     sandbox.clearInterval = clearInterval;
@@ -1552,6 +1585,7 @@ async function runCartographyUiSuite(ctx) {
       ['beisong', 1115, '完颜阿骨打', '金太祖·收国元年'],
       ['beisong', 1104, '河湟开边', '北宋徽宗·崇宁三年'],
       ['nansong', 1127, '赵构即位', '南宋高宗·建炎元年'],
+      ['nansong', 1131, '和尚原', '南宋高宗·绍兴元年'],
       ['nansong', 1141, '绍兴和议', '南宋高宗·绍兴十一年'],
       ['nansong', 1275, '马可·波罗', '元世祖·至元十二年'],
       ['sanguo', 230, '夷洲', '吴大帝·黄龙二年'],
@@ -3980,13 +4014,13 @@ async function runCartographyUiSuite(ctx) {
         !snapshots.s_beisong_d.regions.some((r) => r.title.endsWith('道')),
       's_beisong_d (1125–1127) must include Western Liao and rename former Liao circuits from 道 to Jin 路'
     );
-    for (const sk of ['s_beisong_a3', 's_beisong_a4', 's_beisong_a5', 's_beisong_b0', 's_beisong_b', 's_beisong_b1', 's_beisong_b2', 's_beisong_c', 's_beisong_d', 's_nansong_1127', 's_nansong_a0', 's_nansong_a', 's_nansong_b0', 's_nansong_c', 's_nansong_d', 's_nansong_e0', 's_nansong_e', 's_nansong_b', 's_nansong_f', 's_nansong_g']) {
+    for (const sk of ['s_beisong_a3', 's_beisong_a4', 's_beisong_a5', 's_beisong_b0', 's_beisong_b', 's_beisong_b1', 's_beisong_b2', 's_beisong_c', 's_beisong_d', 's_nansong_1127', 's_nansong_1130', 's_nansong_a0', 's_nansong_a', 's_nansong_b0', 's_nansong_c', 's_nansong_d', 's_nansong_e0', 's_nansong_e', 's_nansong_b', 's_nansong_f', 's_nansong_g']) {
       assert(
         hasRegPt(sk, '广南西路', 109.577, 19.521),
         `${sk} must include Hainan Island ([109.577, 19.521]) inside 广南西路`
       );
     }
-    for (const sk of ['s_beisong_a0', 's_beisong_a', 's_beisong_a2', 's_beisong_a3', 's_beisong_a4', 's_beisong_a5', 's_beisong_b0', 's_beisong_b', 's_beisong_b1', 's_beisong_b2', 's_beisong_c', 's_beisong_d', 's_nansong_1127', 's_nansong_a0', 's_nansong_a', 's_nansong_b0', 's_nansong_c', 's_nansong_d', 's_nansong_e0', 's_nansong_e', 's_nansong_b', 's_nansong_f', 's_nansong_g']) {
+    for (const sk of ['s_beisong_a0', 's_beisong_a', 's_beisong_a2', 's_beisong_a3', 's_beisong_a4', 's_beisong_a5', 's_beisong_b0', 's_beisong_b', 's_beisong_b1', 's_beisong_b2', 's_beisong_c', 's_beisong_d', 's_nansong_1127', 's_nansong_1130', 's_nansong_a0', 's_nansong_a', 's_nansong_b0', 's_nansong_c', 's_nansong_d', 's_nansong_e0', 's_nansong_e', 's_nansong_b', 's_nansong_f', 's_nansong_g']) {
       const prefs = snapshots[sk].prefectures || [];
       assert(
         prefs.length >= 130 &&
@@ -4006,7 +4040,7 @@ async function runCartographyUiSuite(ctx) {
         hasPolPt('s_nansong_c', '金', 103.83, 36.06),
       's_nansong_c (1215–1227) must keep Lintao Circuit (Lintaofu & Lanzhou) inside Jin rather than a disconnected Mongol exclave'
     );
-    for (const sk of ['s_nansong_1127', 's_nansong_a0', 's_nansong_a', 's_nansong_b0', 's_nansong_c', 's_nansong_d', 's_nansong_e0']) {
+    for (const sk of ['s_nansong_1127', 's_nansong_1130', 's_nansong_a0', 's_nansong_a', 's_nansong_b0', 's_nansong_c', 's_nansong_d', 's_nansong_e0']) {
       assert(
         !hasPolPt(sk, '吐蕃诸部', 103.861, 35.381) && !hasPolPt(sk, '吐蕃诸部', 103.83, 36.06),
         `${sk} must not overlap 吐蕃诸部 onto Lintaofu or Lanzhou`
@@ -4014,8 +4048,43 @@ async function runCartographyUiSuite(ctx) {
     }
     const nansongDyn = dynasties.find((d) => d.key === 'nansong');
     assert.strictEqual(ctrl._resolveSnapKey(nansongDyn, 1130), 's_nansong_1127', 'nansong 1130 must resolve to s_nansong_1127');
+    assert.strictEqual(ctrl._resolveSnapKey(nansongDyn, 1131), 's_nansong_1130', 'nansong 1131 must resolve to s_nansong_1130');
     assert.strictEqual(ctrl._resolveSnapKey(nansongDyn, 1134), 's_nansong_a0', 'nansong 1134 must resolve to s_nansong_a0');
     assert.strictEqual(ctrl._resolveSnapKey(nansongDyn, 1141), 's_nansong_a', 'nansong 1141 must resolve to s_nansong_a');
+    for (const [label, x, y] of [
+      ['西安', 108.94, 34.34],
+      ['宝鸡', 107.14, 34.36],
+      ['延安', 109.49, 36.59],
+      ['兰州', 103.83, 36.06],
+      ['襄阳', 112.14, 32.01],
+    ]) {
+      assert(
+        hasPolPt('s_nansong_1127', '南宋', x, y) && !hasPolPt('s_nansong_1127', '金', x, y),
+        `s_nansong_1127 (1127–1130): ${label} must belong to 南宋 before the 1130 Battle of Fuping`
+      );
+    }
+    assert(
+      hasPolPt('s_nansong_1127', '金', 112.55, 37.87) &&
+        !hasPolPt('s_nansong_1127', '南宋', 112.55, 37.87) &&
+        hasPolPt('s_nansong_1127', '金', 114.31, 34.80) &&
+        !hasPolPt('s_nansong_1127', '南宋', 114.31, 34.80),
+      's_nansong_1127 (1127–1130) must place Taiyuan and Kaifeng in 金'
+    );
+    for (const [label, x, y] of [
+      ['襄阳', 112.14, 32.01],
+      ['随州', 113.38, 31.69],
+      ['郢州', 112.59, 31.17],
+      ['唐州', 112.83, 32.69],
+      ['邓州', 112.09, 32.69],
+      ['信阳', 114.07, 32.13],
+      ['西安', 108.94, 34.34],
+      ['宝鸡', 107.14, 34.36],
+    ]) {
+      assert(
+        hasPolPt('s_nansong_1130', '金', x, y) && !hasPolPt('s_nansong_1130', '南宋', x, y),
+        `s_nansong_1130 (1131–1134): ${label} must belong to 金 after Fuping and before Yue Fei's 1134 campaign`
+      );
+    }
     for (const [label, x, y] of [
       ['襄阳', 112.14, 32.01],
       ['随州', 113.38, 31.69],
@@ -4025,31 +4094,40 @@ async function runCartographyUiSuite(ctx) {
       ['信阳', 114.07, 32.13],
     ]) {
       assert(
-        hasPolPt('s_nansong_1127', '金', x, y) && !hasPolPt('s_nansong_1127', '南宋', x, y),
-        `s_nansong_1127 (1127–1134): ${label} must belong to 金 before Yue Fei's 1134 campaign`
-      );
-      assert(
         hasPolPt('s_nansong_a0', '南宋', x, y) && !hasPolPt('s_nansong_a0', '金', x, y),
         `s_nansong_a0 (1134–1141): ${label} must belong to 南宋 after Yue Fei's 1134 campaign`
       );
     }
     assert(
-      hasPolPt('s_nansong_1127', '南宋', 112.19, 30.35) &&
-        hasPolPt('s_nansong_1127', '南宋', 113.69, 31.26) &&
-        hasPolPt('s_nansong_1127', '南宋', 110.74, 32.06) &&
-        hasPolPt('s_nansong_1127', '南宋', 105.721, 34.581) &&
+      hasPolPt('s_nansong_1130', '南宋', 112.19, 30.35) &&
+        hasPolPt('s_nansong_1130', '南宋', 113.69, 31.26) &&
+        hasPolPt('s_nansong_1130', '南宋', 110.74, 32.06) &&
+        hasPolPt('s_nansong_1130', '南宋', 105.721, 34.581) &&
         hasPolPt('s_nansong_a', '南宋', 112.14, 32.01) &&
         hasPolPt('s_nansong_a', '南宋', 113.38, 31.69) &&
         hasPolPt('s_nansong_a', '南宋', 112.59, 31.17) &&
         hasPolPt('s_nansong_a', '南宋', 114.07, 32.13) &&
         hasPolPt('s_nansong_a', '金', 112.83, 32.69) &&
         hasPolPt('s_nansong_a', '金', 112.09, 32.69),
-      's_nansong_1127 retains Jingzhou/DeAn/Fangzhou/Qinzhou in Southern Song; s_nansong_a retains Xiangyang/Sui/Ying/Xinyang in Song while ceding Tang/Deng to Jin'
+      's_nansong_1130 retains Jingzhou/DeAn/Fangzhou/Qinzhou in Southern Song; s_nansong_a retains Xiangyang/Sui/Ying/Xinyang in Song while ceding Tang/Deng to Jin'
     );
-    for (const sk of ['s_nansong_1127', 's_nansong_a0']) {
+    assert(
+      hasPolPt('s_nansong_1127', '南宋', 105.721, 34.581) &&
+        hasRegPt('s_nansong_1127', '秦凤路', 105.721, 34.581) &&
+        snapshots.s_nansong_1127.regions.some((r) => r.title === '永兴军路') &&
+        snapshots.s_nansong_1127.regions.some((r) => r.title === '熙河路') &&
+        !snapshots.s_nansong_1127.regions.some((r) => ['京兆府路', '凤翔路', '临洮路', '庆原路'].includes(r.title)) &&
+        snapshots.s_nansong_1127.regions.some((r) => r.title === '燕京路') &&
+        !snapshots.s_nansong_1127.regions.some((r) => r.title === '中都路') &&
+        hasPrefPt('s_nansong_1127', '析津府', 116.401, 39.901),
+      's_nansong_1127 (1127–1130, pre-Fuping) must retain Song Shaanxi circuits (永兴军路/秦凤路/熙河路) and name Beijing as Yanjing Circuit / Xijinfu'
+    );
+    for (const sk of ['s_nansong_1130', 's_nansong_a0']) {
       assert(
         hasPolPt(sk, '南宋', 105.721, 34.581) &&
           hasRegPt(sk, '利州路', 105.721, 34.581) &&
+          snapshots[sk].regions.some((r) => r.title === '京兆府路') &&
+          snapshots[sk].regions.some((r) => r.title === '凤翔路') &&
           snapshots[sk].regions.some((r) => r.title === '燕京路') &&
           !snapshots[sk].regions.some((r) => r.title === '中都路') &&
           hasPrefPt(sk, '析津府', 116.401, 39.901),
@@ -4189,7 +4267,7 @@ async function runCartographyUiSuite(ctx) {
         `${sk} must extend ${polName} (${eastReg} / ${northReg}) beyond the modern Heilongjiang–Ussuri border to the Sea of Japan and Lower Amur without overlapping 蒙古诸部`
       );
     }
-    for (const sk of ['s_nansong_1127', 's_nansong_a0', 's_nansong_a', 's_nansong_b0']) {
+    for (const sk of ['s_nansong_1127', 's_nansong_1130', 's_nansong_a0', 's_nansong_a', 's_nansong_b0']) {
       assert(
         hasPolPt(sk, '金', 133.5, 44.8) &&
           hasPolPt(sk, '金', 136.0, 48.8) &&
