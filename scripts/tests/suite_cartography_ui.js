@@ -454,7 +454,8 @@ async function runCartographyUiSuite(ctx) {
       };
       // 1) Dunhuang ([94.66, 40.14]) & Yangguan ([94.13, 39.93]) inside Hexi / regular prefectures (25-880 CE)
       for (const [sk, title] of [
-        ['s_donghan_a', '隗嚣 · 窦融'],
+        ['s_donghan_a0', '窦融'],
+        ['s_donghan_a', '东汉'],
         ['s_donghan_d1', '马腾'],
         ['s_donghan_f', '曹操'],
         ['s_sanguo', '魏'],
@@ -587,9 +588,23 @@ async function runCartographyUiSuite(ctx) {
         const p = (snapshots[sk].polities || []).find((it) => it.title === title);
         return Boolean(p && p.shape && pointInShape(x, y, p.shape));
       };
-      // 1) Eastern Han (25-214 CE): Juyan Oasis ([101.05, 41.95]) & Lingzhou ([106.28, 38.09]) in Han/Liangzhou; Badain Jaran ([102.20, 40.50]) & Yinshan-north ([108.50, 41.80]) in steppe
+      // 1) Eastern Han (25-214 CE): Juyan Oasis ([101.05, 41.95]) & Lingzhou ([106.28, 38.09]) in Han/Hexi/Longyou; Badain Jaran ([102.20, 40.50]) & Yinshan-north ([108.50, 41.80]) in steppe
+      assert(
+        hasPolAt('s_donghan_a0', '窦融', 101.05, 41.95) &&
+          hasPolAt('s_donghan_a0', '窦融', 98.90, 39.98) &&
+          hasPolAt('s_donghan_a0', '隗嚣', 106.28, 38.09) &&
+          !hasPolAt('s_donghan_a0', '窦融', 102.20, 40.50) &&
+          hasPolAt('s_donghan_a0', '匈奴', 102.20, 40.50) &&
+          hasPolAt('s_donghan_a0', '匈奴', 108.50, 41.80) &&
+          hasPolAt('s_donghan_a', '东汉', 101.05, 41.95) &&
+          hasPolAt('s_donghan_a', '东汉', 98.90, 39.98) &&
+          hasPolAt('s_donghan_a', '隗嚣', 106.28, 38.09) &&
+          !hasPolAt('s_donghan_a', '东汉', 102.20, 40.50) &&
+          hasPolAt('s_donghan_a', '匈奴', 102.20, 40.50) &&
+          hasPolAt('s_donghan_a', '匈奴', 108.50, 41.80),
+        's_donghan_a0 & s_donghan_a: Juyan & Jinta in Dou Rong/Eastern Han, Lingzhou in Wei Xiao, Badain Jaran & Yinshan-north in Xiongnu'
+      );
       for (const [sk, hexiPol, steppePol] of [
-        ['s_donghan_a', '隗嚣 · 窦融', '匈奴'],
         ['s_donghan_b2', '东汉', '北匈奴'],
         ['s_donghan_c', '东汉', '北匈奴'],
         ['s_donghan', '东汉', '鲜卑'],
@@ -624,7 +639,8 @@ async function runCartographyUiSuite(ctx) {
       for (const [sk, corePol] of [
         ['s_xihan_b3a', '汉'],
         ['s_xihan_b', '汉'],
-        ['s_donghan_a', '隗嚣 · 窦融'],
+        ['s_donghan_a0', '窦融'],
+        ['s_donghan_a', '东汉'],
         ['s_donghan', '东汉'],
         ['s_sanguo', '魏'],
         ['s_xijin_a', '晋'],
@@ -686,8 +702,9 @@ async function runCartographyUiSuite(ctx) {
         ['s_xihan_b', '汉'],
         ['s_xihan_c', '汉'],
         ['s_xihan_d', '新（王莽）'],
-        ['s_xihan_e', '隗嚣 · 窦融'],
-        ['s_donghan_a', '隗嚣 · 窦融'],
+        ['s_xihan_e', '窦融'],
+        ['s_donghan_a0', '窦融'],
+        ['s_donghan_a', '东汉'],
         ['s_donghan', '东汉'],
         ['s_tang_a5y', '唐'],
         ['s_tang_a5', '唐'],
@@ -706,7 +723,7 @@ async function runCartographyUiSuite(ctx) {
       }
       // De-provincialize modern Gansu Mazongshan ([96.80, 41.80]) & modern Minqin-Tengger spike ([103.90, 39.30]) across Han–Five Dynasties + Ming
       const deProvCoreSet = new Set([
-        '汉', '新（王莽）', '隗嚣 · 窦融', '东汉', '马腾', '马腾 · 韩遂', '曹操',
+        '汉', '新（王莽）', '隗嚣', '窦融', '东汉', '马腾', '马腾 · 韩遂', '曹操',
         '魏', '晋', '汉赵', '前赵', '后赵', '前凉', '前秦', '后凉', '西凉', '北凉',
         '北魏', '西魏', '北周', '隋', '凉（李轨）', '唐', '武周', '吐蕃', '归义军（张议潮）',
         '沙州归义军', '甘州回鹘', '凉州（六谷部）', '明', '哈密卫（关西七卫）', '大顺（李自成）',
@@ -739,8 +756,23 @@ async function runCartographyUiSuite(ctx) {
           !hasPolAt('s_sui_c', '吐蕃', 99.82, 36.85) &&
           !hasPolAt('s_sui_c', '吐谷浑', 99.82, 36.85) &&
           hasPolAt('s_tang_a4', '安北都护府', 101.05, 41.95) &&
-          !hasPolAt('s_tang_a4', '唐', 101.05, 41.95),
-        'P2: pre-121 BCE Xiongnu Hexi, zero s_xihan_b2 Han+Yuezhi overlap, 23-25 CE Liu Xiu out of Hetao, zero s_sui_c Xihai+Tubo/Tuyuhun overlap, and 679-689 Anbei Protectorate at Juyan'
+          !hasPolAt('s_tang_a4', '唐', 101.05, 41.95) &&
+          hasPolAt('s_xihan_d2', '赤眉军', 118.83, 35.58) &&
+          hasPolAt('s_xihan_d2', '绿林军', 113.07, 31.05) &&
+          hasPolAt('s_xihan_d2', '新（王莽）', 108.94, 34.34) &&
+          !hasPolAt('s_xihan_e', '刘秀', 118.30, 36.83) &&
+          hasPolAt('s_xihan_e', '赤眉军', 118.30, 36.83) &&
+          hasPolAt('s_xihan_e', '刘秀', 114.48, 36.61) &&
+          hasPolAt('s_xihan_e', '更始（汉）', 123.20, 41.20) &&
+          !hasPolAt('s_xihan_e', '刘秀', 123.20, 41.20) &&
+          hasPolAt('s_xihan_e', '更始（汉）', 125.70, 39.00) &&
+          !hasPolAt('s_xihan_e', '刘秀', 125.70, 39.00) &&
+          hasPolAt('s_xihan_e', '公孙述（蜀）', 104.07, 30.57) &&
+          hasPolAt('s_donghan_a0', '赤眉（刘盆子）', 108.94, 34.34) &&
+          hasPolAt('s_donghan_a0', '东汉', 112.45, 34.62) &&
+          hasPolAt('s_donghan_a0', '东汉', 114.48, 36.61) &&
+          hasPolAt('s_donghan_a0', '成家（公孙述）', 104.07, 30.57),
+        'P2: pre-121 BCE Xiongnu Hexi, zero s_xihan_b2 Han+Yuezhi overlap, 23-25 CE Liu Xiu out of Hetao & Shandong, 18-22/25-26 CE Lulin-Chimei & Jianwu core polities, zero s_sui_c Xihai+Tubo/Tuyuhun overlap, and 679-689 Anbei Protectorate at Juyan'
       );
     }
     // 427-430 CE (s_nanbei_427) must place Tongwancheng ([108.871, 37.991]) inside 北魏 while keeping 胡夏 and 西秦 until 431 CE
@@ -1460,6 +1492,39 @@ async function runCartographyUiSuite(ctx) {
         !ctrl._isSettlementCapital(nsLinan, 1277),
       'Expected zhanguo/qin/wudai/nansong capitalPeriods to track documented capital relocations and dynastic transitions'
     );
+    {
+      const nsHuining = nsDynCap.settlements.find((s) => s.ancient === '会宁府');
+      const nsZhongdu = nsDynCap.settlements.find((s) => s.ancient === '中都');
+      const nsBianjing = nsDynCap.settlements.find((s) => s.ancient === '汴京');
+      assert(
+        ctrl._settlementAncient(nsLinan, 1127) === '杭州' &&
+          ctrl._settlementAncient(nsLinan, 1130) === '临安' &&
+          !ctrl._isSettlementCapital(nsLinan, 1131) &&
+          ctrl._isSettlementCapital(nsLinan, 1138) &&
+          nsHuining &&
+          ctrl._isSettlementCapital(nsHuining, 1131) &&
+          !ctrl._isSettlementCapital(nsHuining, 1153) &&
+          nsZhongdu &&
+          ctrl._settlementAncient(nsZhongdu, 1131) === '燕京' &&
+          !ctrl._isSettlementCapital(nsZhongdu, 1131) &&
+          ctrl._settlementAncient(nsZhongdu, 1153) === '中都' &&
+          ctrl._isSettlementCapital(nsZhongdu, 1153) &&
+          !ctrl._isSettlementCapital(nsZhongdu, 1214) &&
+          ctrl._settlementAncient(nsZhongdu, 1271) === '大都' &&
+          ctrl._isSettlementCapital(nsZhongdu, 1271) &&
+          nsBianjing &&
+          !ctrl._isSettlementCapital(nsBianjing, 1200) &&
+          ctrl._isSettlementCapital(nsBianjing, 1214) &&
+          !ctrl._isSettlementCapital(nsBianjing, 1234),
+        'Expected Southern Song & Jin settlements to track Hangzhou->Lin\'an (1129/1138), Huining (1127-1152), Yanjing->Zhongdu->Dadu (1153/1214/1271), and Bianjing (1214-1233)'
+      );
+      const ms1131 = nsDynCap.milestones.find((m) => m.year === 1131);
+      const ms1161 = nsDynCap.milestones.find((m) => m.year === 1161);
+      assert(
+        ms1131 && ms1131.headline.includes('和尚原') && ms1161 && ms1161.headline.includes('金世宗'),
+        'Expected Southern Song milestones to include 1131 Heshangyuan and 1161 Jin Shizong accession'
+      );
+    }
 
     sandbox.setInterval = setInterval;
     sandbox.clearInterval = clearInterval;
@@ -1552,6 +1617,7 @@ async function runCartographyUiSuite(ctx) {
       ['beisong', 1115, '完颜阿骨打', '金太祖·收国元年'],
       ['beisong', 1104, '河湟开边', '北宋徽宗·崇宁三年'],
       ['nansong', 1127, '赵构即位', '南宋高宗·建炎元年'],
+      ['nansong', 1131, '和尚原', '南宋高宗·绍兴元年'],
       ['nansong', 1141, '绍兴和议', '南宋高宗·绍兴十一年'],
       ['nansong', 1275, '马可·波罗', '元世祖·至元十二年'],
       ['sanguo', 230, '夷洲', '吴大帝·黄龙二年'],
@@ -4066,13 +4132,13 @@ async function runCartographyUiSuite(ctx) {
         !snapshots.s_beisong_d.regions.some((r) => r.title.endsWith('道')),
       's_beisong_d (1125–1127) must include Western Liao and rename former Liao circuits from 道 to Jin 路'
     );
-    for (const sk of ['s_beisong_a3', 's_beisong_a4', 's_beisong_a5', 's_beisong_b0', 's_beisong_b', 's_beisong_b1', 's_beisong_b2', 's_beisong_c', 's_beisong_d', 's_nansong_1127', 's_nansong_a0', 's_nansong_a', 's_nansong_b0', 's_nansong_c', 's_nansong_d', 's_nansong_e0', 's_nansong_e', 's_nansong_b', 's_nansong_f', 's_nansong_g']) {
+    for (const sk of ['s_beisong_a3', 's_beisong_a4', 's_beisong_a5', 's_beisong_b0', 's_beisong_b', 's_beisong_b1', 's_beisong_b2', 's_beisong_c', 's_beisong_d', 's_nansong_1127', 's_nansong_1130', 's_nansong_a0', 's_nansong_a', 's_nansong_b0', 's_nansong_c', 's_nansong_d', 's_nansong_e0', 's_nansong_e', 's_nansong_b', 's_nansong_f', 's_nansong_g']) {
       assert(
         hasRegPt(sk, '广南西路', 109.577, 19.521),
         `${sk} must include Hainan Island ([109.577, 19.521]) inside 广南西路`
       );
     }
-    for (const sk of ['s_beisong_a0', 's_beisong_a', 's_beisong_a2', 's_beisong_a3', 's_beisong_a4', 's_beisong_a5', 's_beisong_b0', 's_beisong_b', 's_beisong_b1', 's_beisong_b2', 's_beisong_c', 's_beisong_d', 's_nansong_1127', 's_nansong_a0', 's_nansong_a', 's_nansong_b0', 's_nansong_c', 's_nansong_d', 's_nansong_e0', 's_nansong_e', 's_nansong_b', 's_nansong_f', 's_nansong_g']) {
+    for (const sk of ['s_beisong_a0', 's_beisong_a', 's_beisong_a2', 's_beisong_a3', 's_beisong_a4', 's_beisong_a5', 's_beisong_b0', 's_beisong_b', 's_beisong_b1', 's_beisong_b2', 's_beisong_c', 's_beisong_d', 's_nansong_1127', 's_nansong_1130', 's_nansong_a0', 's_nansong_a', 's_nansong_b0', 's_nansong_c', 's_nansong_d', 's_nansong_e0', 's_nansong_e', 's_nansong_b', 's_nansong_f', 's_nansong_g']) {
       const prefs = snapshots[sk].prefectures || [];
       assert(
         prefs.length >= 130 &&
@@ -4092,7 +4158,7 @@ async function runCartographyUiSuite(ctx) {
         hasPolPt('s_nansong_c', '金', 103.83, 36.06),
       's_nansong_c (1215–1227) must keep Lintao Circuit (Lintaofu & Lanzhou) inside Jin rather than a disconnected Mongol exclave'
     );
-    for (const sk of ['s_nansong_1127', 's_nansong_a0', 's_nansong_a', 's_nansong_b0', 's_nansong_c', 's_nansong_d', 's_nansong_e0']) {
+    for (const sk of ['s_nansong_1127', 's_nansong_1130', 's_nansong_a0', 's_nansong_a', 's_nansong_b0', 's_nansong_c', 's_nansong_d', 's_nansong_e0']) {
       assert(
         !hasPolPt(sk, '吐蕃诸部', 103.861, 35.381) && !hasPolPt(sk, '吐蕃诸部', 103.83, 36.06),
         `${sk} must not overlap 吐蕃诸部 onto Lintaofu or Lanzhou`
@@ -4100,8 +4166,43 @@ async function runCartographyUiSuite(ctx) {
     }
     const nansongDyn = dynasties.find((d) => d.key === 'nansong');
     assert.strictEqual(ctrl._resolveSnapKey(nansongDyn, 1130), 's_nansong_1127', 'nansong 1130 must resolve to s_nansong_1127');
+    assert.strictEqual(ctrl._resolveSnapKey(nansongDyn, 1131), 's_nansong_1130', 'nansong 1131 must resolve to s_nansong_1130');
     assert.strictEqual(ctrl._resolveSnapKey(nansongDyn, 1134), 's_nansong_a0', 'nansong 1134 must resolve to s_nansong_a0');
     assert.strictEqual(ctrl._resolveSnapKey(nansongDyn, 1141), 's_nansong_a', 'nansong 1141 must resolve to s_nansong_a');
+    for (const [label, x, y] of [
+      ['西安', 108.94, 34.34],
+      ['宝鸡', 107.14, 34.36],
+      ['延安', 109.49, 36.59],
+      ['兰州', 103.83, 36.06],
+      ['襄阳', 112.14, 32.01],
+    ]) {
+      assert(
+        hasPolPt('s_nansong_1127', '南宋', x, y) && !hasPolPt('s_nansong_1127', '金', x, y),
+        `s_nansong_1127 (1127–1130): ${label} must belong to 南宋 before the 1130 Battle of Fuping`
+      );
+    }
+    assert(
+      hasPolPt('s_nansong_1127', '金', 112.55, 37.87) &&
+        !hasPolPt('s_nansong_1127', '南宋', 112.55, 37.87) &&
+        hasPolPt('s_nansong_1127', '金', 114.31, 34.80) &&
+        !hasPolPt('s_nansong_1127', '南宋', 114.31, 34.80),
+      's_nansong_1127 (1127–1130) must place Taiyuan and Kaifeng in 金'
+    );
+    for (const [label, x, y] of [
+      ['襄阳', 112.14, 32.01],
+      ['随州', 113.38, 31.69],
+      ['郢州', 112.59, 31.17],
+      ['唐州', 112.83, 32.69],
+      ['邓州', 112.09, 32.69],
+      ['信阳', 114.07, 32.13],
+      ['西安', 108.94, 34.34],
+      ['宝鸡', 107.14, 34.36],
+    ]) {
+      assert(
+        hasPolPt('s_nansong_1130', '金', x, y) && !hasPolPt('s_nansong_1130', '南宋', x, y),
+        `s_nansong_1130 (1131–1134): ${label} must belong to 金 after Fuping and before Yue Fei's 1134 campaign`
+      );
+    }
     for (const [label, x, y] of [
       ['襄阳', 112.14, 32.01],
       ['随州', 113.38, 31.69],
@@ -4111,31 +4212,40 @@ async function runCartographyUiSuite(ctx) {
       ['信阳', 114.07, 32.13],
     ]) {
       assert(
-        hasPolPt('s_nansong_1127', '金', x, y) && !hasPolPt('s_nansong_1127', '南宋', x, y),
-        `s_nansong_1127 (1127–1134): ${label} must belong to 金 before Yue Fei's 1134 campaign`
-      );
-      assert(
         hasPolPt('s_nansong_a0', '南宋', x, y) && !hasPolPt('s_nansong_a0', '金', x, y),
         `s_nansong_a0 (1134–1141): ${label} must belong to 南宋 after Yue Fei's 1134 campaign`
       );
     }
     assert(
-      hasPolPt('s_nansong_1127', '南宋', 112.19, 30.35) &&
-        hasPolPt('s_nansong_1127', '南宋', 113.69, 31.26) &&
-        hasPolPt('s_nansong_1127', '南宋', 110.74, 32.06) &&
-        hasPolPt('s_nansong_1127', '南宋', 105.721, 34.581) &&
+      hasPolPt('s_nansong_1130', '南宋', 112.19, 30.35) &&
+        hasPolPt('s_nansong_1130', '南宋', 113.69, 31.26) &&
+        hasPolPt('s_nansong_1130', '南宋', 110.74, 32.06) &&
+        hasPolPt('s_nansong_1130', '南宋', 105.721, 34.581) &&
         hasPolPt('s_nansong_a', '南宋', 112.14, 32.01) &&
         hasPolPt('s_nansong_a', '南宋', 113.38, 31.69) &&
         hasPolPt('s_nansong_a', '南宋', 112.59, 31.17) &&
         hasPolPt('s_nansong_a', '南宋', 114.07, 32.13) &&
         hasPolPt('s_nansong_a', '金', 112.83, 32.69) &&
         hasPolPt('s_nansong_a', '金', 112.09, 32.69),
-      's_nansong_1127 retains Jingzhou/DeAn/Fangzhou/Qinzhou in Southern Song; s_nansong_a retains Xiangyang/Sui/Ying/Xinyang in Song while ceding Tang/Deng to Jin'
+      's_nansong_1130 retains Jingzhou/DeAn/Fangzhou/Qinzhou in Southern Song; s_nansong_a retains Xiangyang/Sui/Ying/Xinyang in Song while ceding Tang/Deng to Jin'
     );
-    for (const sk of ['s_nansong_1127', 's_nansong_a0']) {
+    assert(
+      hasPolPt('s_nansong_1127', '南宋', 105.721, 34.581) &&
+        hasRegPt('s_nansong_1127', '秦凤路', 105.721, 34.581) &&
+        snapshots.s_nansong_1127.regions.some((r) => r.title === '永兴军路') &&
+        snapshots.s_nansong_1127.regions.some((r) => r.title === '熙河路') &&
+        !snapshots.s_nansong_1127.regions.some((r) => ['京兆府路', '凤翔路', '临洮路', '庆原路'].includes(r.title)) &&
+        snapshots.s_nansong_1127.regions.some((r) => r.title === '燕京路') &&
+        !snapshots.s_nansong_1127.regions.some((r) => r.title === '中都路') &&
+        hasPrefPt('s_nansong_1127', '析津府', 116.401, 39.901),
+      's_nansong_1127 (1127–1130, pre-Fuping) must retain Song Shaanxi circuits (永兴军路/秦凤路/熙河路) and name Beijing as Yanjing Circuit / Xijinfu'
+    );
+    for (const sk of ['s_nansong_1130', 's_nansong_a0']) {
       assert(
         hasPolPt(sk, '南宋', 105.721, 34.581) &&
           hasRegPt(sk, '利州路', 105.721, 34.581) &&
+          snapshots[sk].regions.some((r) => r.title === '京兆府路') &&
+          snapshots[sk].regions.some((r) => r.title === '凤翔路') &&
           snapshots[sk].regions.some((r) => r.title === '燕京路') &&
           !snapshots[sk].regions.some((r) => r.title === '中都路') &&
           hasPrefPt(sk, '析津府', 116.401, 39.901),
@@ -4275,7 +4385,7 @@ async function runCartographyUiSuite(ctx) {
         `${sk} must extend ${polName} (${eastReg} / ${northReg}) beyond the modern Heilongjiang–Ussuri border to the Sea of Japan and Lower Amur without overlapping 蒙古诸部`
       );
     }
-    for (const sk of ['s_nansong_1127', 's_nansong_a0', 's_nansong_a', 's_nansong_b0']) {
+    for (const sk of ['s_nansong_1127', 's_nansong_1130', 's_nansong_a0', 's_nansong_a', 's_nansong_b0']) {
       assert(
         hasPolPt(sk, '金', 133.5, 44.8) &&
           hasPolPt(sk, '金', 136.0, 48.8) &&
@@ -4434,6 +4544,97 @@ async function runCartographyUiSuite(ctx) {
         `${sk} main polity (${mainPol.title}) must use high-resolution outer border aligned with commanderies/provinces (>=1200 vertices, got ${mainRing.length})`
       );
     }
+    // Han-to-Tang northern/central Vietnam borders: align Truong Son west edge (no Laos spill) & historical southern limits
+    for (const [sk, pol] of [['s_xihan_b', '汉'], ['s_xihan_c', '汉'], ['s_donghan', '东汉'], ['s_donghan_123', '东汉']]) {
+      assert(
+        hasPolPt(sk, pol, 105.85, 21.03) &&
+          hasPolPt(sk, pol, 107.2, 16.8) &&
+          hasPolPt(sk, pol, 107.59, 16.46) &&
+          hasPolPt(sk, pol, 108.33, 15.88) &&
+          !hasPolPt(sk, pol, 104.05, 20.41) &&
+          !hasPolPt(sk, pol, 104.7, 18.5),
+        `${sk} (${pol}) must include Rinan Commandery to Xianglin (~15.6N) without spilling into Laos (Sam Neua / Bolikhamsai)`
+      );
+    }
+    for (const [sk, pol] of [['s_donghan_d1', '士燮'], ['s_sanguo_a', '吴'], ['s_xijin', '晋']]) {
+      assert(
+        hasPolPt(sk, pol, 105.85, 21.03) &&
+          hasPolPt(sk, pol, 105.69, 18.67) &&
+          !hasPolPt(sk, pol, 107.59, 16.46) &&
+          !hasPolPt(sk, pol, 104.05, 20.41) &&
+          !hasPolPt(sk, pol, 104.7, 18.5),
+        `${sk} (${pol}) post-Linyi border must stop north of Hue (~17.5N) and stay east of Laos`
+      );
+    }
+    for (const [sk, pol] of [['s_sui', '隋'], ['s_sui_c', '隋']]) {
+      assert(
+        hasPolPt(sk, pol, 105.85, 21.03) &&
+          hasPolPt(sk, pol, 107.59, 16.46) &&
+          !hasPolPt(sk, pol, 108.33, 15.88) &&
+          !hasPolPt(sk, pol, 104.05, 20.41) &&
+          !hasPolPt(sk, pol, 105.5, 17.4),
+        `${sk} (${pol}) Daye Linyi campaign must follow coastal Vietnam to Hue (~16.2N) without spilling into Laos`
+      );
+    }
+    for (const [sk, pol] of [
+      ['s_dongjin_a', '东晋'],
+      ['s_nanbei_c', '梁'],
+      ['s_sui_d', '隋'],
+      ['s_tang_a1', '唐'],
+      ['s_tang_a5', '唐'],
+      ['s_tang_b1', '唐'],
+      ['s_tang_c', '唐'],
+      ['s_tang_d2', '静海军'],
+    ]) {
+      assert(
+        hasPolPt(sk, pol, 105.85, 21.03) &&
+          hasPolPt(sk, pol, 105.69, 18.67) &&
+          hasPolPt(sk, pol, 105.9, 18.34) &&
+          !hasPolPt(sk, pol, 106.62, 17.47) &&
+          !hasPolPt(sk, pol, 107.18, 16.75) &&
+          !hasPolPt(sk, pol, 104.7, 18.5) &&
+          !hasPolPt(sk, pol, 105.5, 17.4),
+        `${sk} (${pol}) must stop at Hoanh Son (~18.0N) without covering Dong Hoi/Quang Tri or spilling into Laos`
+      );
+    }
+    // Eastern Jin / Sixteen Kingdoms border fixes: Yalu/Goguryeo, Sichuan-Guizhou, Hanshui-Dabie, Shazhou west
+    for (const [sk, nePol] of [
+      ['s_dongjin_317', '前燕'],
+      ['s_dongjin_a', '前燕'],
+      ['s_dongjin_b', '前燕'],
+      ['s_dongjin_373', '前秦'],
+      ['s_dongjin_c', '前秦'],
+      ['s_dongjin_384', '后燕'],
+      ['s_dongjin_404', '后燕'],
+      ['s_dongjin_410', '北燕'],
+    ]) {
+      assert(
+        !hasPolPt(sk, nePol, 125.75, 39.03) &&
+          !hasPolPt(sk, nePol, 126.18, 41.12) &&
+          hasPolPt(sk, '高句丽', 125.75, 39.03) &&
+          hasPolPt(sk, '高句丽', 126.18, 41.12),
+        `${sk}: Pyongyang ([125.75, 39.03]) and Guoneicheng ([126.18, 41.12]) must belong to 高句丽, not ${nePol}`
+      );
+    }
+    for (const sk of ['s_dongjin_373', 's_dongjin_c']) {
+      assert(
+        hasPolPt(sk, '前秦', 104.07, 30.57) &&
+          hasPolPt(sk, '前秦', 104.64, 28.75) &&
+          hasPolPt(sk, '前秦', 106.55, 29.56) &&
+          hasPolPt(sk, '前秦', 112.53, 33.0) &&
+          hasPolPt(sk, '东晋', 106.93, 27.72) &&
+          hasPolPt(sk, '东晋', 112.14, 32.04) &&
+          hasPolPt(sk, '东晋', 114.07, 32.13) &&
+          hasPolPt(sk, '东晋', 116.78, 32.58),
+        `${sk}: Sichuan-Guizhou & Hanshui-Dabie frontier must keep Chengdu/Yibin/Chongqing/Nanyang in 前秦 and Zunyi/Xiangyang/Xinyang/Shouyang in 东晋`
+      );
+    }
+    assert(
+      hasPolPt('s_dongjin_c', '前秦', 94.66, 40.14) &&
+        hasPolPt('s_dongjin_c', '前秦', 93.86, 40.35) &&
+        !hasPolPt('s_dongjin_c', '前秦', 91.8, 39.8),
+      's_dongjin_c: 前秦 Shazhou western edge must include Dunhuang/Yumenguan without the 91.6E vertical block'
+    );
     }
   }
 }

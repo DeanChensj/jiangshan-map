@@ -7,6 +7,19 @@
   "event:nansong:1217": [{ "w": "songshi", "loc": "卷430 列传第一百八十九 道学四 黄榦传" }],
   "event:nansong:1262": [{ "w": "yuanshi", "loc": "卷58 志第十 地理一 河东山西道 晋宁路河中府芮城县", "url": "https://zh.wikisource.org/wiki/元史/卷058" }, { "w": "yuanshi", "loc": "卷202 列传第八十九 释老 全真教", "url": "https://zh.wikisource.org/wiki/元史/卷202", "note": "永乐宫现存元中统三年（1262）《大纯阳万寿宫碑》载自乃马真后三年（1244）至中统三年（1262）建成大纯阳万寿宫主体殿宇，三清殿《朝元图》壁画成于泰定二年（1325）。" }],
   "event:nansong:1278": [{ "w": "songshi", "loc": "卷418 列传一百七十七 文天祥传 祥兴元年十二月五坡岭被执" }],
+  "milestone:nansong:1127": [{ "w": "songshi", "loc": "卷24 本纪第二十四 高宗一（建炎元年五月庚寅朔，康王即位于南京应天府）", "url": "https://zh.wikisource.org/wiki/宋史/卷024" }],
+  "milestone:nansong:1129": [{ "w": "songshi", "loc": "卷25 本纪第二十五 高宗二（建炎三年二月幸杭州、三月苗傅刘正彦兵变、四月韩世忠平叛复辟）", "url": "https://zh.wikisource.org/wiki/宋史/卷025" }, { "w": "songshi", "loc": "卷364 列传第一百二十三 韩世忠传", "url": "https://zh.wikisource.org/wiki/宋史/卷364" }],
+  "milestone:nansong:1130": [{ "w": "songshi", "loc": "卷26 本纪第二十六 高宗三（建炎四年三月韩世忠阻击金兀术于黄天荡）", "url": "https://zh.wikisource.org/wiki/宋史/卷026" }, { "w": "songshi", "loc": "卷364 列传第一百二十三 韩世忠传（相持黄天荡四十八日）", "url": "https://zh.wikisource.org/wiki/宋史/卷364" }],
+  "milestone:nansong:1131": [{ "w": "songshi", "loc": "卷26 本纪第二十六 高宗三（建炎四年九月富平之战及金立刘豫）", "url": "https://zh.wikisource.org/wiki/宋史/卷026" }, { "w": "songshi", "loc": "卷27 本纪第二十七 高宗四（绍兴元年十月吴玠大败金兵于和尚原）", "url": "https://zh.wikisource.org/wiki/宋史/卷027" }, { "w": "songshi", "loc": "卷366 列传第一百二十五 吴玠传（和尚原大捷）", "url": "https://zh.wikisource.org/wiki/宋史/卷366" }],
+  "milestone:nansong:1134": [{ "w": "songshi", "loc": "卷28 本纪第二十八 高宗五（绍兴四年五月—七月岳飞收复襄阳六郡）", "url": "https://zh.wikisource.org/wiki/宋史/卷028" }, { "w": "songshi", "loc": "卷365 列传第一百二十四 岳飞传", "url": "https://zh.wikisource.org/wiki/宋史/卷365" }],
+  "milestone:nansong:1138": [{ "w": "songshi", "loc": "卷29 本纪第二十九 高宗六（绍兴八年二月定都临安、三月以秦桧为尚书右仆射）", "url": "https://zh.wikisource.org/wiki/宋史/卷029" }],
+  "milestone:nansong:1140": [{ "w": "songshi", "loc": "卷29 本纪第二十九 高宗六（绍兴十年七月岳飞败金兀术于郾城、颍昌，诏班师）", "url": "https://zh.wikisource.org/wiki/宋史/卷029" }, { "w": "songshi", "loc": "卷365 列传第一百二十四 岳飞传", "url": "https://zh.wikisource.org/wiki/宋史/卷365" }],
+  "milestone:nansong:1141": [{ "w": "songshi", "loc": "卷29 本纪第二十九 高宗六（绍兴十一年十一月宋金和议成、十二月癸巳赐岳飞死）", "url": "https://zh.wikisource.org/wiki/宋史/卷029" }, { "w": "songshi", "loc": "卷365 列传第一百二十四 岳飞传", "url": "https://zh.wikisource.org/wiki/宋史/卷365" }],
+  "milestone:nansong:1153": [{ "w": "jinshi", "loc": "卷5 本纪第五 海陵（贞元元年三月迁都燕京，改名中都大兴府）", "url": "https://zh.wikisource.org/wiki/金史/卷5" }],
+  "milestone:nansong:1161": [{ "w": "songshi", "loc": "卷32 本纪第三十二 高宗九（绍兴三十一年采石大捷）", "url": "https://zh.wikisource.org/wiki/宋史/卷032" }, { "w": "songshi", "loc": "卷383 列传第一百四十二 虞允文传", "url": "https://zh.wikisource.org/wiki/宋史/卷383" }, { "w": "jinshi", "loc": "卷6 本纪第六 世宗上（正隆六年十月即位于辽阳，改元大定）", "url": "https://zh.wikisource.org/wiki/金史/卷6" }],
+  "milestone:nansong:1163": [{ "w": "songshi", "loc": "卷33 本纪第三十三 孝宗一（隆兴元年五月北伐符离之役、隆兴二年议和）", "url": "https://zh.wikisource.org/wiki/宋史/卷033" }],
   "milestone:nansong:1175": [{ "w": "xiangshanxianshengquanji", "loc": "卷36 年谱·淳熙二年乙未（仅鹅湖之会）", "note": "鹅湖坐标以今铅山鹅湖书院为近似定位点（非宋代鹅湖寺精确遗址）" }],
-  "milestone:nansong:1243": [{ "w": "songshi", "loc": "卷416 余玠传 淳祐三年", "url": "https://zh.wikisource.org/wiki/宋史/卷416" }]
+  "milestone:nansong:1215": [{ "w": "jinshi", "loc": "卷14 本纪第十四 宣宗上（贞祐二年五月南迁汴京、贞祐三年五月蒙古陷中都）", "url": "https://zh.wikisource.org/wiki/金史/卷14" }],
+  "milestone:nansong:1243": [{ "w": "songshi", "loc": "卷416 余玠传 淳祐三年", "url": "https://zh.wikisource.org/wiki/宋史/卷416" }],
+  "milestone:nansong:1271": [{ "w": "yuanshi", "loc": "卷7 本纪第七 世祖四（至元八年十一月建国号曰大元，取《易经》乾元之义）", "url": "https://zh.wikisource.org/wiki/元史/卷007" }]
 }
