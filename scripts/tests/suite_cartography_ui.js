@@ -2078,6 +2078,7 @@ async function runCartographyUiSuite(ctx) {
           toggle: (name, on) => on ? classes.add(name) : classes.delete(name),
         },
         setAttribute(name, value) { this.attributes[name] = value; },
+        getAttribute(name) { return this.attributes[name]; },
         addEventListener(type, fn) { this.handlers[type] = fn; },
         getBoundingClientRect: () => ({ left: 0, width: 1000 }),
         setPointerCapture() {}, focus() {},
@@ -2133,6 +2134,23 @@ async function runCartographyUiSuite(ctx) {
     checkView(0, 1, 'Double-click on timeline restores full 1× overview');
     assert.strictEqual(content.style.width, '', 'Overview restores original rail width');
     assert.strictEqual(viewport.scrollLeft, 0, 'Overview resets horizontal scroll');
+
+    const hoverBand = nodes['dynasty-bands'].children[0];
+    hoverBand.setAttribute('aria-label', '战国（前403–前221）');
+    hoverBand.closest = () => hoverBand;
+    const track = nodes['scrubber-track'];
+    track.contains = (target) => target === track || target === hoverBand;
+    const hover = (clientX) => viewport.handlers.pointermove?.({ pointerType: 'mouse', clientX, clientY: 12, target: hoverBand });
+    navCtrl._setScrubberView(0.2, 0.8);
+    hover(36);
+    assert.strictEqual(hoverBand.title, '战国（前403–前221） · 滚轮缩放，双击复原，拖至边缘滚动');
+    hover(52);
+    assert.strictEqual(hoverBand.title, '战国（前403–前221） · 滚轮缩放，双击复原');
+    hover(964);
+    assert(hoverBand.title.endsWith('拖至边缘滚动'), 'The right edge also shows the drag hint');
+    nodes['scrubber-rail-wrap'].handlers.dblclick();
+    assert.strictEqual(hoverBand.title, '战国（前403–前221） · 滚轮缩放，双击复原');
+    viewport.handlers.pointerleave?.();
 
     // 2. Year jump reveals target year and keeps bubble visible at all times
     navCtrl._setScrubberView(0, 0.25);
@@ -2242,7 +2260,15 @@ async function runCartographyUiSuite(ctx) {
         'Second finger release must keep zoomed hold state'
       );
 
-      // d. Dragging near the right edge pans the viewport while holding
+      // d. At 36px from the edge, a held touch can scrub without panning.
+      // The mouse drag cases below pan at the same distance.
+      for (const x of [36, 964]) {
+        trackEl.handlers.pointermove(ptrEv(22, x));
+        runFrames();
+        checkView(0.35, 0.475, 'Touch does not pan 36px from an edge');
+      }
+
+      // A held touch within 24px of the edge still pans.
       trackEl.handlers.pointermove(ptrEv(22, 990));
       runFrames();
       runFrames();
@@ -2258,15 +2284,75 @@ async function runCartographyUiSuite(ctx) {
         'Restoring overview must clear intermediate zoom ticks'
       );
 
-      // f. Mouse drag must not schedule the touch hold timer
+      // f. A mouse click still jumps to the pointed year, and 1× drag needs no edge pan.
       timers.clear();
       trackEl.handlers.pointerdown(ptrEv(24, 400, 'mouse', { button: 0 }));
+      assert.strictEqual(navCtrl.year, navCtrl._progressToYear(0.4), 'Mouse click on the overview jumps to the pointed year');
       assert.strictEqual(
         [...timers.values()].some((t) => t.ms === 350),
         false,
         'Mouse pointerdown must not schedule touch hold timer'
       );
-      trackEl.handlers.pointerup(ptrEv(24, 400, 'mouse', { button: 0 }));
+      trackEl.handlers.pointermove(ptrEv(24, 990, 'mouse'));
+      runFrames();
+      assert.strictEqual(frames.size, 0, 'Overview mouse drag does not schedule edge panning');
+      trackEl.handlers.pointerup(ptrEv(24, 990, 'mouse'));
+
+      trackEl.getBoundingClientRect = () => ({ left: -viewport.scrollLeft, width: content.clientWidth });
+      const roundedStart = navCtrl._yearToProgress(600) + 0.00005;
+      for (const [clickX, x, direction] of [[0.2, 36, -1], [964, 964, 1]]) {
+        navCtrl._setScrubberView(roundedStart, roundedStart + 0.5);
+        const edgeClick = ptrEv(25, clickX, 'mouse', { button: 0, clientY: 12 });
+        const clickedYear = navCtrl._progressToYear(roundedStart + edgeClick.clientX / content.clientWidth);
+        trackEl.handlers.pointerdown(edgeClick);
+        trackEl.handlers.pointermove({ ...edgeClick, clientX: edgeClick.clientX + 1 });
+        trackEl.handlers.pointerup(edgeClick);
+        runFrames();
+        checkView(roundedStart, roundedStart + 0.5, 'An edge click never pans, even when rounding selects a year outside the view');
+        assert.strictEqual(navCtrl.year, clickedYear, 'An edge click still selects the pointed year');
+        trackEl.handlers.pointerdown(edgeClick);
+        trackEl.handlers.pointerup(edgeClick);
+        nodes['scrubber-rail-wrap'].handlers.dblclick();
+        checkView(0, 1, 'An edge double-click restores the full timeline');
+        assert.strictEqual(navCtrl.year, clickedYear, 'An edge double-click keeps the year clicked');
+
+        navCtrl._setScrubberView(0.25, 0.75);
+        trackEl.handlers.pointerdown(ptrEv(25, 500, 'mouse', { button: 0 }));
+        trackEl.handlers.pointermove(ptrEv(25, x, 'mouse'));
+        runFrames();
+        const afterDrag = navCtrl.year;
+        const afterDragStart = navCtrl._scrubberView.start;
+        runFrames();
+        const { start, end } = navCtrl._scrubberView;
+        assert(direction * (start - afterDragStart) > 0, 'Holding a mouse drag at an edge keeps panning in that direction');
+        assert(direction * (navCtrl.year - afterDrag) > 0, 'The selected year continues to follow the mouse as the rail scrolls');
+        trackEl.handlers.pointerup(ptrEv(25, x, 'mouse'));
+        runFrames();
+        checkView(start, end, 'Releasing the mouse stops edge panning and keeps the zoomed view');
+      }
+
+      const viewsBeforeRelease = {};
+      const viewsAfterRelease = {};
+      for (const move of ['queued', 'rendered']) {
+        // If an edge-pan frame runs, its 0.006 progress step leaves the same rounded edge.
+        const start = roundedStart + (move === 'rendered' ? 0.5 * 0.012 : 0);
+        navCtrl._setScrubberView(start, start + 0.5);
+        trackEl.handlers.pointerdown(ptrEv(26, 500, 'mouse', { button: 0 }));
+        const atEdge = ptrEv(26, -1, 'mouse', { clientY: 12 });
+        trackEl.handlers.pointermove(atEdge);
+        if (move === 'rendered') runFrames();
+
+        viewsBeforeRelease[move] = { ...navCtrl._scrubberView };
+        assert(navCtrl._yearToProgress(600) < viewsBeforeRelease[move].start, 'The rounded edge year lies just before the visible range');
+        if (move === 'queued') assert.notStrictEqual(navCtrl.year, 600, 'The queued move has yet to select the edge year');
+        else assert.strictEqual(navCtrl.year, 600, 'The rendered move has selected the edge year');
+
+        trackEl.handlers.pointerup(atEdge);
+        runFrames();
+        assert.strictEqual(navCtrl.year, 600, 'Releasing at the edge leaves the map on the rounded edge year');
+        viewsAfterRelease[move] = { ...navCtrl._scrubberView };
+      }
+      assert.deepStrictEqual(viewsAfterRelease, viewsBeforeRelease, 'Mouse release preserves the zoomed view after either a queued or a rendered edge move');
 
       // g. Single-finger touchstart, contextmenu, and selectstart prevent native callout/selection
       let tsPrevented = false;
@@ -2318,7 +2404,7 @@ async function runCartographyUiSuite(ctx) {
     navCtrl._commitMobileYearEditor();
     assert.strictEqual(navCtrl.year, -221, 'BCE toggle in mobile year editor must jump to -221');
 
-    console.log('  [timeline zoom] wheel zoom, touch long-press zoom/edge-pan/release, dblclick reset, zoom ticks, inline editor & scroll verified');
+    console.log('  [timeline zoom] mouse and touch edge pan, wheel zoom, dblclick reset, zoom ticks, inline editor & scroll verified');
   }
 
   // CUJ 30: Layered top-down overlay dismissal (_dismissTopOverlay) & custom-route + stop-genealogy teardown.

@@ -62,6 +62,10 @@
   const PERSON_AUTOPLAY_STEP_MS = 2600;
   const PLAY_SPEED_STEPS = [1, 2, 4, 0.5];
 
+  function scrubberEdgeDirection(x, rect, margin = 48) {
+    return x < rect.left + margin ? -1 : x > rect.left + rect.width - margin ? 1 : 0;
+  }
+
   function escHtml(str) {
     return String(str == null ? '' : str)
       .replace(/&/g, '&amp;')
@@ -2492,11 +2496,7 @@
           'aria-label',
           this.locale === 'en' ? 'Year slider' : '年份滑块'
         );
-        scrubberTrack.title = this.embed
-          ? ''
-          : this.locale === 'en'
-            ? 'Scroll timeline to zoom, double-click to reset'
-            : this._zh('时间轴滚轮缩放，双击复原');
+        scrubberTrack.title = this.embed ? '' : this._scrubberMouseHint();
       }
       this._syncMobileYearEditorLocale();
       const chroniclePane = this._id('chronicle-pane');
@@ -7532,24 +7532,26 @@
 
     _bindScrubberDrag(track) {
       let scrubbing = false, rect = null, pendingX = null, rafId = null, activeId = null, hold = null, panRaf = null, panDir = 0;
+      let mousePan = false, panX = 0, edgeClick = null;
       const pid = (e) => (e && e.pointerId !== undefined ? e.pointerId : activeId !== null ? activeId : 'p');
       const stopRaf = () => { if (rafId !== null) { cancelAnimationFrame(rafId); rafId = null; } pendingX = null; };
       const stopPan = () => { panDir = 0; if (panRaf !== null) { cancelAnimationFrame(panRaf); panRaf = null; } };
       const clearHold = () => { if (hold && hold.t) clearTimeout(hold.t); stopPan(); const h = hold; hold = null; return h; };
       const vpRect = () => { const v = this._id('scrubber-viewport'); return (v && v.getBoundingClientRect && v.getBoundingClientRect()) || track.getBoundingClientRect(); };
-      const scrubAt = (cx, skip = true) => {
-        const r = (hold && hold.z) || !(rect && rect.width) ? track.getBoundingClientRect() : rect;
+      const movedFromClick = (e) => Math.hypot(e.clientX - edgeClick.x, e.clientY - edgeClick.y) > 4;
+      const scrubAt = (cx, skip = true, revealScrubber = !edgeClick) => {
+        const r = mousePan || (hold && hold.z) || !(rect && rect.width) ? track.getBoundingClientRect() : rect;
         let y = Math.max(this.minYear, Math.min(this.maxYear, this._progressToYear((cx - r.left) / r.width)));
         if (y === 0) y = this.year < 0 ? 1 : -1;
-        if (!skip || y !== this.year) this.jumpToYear(y);
+        if (!skip || y !== this.year) this.jumpToYear(y, { revealScrubber });
       };
       const panStep = () => {
         panRaf = null;
         const v = this._scrubberView;
-        if (!panDir || !hold || !hold.z || !v) return;
+        if (!panDir || !scrubbing || this.challenge || !v) return;
         const d = (v.end - v.start) * 0.012 * panDir;
         this._setScrubberView(v.start + d, v.end + d);
-        scrubAt(hold.x);
+        scrubAt(panX);
         if (Math.abs(this._scrubberView.start - v.start) < 1e-9) { panDir = 0; return; }
         panRaf = requestAnimationFrame(panStep);
       };
@@ -7565,6 +7567,10 @@
         stopRaf();
         clearHold();
         scrubbing = this._scrubberPointerDown = true;
+        const view = this._scrubberView;
+        mousePan = e.pointerType === 'mouse' && e.button === 0 && view && view.end - view.start < 1;
+        const direction = mousePan ? scrubberEdgeDirection(e.clientX, vpRect()) : 0;
+        edgeClick = direction ? { x: e.clientX, y: e.clientY } : null;
         rect = track.getBoundingClientRect();
         try { track.setPointerCapture && track.setPointerCapture(e.pointerId); } catch (_) {}
         scrubAt(e.clientX, false);
@@ -7584,14 +7590,11 @@
       });
       track.addEventListener('pointermove', (e) => {
         if (!scrubbing || pid(e) !== activeId) return;
+        if (edgeClick && !movedFromClick(e)) return;
+        edgeClick = null;
         if (hold) {
           hold.x = e.clientX;
-          if (hold.z) {
-            const r = vpRect();
-            panDir = e.clientX < r.left + 24 ? -1 : e.clientX > r.left + r.width - 24 ? 1 : 0;
-            if (!panDir) stopPan();
-            else if (panRaf === null) panRaf = requestAnimationFrame(panStep);
-          } else if (Math.abs(e.clientX - hold.x0) > 8) clearHold();
+          if (!hold.z && Math.abs(e.clientX - hold.x0) > 8) clearHold();
         }
         if (!this.isScrubbing) {
           this.isScrubbing = true;
@@ -7599,20 +7602,31 @@
           if (this.grpGhostDiff) this.grpGhostDiff.innerHTML = '';
         }
         pendingX = e.clientX;
+        if (mousePan || (hold && hold.z)) {
+          const r = vpRect(), right = r.left + r.width;
+          if (mousePan) pendingX = Math.max(r.left, Math.min(right, pendingX));
+          panX = pendingX;
+          panDir = scrubberEdgeDirection(panX, r, mousePan ? 48 : 24);
+          if (!panDir) stopPan();
+          else if (panRaf === null) panRaf = requestAnimationFrame(panStep);
+        }
         if (rafId === null) rafId = requestAnimationFrame(() => { rafId = null; if (scrubbing && pendingX !== null) { const x = pendingX; pendingX = null; scrubAt(x); } });
       });
       const end = (e, cancel) => {
         if (activeId === null || pid(e) !== activeId) return;
         activeId = null;
+        edgeClick = null;
         const h = clearHold();
         if (!cancel && !scrubbing) return;
         const x = cancel ? null : pendingX, dragged = Boolean(this.isScrubbing);
         stopRaf(); scrubbing = this._scrubberPointerDown = this.isScrubbing = false; rect = null;
         if (this.svg && this.svg.classList) this.svg.classList.remove('is-scrubbing');
         const yearBeforeFlush = this.year;
-        if (x !== null) scrubAt(x);
+        // A year rounded just outside the viewport must not recenter a mouse pan on release.
+        if (x !== null) scrubAt(x, true, !mousePan);
         if (h && h.z) this._setScrubberView(h.prev.start, h.prev.end);
-        if (!cancel) this._revealScrubberYear();
+        if (!cancel && !mousePan) this._revealScrubberYear();
+        mousePan = false;
         if (dragged && !this.activePerson && this.dynasties && this.dynasties[this.dynastyIdx]) this._syncAutoMilestoneBalloon(this.dynasties[this.dynastyIdx]);
         const genCard = this._id('genealogy-card');
         if (dragged && this.year === yearBeforeFlush && this.activeTrace && genCard && !genCard.classList.contains('is-hidden')) {
@@ -7622,19 +7636,61 @@
       };
       track.addEventListener('pointerup', (e) => end(e, false));
       track.addEventListener('pointercancel', (e) => end(e, true));
+      track.addEventListener('lostpointercapture', (e) => end(e, true));
     }
 
     _bindScrubberNavigator() {
       if (this.embed) return;
       const railWrap = this._id('scrubber-rail-wrap'), viewport = this._id('scrubber-viewport'), content = this._id('scrubber-content');
-      if (!railWrap || !viewport || !content) return;
+      const track = this._id('scrubber-track');
+      if (!railWrap || !viewport || !content || !track) return;
       this._scrubberView = { start: 0, end: 1 };
-      railWrap.addEventListener('dblclick', () => { if (!this.challenge) this._setScrubberView(0, 1); });
+      let hoverPoint = null, hintTarget = null;
+      const baseTitle = (target) => {
+        const label = target === track ? '' : target.getAttribute('aria-label');
+        return label ? `${label} · ${this._scrubberMouseHint()}` : this._scrubberMouseHint();
+      };
+      const syncEdgeHint = (target) => {
+        let next = null;
+        if (hoverPoint && target && track.contains(target) && !this.challenge && viewport.classList.contains('is-zoomed')) {
+          const rect = viewport.getBoundingClientRect(), x = hoverPoint.clientX;
+          if (x >= rect.left && x <= rect.left + rect.width && scrubberEdgeDirection(x, rect)) {
+            next = target.closest('.band-cell') || track;
+          }
+        }
+        if (hintTarget && hintTarget !== next) hintTarget.title = baseTitle(hintTarget);
+        hintTarget = next;
+        if (next) {
+          const suffix = this.locale === 'en' ? ' · Drag to edges to scroll' : this._zh('，拖至边缘滚动');
+          const title = `${baseTitle(next)}${suffix}`;
+          if (next.title !== title) next.title = title;
+        }
+      };
+      const updateHover = (e) => {
+        if (e.pointerType !== 'mouse') return;
+        hoverPoint = { clientX: e.clientX, clientY: e.clientY };
+        syncEdgeHint(e.target);
+      };
+      const refreshHover = () => {
+        const target = hoverPoint && typeof document !== 'undefined' && typeof document.elementFromPoint === 'function'
+          ? document.elementFromPoint(hoverPoint.clientX, hoverPoint.clientY)
+          : null;
+        syncEdgeHint(target);
+      };
+      viewport.addEventListener('pointerover', updateHover);
+      viewport.addEventListener('pointermove', updateHover);
+      viewport.addEventListener('pointerleave', () => { hoverPoint = null; syncEdgeHint(null); });
+      railWrap.addEventListener('dblclick', () => {
+        if (this.challenge) return;
+        this._setScrubberView(0, 1);
+        syncEdgeHint(null);
+      });
       viewport.addEventListener('scroll', () => {
         const span = this._scrubberView.end - this._scrubberView.start, start = Math.max(0, Math.min(1 - span, viewport.scrollLeft / content.clientWidth));
         this._scrubberView = { start, end: start + span };
         this._syncZoomTicks();
         this._positionScrubberBubble(this._yearToProgress(this.year));
+        refreshHover();
       });
       railWrap.addEventListener('wheel', (e) => {
         if (this.challenge || this._scrubberPointerDown || e.ctrlKey || e.metaKey) return;
@@ -7655,6 +7711,7 @@
         const p = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)), nextStart = start + p * (span - nextSpan);
         if (this.playing || this.personTimer) this.stopAutoplay();
         this._setScrubberView(nextStart, nextStart + nextSpan);
+        refreshHover();
       }, { passive: false });
     }
 
@@ -7809,9 +7866,16 @@
       });
     }
 
+    _scrubberMouseHint() {
+      return this.locale === 'en'
+        ? 'Mouse wheel to zoom, double-click to reset'
+        : this._zh('滚轮缩放，双击复原');
+    }
+
     _refreshBandLabels() {
       const cells = this._id('dynasty-bands').children;
       const tickNodes = this._id('scrubber-ticks').children;
+      const mouseHint = this.embed ? '' : this._scrubberMouseHint();
       this.dynasties.forEach((d, idx) => {
         const cell = cells[idx];
         if (cell) {
@@ -7821,11 +7885,7 @@
             this.locale === 'en'
               ? `${this.dynastyName(d)} (${this.formatSpan(d)})`
               : `${this.dynastyName(d)}（${this.formatSpan(d)}）`;
-          cell.title = this.embed
-            ? fullLabel
-            : this.locale === 'en'
-              ? `${fullLabel} · Scroll to zoom, double-click to reset`
-              : `${fullLabel} · ${this._zh('滚轮缩放，双击复原')}`;
+          cell.title = mouseHint ? `${fullLabel} · ${mouseHint}` : fullLabel;
           cell.setAttribute('aria-label', fullLabel);
         }
         const tk = tickNodes[idx];
@@ -8063,7 +8123,7 @@
       if (this._syncSearchClearBtn) this._syncSearchClearBtn();
     }
 
-    jumpToYear(targetYear) {
+    jumpToYear(targetYear, { revealScrubber = true } = {}) {
       let y = Math.max(this.minYear, Math.min(this.maxYear, Math.round(targetYear)));
       if (y === 0) y = this.year < 0 ? 1 : -1;
       const prevIdx = this.dynastyIdx;
@@ -8135,7 +8195,7 @@
       if (!this.activePerson && !this.isScrubbing) {
         this._syncAutoMilestoneBalloon(cur);
       }
-      this._revealScrubberYear();
+      if (revealScrubber) this._revealScrubberYear();
       this._syncScrubberUi();
       const preserveScroll = Boolean(this._preserveGenealogyScrollOnce);
       this._preserveGenealogyScrollOnce = false;
