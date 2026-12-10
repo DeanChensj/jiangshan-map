@@ -3330,6 +3330,36 @@ html[lang="en"] .topic-inline-link {
   display: none;
 }
 
+@media (hover: hover) and (pointer: fine) {
+  #scrubber-viewport.is-zoomed {
+    padding-bottom: 4px;
+    margin-bottom: -9px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(112, 95, 76, 0.45) rgba(112, 95, 76, 0.14);
+  }
+  @supports selector(::-webkit-scrollbar) {
+    #scrubber-viewport.is-zoomed {
+      scrollbar-width: auto;
+      scrollbar-color: auto;
+    }
+    #scrubber-viewport.is-zoomed::-webkit-scrollbar {
+      display: block;
+      height: 5px;
+    }
+    #scrubber-viewport.is-zoomed::-webkit-scrollbar-track {
+      background: rgba(112, 95, 76, 0.14);
+      border-radius: 999px;
+    }
+    #scrubber-viewport.is-zoomed::-webkit-scrollbar-thumb {
+      background: rgba(112, 95, 76, 0.45);
+      border-radius: 999px;
+    }
+    #scrubber-viewport.is-zoomed::-webkit-scrollbar-thumb:hover {
+      background: rgba(112, 95, 76, 0.68);
+    }
+  }
+}
+
 #scrubber-viewport.is-zoomed #scrubber-content {
   /* The translated playhead wrapper must not extend the scroll range. */
   overflow-x: clip;
