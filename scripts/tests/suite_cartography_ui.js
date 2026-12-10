@@ -4401,6 +4401,44 @@ async function runCartographyUiSuite(ctx) {
         `${sk} (${pol}) must stop at Hoanh Son (~18.0N) without covering Dong Hoi/Quang Tri or spilling into Laos`
       );
     }
+    // Eastern Jin / Sixteen Kingdoms border fixes: Yalu/Goguryeo, Sichuan-Guizhou, Hanshui-Dabie, Shazhou west
+    for (const [sk, nePol] of [
+      ['s_dongjin_317', '前燕'],
+      ['s_dongjin_a', '前燕'],
+      ['s_dongjin_b', '前燕'],
+      ['s_dongjin_373', '前秦'],
+      ['s_dongjin_c', '前秦'],
+      ['s_dongjin_384', '后燕'],
+      ['s_dongjin_404', '后燕'],
+      ['s_dongjin_410', '北燕'],
+    ]) {
+      assert(
+        !hasPolPt(sk, nePol, 125.75, 39.03) &&
+          !hasPolPt(sk, nePol, 126.18, 41.12) &&
+          hasPolPt(sk, '高句丽', 125.75, 39.03) &&
+          hasPolPt(sk, '高句丽', 126.18, 41.12),
+        `${sk}: Pyongyang ([125.75, 39.03]) and Guoneicheng ([126.18, 41.12]) must belong to 高句丽, not ${nePol}`
+      );
+    }
+    for (const sk of ['s_dongjin_373', 's_dongjin_c']) {
+      assert(
+        hasPolPt(sk, '前秦', 104.07, 30.57) &&
+          hasPolPt(sk, '前秦', 104.64, 28.75) &&
+          hasPolPt(sk, '前秦', 106.55, 29.56) &&
+          hasPolPt(sk, '前秦', 112.53, 33.0) &&
+          hasPolPt(sk, '东晋', 106.93, 27.72) &&
+          hasPolPt(sk, '东晋', 112.14, 32.04) &&
+          hasPolPt(sk, '东晋', 114.07, 32.13) &&
+          hasPolPt(sk, '东晋', 116.78, 32.58),
+        `${sk}: Sichuan-Guizhou & Hanshui-Dabie frontier must keep Chengdu/Yibin/Chongqing/Nanyang in 前秦 and Zunyi/Xiangyang/Xinyang/Shouyang in 东晋`
+      );
+    }
+    assert(
+      hasPolPt('s_dongjin_c', '前秦', 94.66, 40.14) &&
+        hasPolPt('s_dongjin_c', '前秦', 93.86, 40.35) &&
+        !hasPolPt('s_dongjin_c', '前秦', 91.8, 39.8),
+      's_dongjin_c: 前秦 Shazhou western edge must include Dunhuang/Yumenguan without the 91.6E vertical block'
+    );
     }
   }
 }
