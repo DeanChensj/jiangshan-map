@@ -454,7 +454,8 @@ async function runCartographyUiSuite(ctx) {
       };
       // 1) Dunhuang ([94.66, 40.14]) & Yangguan ([94.13, 39.93]) inside Hexi / regular prefectures (25-880 CE)
       for (const [sk, title] of [
-        ['s_donghan_a', '隗嚣 · 窦融'],
+        ['s_donghan_a0', '窦融'],
+        ['s_donghan_a', '东汉'],
         ['s_donghan_d1', '马腾'],
         ['s_donghan_f', '曹操'],
         ['s_sanguo', '魏'],
@@ -587,9 +588,23 @@ async function runCartographyUiSuite(ctx) {
         const p = (snapshots[sk].polities || []).find((it) => it.title === title);
         return Boolean(p && p.shape && pointInShape(x, y, p.shape));
       };
-      // 1) Eastern Han (25-214 CE): Juyan Oasis ([101.05, 41.95]) & Lingzhou ([106.28, 38.09]) in Han/Liangzhou; Badain Jaran ([102.20, 40.50]) & Yinshan-north ([108.50, 41.80]) in steppe
+      // 1) Eastern Han (25-214 CE): Juyan Oasis ([101.05, 41.95]) & Lingzhou ([106.28, 38.09]) in Han/Hexi/Longyou; Badain Jaran ([102.20, 40.50]) & Yinshan-north ([108.50, 41.80]) in steppe
+      assert(
+        hasPolAt('s_donghan_a0', '窦融', 101.05, 41.95) &&
+          hasPolAt('s_donghan_a0', '窦融', 98.90, 39.98) &&
+          hasPolAt('s_donghan_a0', '隗嚣', 106.28, 38.09) &&
+          !hasPolAt('s_donghan_a0', '窦融', 102.20, 40.50) &&
+          hasPolAt('s_donghan_a0', '匈奴', 102.20, 40.50) &&
+          hasPolAt('s_donghan_a0', '匈奴', 108.50, 41.80) &&
+          hasPolAt('s_donghan_a', '东汉', 101.05, 41.95) &&
+          hasPolAt('s_donghan_a', '东汉', 98.90, 39.98) &&
+          hasPolAt('s_donghan_a', '隗嚣', 106.28, 38.09) &&
+          !hasPolAt('s_donghan_a', '东汉', 102.20, 40.50) &&
+          hasPolAt('s_donghan_a', '匈奴', 102.20, 40.50) &&
+          hasPolAt('s_donghan_a', '匈奴', 108.50, 41.80),
+        's_donghan_a0 & s_donghan_a: Juyan & Jinta in Dou Rong/Eastern Han, Lingzhou in Wei Xiao, Badain Jaran & Yinshan-north in Xiongnu'
+      );
       for (const [sk, hexiPol, steppePol] of [
-        ['s_donghan_a', '隗嚣 · 窦融', '匈奴'],
         ['s_donghan_b2', '东汉', '北匈奴'],
         ['s_donghan_c', '东汉', '北匈奴'],
         ['s_donghan', '东汉', '鲜卑'],
@@ -624,7 +639,8 @@ async function runCartographyUiSuite(ctx) {
       for (const [sk, corePol] of [
         ['s_xihan_b3a', '汉'],
         ['s_xihan_b', '汉'],
-        ['s_donghan_a', '隗嚣 · 窦融'],
+        ['s_donghan_a0', '窦融'],
+        ['s_donghan_a', '东汉'],
         ['s_donghan', '东汉'],
         ['s_sanguo', '魏'],
         ['s_xijin_a', '晋'],
@@ -686,8 +702,9 @@ async function runCartographyUiSuite(ctx) {
         ['s_xihan_b', '汉'],
         ['s_xihan_c', '汉'],
         ['s_xihan_d', '新（王莽）'],
-        ['s_xihan_e', '隗嚣 · 窦融'],
-        ['s_donghan_a', '隗嚣 · 窦融'],
+        ['s_xihan_e', '窦融'],
+        ['s_donghan_a0', '窦融'],
+        ['s_donghan_a', '东汉'],
         ['s_donghan', '东汉'],
         ['s_tang_a5y', '唐'],
         ['s_tang_a5', '唐'],
@@ -706,7 +723,7 @@ async function runCartographyUiSuite(ctx) {
       }
       // De-provincialize modern Gansu Mazongshan ([96.80, 41.80]) & modern Minqin-Tengger spike ([103.90, 39.30]) across Han–Five Dynasties + Ming
       const deProvCoreSet = new Set([
-        '汉', '新（王莽）', '隗嚣 · 窦融', '东汉', '马腾', '马腾 · 韩遂', '曹操',
+        '汉', '新（王莽）', '隗嚣', '窦融', '东汉', '马腾', '马腾 · 韩遂', '曹操',
         '魏', '晋', '汉赵', '前赵', '后赵', '前凉', '前秦', '后凉', '西凉', '北凉',
         '北魏', '西魏', '北周', '隋', '凉（李轨）', '唐', '武周', '吐蕃', '归义军（张议潮）',
         '沙州归义军', '甘州回鹘', '凉州（六谷部）', '明', '哈密卫（关西七卫）', '大顺（李自成）',
@@ -739,8 +756,23 @@ async function runCartographyUiSuite(ctx) {
           !hasPolAt('s_sui_c', '吐蕃', 99.82, 36.85) &&
           !hasPolAt('s_sui_c', '吐谷浑', 99.82, 36.85) &&
           hasPolAt('s_tang_a4', '安北都护府', 101.05, 41.95) &&
-          !hasPolAt('s_tang_a4', '唐', 101.05, 41.95),
-        'P2: pre-121 BCE Xiongnu Hexi, zero s_xihan_b2 Han+Yuezhi overlap, 23-25 CE Liu Xiu out of Hetao, zero s_sui_c Xihai+Tubo/Tuyuhun overlap, and 679-689 Anbei Protectorate at Juyan'
+          !hasPolAt('s_tang_a4', '唐', 101.05, 41.95) &&
+          hasPolAt('s_xihan_d2', '赤眉军', 118.83, 35.58) &&
+          hasPolAt('s_xihan_d2', '绿林军', 113.07, 31.05) &&
+          hasPolAt('s_xihan_d2', '新（王莽）', 108.94, 34.34) &&
+          !hasPolAt('s_xihan_e', '刘秀', 118.30, 36.83) &&
+          hasPolAt('s_xihan_e', '赤眉军', 118.30, 36.83) &&
+          hasPolAt('s_xihan_e', '刘秀', 114.48, 36.61) &&
+          hasPolAt('s_xihan_e', '更始（汉）', 123.20, 41.20) &&
+          !hasPolAt('s_xihan_e', '刘秀', 123.20, 41.20) &&
+          hasPolAt('s_xihan_e', '更始（汉）', 125.70, 39.00) &&
+          !hasPolAt('s_xihan_e', '刘秀', 125.70, 39.00) &&
+          hasPolAt('s_xihan_e', '公孙述（蜀）', 104.07, 30.57) &&
+          hasPolAt('s_donghan_a0', '赤眉（刘盆子）', 108.94, 34.34) &&
+          hasPolAt('s_donghan_a0', '东汉', 112.45, 34.62) &&
+          hasPolAt('s_donghan_a0', '东汉', 114.48, 36.61) &&
+          hasPolAt('s_donghan_a0', '成家（公孙述）', 104.07, 30.57),
+        'P2: pre-121 BCE Xiongnu Hexi, zero s_xihan_b2 Han+Yuezhi overlap, 23-25 CE Liu Xiu out of Hetao & Shandong, 18-22/25-26 CE Lulin-Chimei & Jianwu core polities, zero s_sui_c Xihai+Tubo/Tuyuhun overlap, and 679-689 Anbei Protectorate at Juyan'
       );
     }
     // 427-430 CE (s_nanbei_427) must place Tongwancheng ([108.871, 37.991]) inside 北魏 while keeping 胡夏 and 西秦 until 431 CE
