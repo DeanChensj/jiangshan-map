@@ -4348,6 +4348,59 @@ async function runCartographyUiSuite(ctx) {
         `${sk} main polity (${mainPol.title}) must use high-resolution outer border aligned with commanderies/provinces (>=1200 vertices, got ${mainRing.length})`
       );
     }
+    // Han-to-Tang northern/central Vietnam borders: align Truong Son west edge (no Laos spill) & historical southern limits
+    for (const [sk, pol] of [['s_xihan_b', '汉'], ['s_xihan_c', '汉'], ['s_donghan', '东汉'], ['s_donghan_123', '东汉']]) {
+      assert(
+        hasPolPt(sk, pol, 105.85, 21.03) &&
+          hasPolPt(sk, pol, 107.2, 16.8) &&
+          hasPolPt(sk, pol, 107.59, 16.46) &&
+          hasPolPt(sk, pol, 108.33, 15.88) &&
+          !hasPolPt(sk, pol, 104.05, 20.41) &&
+          !hasPolPt(sk, pol, 104.7, 18.5),
+        `${sk} (${pol}) must include Rinan Commandery to Xianglin (~15.6N) without spilling into Laos (Sam Neua / Bolikhamsai)`
+      );
+    }
+    for (const [sk, pol] of [['s_donghan_d1', '士燮'], ['s_sanguo_a', '吴'], ['s_xijin', '晋']]) {
+      assert(
+        hasPolPt(sk, pol, 105.85, 21.03) &&
+          hasPolPt(sk, pol, 105.69, 18.67) &&
+          !hasPolPt(sk, pol, 107.59, 16.46) &&
+          !hasPolPt(sk, pol, 104.05, 20.41) &&
+          !hasPolPt(sk, pol, 104.7, 18.5),
+        `${sk} (${pol}) post-Linyi border must stop north of Hue (~17.5N) and stay east of Laos`
+      );
+    }
+    for (const [sk, pol] of [['s_sui', '隋'], ['s_sui_c', '隋']]) {
+      assert(
+        hasPolPt(sk, pol, 105.85, 21.03) &&
+          hasPolPt(sk, pol, 107.59, 16.46) &&
+          !hasPolPt(sk, pol, 108.33, 15.88) &&
+          !hasPolPt(sk, pol, 104.05, 20.41) &&
+          !hasPolPt(sk, pol, 105.5, 17.4),
+        `${sk} (${pol}) Daye Linyi campaign must follow coastal Vietnam to Hue (~16.2N) without spilling into Laos`
+      );
+    }
+    for (const [sk, pol] of [
+      ['s_dongjin_a', '东晋'],
+      ['s_nanbei_c', '梁'],
+      ['s_sui_d', '隋'],
+      ['s_tang_a1', '唐'],
+      ['s_tang_a5', '唐'],
+      ['s_tang_b1', '唐'],
+      ['s_tang_c', '唐'],
+      ['s_tang_d2', '静海军'],
+    ]) {
+      assert(
+        hasPolPt(sk, pol, 105.85, 21.03) &&
+          hasPolPt(sk, pol, 105.69, 18.67) &&
+          hasPolPt(sk, pol, 105.9, 18.34) &&
+          !hasPolPt(sk, pol, 106.62, 17.47) &&
+          !hasPolPt(sk, pol, 107.18, 16.75) &&
+          !hasPolPt(sk, pol, 104.7, 18.5) &&
+          !hasPolPt(sk, pol, 105.5, 17.4),
+        `${sk} (${pol}) must stop at Hoanh Son (~18.0N) without covering Dong Hoi/Quang Tri or spilling into Laos`
+      );
+    }
     }
   }
 }
