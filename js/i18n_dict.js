@@ -465,12 +465,16 @@ window.EN_LOCALE = {
       "Zhongshan · Chang'an"
     ],
     "dongjin:385": [
-      "Qifu Guoren founds Western Qin; Lü Guang seizes Guzang and founds Later Liang in 386",
-      "Fuhan (Linxia)"
+      "Western Yan takes Chang'an & Fu Jian dies; Western Qin rises and Lü Guang takes Guzang",
+      "Chang'an · Fuhan · Guzang"
     ],
     "dongjin:386": [
       "Tuoba Gui rallies his clan at Niuchuan to restore the Kingdom of Dai and renames it Northern Wei",
       "Shengle"
+    ],
+    "dongjin:394": [
+      "Later Qin defeats Fu Deng to end Former Qin; Later Yan takes Zhangzi to end Western Yan",
+      "Mt. Mamao · Zhangzi"
     ],
     "dongjin:395": [
       "Battle of Canhe Slope: Northern Wei crushes the Later Yan army",
@@ -2714,6 +2718,7 @@ window.EN_LOCALE = {
     "前凉": "Former Liang",
     "前燕": "Former Yan",
     "前秦": "Former Qin",
+    "西燕": "Western Yan",
     "代": "Dai",
     "后秦 · 西秦": "Later Qin · Western Qin",
     "胡夏": "Xia (Helian)",
@@ -3223,7 +3228,7 @@ window.EN_LOCALE = {
     "汉赵都城": "Capital of Han-Zhao",
     "东晋都城": "Eastern Jin capital",
     "东晋都城（317–420）": "Eastern Jin imperial capital (317–420)",
-    "前赵（319–329）、前秦（351–385）、后秦（386–417）都城；417年刘裕北伐收复": "Capital of Former Zhao (319–329), Former Qin (351–385), and Later Qin (386–417); recovered by Liu Yu in 417",
+    "前赵（319–329）、前秦（351–385）、西燕（385–386）、后秦（386–417）都城；417年刘裕北伐收复": "Capital of Former Zhao (319–329), Former Qin (351–385), Western Yan (385–386), and Later Qin (386–417); recovered by Liu Yu in 417",
     "石勒后赵初都（319–335，335年迁邺）": "First capital of Later Zhao under Shi Le (319–335; moved to Ye in 335)",
     "后赵（335–350）、冉魏（350–352）、前燕（357–370）都城": "Capital of Later Zhao (335–350), Ran Wei (350–352), and Former Yan (357–370)",
     "北魏都城（398年拓跋珪迁都于此）": "Northern Wei imperial capital (established by Tuoba Gui in 398)",
@@ -3231,6 +3236,9 @@ window.EN_LOCALE = {
     "后燕都城（386–397，397年魏攻破后燕迁龙城）": "Capital of Later Yan (386–397; fell to Northern Wei in 397 as Yan moved to Longcheng)",
     "南燕都城": "Capital of Southern Yan",
     "南燕都城（399–410），410年刘裕北伐攻灭": "Capital of Southern Yan (399–410); destroyed by Liu Yu's northern expedition in 410",
+    "长子": "Zhangzi",
+    "长治·长子": "Changzhi · Zhangzi",
+    "西燕慕容永都城（386–394），394年为后燕慕容垂攻灭": "Capital of Western Yan under Murong Yong (386–394); conquered by Murong Chui of Later Yan in 394",
     "赫连勃勃胡夏都城": "Capital of Helian Bobo’s Xia kingdom",
     "赫连勃勃胡夏都城（413–427）": "Capital of Helian Bobo’s Xia kingdom (413–427)",
     "乞伏氏西秦都城": "Capital of Qifu’s Western Qin",
@@ -7196,8 +7204,9 @@ window.EN_LOCALE = {
     "350 — 351 · 冉闵代赵建冉魏：冉闵于邺城灭石鉴建冉魏，后赵残部尚据关陇襄国，与东晋、前凉、代、前燕并立": "350–351 · Ran Min Founds Ran Wei at Ye: Later Zhao Remnants Hold Guanzhong & Xiangguo Alongside Eastern Jin, Former Liang, Dai & Former Yan",
     "351 — 352 · 苻健建前秦：苻健据长安称天王建前秦，与中原冉魏、辽东前燕、河西前凉、代北代国并立": "351–352 · Fu Jian Founds Former Qin at Chang'an: Former Qin in Guanzhong Alongside Ran Wei, Former Yan, Former Liang & Dai",
     "352 — 370 · 前燕灭冉魏入据中原：前秦与前燕东西对峙，东晋北伐争衡": "352–370 · Former Yan Destroys Ran Wei: East–West Standoff Between Former Yan and Former Qin",
-    "385 — 386 · 乞伏国仁建西秦、吕光建后凉：关中后秦与陇西西秦分立，吕光据姑臧建后凉": "385–386 · Qifu Guoren Founds Western Qin & Lü Guang Founds Later Liang Alongside Later Qin and Later Yan",
-    "386 — 397 · 拓跋珪复代建北魏：北魏据代北崛起，与后燕、后秦、西秦、后凉并立": "386–397 · Tuoba Gui Founds Northern Wei in Dai-North Alongside Later Yan, Later Qin, Western Qin & Later Liang",
+    "385 — 386 · 西燕入长安、苻丕保晋阳与西秦后凉分立：慕容冲据长安，后秦据北地，乞伏国仁建西秦，吕光入姑臧": "385–386 · Western Yan Seizes Chang'an, Fu Pi Holds Jinyang Alongside Later Qin, Western Qin & Later Liang",
+    "386 — 394 · 拓跋珪建北魏与关陇并州割据：后秦入长安，前秦苻登据陇东，西燕慕容永都长子据并州": "386–394 · Tuoba Gui Founds Northern Wei Alongside Later Qin, Former Qin in Longdong & Western Yan in Shanxi",
+    "394 — 397 · 后秦灭前秦、后燕灭西燕：前秦与西燕相继败亡，395 年参合陂之战北魏大破后燕": "394–397 · Later Qin Ends Former Qin & Later Yan Ends Western Yan Ahead of the 395 Battle of Canhe Slope",
     "397 — 398 · 秃发乌孤建南凉、段业与沮渠蒙逊建北凉：河西裂为南凉与北凉，北魏南下中原": "397–398 · Founding of Southern Liang at Ledu & Northern Liang in Hexi as Northern Wei Advances South",
     "398 — 399 · 北魏迁都平城称帝：拓跋珪入据中原迁都平城，后燕截为南北两部，河西南凉、北凉并立": "398–399 · Northern Wei Moves Capital to Pingcheng: Later Yan Split in Two Alongside Southern & Northern Liang",
     "399 — 404 · 慕容德据广固建南燕：南燕割据青齐兖，与北魏、后秦、西秦、南凉、北凉、后燕并立": "399–404 · Murong De Founds Southern Yan at Guanggu Alongside Northern Wei, Later Qin, Western Qin, Southern/Northern Liang & Later Yan",

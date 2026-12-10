@@ -133,6 +133,7 @@ async function runCartographyUiSuite(ctx) {
       's_dongjin_373',
       's_dongjin_c',
       's_dongjin_d0',
+      's_dongjin_394',
       's_dongjin_d1',
       's_dongjin_d',
       's_dongjin_e',
@@ -214,12 +215,49 @@ async function runCartographyUiSuite(ctx) {
     // 385-417 CE must split 后秦 and 西秦 into two separate polities (never merged as "后秦 · 西秦")
     const fuhan = [103.211, 35.601];
     const changan = [108.941, 34.341];
-    for (const sk of ['s_dongjin_385', 's_dongjin_d0', 's_dongjin_397', 's_dongjin_d1', 's_dongjin_399', 's_dongjin_404', 's_dongjin_d', 's_dongjin_410', 's_dongjin_e']) {
+    const jinyang = [112.551, 37.871];
+    const zhangzi = [112.881, 36.121];
+    const pingliang = [106.66, 35.54];
+    const tianshui = [105.72, 34.58];
+    {
+      const snap385 = snapshots.s_dongjin_385;
+      const xy385 = snap385.polities.find((p) => p.title === '西燕');
+      const qq385 = snap385.polities.find((p) => p.title === '前秦');
+      const hq385 = snap385.polities.find((p) => p.title === '后秦');
+      const xq385 = snap385.polities.find((p) => p.title === '西秦');
+      assert(xy385 && qq385 && hq385 && xq385, 's_dongjin_385 must have 西燕, 前秦, 后秦, and 西秦 polities');
+      assert(!snap385.polities.some((p) => p.title === '代'), 's_dongjin_385 must not show anachronistic 代 before 386 CE restoration');
+      assert(pointInShape(changan[0], changan[1], xy385.shape), "s_dongjin_385: Chang'an must be inside 西燕");
+      assert(pointInShape(jinyang[0], jinyang[1], qq385.shape), 's_dongjin_385: Jinyang must be inside 前秦');
+      assert(pointInShape(111.821, 40.381, qq385.shape), 's_dongjin_385: Shengle must remain inside 前秦 until 386 CE');
+      assert(pointInShape(fuhan[0], fuhan[1], xq385.shape), 's_dongjin_385: Fuhan must be inside 西秦');
+    }
+    for (const sk of ['s_dongjin_d0', 's_dongjin_394', 's_dongjin_397', 's_dongjin_d1', 's_dongjin_399', 's_dongjin_404', 's_dongjin_d', 's_dongjin_410', 's_dongjin_e']) {
       const hq = snapshots[sk].polities.find((p) => p.title === '后秦');
       const xq = snapshots[sk].polities.find((p) => p.title === '西秦');
       assert(hq && xq, `${sk} must have separate 后秦 and 西秦 polities`);
       assert(pointInShape(changan[0], changan[1], hq.shape), `${sk}: Chang'an must be inside 后秦`);
       assert(pointInShape(fuhan[0], fuhan[1], xq.shape), `${sk}: Fuhan must be inside 西秦`);
+    }
+    {
+      const qqD0 = snapshots.s_dongjin_d0.polities.find((p) => p.title === '前秦');
+      const xyD0 = snapshots.s_dongjin_d0.polities.find((p) => p.title === '西燕');
+      assert(qqD0 && xyD0, 's_dongjin_d0 (386-394) must include 前秦 and 西燕');
+      assert(pointInShape(pingliang[0], pingliang[1], qqD0.shape), 's_dongjin_d0: Pingliang must be inside 前秦');
+      assert(pointInShape(tianshui[0], tianshui[1], qqD0.shape), 's_dongjin_d0: Tianshui must be inside 前秦');
+      assert(pointInShape(zhangzi[0], zhangzi[1], xyD0.shape), 's_dongjin_d0: Zhangzi must be inside 西燕');
+      assert(pointInShape(jinyang[0], jinyang[1], xyD0.shape), 's_dongjin_d0: Jinyang must be inside 西燕');
+
+      const snap394 = snapshots.s_dongjin_394;
+      assert(
+        !snap394.polities.some((p) => p.title === '前秦') && !snap394.polities.some((p) => p.title === '西燕'),
+        's_dongjin_394 (394-397) must remove both 前秦 and 西燕 after their 394 CE fall'
+      );
+      const hq394 = snap394.polities.find((p) => p.title === '后秦');
+      const hy394 = snap394.polities.find((p) => p.title === '后燕');
+      assert(pointInShape(pingliang[0], pingliang[1], hq394.shape), 's_dongjin_394: Pingliang must shift to 后秦');
+      assert(pointInShape(zhangzi[0], zhangzi[1], hy394.shape), 's_dongjin_394: Zhangzi must shift to 后燕');
+      assert(pointInShape(jinyang[0], jinyang[1], hy394.shape), 's_dongjin_394: Jinyang must shift to 后燕');
     }
 
     // 397-413 CE must include 南凉 (covering Ledu [102.4, 36.48]) alongside 北凉
@@ -257,6 +295,7 @@ async function runCartographyUiSuite(ctx) {
       ['s_dongjin_c', '前秦'],
       ['s_dongjin_385', '后凉'],
       ['s_dongjin_d0', '后凉'],
+      ['s_dongjin_394', '后凉'],
       ['s_dongjin_397', '后凉'],
       ['s_dongjin_d1', '后凉'],
       ['s_dongjin_399', '后凉'],
