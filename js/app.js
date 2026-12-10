@@ -7534,11 +7534,11 @@
       const clearHold = () => { if (hold && hold.t) clearTimeout(hold.t); stopPan(); const h = hold; hold = null; return h; };
       const vpRect = () => { const v = this._id('scrubber-viewport'); return (v && v.getBoundingClientRect && v.getBoundingClientRect()) || track.getBoundingClientRect(); };
       const movedFromClick = (e) => Math.hypot(e.clientX - edgeClick.x, e.clientY - edgeClick.y) > 4;
-      const scrubAt = (cx, skip = true) => {
+      const scrubAt = (cx, skip = true, revealScrubber = !edgeClick) => {
         const r = mousePan || (hold && hold.z) || !(rect && rect.width) ? track.getBoundingClientRect() : rect;
         let y = Math.max(this.minYear, Math.min(this.maxYear, this._progressToYear((cx - r.left) / r.width)));
         if (y === 0) y = this.year < 0 ? 1 : -1;
-        if (!skip || y !== this.year) this.jumpToYear(y, { revealScrubber: !edgeClick });
+        if (!skip || y !== this.year) this.jumpToYear(y, { revealScrubber });
       };
       const panStep = () => {
         panRaf = null;
@@ -7610,7 +7610,6 @@
       const end = (e, cancel) => {
         if (activeId === null || pid(e) !== activeId) return;
         activeId = null;
-        const clickedEdge = edgeClick && !cancel && !movedFromClick(e);
         edgeClick = null;
         const h = clearHold();
         if (!cancel && !scrubbing) return;
@@ -7618,9 +7617,10 @@
         stopRaf(); scrubbing = this._scrubberPointerDown = this.isScrubbing = false; rect = null;
         if (this.svg && this.svg.classList) this.svg.classList.remove('is-scrubbing');
         const yearBeforeFlush = this.year;
-        if (x !== null) scrubAt(x);
+        // A year rounded just outside the viewport must not recenter a mouse pan on release.
+        if (x !== null) scrubAt(x, true, !mousePan);
         if (h && h.z) this._setScrubberView(h.prev.start, h.prev.end);
-        if (!cancel && !clickedEdge) this._revealScrubberYear();
+        if (!cancel && !mousePan) this._revealScrubberYear();
         if (dragged && !this.activePerson && this.dynasties && this.dynasties[this.dynastyIdx]) this._syncAutoMilestoneBalloon(this.dynasties[this.dynastyIdx]);
         const genCard = this._id('genealogy-card');
         if (dragged && this.year === yearBeforeFlush && this.activeTrace && genCard && !genCard.classList.contains('is-hidden')) {
@@ -7655,8 +7655,8 @@
         if (hintTarget && hintTarget !== next) hintTarget.title = baseTitle(hintTarget);
         hintTarget = next;
         if (next) {
-          const suffix = this.locale === 'en' ? 'Hold to scroll' : this._zh('按住滚动');
-          const title = `${baseTitle(next)} · ${suffix}`;
+          const suffix = this.locale === 'en' ? ' · Hold to scroll' : this._zh('，按住滚动');
+          const title = `${baseTitle(next)}${suffix}`;
           if (next.title !== title) next.title = title;
         }
       };

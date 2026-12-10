@@ -2077,7 +2077,7 @@ async function runCartographyUiSuite(ctx) {
     const hover = (clientX) => viewport.handlers.pointermove?.({ pointerType: 'mouse', clientX, clientY: 12, target: hoverBand });
     navCtrl._setScrubberView(0.2, 0.8);
     hover(36);
-    assert.strictEqual(hoverBand.title, '战国（前403–前221） · 滚轮缩放，双击复原 · 按住滚动');
+    assert.strictEqual(hoverBand.title, '战国（前403–前221） · 滚轮缩放，双击复原，按住滚动');
     hover(52);
     assert.strictEqual(hoverBand.title, '战国（前403–前221） · 滚轮缩放，双击复原');
     hover(964);
@@ -2256,6 +2256,29 @@ async function runCartographyUiSuite(ctx) {
         runFrames();
         checkView(start, end, 'Releasing the mouse stops edge panning and keeps the zoomed view');
       }
+
+      const viewsBeforeRelease = {};
+      const viewsAfterRelease = {};
+      for (const move of ['queued', 'rendered']) {
+        // If an edge-pan frame runs, its 0.006 progress step leaves the same rounded edge.
+        const start = roundedStart + (move === 'rendered' ? 0.5 * 0.012 : 0);
+        navCtrl._setScrubberView(start, start + 0.5);
+        trackEl.handlers.pointerdown(ptrEv(26, 500, 'mouse', { button: 0 }));
+        const atEdge = ptrEv(26, -1, 'mouse', { clientY: 12 });
+        trackEl.handlers.pointermove(atEdge);
+        if (move === 'rendered') runFrames();
+
+        viewsBeforeRelease[move] = { ...navCtrl._scrubberView };
+        assert(navCtrl._yearToProgress(600) < viewsBeforeRelease[move].start, 'The rounded edge year lies just before the visible range');
+        if (move === 'queued') assert.notStrictEqual(navCtrl.year, 600, 'The queued move has yet to select the edge year');
+        else assert.strictEqual(navCtrl.year, 600, 'The rendered move has selected the edge year');
+
+        trackEl.handlers.pointerup(atEdge);
+        runFrames();
+        assert.strictEqual(navCtrl.year, 600, 'Releasing at the edge leaves the map on the rounded edge year');
+        viewsAfterRelease[move] = { ...navCtrl._scrubberView };
+      }
+      assert.deepStrictEqual(viewsAfterRelease, viewsBeforeRelease, 'Mouse release preserves the zoomed view after either a queued or a rendered edge move');
 
       // g. Single-finger touchstart, contextmenu, and selectstart prevent native callout/selection
       let tsPrevented = false;
