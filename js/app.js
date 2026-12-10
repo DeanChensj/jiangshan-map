@@ -62,8 +62,8 @@
   const PERSON_AUTOPLAY_STEP_MS = 2600;
   const PLAY_SPEED_STEPS = [1, 2, 4, 0.5];
 
-  function scrubberEdgeDirection(x, rect) {
-    return x < rect.left + 48 ? -1 : x > rect.left + rect.width - 48 ? 1 : 0;
+  function scrubberEdgeDirection(x, rect, margin = 48) {
+    return x < rect.left + margin ? -1 : x > rect.left + rect.width - margin ? 1 : 0;
   }
 
   function escHtml(str) {
@@ -7601,7 +7601,7 @@
           const r = vpRect(), right = r.left + r.width;
           if (mousePan) pendingX = Math.max(r.left, Math.min(right, pendingX));
           panX = pendingX;
-          panDir = scrubberEdgeDirection(panX, r);
+          panDir = scrubberEdgeDirection(panX, r, mousePan ? 48 : 24);
           if (!panDir) stopPan();
           else if (panRaf === null) panRaf = requestAnimationFrame(panStep);
         }
@@ -7621,6 +7621,7 @@
         if (x !== null) scrubAt(x, true, !mousePan);
         if (h && h.z) this._setScrubberView(h.prev.start, h.prev.end);
         if (!cancel && !mousePan) this._revealScrubberYear();
+        mousePan = false;
         if (dragged && !this.activePerson && this.dynasties && this.dynasties[this.dynastyIdx]) this._syncAutoMilestoneBalloon(this.dynasties[this.dynastyIdx]);
         const genCard = this._id('genealogy-card');
         if (dragged && this.year === yearBeforeFlush && this.activeTrace && genCard && !genCard.classList.contains('is-hidden')) {
@@ -7655,7 +7656,7 @@
         if (hintTarget && hintTarget !== next) hintTarget.title = baseTitle(hintTarget);
         hintTarget = next;
         if (next) {
-          const suffix = this.locale === 'en' ? ' · Hold to scroll' : this._zh('，按住滚动');
+          const suffix = this.locale === 'en' ? ' · Drag to edges to scroll' : this._zh('，拖至边缘滚动');
           const title = `${baseTitle(next)}${suffix}`;
           if (next.title !== title) next.title = title;
         }
@@ -7665,7 +7666,12 @@
         hoverPoint = { clientX: e.clientX, clientY: e.clientY };
         syncEdgeHint(e.target);
       };
-      const refreshHover = () => syncEdgeHint(hoverPoint && document.elementFromPoint(hoverPoint.clientX, hoverPoint.clientY));
+      const refreshHover = () => {
+        const target = hoverPoint && typeof document !== 'undefined' && typeof document.elementFromPoint === 'function'
+          ? document.elementFromPoint(hoverPoint.clientX, hoverPoint.clientY)
+          : null;
+        syncEdgeHint(target);
+      };
       viewport.addEventListener('pointerover', updateHover);
       viewport.addEventListener('pointermove', updateHover);
       viewport.addEventListener('pointerleave', () => { hoverPoint = null; syncEdgeHint(null); });

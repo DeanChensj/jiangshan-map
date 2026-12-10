@@ -2077,11 +2077,11 @@ async function runCartographyUiSuite(ctx) {
     const hover = (clientX) => viewport.handlers.pointermove?.({ pointerType: 'mouse', clientX, clientY: 12, target: hoverBand });
     navCtrl._setScrubberView(0.2, 0.8);
     hover(36);
-    assert.strictEqual(hoverBand.title, '战国（前403–前221） · 滚轮缩放，双击复原，按住滚动');
+    assert.strictEqual(hoverBand.title, '战国（前403–前221） · 滚轮缩放，双击复原，拖至边缘滚动');
     hover(52);
     assert.strictEqual(hoverBand.title, '战国（前403–前221） · 滚轮缩放，双击复原');
     hover(964);
-    assert(hoverBand.title.endsWith('按住滚动'), 'The right edge also shows the drag hint');
+    assert(hoverBand.title.endsWith('拖至边缘滚动'), 'The right edge also shows the drag hint');
     nodes['scrubber-rail-wrap'].handlers.dblclick();
     assert.strictEqual(hoverBand.title, '战国（前403–前221） · 滚轮缩放，双击复原');
     viewport.handlers.pointerleave?.();
@@ -2194,7 +2194,15 @@ async function runCartographyUiSuite(ctx) {
         'Second finger release must keep zoomed hold state'
       );
 
-      // d. Dragging near the right edge pans the viewport while holding
+      // d. At 36px from the edge, a held touch can scrub without panning.
+      // The mouse drag cases below pan at the same distance.
+      for (const x of [36, 964]) {
+        trackEl.handlers.pointermove(ptrEv(22, x));
+        runFrames();
+        checkView(0.35, 0.475, 'Touch does not pan 36px from an edge');
+      }
+
+      // A held touch within 24px of the edge still pans.
       trackEl.handlers.pointermove(ptrEv(22, 990));
       runFrames();
       runFrames();
