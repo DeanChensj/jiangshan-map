@@ -381,7 +381,7 @@ window.EN_LOCALE = {
       "Chang'an"
     ],
     "dongjin:317": [
-      "Sima Rui founds Eastern Jin at Jiankang alongside Former Liang, Dai & Murong Yan",
+      "Sima Rui founds Eastern Jin at Jiankang alongside Former Liang, Dai & the Murong",
       "Jiankang"
     ],
     "dongjin:319": [
@@ -405,7 +405,7 @@ window.EN_LOCALE = {
       "Luoyang"
     ],
     "dongjin:335": [
-      "Shi Hu moves the Later Zhao capital to Ye; Murong Huang takes the title King of Yan in 337",
+      "Shi Hu seizes Later Zhao and moves to Ye; Murong Huang takes the title King of Yan in 337",
       "Ye · Jicheng"
     ],
     "dongjin:347": [
@@ -437,7 +437,7 @@ window.EN_LOCALE = {
       "Luoyang"
     ],
     "dongjin:357": [
-      "Fu Jian ascends as Former Qin ruler and appoints Wang Meng to reform Guanzhong",
+      "Fu Jian slays Fu Sheng to rule Former Qin, appointing Wang Meng to reform Guanzhong",
       "Chang'an"
     ],
     "dongjin:369": [
@@ -473,7 +473,7 @@ window.EN_LOCALE = {
       "Shengle"
     ],
     "dongjin:394": [
-      "Later Qin defeats Fu Deng to end Former Qin; Later Yan takes Zhangzi to end Western Yan",
+      "Later Qin slays rump ruler Fu Deng to end Former Qin; Murong Chui takes Zhangzi (W. Yan)",
       "Mt. Mamao · Zhangzi"
     ],
     "dongjin:395": [
@@ -653,7 +653,7 @@ window.EN_LOCALE = {
       "Youzhou"
     ],
     "wudai:937": [
-      "Xu Zhigao (Li Bian) replaces Wu to found Southern Tang at Jinling",
+      "Xu Wen's adopted son Xu Zhigao (Li Bian) replaces Wu to found Southern Tang at Jinling",
       "Jinling"
     ],
     "wudai:939": [
@@ -669,7 +669,7 @@ window.EN_LOCALE = {
       "Bianzhou · Taiyuan · Tanzhou"
     ],
     "wudai:954": [
-      "Battle of Gaoping: Chai Rong and Zhao Kuangyin rout Northern Han; Khitan withdraws intact",
+      "Battle of Gaoping: After Guo Wei dies, adopted son Chai Rong and Zhao Kuangyin rout N. Han",
       "Gaoping (Zezhou)"
     ],
     "wudai:955": [
@@ -1337,7 +1337,7 @@ window.EN_LOCALE = {
       "Dadu (Beijing)"
     ],
     "yuan:1355": [
-      "Liu Futong enthrones Han Lin'er at Bozhou as Emperor of Great Song (Longfeng era)",
+      "Liu Futong enthrones Han Shantong's son Han Lin'er at Bozhou as Emperor of Great Song",
       "Bozhou"
     ],
     "yuan:1356": [
