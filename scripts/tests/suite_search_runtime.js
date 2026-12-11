@@ -2379,6 +2379,70 @@ async function runSearchRuntimeSuite(ctx) {
             polEls.get('dynasty-seat').textContent.includes('边疆自治地区'),
             `Outer Mongolia must render autonomous frontier copy, got ${polEls.get('dynasty-seat').textContent}`
           );
+          // P2 regressions: zhangchu/xichu split, mingzheng rulers, title slashes/commas, EN dict, uncuratedExtraKws cleanup
+          const zcProf = loreData.POLITY_PROFILES.find((p) => p.key === 'zhangchu');
+          const xcProf = loreData.POLITY_PROFILES.find((p) => p.key === 'xichu');
+          assert(
+            zcProf && zcProf.from === -209 && zcProf.to === -206 && zcProf.titles.includes('楚（张楚 · 怀王）'),
+            'zhangchu profile must cover -209..-206 and own Chu (Zhangchu / King Huai) titles'
+          );
+          assert(
+            xcProf && xcProf.from === -206 && xcProf.to === -202 && !xcProf.matchFrom && xcProf.titles.length === 1 && xcProf.titles[0] === '西楚',
+            'xichu profile must cover -206..-202 without overlapping -209 Zhangchu stage'
+          );
+          const zcEvents = ctrl._polityEvents(zcProf);
+          const xcEvents = ctrl._polityEvents(xcProf);
+          const evPayloadText = (e) => JSON.stringify(e.milestone || e.landmark || {});
+          assert(
+            zcEvents.length >= 3 && zcEvents.some((e) => e.year === -209 && /大泽乡|陈胜/.test(evPayloadText(e))),
+            `zhangchu must collect >=3 events including 209 BCE Dazexiang/Chen Sheng, got ${zcEvents.length}`
+          );
+          assert(
+            ctrl._polityStages(zcProf).length === 2,
+            'zhangchu must span 2 map stages (s_qin_c and s_qin_d)'
+          );
+          assert(
+            xcEvents.length >= 3 && !xcEvents.some((e) => e.year === -209),
+            `xichu must collect >=3 events without -209 Zhangchu leakage, got ${xcEvents.length}`
+          );
+          const mzSummary = loreData.POLITY_SUMMARIES && loreData.POLITY_SUMMARIES.mingzheng;
+          assert(
+            mzSummary && mzSummary.rulersZh.includes('延平王郑经') && !mzSummary.rulersZh.includes('潮王郑经'),
+            'mingzheng rulersZh must use inherited title 延平王郑经 rather than 潮王郑经'
+          );
+          for (const [sid, snap] of Object.entries(snapshots)) {
+            for (const pol of snap.polities || []) {
+              assert(
+                !/[\/、]/.test(pol.title || ''),
+                `Polity title "${pol.title}" in ${sid} must not contain / or 、`
+              );
+            }
+          }
+          assert(
+            snapshots.s_roc_w3.polities.some((p) => p.title === '外蒙古（自治 · 苏控）') &&
+              snapshots.s_sui_c.polities.some((p) => p.title === '西海等四郡'),
+            's_roc_w3 must use 外蒙古（自治 · 苏控） and s_sui_c must use 西海等四郡'
+          );
+          assert(
+            enLocale.dict['外蒙古（自治 · 苏控）'] &&
+              enLocale.dict['西海等四郡'] &&
+              (enLocale.dict['西域都护（伊吾 · 南道）'] || '').includes('Yiwu'),
+            'EN dict must cover 外蒙古（自治 · 苏控）, 西海等四郡, and Yiwu in 西域都护（伊吾 · 南道）'
+          );
+          for (const [title, yr, forbiddenRegex] of [
+            ['吴（杜伏威）', 620, /李渊|瓦岗/],
+            ['秦（薛举）', 618, /李渊|大兴/],
+            ['凉（李轨）', 618, /李渊/],
+            ['晋系（阎锡山）', 1925, /直皖战争|直奉战争/],
+            ['新疆（杨增新）', 1925, /北伐/],
+            ['川滇黔军阀（刘湘 · 唐继尧）', 1925, /北伐/],
+          ]) {
+            const uEvs = ctrl._polityEvents(ctrl._resolvePolity(title, yr));
+            assert(
+              !uEvs.some((e) => forbiddenRegex.test(evPayloadText(e))),
+              `Uncurated polity ${title} must not leak unrelated events matching ${forbiddenRegex}`
+            );
+          }
           ctrl.closePolity();
         } finally {
           for (const [k, v] of Object.entries(polSaved)) ctrl[k] = v;
