@@ -5790,29 +5790,22 @@
         清: ['大清', '皇太极', '松锦', '入关'],
       };
       const uncuratedExtraKws = {
-        闽越: ['无诸', '百越', '鸿沟', '垓下'],
-        '更始（汉）': ['更始', '刘玄', '昆阳', '王莽', '宛城'],
         绿林军: ['绿林', '舂陵', '昆阳', '更始'],
         赤眉军: ['赤眉', '成昌', '昆阳', '更始', '刘秀'],
         '赤眉（刘盆子）': ['赤眉', '刘盆子', '崤底', '更始', '刘秀'],
-        '公孙述（蜀）': ['公孙述', '白帝城', '成都', '更始'],
         隗嚣: ['隗嚣', '高平', '陇右', '窦融', '刘秀'],
         窦融: ['窦融', '河西', '高平', '隗嚣', '刘秀'],
         马腾: ['董卓', '长安', '凉州'],
         刘表: ['荆州', '隆中对', '赤壁', '三顾茅庐'],
-        刘焉: ['益州', '董卓'],
         '刘繇 · 孙氏': ['孙策', '江东'],
-        士燮: ['交州', '赤壁', '荆州'],
         '吴（杜伏威）': ['杜伏威', '江都', '瓦岗'],
         '秦（薛举）': ['薛举', '李渊', '大兴'],
         '凉（李轨）': ['李轨', '河西', '李渊'],
         '唐 · 岐': ['李茂贞', '关中', '藩镇'],
-        大长和: ['南诏', '大理', '段思平'],
         清源军: ['留从效', '陈洪进', '南唐', '纳土归宋'],
-        武平: ['湖南', '假道灭虢'],
         方国珍: ['方国珍', '张士诚', '集庆'],
         陈友定: ['陈友定', '北伐', '统一江南'],
-        '威海卫（英租）': ['强租', '胶州湾', '戊戌'],
+        '威海卫（英租）': ['强租', '胶州湾'],
         '九龙新界（英租）': ['新界', '强租'],
         '晋系（阎锡山）': ['南北军阀', '直皖战争', '直奉战争'],
         西北诸马: ['南北军阀', '直皖战争'],
@@ -5824,9 +5817,9 @@
       const parts = [
         bare,
         ...bareTokens,
-        ...bareTokens.flatMap((t) => oneCharKws[t] || []),
+        ...(!inner ? bareTokens.flatMap((t) => oneCharKws[t] || []) : []),
         ...inner.split(/[·/、\s]+/),
-        ...(oneCharKws[bare] || []),
+        ...(!inner ? oneCharKws[bare] || [] : []),
         ...(uncuratedExtraKws[title] || []),
       ];
       const keywords = [
@@ -6025,6 +6018,7 @@
       if (!this.embed && this._isMobileViewport() && !this.mobileChronicleOpen) this.toggleMobileChronicle(true);
       const pol = this._polityPolsInSnap(desc, snap)[0];
       desc.tint = (pol && pol.tint) || '';
+      desc.role = (pol && pol.role) || '';
       this.activePolity = desc;
       if (this.embed) this._syncEmbedBadge();
       if (pol && opts.zoom !== false) this._zoomToPolity(pol.title, snap);
@@ -6156,6 +6150,93 @@
       if (titleEl && titleEl.classList) titleEl.classList.remove('is-long');
     }
 
+    _uncuratedPolityMeta(desc, eraName, name, span) {
+      const zh = desc.zh || '';
+      if (/[（(](?:德租|英租|俄租|法租|租借)[）)]/.test(zh)) {
+        return {
+          seatZh: `${eraName} · 近代租借地`,
+          seatEn: `Leased territory (${eraName})`,
+          summaryZh: `「${zh}」为${eraName}时期列强强租之地，地图上可见于 ${span}。下方列出其辖境变迁与相关史事。`,
+          summaryEn: `${name} was a foreign-leased territory drawn on the map during ${eraName} (${span}). Its mapped stages and related events are listed below.`,
+        };
+      }
+      if (/[（(](?:日占|荷占|日军侵占|沙俄侵占)[）)]/.test(zh)) {
+        return {
+          seatZh: `${eraName} · 被占地区`,
+          seatEn: `Occupied territory (${eraName})`,
+          summaryZh: `「${zh}」为${eraName}时期被外力侵占或割占的地区，地图上可见于 ${span}。下方列出其范围变化与相关史事。`,
+          summaryEn: `${name} represents territory under foreign occupation on the map during ${eraName} (${span}). Its mapped stages and related events are listed below.`,
+        };
+      }
+      if (desc.role === 'protectorate' && /自治/.test(zh)) {
+        return {
+          seatZh: `${eraName} · 边疆自治地区`,
+          seatEn: `Autonomous frontier (${eraName})`,
+          summaryZh: `「${zh}」为${eraName}时期的边疆自治地区，地图上可见于 ${span}。下方列出其范围变迁与相关史事。`,
+          summaryEn: `${name} appears as an autonomous frontier region on the map during ${eraName} (${span}). Its mapped stages and related events are listed below.`,
+        };
+      }
+      if (desc.role === 'protectorate' && /破敌/.test(zh)) {
+        return {
+          seatZh: `${eraName} · 域外战事标注`,
+          seatEn: `External campaign (${eraName})`,
+          summaryZh: `「${zh}」为${eraName}时期的域外战事标注，地图上可见于 ${span}。下方列出相关史事。`,
+          summaryEn: `${name} marks an external military campaign on the map during ${eraName} (${span}). Related events are listed below.`,
+        };
+      }
+      if (desc.role === 'protectorate') {
+        return {
+          seatZh: `${eraName} · 边疆辖区`,
+          seatEn: `Frontier jurisdiction (${eraName})`,
+          summaryZh: `「${zh}」为${eraName}时期设置的边疆辖区或都护机构，地图上可见于 ${span}。下方列出其辖境变迁与相关史事。`,
+          summaryEn: `${name} was a frontier jurisdiction or protectorate drawn on the map during ${eraName} (${span}). Its territorial stages and related events are listed below.`,
+        };
+      }
+      return {
+        seatZh: `${eraName} · 并立政权`,
+        seatEn: `Regime within ${eraName}`,
+        summaryZh: `「${zh}」为${eraName}时期并立的政权之一，地图上可见于 ${span}。下方列出其疆域变迁与相关史事。`,
+        summaryEn: `${name} is one of the regimes drawn on the map during ${eraName} (${span}). Its territorial stages and related events are listed below.`,
+      };
+    }
+
+    _polityRulerLabel(desc, en) {
+      const k = desc && desc.key;
+      if (k === 'taiwan_dutch' || k === 'manchukuo' || k === 'jp_occupied_china') {
+        return en ? 'Authority' : this._zh('统治');
+      }
+      if (
+        k === 'xiyu_duhufu' ||
+        k === 'anxi_duhufu' ||
+        k === 'anbei_duhufu' ||
+        k === 'andong_duhufu' ||
+        k === 'beiting_duhufu'
+      ) {
+        return en ? 'Governors' : this._zh('历任');
+      }
+      if (
+        k === 'beiyang_wanxi' ||
+        k === 'beiyang_zhixi' ||
+        k === 'beiyang_fengxi' ||
+        k === 'guangzhou_gov' ||
+        k === 'shanganning' ||
+        k === 'guiyijun' ||
+        k === 'qingyuanjun' ||
+        k === 'wupingjun' ||
+        k === 'jinghai_jiaozhou' ||
+        k === 'liangzhou_liugu' ||
+        k === 'shixie' ||
+        k === 'liuzhang' ||
+        k === 'liubiao' ||
+        k === 'yuanshao' ||
+        k === 'zhanglu' ||
+        k === 'gongsun_liaodong'
+      ) {
+        return en ? 'Leaders' : this._zh('主政');
+      }
+      return en ? 'Rulers' : this._zh('帝系');
+    }
+
     _renderPolityPane(dynasty) {
       const desc = this.activePolity;
       const en = this.locale === 'en';
@@ -6173,6 +6254,7 @@
       const name = en ? desc.en || this.trTerm(desc.zh) : this._zh(desc.zh);
       const eraName = this.dynastyName(dynasty);
       const span = `${this.formatYear(desc.from, true)} — ${this.formatYear(desc.to, true)}`;
+      const fallbackMeta = desc.curated ? null : this._uncuratedPolityMeta(desc, eraName, name, span);
       setText('dynasty-title', name);
       const titleEl = this._id('dynasty-title');
       if (titleEl && titleEl.classList) titleEl.classList.toggle('is-long', name.length > (en ? 18 : 4));
@@ -6186,8 +6268,8 @@
             ? desc.seatEn || desc.seatZh
             : this._zh(desc.seatZh)
           : en
-            ? `Regime within ${eraName}`
-            : this._zh(`${eraName} · 并立政权`)
+            ? fallbackMeta.seatEn
+            : this._zh(fallbackMeta.seatZh)
       );
       setText(
         'dynasty-summary',
@@ -6196,8 +6278,8 @@
             ? desc.summaryEn
             : this._zh(desc.summaryZh)
           : en
-            ? `${name} is one of the regimes drawn on the map during ${eraName} (${span}). Its territorial stages and related events are listed below.`
-            : this._zh(`「${desc.zh}」为${eraName}时期并立的政权之一，地图上可见于 ${span}。下方列出其疆域变迁与相关史事。`)
+            ? fallbackMeta.summaryEn
+            : this._zh(fallbackMeta.summaryZh)
       );
       setText(
         'txt-milestones-heading',
@@ -6221,7 +6303,7 @@
       if (extra) {
         let html = '';
         if (rulers) {
-          html += `<div class="polity-row"><span class="seat-tag">${en ? 'Rulers' : this._zh('帝系')}</span><span class="polity-rulers">${escHtml(rulers)}</span></div>`;
+          html += `<div class="polity-row"><span class="seat-tag">${escHtml(this._polityRulerLabel(desc, en))}</span><span class="polity-rulers">${escHtml(rulers)}</span></div>`;
         }
         if (stages.length) {
           const chips = stages
