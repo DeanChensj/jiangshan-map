@@ -8,11 +8,11 @@
     "regionRef": "s_qin",
     "polities": [
       "汉（刘邦）",
-      "西楚（项羽）",
+      "西楚",
       "s_qin_c/赵 · 代",
       "s_qin_c/齐",
       "s_qin_c/燕",
-      "s_qin_d/南越（赵佗）",
+      "s_qin_d/南越",
       "s_qin_c/闽越",
       "s_qin/狮子国",
       "s_qin/安息",
@@ -1539,9 +1539,9 @@
     },
     {
       "type": "Feature",
-      "id": "西楚（项羽）",
+      "id": "西楚",
       "properties": {
-        "title": "西楚（项羽）",
+        "title": "西楚",
         "role": "rival",
         "tint": "#2d6b3f",
         "anchor": [116.2, 30.2]

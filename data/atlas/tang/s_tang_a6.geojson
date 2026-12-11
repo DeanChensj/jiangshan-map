@@ -125,7 +125,7 @@
       "s_tang_a/安东都护府",
       "s_tang_a4/吐蕃~2",
       "s_tang_a0/六诏",
-      "安西都护府（西州）",
+      "安西都护府",
       "s_tang_a0/占城",
       "s_sui_a/狮子国",
       "s_tang_a0/泰人诸邦",
@@ -167,9 +167,9 @@
   "features": [
     {
       "type": "Feature",
-      "id": "安西都护府（西州）",
+      "id": "安西都护府",
       "properties": {
-        "title": "安西都护府（西州）",
+        "title": "安西都护府",
         "tint": "#c6952b",
         "role": "protectorate",
         "anchor": [91.6, 41.6]

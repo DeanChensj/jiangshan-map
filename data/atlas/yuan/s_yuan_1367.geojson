@@ -9,7 +9,7 @@
     "polities": [
       "s_yuan_c/元",
       "吴（朱元璋）",
-      "明夏（明升）",
+      "明夏",
       "s_yuan_c/陈友定",
       "s_yuan_c/元梁王",
       "s_yuan_a/阿伊努",
@@ -966,9 +966,9 @@
     },
     {
       "type": "Feature",
-      "id": "明夏（明升）",
+      "id": "明夏",
       "properties": {
-        "title": "明夏（明升）",
+        "title": "明夏",
         "role": "rival",
         "tint": "#c98a2b",
         "anchor": [105.5, 30.2]

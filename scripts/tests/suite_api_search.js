@@ -345,9 +345,8 @@ async function runApiSearchSuite(ctx) {
     }
     // User-approved same-lineage regime exemptions (Japanese-occupied zones; Nanyue/Minyue Yue polities)
     const COLOR_CONTRAST_EXEMPT_PAIRS = new Set([
-      '伪满洲国（日占）|关内日占区',
+      '伪满洲国|关内日占区',
       '南越|闽越',
-      '南越（赵佗）|闽越',
     ]);
     for (const [sk, snap] of Object.entries(snapshots)) {
       if (!snap || Array.isArray(snap)) continue;
@@ -445,7 +444,7 @@ async function runApiSearchSuite(ctx) {
     const weixiaoRival = xihanE.polities.find((p) => p.title.includes('隗嚣'));
     assert(
       pointInShape(108.9, 34.3, gengshiMain.shape) && !pointInShape(108.9, 34.3, weixiaoRival.shape),
-      's_xihan_e: Chang\'an (108.9, 34.3) must belong exclusively to 更始（汉） rather than 隗嚣'
+      's_xihan_e: Chang\'an (108.9, 34.3) must belong exclusively to 更始 rather than 隗嚣'
     );
   }
 
@@ -1847,7 +1846,7 @@ async function runApiSearchSuite(ctx) {
   assert.strictEqual(ctrl._resolveSnapKey(qinDyn, -204), 's_qin_chuhan', 'Qin at -204 BCE must resolve to s_qin_chuhan');
   assert(
     snapshots.s_qin_chuhan.polities.some((p) => p.title === '汉（刘邦）') &&
-      snapshots.s_qin_chuhan.polities.some((p) => p.title === '西楚（项羽）'),
+      snapshots.s_qin_chuhan.polities.some((p) => p.title === '西楚'),
     's_qin_chuhan must map both Han (Liu Bang) and Western Chu (Xiang Yu)'
   );
   const donghanDyn = dynasties.find((d) => d.key === 'donghan');
@@ -1855,14 +1854,14 @@ async function runApiSearchSuite(ctx) {
   assert.strictEqual(ctrl._resolveSnapKey(xihanDyn, 18), 's_xihan_d2', 'Western Han at 18 CE must resolve to s_xihan_d2');
   assert.strictEqual(ctrl._resolveSnapKey(xihanDyn, 22), 's_xihan_d2', 'Western Han at 22 CE must resolve to s_xihan_d2');
   assert(
-    snapshots.s_xihan_d2.polities.some((p) => p.title === '新（王莽）') &&
+    snapshots.s_xihan_d2.polities.some((p) => p.title === '新朝') &&
       snapshots.s_xihan_d2.polities.some((p) => p.title === '赤眉军') &&
       snapshots.s_xihan_d2.polities.some((p) => p.title === '绿林军'),
     's_xihan_d2 must map Xin, Chimei Army, and Lulin Army'
   );
   assert.strictEqual(ctrl._resolveSnapKey(xihanDyn, 24), 's_xihan_e', 'Western Han at 24 CE must resolve to s_xihan_e');
   assert(
-    snapshots.s_xihan_e.polities.some((p) => p.title === '更始（汉）') &&
+    snapshots.s_xihan_e.polities.some((p) => p.title === '更始') &&
       snapshots.s_xihan_e.polities.some((p) => p.title === '刘秀') &&
       snapshots.s_xihan_e.polities.some((p) => p.title === '赤眉军') &&
       snapshots.s_xihan_e.polities.some((p) => p.title === '公孙述（蜀）') &&
@@ -1873,8 +1872,8 @@ async function runApiSearchSuite(ctx) {
   assert.strictEqual(ctrl._resolveSnapKey(donghanDyn, 25), 's_donghan_a0', 'Eastern Han at 25 CE must resolve to s_donghan_a0');
   assert(
     snapshots.s_donghan_a0.polities.some((p) => p.title === '东汉') &&
-      snapshots.s_donghan_a0.polities.some((p) => p.title === '赤眉（刘盆子）') &&
-      snapshots.s_donghan_a0.polities.some((p) => p.title === '成家（公孙述）') &&
+      snapshots.s_donghan_a0.polities.some((p) => p.title === '赤眉军') &&
+      snapshots.s_donghan_a0.polities.some((p) => p.title === '成家') &&
       snapshots.s_donghan_a0.polities.some((p) => p.title === '隗嚣') &&
       snapshots.s_donghan_a0.polities.some((p) => p.title === '窦融'),
     's_donghan_a0 must map Eastern Han, Chimei (Liu Penzi), Chengjia, Wei Xiao, and Dou Rong'
@@ -1886,7 +1885,7 @@ async function runApiSearchSuite(ctx) {
   );
   assert.strictEqual(ctrl._resolveSnapKey(tangDyn, 881), 's_tang_d1', 'Tang at 881 CE must resolve to s_tang_d1');
   assert(
-    snapshots.s_tang_d1.polities.some((p) => p.title === '大齐（黄巢）'),
+    snapshots.s_tang_d1.polities.some((p) => p.title === '大齐'),
     's_tang_d1 must map Huang Chao Great Qi rival polity'
   );
   assert.strictEqual(ctrl._resolveSnapKey(tangDyn, 895), 's_tang_d2', 'Tang at 895 CE must resolve to s_tang_d2');
@@ -1921,8 +1920,8 @@ async function runApiSearchSuite(ctx) {
   assert.strictEqual(ctrl._resolveSnapKey(mingDyn, 1643), 's_ming_c2', 'Ming at 1643 CE must resolve to s_ming_c2');
   if (!FAST_MODE) {
     const ming1643 = snapshots.s_ming_c2.polities.find((p) => p.title === '明');
-    const dashun1643 = snapshots.s_ming_c2.polities.find((p) => p.title === '大顺（李自成）');
-    const daxi1643 = snapshots.s_ming_c2.polities.find((p) => p.title === '大西（张献忠）');
+    const dashun1643 = snapshots.s_ming_c2.polities.find((p) => p.title === '大顺');
+    const daxi1643 = snapshots.s_ming_c2.polities.find((p) => p.title === '大西');
     assert(
       ming1643 && pointInShape(116.401, 39.901, ming1643.shape) && pointInShape(104.071, 30.571, ming1643.shape),
       'In 1643 Beijing ([116.401, 39.901]) and Chengdu ([104.071, 30.571]) must still be inside 明'
@@ -1932,22 +1931,22 @@ async function runApiSearchSuite(ctx) {
         pointInShape(108.941, 34.341, dashun1643.shape) &&
         pointInShape(114.311, 34.801, dashun1643.shape) &&
         !pointInShape(108.941, 34.341, ming1643.shape),
-      'In 1643 s_ming_c2 must map Li Zicheng (大顺（李自成）) in Shaanxi (Xi\'an) and Henan (Kaifeng)'
+      'In 1643 s_ming_c2 must map Li Zicheng (大顺) in Shaanxi (Xi\'an) and Henan (Kaifeng)'
     );
     assert(
       daxi1643 &&
         pointInShape(114.311, 30.591, daxi1643.shape) &&
         pointInShape(112.941, 28.231, daxi1643.shape) &&
         !pointInShape(114.311, 30.591, ming1643.shape),
-      'In 1643 s_ming_c2 must map Zhang Xianzhong (大西（张献忠）) in Wuchang and Changsha'
+      'In 1643 s_ming_c2 must map Zhang Xianzhong (大西) in Wuchang and Changsha'
     );
   }
   assert.strictEqual(ctrl._resolveSnapKey(qingDyn, 1644), 's_qing_a00', 'Qing at 1644 CE must resolve to s_qing_a00');
   if (!FAST_MODE) {
     const q1644 = snapshots.s_qing_a00.polities.find((p) => p.title === '清');
     const nm1644 = snapshots.s_qing_a00.polities.find((p) => p.title === '南明');
-    const ds1644 = snapshots.s_qing_a00.polities.find((p) => p.title === '大顺（李自成）');
-    const dx1644 = snapshots.s_qing_a00.polities.find((p) => p.title === '大西（张献忠）');
+    const ds1644 = snapshots.s_qing_a00.polities.find((p) => p.title === '大顺');
+    const dx1644 = snapshots.s_qing_a00.polities.find((p) => p.title === '大西');
     assert(
       q1644 &&
         nm1644 &&
@@ -1995,13 +1994,13 @@ async function runApiSearchSuite(ctx) {
   assert.strictEqual(ctrl._resolveSnapKey(qingDyn, 1661), 's_qing_a0b', 'Qing at 1661 CE must resolve to s_qing_a0b');
   assert(
     snapshots.s_qing_a0b.polities.some((p) => p.title === '南明') &&
-      snapshots.s_qing_a0b.polities.some((p) => p.title === '南明（明郑）'),
-    'In 1661 s_qing_a0b must show both mainland 南明 (Yongli/Li Dingguo in western Yunnan) and 南明（明郑） in Taiwan'
+      snapshots.s_qing_a0b.polities.some((p) => p.title === '明郑'),
+    'In 1661 s_qing_a0b must show both mainland 南明 (Yongli/Li Dingguo in western Yunnan) and 明郑 in Taiwan'
   );
   assert.strictEqual(ctrl._resolveSnapKey(qingDyn, 1665), 's_qing_a1', 'Qing at 1665 CE must resolve to s_qing_a1');
   assert(
     snapshots.s_qing_a1.polities.some((p) => p.title === '清') &&
-      snapshots.s_qing_a1.polities.some((p) => p.title === '南明（明郑）') &&
+      snapshots.s_qing_a1.polities.some((p) => p.title === '明郑') &&
       !snapshots.s_qing_a1.polities.some((p) => p.title.includes('三藩')),
     's_qing_a1 (1662-1673) must map unified mainland Qing and Southern Ming Tungning Taiwan prior to the Revolt of the Three Feudatories'
   );

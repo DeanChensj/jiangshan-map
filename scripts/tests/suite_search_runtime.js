@@ -1206,7 +1206,7 @@ async function runSearchRuntimeSuite(ctx) {
           const fanyangRes = JSON.parse(mcpLines[2].result.content[0].text);
           assert.strictEqual(fanyangRes.year, 755);
           assert.strictEqual(fanyangRes.resolvedName, '幽州');
-          assert.strictEqual(fanyangRes.polity, '大燕（安禄山）');
+          assert.strictEqual(fanyangRes.polity, '大燕');
           assert(fanyangRes.regions.includes('河北道'), 'inspect_place(755, 范阳) must return 河北道');
           const sushiRes = JSON.parse(mcpLines[3].result.content[0].text);
           assert.strictEqual(
@@ -2189,22 +2189,22 @@ async function runSearchRuntimeSuite(ctx) {
           'Jurchen Jin polity events must exclude Li Qingzhao epigraphy false positive'
         );
         const evText = (e) => (e.milestone && e.milestone.headline) || (e.landmark && e.landmark.zh) || '';
-        const dashunEvs = ctrl._polityEvents(ctrl._resolvePolity('大顺（李自成）', 1644));
+        const dashunEvs = ctrl._polityEvents(ctrl._resolvePolity('大顺', 1644));
         assert(
           dashunEvs.length >= 5 && !dashunEvs.some((e) => evText(e).includes('建元大顺')),
           'Dashun polity events must exclude Zhang Xianzhong reign-era false positive'
         );
-        const nxnEvs = ctrl._polityEvents(ctrl._resolvePolity('南匈奴（内附）', 100));
+        const nxnEvs = ctrl._polityEvents(ctrl._resolvePolity('南匈奴', 100));
         assert(
           nxnEvs.length >= 3 && !nxnEvs.some((e) => /诛大将军窦宪|班超/.test(evText(e))),
           'Southern Xiongnu polity events must exclude Ban Chao and Dou Xian purge false positives'
         );
-        const cjEvs = ctrl._polityEvents(ctrl._resolvePolity('成家（公孙述）', 30));
+        const cjEvs = ctrl._polityEvents(ctrl._resolvePolity('成家', 30));
         assert(
           cjEvs.length >= 3 && !cjEvs.some((e) => evText(e).includes('刘永')),
           'Chengjia polity events must exclude Wu Han campaign against Liu Yong'
         );
-        const mkEvs = ctrl._polityEvents(ctrl._resolvePolity('伪满洲国（日占）', 1932));
+        const mkEvs = ctrl._polityEvents(ctrl._resolvePolity('伪满洲国', 1932));
         assert(
           mkEvs.length >= 3 &&
             mkEvs.some((e) => evText(e).includes('江桥抗战')) &&
@@ -2238,7 +2238,7 @@ async function runSearchRuntimeSuite(ctx) {
           ['中华民国', 'roc', true],
           ['唐（李渊）', 'sui', false],
           ['汉（刘邦）', 'qin', false],
-          ['更始（汉）', 'xihan', false],
+          ['更始', 'xihan', false],
           ['南汉', 'beisong', false],
           ['魏', 'sanguo', false],
         ]) {
@@ -3426,7 +3426,7 @@ async function runSearchRuntimeSuite(ctx) {
             else if (sk === 's_ming_b' || sk === 's_ming_1616') expPol = '东番';
             else if (lateMingDutchSet.has(sk) || qingDutchSet.has(sk)) expPol = '台湾（荷占）';
             else if (qingMingZhengSet.has(sk)) {
-              expPol = '南明（明郑）';
+              expPol = '明郑';
               expPref = ['承天府（东宁）'];
             } else if (qingRuleSet.has(sk)) {
               expPol = '清';
@@ -3446,12 +3446,12 @@ async function runSearchRuntimeSuite(ctx) {
 
         const dutchPol1630 = ctrl._resolvePolity('台湾（荷占）', 1630);
         const dutchPol1650 = ctrl._resolvePolity('台湾（荷占）', 1650);
-        const mzPol1670 = ctrl._resolvePolity('南明（明郑）', 1670);
+        const mzPol1670 = ctrl._resolvePolity('明郑', 1670);
         assert(
           dutchPol1630 && dutchPol1630.key === 'taiwan_dutch' &&
           dutchPol1650 && dutchPol1650.key === 'taiwan_dutch' &&
           mzPol1670 && mzPol1670.key === 'mingzheng',
-          'Expected polity encyclopedia profiles to resolve 台湾（荷占） (1630/1650) and 南明（明郑） (1670)'
+          'Expected polity encyclopedia profiles to resolve 台湾（荷占） (1630/1650) and 明郑 (1670)'
         );
 
         ctrl._searchIndex = null;
@@ -3477,7 +3477,7 @@ async function runSearchRuntimeSuite(ctx) {
           [1603, '东番', null, 'Dongfan', '東番'],
           [1630, '台湾（荷占）', null, 'Taiwan (Dutch-ruled)', '臺灣（荷佔）'],
           [1650, '台湾（荷占）', null, 'Taiwan (Dutch-ruled)', '臺灣（荷佔）'],
-          [1670, '南明（明郑）', '承天府（东宁）(府)', 'Southern Ming (Koxinga / Tungning)', '南明（明鄭）'],
+          [1670, '明郑', '承天府（东宁）(府)', 'Ming Zheng (Tungning)', '明鄭'],
           [1750, '清', '台湾府', 'Qing', '清'],
           [1900, '台湾（日占）', null, 'Taiwan (Japanese-occupied)', '臺灣（日佔）'],
           [1920, '台湾（日占）', null, 'Taiwan (Japanese-occupied)', '臺灣（日佔）'],
@@ -3515,9 +3515,9 @@ async function runSearchRuntimeSuite(ctx) {
     const m1912 = rocDyn && rocDyn.milestones.find((m) => m.year === 1912);
     assert(m1912 && m1912.headline.includes('清帝溥仪退位'), 'roc:1912 milestone must include Qing abdication');
 
-    const gs23 = snapshots.s_xihan_e.polities.find((p) => p.title === '更始（汉）');
+    const gs23 = snapshots.s_xihan_e.polities.find((p) => p.title === '更始');
     const lx23 = snapshots.s_xihan_e.polities.find((p) => p.title === '刘秀');
-    assert(gs23.shape.coordinates.length <= 6, 's_xihan_e 更始（汉） must keep its mainland dissolved (no extra seam pieces)');
+    assert(gs23.shape.coordinates.length <= 6, 's_xihan_e 更始 must keep its mainland dissolved (no extra seam pieces)');
     assert.strictEqual(lx23.shape.type, 'Polygon', 's_xihan_e 刘秀 must be a single dissolved Polygon');
 
     for (const sid of ['s_tang_d2', 's_wudai_a', 's_wudai_b1', 's_wudai_b', 's_wudai_b2', 's_wudai_c0']) {
@@ -3532,8 +3532,8 @@ async function runSearchRuntimeSuite(ctx) {
         `${sid} must include 安南`
       );
     }
-    const chuA = snapshots.s_wudai_a.polities.find((p) => p.title === '楚（马楚）');
-    assert.strictEqual(chuA.shape.type, 'Polygon', 's_wudai_a 楚（马楚） must be a single dissolved Polygon');
+    const chuA = snapshots.s_wudai_a.polities.find((p) => p.title === '马楚');
+    assert.strictEqual(chuA.shape.type, 'Polygon', 's_wudai_a 马楚 must be a single dissolved Polygon');
 
     for (const [sid, title, maxPieces] of [
       ['s_yuan_b', '元', 3],
@@ -3546,7 +3546,7 @@ async function runSearchRuntimeSuite(ctx) {
       ['s_sui_d', '魏（李密）', 1],
       ['s_tang_0', '梁（萧铣）', 3],
       ['s_tang_0', '吴（杜伏威）', 2],
-      ['s_tang_d1', '大齐（黄巢）', 2],
+      ['s_tang_d1', '大齐', 2],
     ]) {
       const pol = snapshots[sid].polities.find((p) => p.title === title);
       assert(pol && pol.shape, `${sid} ${title} must exist`);
@@ -3578,13 +3578,13 @@ async function runSearchRuntimeSuite(ctx) {
     assert(
       snapshots.s_qin_c.polities.some((p) => p.title === '秦') &&
         snapshots.s_qin_c.polities.some((p) => p.title === '楚（张楚 · 怀王）') &&
-        !snapshots.s_qin_c.polities.some((p) => p.title === '南越（赵佗）'),
+        !snapshots.s_qin_c.polities.some((p) => p.title === '南越'),
       's_qin_c (-209..-208 BCE) must show Qin (holding Lingnan) and restored Chu/Six Kingdoms before Zhao Tuo secedes'
     );
     assert(
       snapshots.s_qin_d.polities.some((p) => p.title === '秦') &&
         snapshots.s_qin_d.polities.some((p) => p.title === '楚（怀王 · 项羽）') &&
-        snapshots.s_qin_d.polities.some((p) => p.title === '南越（赵佗）'),
+        snapshots.s_qin_d.polities.some((p) => p.title === '南越'),
       's_qin_d (-207 BCE) must show Qin, Chu (King Huai & Xiang Yu), and Zhao Tuo Nanyue in Lingnan'
     );
 
