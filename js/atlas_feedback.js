@@ -49,10 +49,18 @@
           .map((p) => (this.locale === 'en' ? p.en || p.zh : this._zh(p.zh || '')))
           .filter(Boolean);
         if (names.length) parts.push(names.join(' / '));
-      } else if (this.activeTrace && this.activeTrace[2]) {
-        const tr = this.activeTrace[2];
-        const placeName = this.locale === 'en' ? tr.en || tr.zh : this._zh(tr.zh || '');
-        if (placeName) parts.push(placeName);
+      } else if (Array.isArray(this.activeTrace) && this.activeTrace.length >= 2) {
+        const headingEl = this._id && this._id('genealogy-heading');
+        const headingTxt = headingEl && headingEl.textContent ? headingEl.textContent.trim() : '';
+        const placeName =
+          this.locale === 'en'
+            ? this.activeTraceLabelEn || (this.activeTraceLabel ? this.trTerm(this.activeTraceLabel) : headingTxt)
+            : this._zh(this.activeTraceLabel || headingTxt);
+        if (placeName) {
+          parts.push(placeName);
+        } else if (Number.isFinite(this.activeTrace[0]) && Number.isFinite(this.activeTrace[1])) {
+          parts.push(`${Number(this.activeTrace[0]).toFixed(2)}°E, ${Number(this.activeTrace[1]).toFixed(2)}°N`);
+        }
       } else if (this.activePolity) {
         const pol = this.activePolity;
         const polName = this.locale === 'en' ? pol.en || pol.zh : this._zh(pol.zh || '');
@@ -334,6 +342,7 @@
         copyEmailBtn.textContent = this._fbText(`Copied: ${CONTACT_EMAIL}`, `已复制：${CONTACT_EMAIL}`);
         clearTimeout(this._fbCopyTimer);
         this._fbCopyTimer = setTimeout(() => {
+          this._fbCopyTimer = null;
           copyEmailBtn.textContent = `${CONTACT_EMAIL}`;
         }, 2200);
       });
@@ -431,8 +440,8 @@
       setText('fb-errata-submit', 'Send to Author', '发送给作者');
 
       const copyBtn = this._id('act-feedback-copy-email');
-      if (copyBtn && !this._fbCopyTimer) {
-        copyBtn.textContent = CONTACT_EMAIL;
+      if (copyBtn) {
+        if (!this._fbCopyTimer) copyBtn.textContent = CONTACT_EMAIL;
         copyBtn.title = this._fbText('Click to copy email', '点击复制邮箱');
       }
 

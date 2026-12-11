@@ -539,6 +539,23 @@ function call(path, { method = 'GET', headers = {}, body } = {}, customEnv = env
   assert.strictEqual(afterData.counts.total, 4);
   assert.strictEqual(afterData.counts.rejected, 0);
   assert.strictEqual(afterData.items.some((r) => r.id === 4), false);
+
+  // Admin clickjacking headers & single-line sanitization (no CR/LF in author/subject)
+  const adminPage = await call('/admin');
+  assert.strictEqual(adminPage.headers.get('X-Frame-Options'), 'DENY');
+  assert.strictEqual(adminPage.headers.get('Content-Security-Policy'), "frame-ancestors 'none'");
+  const crlfPost = await call('/messages', {
+    method: 'POST',
+    headers: {
+      Origin: 'https://deanchen.me',
+      'CF-Connecting-IP': '198.51.100.77',
+      'Content-Type': 'application/json',
+    },
+    body: { author: 'Line1\r\nInjected', content: 'Normal feedback message' },
+  });
+  assert.strictEqual(crlfPost.status, 201);
+  const lastRow = DB.rows[DB.rows.length - 1];
+  assert.strictEqual(lastRow.author, 'Line1 Injected');
 }
 
 console.log('✓ feedback Worker: public/private separation, moderation, pagination, rate limit, deletion, and notifications OK');

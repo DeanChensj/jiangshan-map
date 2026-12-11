@@ -82,6 +82,10 @@ function normalizeText(value) {
   return value.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').trim();
 }
 
+function normalizeSingleLine(value) {
+  return normalizeText(value).replace(/[\r\n\t]+/g, ' ').trim();
+}
+
 function timingSafeEqual(a, b) {
   if (typeof a !== 'string' || typeof b !== 'string') return false;
   const enc = new TextEncoder();
@@ -267,12 +271,12 @@ async function handlePublicPost(request, env, ctx, allowedOrigins, cors) {
   if (!KINDS.has(kind)) return jsonResponse({ ok: false, error: 'invalid_kind' }, 400, cors);
   if (!LANGS.has(lang)) return jsonResponse({ ok: false, error: 'invalid_lang' }, 400, cors);
 
-  const author = normalizeText(body.author === undefined ? '' : body.author);
+  const author = normalizeSingleLine(body.author === undefined ? '' : body.author);
   if (author.length > MAX_AUTHOR) {
     return jsonResponse({ ok: false, error: 'author_too_long' }, 400, cors);
   }
 
-  const contact = normalizeText(body.contact === undefined ? '' : body.contact);
+  const contact = normalizeSingleLine(body.contact === undefined ? '' : body.contact);
   if (contact.length > MAX_CONTACT) {
     return jsonResponse({ ok: false, error: 'contact_too_long' }, 400, cors);
   }
@@ -283,7 +287,7 @@ async function handlePublicPost(request, env, ctx, allowedOrigins, cors) {
       : body.context === undefined
         ? ''
         : body.context;
-  const context = normalizeText(contextRaw);
+  const context = normalizeSingleLine(contextRaw);
   if (context.length > MAX_CONTEXT) {
     return jsonResponse({ ok: false, error: 'context_too_long' }, 400, cors);
   }
@@ -300,13 +304,13 @@ async function handlePublicPost(request, env, ctx, allowedOrigins, cors) {
 
   if (ipHash) {
     const latest = await env.DB.prepare(
-      'SELECT created_at FROM messages WHERE ip_hash = ? ORDER BY id DESC LIMIT 1'
+      'SELECT created_at FROM messages WHERE ip_hash = ? ORDER BY created_at DESC, id DESC LIMIT 1'
     )
       .bind(ipHash)
       .first();
     if (latest && latest.created_at) {
       const elapsedMs = Date.now() - Date.parse(latest.created_at);
-      if (Number.isFinite(elapsedMs) && elapsedMs >= 0 && elapsedMs < RATE_LIMIT_SECONDS * 1000) {
+      if (Number.isFinite(elapsedMs) && elapsedMs < RATE_LIMIT_SECONDS * 1000) {
         return jsonResponse({ ok: false, error: 'rate_limited' }, 429, cors);
       }
     }
@@ -561,30 +565,37 @@ export default {
           'Content-Type': 'text/html; charset=utf-8',
           'Cache-Control': 'no-store',
           'X-Robots-Tag': 'noindex',
+          'X-Frame-Options': 'DENY',
+          'Content-Security-Policy': "frame-ancestors 'none'",
+          'X-Content-Type-Options': 'nosniff',
         },
       });
     }
 
-    if (url.pathname === '/messages') {
-      if (request.method === 'GET') return handlePublicGet(request, env, url, cors);
-      if (request.method === 'POST') return handlePublicPost(request, env, ctx, allowedOrigins, cors);
-      return jsonResponse({ ok: false, error: 'method_not_allowed' }, 405, cors);
-    }
-
-    if (url.pathname === '/admin/messages') {
-      if (request.method === 'GET') return handleAdminGet(request, env, url, cors);
-      return jsonResponse({ ok: false, error: 'method_not_allowed' }, 405, cors);
-    }
-
-    if (url.pathname.startsWith('/admin/messages/')) {
-      const idPart = url.pathname.slice('/admin/messages/'.length);
-      if (idPart && !idPart.includes('/')) {
-        if (request.method === 'PATCH') return handleAdminPatch(request, env, idPart, cors);
-        if (request.method === 'DELETE') return handleAdminDelete(request, env, idPart, cors);
+    try {
+      if (url.pathname === '/messages') {
+        if (request.method === 'GET') return await handlePublicGet(request, env, url, cors);
+        if (request.method === 'POST') return await handlePublicPost(request, env, ctx, allowedOrigins, cors);
+        return jsonResponse({ ok: false, error: 'method_not_allowed' }, 405, cors);
       }
-      return jsonResponse({ ok: false, error: 'method_not_allowed' }, 405, cors);
-    }
 
-    return new Response(null, { status: 404 });
+      if (url.pathname === '/admin/messages') {
+        if (request.method === 'GET') return await handleAdminGet(request, env, url, cors);
+        return jsonResponse({ ok: false, error: 'method_not_allowed' }, 405, cors);
+      }
+
+      if (url.pathname.startsWith('/admin/messages/')) {
+        const idPart = url.pathname.slice('/admin/messages/'.length);
+        if (idPart && !idPart.includes('/')) {
+          if (request.method === 'PATCH') return await handleAdminPatch(request, env, idPart, cors);
+          if (request.method === 'DELETE') return await handleAdminDelete(request, env, idPart, cors);
+        }
+        return jsonResponse({ ok: false, error: 'method_not_allowed' }, 405, cors);
+      }
+
+      return new Response(null, { status: 404 });
+    } catch (_) {
+      return jsonResponse({ ok: false, error: 'internal_error' }, 500, cors);
+    }
   },
 };

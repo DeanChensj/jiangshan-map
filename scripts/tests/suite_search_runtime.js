@@ -6185,6 +6185,190 @@ async function runSearchRuntimeSuite(ctx) {
     assert.strictEqual(pendingDebounceCount(), 0);
     assert.strictEqual(qsCtrl._searchInputTimer, null);
   }
+
+  // P0/P1 Audit Regression Guards (resolvePlace, inspect, era/multi-person search, zh-Hant, narrator, multi-person, genealogy, annotate, feedback)
+  {
+    const prevLoc = ctrl.locale;
+    const prevYear = ctrl.year;
+    const prevActivePerson = ctrl.activePerson;
+    const prevActivePersonIdx = ctrl.activePersonEventIdx;
+    const prevActiveTrace = ctrl.activeTrace;
+    const prevActiveTraceLabel = ctrl.activeTraceLabel;
+    try {
+      ctrl.locale = 'zh';
+      // 1. resolvePlace exact province/region priority & active settlement period
+      const hn = ctrl.resolvePlace('海南省', 2026);
+      assert(hn && hn.name.startsWith('海南') && hn.name !== '海南州' && hn.lat < 21, '海南省 must resolve to Hainan, not Qinghai 海南州');
+      const qh = ctrl.resolvePlace('青海省', 2026);
+      assert(qh && qh.name.startsWith('青海') && qh.name !== '伏俟城', '青海省 must resolve to Qinghai Province');
+      const hlj = ctrl.resolvePlace('黑龙江', 2026);
+      assert(hlj && hlj.name.startsWith('黑龙江'), '黑龙江 must resolve to Heilongjiang Province');
+      assert.strictEqual(ctrl.resolvePlace('河东道', 741).name, '河东道', '河东道 must resolve to Tang Hedong Circuit');
+      assert(ctrl.resolvePlace('Guangxi', 2026).name.startsWith('广西'), 'Guangxi must not be hijacked by Yulin (Guangxi)');
+      assert(ctrl.resolvePlace('Anhui', 2026).name.startsWith('安徽'), 'Anhui must not be hijacked by Dazexiang (Anhui)');
+      assert.strictEqual(ctrl.resolvePlace('南京', 1855).name, '天京', '南京 in 1855 must prefer active settlement 天京 over vanished 江宁');
+
+      // 2. inspect inline year:place recomputes dynasty/snapshot
+      ctrl.year = -403;
+      const inlineSingle = ctrl.inspect({ place: '819:长安' });
+      assert.strictEqual(inlineSingle.year, 819);
+      assert.strictEqual(inlineSingle.dynasty.key, 'tang', 'inspect({ place: "819:长安" }) must resolve dynasty to tang');
+      const inlineRoute = ctrl.inspect({ place: '1079:开封,1080:杭州' });
+      assert.strictEqual(inlineRoute.dynasty.key, 'beisong', 'Multi-stop inline year:place must resolve top-level dynasty to beisong');
+
+      // 3. Era search & Chinese numeral parsing regressions
+      const ysHits = ctrl._matchEraResults('元寿三年');
+      assert(ysHits.every((h) => h.year !== 0 && !h.subZh.includes('公元前0年')), 'Era parser must never emit year 0 / 公元前0年');
+      const kyHits = ctrl._matchEraResults('开元年');
+      assert(kyHits.some((h) => h.titleZh.includes('开元')) && !kyHits.some((h) => h.titleZh.includes('开皇')), '开元年 must not be split into 开 + 元年');
+      const q2Hits = ctrl._matchEraResults('前2年');
+      assert.strictEqual(q2Hits.length, 1, 'Direct year 前2年 must not fall through into 前元');
+      assert(ctrl._matchEraResults('Zhenguan 5').some((h) => h.year === 631), 'Latin era+year Zhenguan 5 must match 631 CE');
+      assert(ctrl._matchEraResults('梁武帝').some((h) => h.score === 122), '南朝 prefix must strip cleanly so 梁武帝 scores 122');
+      assert.strictEqual(ctrl._parseChineseNumber('十十'), null);
+      assert.strictEqual(ctrl._parseChineseNumber('十一二'), null);
+      assert.strictEqual(ctrl._parseChineseNumber('二十三'), 23);
+
+      // 4. Dynasty compound queries must not be hijacked by fuzzy multi-person matching
+      for (const dq of ['Wei, Shu, Wu', 'Sui & Tang', '宋、元']) {
+        assert(!ctrl._queryQuickSearch(dq).some((h) => h.kind === 'multi_person'), `Query "${dq}" must not return multi_person`);
+      }
+
+      // 5. zh_hant CHAR_T2S fidelity, _applyZhHantDom proper-noun preservation & zh-tw quiz clue sanitization
+      assert.strictEqual(
+        sandbox.window.ZH_HANT_CONV.toHans('劃钁靦縕轀麼蘊醞諮'),
+        '划镢腼缊辒么蕴酝咨',
+        'CHAR_T2S must map common Trad->Simp without Extension A collisions'
+      );
+      {
+        const prevDoc = sandbox.document;
+        const mkText = (v) => ({ nodeType: 3, nodeValue: v });
+        const tNorm = mkText('时间轴');
+        const tProper1 = mkText('王濬');
+        const tProper2 = mkText('麴氏高昌');
+        const tProper3 = mkText('南朝宋昇明');
+        const fakeRoot = { nodeType: 1, tagName: 'DIV', id: 'atlas-shell', childNodes: [tNorm, tProper1, tProper2, tProper3] };
+        sandbox.document = { getElementById: (id) => (id === 'atlas-shell' ? fakeRoot : null) };
+        try {
+          ctrl.locale = 'zh-tw';
+          ctrl._applyZhHantDom(fakeRoot);
+          assert.strictEqual(tNorm.nodeValue, '時間軸');
+          assert.strictEqual(tProper1.nodeValue, '王濬');
+          assert.strictEqual(tProper2.nodeValue, '麴氏高昌');
+          ctrl.locale = 'zh';
+          ctrl._applyZhHantDom(fakeRoot);
+          assert.strictEqual(tNorm.nodeValue, '时间轴', '_applyZhHantDom must restore converted zh-tw text back to zh');
+          assert.strictEqual(tProper1.nodeValue, '王濬', '_applyZhHantDom must not corrupt 王濬 to 王浚');
+          assert.strictEqual(tProper2.nodeValue, '麴氏高昌', '_applyZhHantDom must not corrupt 麴氏高昌 to 曲氏高昌');
+          assert.strictEqual(tProper3.nodeValue, '南朝宋昇明', '_applyZhHantDom must not corrupt 南朝宋昇明 to 南朝宋升明');
+        } finally {
+          if (prevDoc === undefined) delete sandbox.document;
+          else sandbox.document = prevDoc;
+        }
+      }
+      ctrl.locale = 'zh';
+      {
+        const jzRegions = ctrl._queryQuickSearch('江州').filter((h) => h.kind === 'region' && h.titleZh === '江州');
+        assert.strictEqual(jzRegions.length, 1, 'Same-province 江州 region centroid drift must stay merged');
+        const ytfPrefs = ctrl._queryQuickSearch('应天府').filter((h) => h.kind === 'prefecture' && h.titleZh === '应天府');
+        assert(ytfPrefs.length >= 2, 'Distinct homonymous prefectures 应天府 (Song Shangqiu vs Ming Nanjing) must stay separate');
+      }
+      ctrl.locale = 'zh-tw';
+      const zgD = dynasties.find((d) => d.key === 'zhanguo');
+      const jlSettle = zgD.settlements.find((s) => s.ancient === '金陵邑');
+      const twClue = ctrl._sanitizeChallengeClue(ctrl.trTerm(jlSettle.remark), jlSettle, '金陵邑');
+      assert(!twClue.includes('南京'), `zh-tw quiz clue must sanitize modern city leak: ${twClue}`);
+
+      // 6. Narrator speaks Person Chronicle event body and preserves English punctuation
+      ctrl.locale = 'zh';
+      const sushiState = ctrl._buildPersonTracksAndEvents([ctrl._resolvePersonProfile('sushi')]);
+      ctrl.activePerson = sushiState;
+      ctrl.activePersonEventIdx = 0;
+      ctrl.playSpeed = 1;
+      const pSpoken = ctrl._buildNarrationText({ forceIntro: true });
+      assert(pSpoken.includes('苏轼') && pSpoken.length > 15, 'Narrator must speak Person Chronicle event textZh');
+      ctrl.locale = 'en';
+      const enSpoken = ctrl._cleanSpokenText("Battle of Guandu: Yuan Shao's depot at Chang'an — 200 CE");
+      assert(enSpoken.includes("Yuan Shao's") && enSpoken.includes("Chang'an") && !/[\u4e00-\u9fff，]/.test(enSpoken));
+      ctrl.activePerson = null;
+
+      // 7. Multi-person chronological sort & 0-event profile crash safety
+      ctrl.locale = 'zh';
+      const fhState = ctrl._buildPersonTracksAndEvents([
+        ctrl._resolvePersonProfile('fujian'),
+        ctrl._resolvePersonProfile('huanwen'),
+      ]);
+      for (let i = 1; i < fhState.events.length; i++) {
+        assert(fhState.events[i].year >= fhState.events[i - 1].year, 'Merged multi-person events must stay chronologically sorted');
+      }
+      const zeroTrackState = ctrl._buildPersonTracksAndEvents([
+        ctrl._resolvePersonProfile('caocao'),
+        { key: 'empty_test', zh: '无事人', en: 'Empty', tokens: ['__NO_MATCH__'], span: [200, 220] },
+        ctrl._resolvePersonProfile('liubei'),
+      ]);
+      assert.strictEqual(zeroTrackState.tracks.length, 2);
+      assert.strictEqual(zeroTrackState.tracks[1].personIdx, 1, 'Compacted track personIdx must match tracks[] index');
+
+      // 8. Liu Yu 404-417 Eastern Jin stops must not leak into Southern & Northern Dynasties row
+      const nbDyn = dynasties.find((d) => d.key === 'nanbei');
+      const nbPlaceEvs = ctrl._collectPlaceEventsForDynasty(nbDyn, 118.801, 32.061, null);
+      assert(!nbPlaceEvs.some((e) => e.year < 420), 'nanbei genealogy row must not include pre-420 Liu Yu Eastern Jin stops');
+
+      // 9. Western Jin 316 CE included in _polityPhaseRuns, Feedback context reads activeTraceLabel, Annotate calls stopChallenge
+      assert(ctrl._polityPhaseRuns().some((r) => r.dynasty.key === 'xijin' && r.from <= 316 && r.to >= 316));
+      {
+        const djIdx = dynasties.findIndex((d) => d.key === 'dongjin');
+        const mockCtrl = Object.create(ControllerClass.prototype);
+        let focusCleared = false;
+        let chronicleRebuilt = false;
+        let chromeReset = false;
+        Object.assign(mockCtrl, {
+          dynasties,
+          snapshots,
+          minYear: ctrl.minYear,
+          maxYear: ctrl.maxYear,
+          year: 380,
+          dynastyIdx: djIdx,
+          activeSnapKey: ctrl._resolveSnapKey(dynasties[djIdx], 400),
+          activePolity: { zh: '前秦', from: 351, to: 394 },
+          grpSettlements: { firstChild: {} },
+          lastRenderedSnap: null,
+          activeSettlementMask: 'm',
+          activeHydroMask: 'h',
+          _scheduleUrlSync() {},
+          _resetPolityPaneChrome() { chromeReset = true; },
+          _setPolityFocus(p) { if (p === null) focusCleared = true; },
+          _runWithDeferredTypography(fn) { fn(); },
+          _renderChroniclePane() { chronicleRebuilt = true; },
+          _renderLegendBox() {},
+          _settlementMask() { return 'm'; },
+          _hydroMask() { return 'h'; },
+          _highlightCurrentMilestone() {},
+          _updateMilestoneStates() {},
+          _renderCorridors() {},
+          _syncAutoMilestoneBalloon() {},
+          _revealScrubberYear() {},
+          _syncScrubberUi() {},
+          _id() { return null; },
+        });
+        mockCtrl.jumpToYear(400);
+        assert.strictEqual(mockCtrl.activePolity, null, 'Expired polity within same dynasty must clear activePolity');
+        assert(chromeReset && focusCleared && chronicleRebuilt, 'Expired polity within same dynasty must reset chrome, clear map focus, and re-render chronicle pane');
+      }
+      ctrl.activeTrace = [108.94, 34.34];
+      ctrl.activeTraceLabel = '长安';
+      assert(ctrl._buildFeedbackContext().includes('长安'), 'Feedback context must include traced place label');
+      assert(!appCode.includes('this.endChallenge'), 'atlas_annotate.js must call stopChallenge(), not nonexistent endChallenge()');
+      assert(!fs.existsSync(path.join(ROOT, '_shot_144.html')), 'Temporary _shot_144.html must not exist at repo root');
+    } finally {
+      ctrl.locale = prevLoc;
+      ctrl.year = prevYear;
+      ctrl.activePerson = prevActivePerson;
+      ctrl.activePersonEventIdx = prevActivePersonIdx;
+      ctrl.activeTrace = prevActiveTrace;
+      ctrl.activeTraceLabel = prevActiveTraceLabel;
+    }
+  }
 }
 
 module.exports = { runSearchRuntimeSuite };

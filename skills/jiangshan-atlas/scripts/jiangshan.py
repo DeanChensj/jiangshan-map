@@ -399,7 +399,13 @@ process.stdout.write(JSON.stringify(res));
         if getattr(args, "stop", None) is not None and args.stop >= 0
         else ""
     )
-    env["JS_LANG"] = args.lang
+    env["JS_LANG"] = (
+        "en"
+        if args.lang == "en"
+        else "zh-tw"
+        if args.lang in ("zh-tw", "tw", "hk", "zh-hk", "zh-hant", "hant")
+        else "zh"
+    )
     env["JS_SOURCES"] = "1" if args.sources else "0"
     proc = subprocess.run(
         [node_bin, "-e", node_script],
