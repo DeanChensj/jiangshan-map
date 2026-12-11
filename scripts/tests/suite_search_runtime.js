@@ -4141,7 +4141,6 @@ async function runSearchRuntimeSuite(ctx) {
           );
           ctrl.activePerson = { profiles: [ctrl._resolvePersonProfile('libai')] };
           const sug = ctrl._getCompareSuggestions(3);
-          ctrl.activePerson = prevPerson;
           assert(
             sug.length === 3 &&
               new Set(sug.map((s) => s.personProfile?.key)).size === 3 &&
@@ -4149,6 +4148,77 @@ async function runSearchRuntimeSuite(ctx) {
               sug.every((s) => s.kind === 'person' && s.personProfile?.key && s.personProfile.key !== 'libai' && !s.personProfile.isStory && !s.personProfile.isRelic),
             'Compare suggestions must return 3 distinct eligible person candidates excluding the active person'
           );
+          const prevCompare = ctrl._personCompare;
+          const suggest = (anchor, stopYear, selected = []) => {
+            const keys = [anchor, ...selected];
+            ctrl.activePerson = { profiles: keys.map((key) => ctrl._resolvePersonProfile(key)) };
+            ctrl._personCompare = { keys: new Set(keys), stopYear };
+            return ctrl._getCompareSuggestions().map((item) => item.personProfile);
+          };
+          try {
+            const huangzhou = suggest('sushi', 1080);
+            const changzhou = suggest('sushi', 1101);
+            assert.strictEqual(huangzhou.map((p) => p.key).join(','), 'shenkuo,simaguang,xuxiake',
+              'Huangzhou recommendations should prioritize 1080 candidates and retain a cross-era choice');
+            assert.strictEqual(changzhou.map((p) => p.key).join(','), 'liqingzhao,songhuizong,xuxiake',
+              'A different selected stop should use its own year');
+            assert(!suggest('sushi', 1080, ['shenkuo']).some((p) => p.key === 'shenkuo'));
+            const bce = suggest('liubang', -206);
+            assert.strictEqual(bce[0].key, 'xiangyu',
+              'Han Xin’s placeholder birth date should not outrank a documented BCE lifespan');
+            const lateQing = suggest('cixi', 1900);
+            assert(lateQing.some((p) => p.dynastyKey === 'qing'), 'Historical recommendations include Qing figures');
+            assert(lateQing.every((p) => p.dynastyKey !== 'roc' && p.dynastyKey !== 'prc'),
+              'The historical-stop ranking does not suggest figures from later eras');
+            assert.strictEqual(suggest('sunzhongshan', 1912).map((p) => p.key).join(','),
+              suggest('sunzhongshan').map((p) => p.key).join(','),
+              'Post-Qing routes keep the existing overview ranking');
+            assert(results('孙中山').some((item) => item.personProfile?.key === 'sunzhongshan'),
+              'The era cutoff does not suppress existing people in typed compare search');
+
+            const session = ctrl._personCompare;
+            const input = { value: '' };
+            let renders = 0;
+            let hidden = false;
+            let interacting = false;
+            const chip = {};
+            const list = {
+              classList: { contains: () => hidden },
+              contains: (target) => target === chip,
+              matches: () => interacting,
+            };
+            const refreshCtrl = Object.assign(Object.create(ControllerClass.prototype), {
+              _personCompare: session,
+              _id: (id) => id === 'inp-map-search' ? input : list,
+              _renderQuickSearchDropdown: () => renders++,
+            });
+            const prevDocument = sandbox.document;
+            try {
+              sandbox.document = { activeElement: input };
+              refreshCtrl._refreshCompareSuggestions(session);
+              refreshCtrl._refreshCompareSuggestions({ ...session });
+              input.value = '李';
+              refreshCtrl._refreshCompareSuggestions(session);
+              input.value = '';
+              sandbox.document.activeElement = chip;
+              refreshCtrl._refreshCompareSuggestions(session);
+              sandbox.document.activeElement = input;
+              interacting = true;
+              refreshCtrl._refreshCompareSuggestions(session);
+              interacting = false;
+              hidden = true;
+              refreshCtrl._refreshCompareSuggestions(session);
+              hidden = false;
+              refreshCtrl._personCompare = null;
+              refreshCtrl._refreshCompareSuggestions(session);
+              assert.strictEqual(renders, 1, 'Late lore refresh must not disrupt typing, focus, or a closed picker');
+            } finally {
+              sandbox.document = prevDocument;
+            }
+          } finally {
+            ctrl.activePerson = prevPerson;
+            ctrl._personCompare = prevCompare;
+          }
         }
       }
 
