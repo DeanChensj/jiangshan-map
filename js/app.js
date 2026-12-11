@@ -89,7 +89,8 @@
     }
 
     _latToMerc(lat) {
-      return Math.log(Math.tan(Math.PI * 0.25 + (lat * DEG_TO_RAD) * 0.5));
+      const clamped = Math.max(-85, Math.min(85, lat));
+      return Math.log(Math.tan(Math.PI * 0.25 + (clamped * DEG_TO_RAD) * 0.5));
     }
 
     toScreen(lng, lat) {
@@ -2208,6 +2209,13 @@
       from = clamp(from === null ? lo : from);
       to = clamp(to === null ? hi : to);
       if (from > to) [from, to] = [to, from];
+      if (from === 0 && to === 0) {
+        from = 1;
+        to = 1;
+      } else {
+        if (from === 0) from = 1;
+        if (to === 0) to = -1;
+      }
       this.minYear = from;
       this.maxYear = to;
       if (from > lo || to < hi) this._bandClip = [from, to];
@@ -2691,6 +2699,7 @@
           if (rebuilt) {
             rebuilt.intersectOnly = Boolean(this.activePerson.intersectOnly);
             this.activePerson = rebuilt;
+            if (this._personCompare) this._personCompare.state = rebuilt;
           }
           this._renderPersonPinsOverlay();
           this._renderPersonChronicleCard(true);
@@ -3216,7 +3225,12 @@
         cb(snap, false);
         return;
       }
-      this._fetchSnapshot(snapKey).then((snap) => cb(snap, true));
+      this._fetchSnapshot(snapKey).then((snap) => {
+        if (!(this.snapshots && this.snapshots[snapKey]) && this.activeSnapKey === snapKey) {
+          this.activeSnapKey = null;
+        }
+        cb(snap, true);
+      });
     }
 
     _renderDynasty(dynasty, prevSnap = null) {
@@ -4910,6 +4924,7 @@
 
     _findRelicStopForMilestone(dynasty, m) {
       if (!dynasty || !m) return null;
+      if (!Array.isArray(dynasty.milestones) || !dynasty.milestones.includes(m)) return null;
       const map = {
         'zhanguo:-228': 0,
         'qin:-221': 1,
@@ -4935,6 +4950,7 @@
     // Never attach `[始末]` to multiple milestones for the same story (enforced in suite_search_runtime.js).
     _findStoryForMilestone(dynasty, m) {
       if (!dynasty || !m) return null;
+      if (!Array.isArray(dynasty.milestones) || !dynasty.milestones.includes(m)) return null;
       const map = {
         'zhanguo:-230': { key: 'qintongyi', stopIdx: -1, titleZh: '秦灭六国' },
         'qin:-206': { key: 'chuhan', stopIdx: -1, titleZh: '楚汉之争' },
@@ -5338,6 +5354,7 @@
               dynastyKey: dynasty.key,
               year: m.year,
               mIdx,
+              ...(mIdx < 0 ? { milestone: m } : {}),
             },
           });
         });
@@ -8539,13 +8556,13 @@
       const list = territoryOnly ? this._territoryStepYears() : this._timelineStepYears;
       let targetY = this.year;
       if (dir > 0) {
-        const nextY = list.find((y) => y > this.year);
+        const nextY = list.find((y) => y > this.year && y <= this.maxYear);
         if (nextY === undefined) return;
         targetY = nextY;
       } else {
         targetY = this.minYear;
         for (let i = list.length - 1; i >= 0; i--) {
-          if (list[i] < this.year) {
+          if (list[i] < this.year && list[i] >= this.minYear) {
             targetY = list[i];
             break;
           }
@@ -9381,6 +9398,7 @@
       if (this.mobileChronicleOpen) {
         if (this.paneCollapsed) {
           this.paneCollapsed = false;
+          this._paneAutoCollapsed = false;
           const bodyEl = this._id('workspace-body');
           if (bodyEl) bodyEl.classList.remove('is-pane-collapsed');
         }
@@ -13469,10 +13487,12 @@
         this.toggleTerrainMode(tv !== '0' && tv !== 'false');
       }
       let locateDonePromise = null;
+      const isValidLngLat = (lo, la) =>
+        lo !== undefined && la !== undefined && lo >= -180 && lo <= 180 && la >= -85 && la <= 85;
       const optLng = parseOptNum(q.get('lng'));
       const optLat = parseOptNum(q.get('lat'));
       const optZoom = parseOptNum(q.get('zoom'));
-      const hasCoordParams = optLng !== undefined && optLat !== undefined;
+      const hasCoordParams = isValidLngLat(optLng, optLat);
       if (q.has('place') || hasCoordParams) {
         const runLocate = () =>
           Promise.resolve(
@@ -13500,7 +13520,7 @@
           const rawParts = (q.get('trace') || '').split(',');
           const p0 = parseOptNum(rawParts[0]);
           const p1 = parseOptNum(rawParts[1]);
-          if (rawParts.length === 2 && p0 !== undefined && p1 !== undefined) {
+          if (rawParts.length === 2 && isValidLngLat(p0, p1)) {
             traceParts = [p0, p1];
             this.activeTrace = [p0, p1];
           }
@@ -13534,7 +13554,7 @@
             const cParts = (q.get('center') || '').split(',');
             const lng = parseOptNum(cParts[0]);
             const lat = parseOptNum(cParts[1]);
-            if (lng !== undefined && lat !== undefined) {
+            if (isValidLngLat(lng, lat)) {
               const [tx, ty] = this.projector.toScreen(lng, lat);
               x = tx - w * 0.5;
               y = ty - h * 0.5;

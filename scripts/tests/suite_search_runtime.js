@@ -6268,8 +6268,10 @@ async function runSearchRuntimeSuite(ctx) {
       }
       ctrl.locale = 'zh';
       {
-        const jzRegions = ctrl._queryQuickSearch('江州').filter((h) => h.kind === 'region' && h.titleZh === '江州');
-        assert.strictEqual(jzRegions.length, 1, 'Same-province 江州 region centroid drift must stay merged');
+        const jzJiangxi = ctrl._queryQuickSearch('江州').filter(
+          (h) => (h.kind === 'region' || h.kind === 'prefecture') && h.titleZh === '江州' && h.coord && h.coord[1] > 25
+        );
+        assert.strictEqual(jzJiangxi.length, 1, 'Same-province Jiangxi 江州 centroid drift must stay merged');
         const ytfPrefs = ctrl._queryQuickSearch('应天府').filter((h) => h.kind === 'prefecture' && h.titleZh === '应天府');
         assert(ytfPrefs.length >= 2, 'Distinct homonymous prefectures 应天府 (Song Shangqiu vs Ming Nanjing) must stay separate');
       }
@@ -6360,6 +6362,115 @@ async function runSearchRuntimeSuite(ctx) {
       assert(ctrl._buildFeedbackContext().includes('长安'), 'Feedback context must include traced place label');
       assert(!appCode.includes('this.endChallenge'), 'atlas_annotate.js must call stopChallenge(), not nonexistent endChallenge()');
       assert(!fs.existsSync(path.join(ROOT, '_shot_144.html')), 'Temporary _shot_144.html must not exist at repo root');
+
+      // 10. P2 regression guards: synthetic milestone badges, Mercator/coord bounds, embed year-0 & step clamp,
+      //     partial 2-stop fallback, inline year propagation, 3-track convergence clustering, zh-Hant idempotence, failed snap retry
+      {
+        const dhDyn = dynasties.find((d) => d.key === 'donghan');
+        const xjDyn = dynasties.find((d) => d.key === 'xijin');
+        assert.strictEqual(ctrl._findStoryForMilestone(dhDyn, { year: 208, headline: 'synthetic' }), null, 'Synthetic landmark at 208 must not attach Red Cliffs story badge');
+        assert.strictEqual(ctrl._findRelicStopForMilestone(xjDyn, { year: 311, headline: 'synthetic' }), null, 'Synthetic landmark at 311 must not attach Relic badge');
+
+        const [sxPole, syPole] = Object.getPrototypeOf(ctrl.projector).toScreen.call(ctrl.projector, 116, 95);
+        assert(Number.isFinite(sxPole) && Number.isFinite(syPole), 'MercatorProjector must clamp latitude to avoid Infinity/NaN');
+        const badCoord = ctrl.inspect({ year: 741, lng: 999, lat: 999 });
+        assert.strictEqual(badCoord.coord, null, 'Out-of-range explicit lng/lat must be rejected');
+
+        const embCtrl = Object.create(ControllerClass.prototype);
+        Object.assign(embCtrl, { minYear: -403, maxYear: 2026, embed: { from: -200, to: 0, lock: false, year: null } });
+        embCtrl._applyEmbedYearRange();
+        assert.deepStrictEqual([embCtrl.minYear, embCtrl.maxYear], [-200, -1], 'Embed to=0 must normalize to -1');
+        const embRev = Object.create(ControllerClass.prototype);
+        Object.assign(embRev, { minYear: -403, maxYear: 2026, embed: { from: 0, to: -200, lock: false, year: null } });
+        embRev._applyEmbedYearRange();
+        assert.deepStrictEqual([embRev.minYear, embRev.maxYear], [-200, -1], 'Reversed embed from=0&to=-200 must normalize to [-200, -1]');
+        const embZero = Object.create(ControllerClass.prototype);
+        Object.assign(embZero, { minYear: -403, maxYear: 2026, embed: { from: 0, to: 0, lock: true, year: 0 } });
+        embZero._applyEmbedYearRange();
+        assert.deepStrictEqual([embZero.minYear, embZero.maxYear], [1, 1], 'Embed year=0 must normalize to 1');
+
+        const stepEmbed = Object.create(ControllerClass.prototype);
+        let jumped = 0;
+        Object.assign(stepEmbed, {
+          dynasties,
+          minYear: 618,
+          maxYear: 907,
+          year: 907,
+          dynastyIdx: dynasties.findIndex((d) => d.key === 'tang'),
+          _recordGestureClick() {},
+          stopAutoplay() {},
+          _isMilestonesHidden() { return false; },
+          jumpToYear() { jumped++; },
+        });
+        stepEmbed.stepTimelineNode(1);
+        assert.strictEqual(jumped, 0, 'stepTimelineNode(+1) at embed maxYear must not jump outside bounds');
+        stepEmbed.year = 618;
+        stepEmbed.stepTimelineNode(-1);
+        assert.strictEqual(jumped, 0, 'stepTimelineNode(-1) at embed minYear must not jump outside bounds');
+
+        ctrl.year = -403;
+        const mixedInline = ctrl.inspect({ place: '755:范阳,洛阳;长安,成都' });
+        assert.strictEqual(mixedInline.route.length, 4);
+        assert(mixedInline.route.every((st) => st.year === 755), 'Untagged stops across tracks after inline year must inherit 755 when year arg is omitted');
+        const partialTwo = ctrl.inspect({ year: 755, place: '长安,不存在的地点xyz' });
+        assert(partialTwo.coord && partialTwo.resolvedName === '长安', 'Partially resolved 2-stop inspect must fall back to the valid stop');
+
+        assert.strictEqual(sandbox.window.ZH_HANT_CONV.toHant('苎'), '苧');
+        assert.strictEqual(sandbox.window.ZH_HANT_CONV.toHant('苧'), '苧', 'zh_hant toHant must be idempotent on 苧');
+
+        // 3-track convergence clustering & color consistency when track 0 is missing
+        const convNodes = [];
+        const convCtrl = Object.create(ControllerClass.prototype);
+        Object.assign(convCtrl, {
+          locale: 'zh',
+          projector: ctrl.projector,
+          customRouteStopIdx: -1,
+          grpJourney: { innerHTML: '' },
+          _svgNode(tag, attrs, parent) {
+            const node = { tag, attrs, style: {}, children: [], textContent: '' };
+            if (parent === convCtrl.grpJourney) convNodes.push(node);
+            else if (parent && parent.children) parent.children.push(node);
+            return node;
+          },
+          _buildJourneySegmentInfo: ctrl._buildJourneySegmentInfo,
+          _renderCartographicTrajectory() {},
+          _rescaleSvgTypography() {},
+        });
+        const chibi = ctrl.resolvePlace('赤壁', 208);
+        const xuchang = ctrl.resolvePlace('许昌', 208);
+        const chaisang = ctrl.resolvePlace('柴桑', 208);
+        const jiangling = ctrl.resolvePlace('江陵', 208);
+        convCtrl._drawCustomRouteOverlay([
+          { query: '许昌', name: '许昌', year: 208, trackIdx: 1, trackStepNum: 1, lng: xuchang.lng, lat: xuchang.lat, coord: [xuchang.lng, xuchang.lat] },
+          { query: '赤壁', name: '赤壁', year: 208, trackIdx: 1, trackStepNum: 2, lng: chibi.lng, lat: chibi.lat, coord: [chibi.lng, chibi.lat] },
+          { query: '柴桑', name: '柴桑', year: 208, trackIdx: 2, trackStepNum: 1, lng: chaisang.lng, lat: chaisang.lat, coord: [chaisang.lng, chaisang.lat] },
+          { query: '赤壁', name: '赤壁', year: 208, trackIdx: 2, trackStepNum: 2, lng: chibi.lng, lat: chibi.lat, coord: [chibi.lng, chibi.lat] },
+          { query: '江陵', name: '江陵', year: 208, trackIdx: 3, trackStepNum: 1, lng: jiangling.lng, lat: jiangling.lat, coord: [jiangling.lng, jiangling.lat] },
+          { query: '赤壁', name: '赤壁', year: 208, trackIdx: 3, trackStepNum: 2, lng: chibi.lng, lat: chibi.lat, coord: [chibi.lng, chibi.lat] },
+        ]);
+        const meetNodes = convNodes.filter((n) => n.attrs.class.includes('is-intersect'));
+        assert.strictEqual(meetNodes.length, 1, '3 converging tracks at one point must render exactly 1 convergence pill');
+        const meetDots = meetNodes[0].children.filter((c) => c.attrs.class === 'jn-meet-dot');
+        assert.strictEqual(meetDots.length, 3, '3-track convergence pill must contain 3 colored dots');
+        assert.strictEqual(meetDots[0].attrs.fill, ControllerClass.PERSON_TRACK_PALETTE[0], 'Non-zero-based track IDs must still map to palette[0..N-1]');
+
+        // Non-transitive screen-distance convergence: d(0,1)=12, d(1,2)=12, d(0,2)=24 must render all 3 stops (never drop stop 2)
+        convNodes.length = 0;
+        convCtrl.projector = {
+          toScreen: (lng) => (lng === 100 ? [500, 300] : lng === 100.1 ? [512, 300] : [524, 300]),
+          greatCircleKm: () => 20,
+        };
+        convCtrl._drawCustomRouteOverlay([
+          { query: 'A', name: 'A', year: 208, trackIdx: 0, trackStepNum: 1, lng: 100, lat: 30, coord: [100, 30] },
+          { query: 'B', name: 'B', year: 208, trackIdx: 1, trackStepNum: 1, lng: 100.1, lat: 30, coord: [100.1, 30] },
+          { query: 'C', name: 'C', year: 208, trackIdx: 2, trackStepNum: 1, lng: 100.2, lat: 30, coord: [100.2, 30] },
+        ]);
+        const chainDots = convNodes.reduce(
+          (sum, n) => sum + n.children.filter((c) => c.attrs.class === 'jn-meet-dot' || c.attrs.class === 'jn-disc').length,
+          0
+        );
+        assert.strictEqual(chainDots, 3, 'Non-transitive convergence chain must render all 3 stops without dropping stop 2');
+      }
     } finally {
       ctrl.locale = prevLoc;
       ctrl.year = prevYear;

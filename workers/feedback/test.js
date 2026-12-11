@@ -124,6 +124,13 @@ function createMockD1() {
           if (normalized.startsWith('INSERT INTO messages')) {
             const [site, page_key, kind, lang, author, contact, content, context, ip_hash, country, created_at] =
               bindings;
+            if (normalized.includes('WHERE NOT EXISTS')) {
+              const rateIp = bindings[11];
+              const cutoffIso = bindings[12];
+              if (rows.some((r) => r.ip_hash === rateIp && r.created_at > cutoffIso)) {
+                return { meta: { changes: 0, last_row_id: 0 } };
+              }
+            }
             const row = {
               id: nextId++,
               site,
@@ -142,7 +149,7 @@ function createMockD1() {
               created_at,
             };
             rows.push(row);
-            return { meta: { last_row_id: row.id } };
+            return { meta: { changes: 1, last_row_id: row.id } };
           }
           if (normalized.startsWith('UPDATE messages SET status = ?, reply = ?, replied_at = ? WHERE id = ?')) {
             const [status, reply, replied_at, id] = bindings;
@@ -556,6 +563,19 @@ function call(path, { method = 'GET', headers = {}, body } = {}, customEnv = env
   assert.strictEqual(crlfPost.status, 201);
   const lastRow = DB.rows[DB.rows.length - 1];
   assert.strictEqual(lastRow.author, 'Line1 Injected');
+
+  // Atomic rate-limit guard against concurrent POSTs from same IP (TOCTOU)
+  const raceHeaders = {
+    Origin: 'https://deanchen.me',
+    'CF-Connecting-IP': '198.51.100.88',
+    'Content-Type': 'application/json',
+  };
+  const [raceA, raceB] = await Promise.all([
+    call('/messages', { method: 'POST', headers: raceHeaders, body: { author: 'RaceA', content: 'Concurrent request A' } }),
+    call('/messages', { method: 'POST', headers: raceHeaders, body: { author: 'RaceB', content: 'Concurrent request B' } }),
+  ]);
+  const raceStatuses = [raceA.status, raceB.status].sort((a, b) => a - b);
+  assert.deepStrictEqual(raceStatuses, [201, 429], 'Atomic INSERT WHERE NOT EXISTS must block concurrent duplicate IP posts');
 }
 
 console.log('✓ feedback Worker: public/private separation, moderation, pagination, rate limit, deletion, and notifications OK');

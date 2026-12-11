@@ -2060,6 +2060,14 @@ async function runApiSearchSuite(ctx) {
     if (id === 'workspace-body') return mockWorkspaceBody;
     return prevIdFn ? prevIdFn.call(ctrl, id) : null;
   };
+  const hadOwnCloseBalloon = Object.prototype.hasOwnProperty.call(ctrl, 'closeMilestoneBalloon');
+  const prevCloseBalloonMob = ctrl.closeMilestoneBalloon;
+  const hadOwnCloseGen = Object.prototype.hasOwnProperty.call(ctrl, 'closeGenealogyCard');
+  const prevCloseGenMob = ctrl.closeGenealogyCard;
+  const hadOwnUpdateScale = Object.prototype.hasOwnProperty.call(ctrl, '_updateScaleBar');
+  const prevUpdateScaleMob = ctrl._updateScaleBar;
+  const hadOwnIsMob = Object.prototype.hasOwnProperty.call(ctrl, '_isMobileViewport');
+  const prevIsMobViewport = ctrl._isMobileViewport;
   ctrl.closeMilestoneBalloon = () => {};
   ctrl.closeGenealogyCard = () => {};
   ctrl._updateScaleBar = () => {};
@@ -2092,9 +2100,14 @@ async function runApiSearchSuite(ctx) {
     'Closing mobile chronicle must remove is-mobile-chronicle-open and flip #act-toggle-pane back to 史志'
   );
   ctrl._id = prevIdFn;
-  delete ctrl.closeMilestoneBalloon;
-  delete ctrl.closeGenealogyCard;
-  delete ctrl._updateScaleBar;
+  if (hadOwnCloseBalloon) ctrl.closeMilestoneBalloon = prevCloseBalloonMob;
+  else delete ctrl.closeMilestoneBalloon;
+  if (hadOwnCloseGen) ctrl.closeGenealogyCard = prevCloseGenMob;
+  else delete ctrl.closeGenealogyCard;
+  if (hadOwnUpdateScale) ctrl._updateScaleBar = prevUpdateScaleMob;
+  else delete ctrl._updateScaleBar;
+  if (hadOwnIsMob) ctrl._isMobileViewport = prevIsMobViewport;
+  else delete ctrl._isMobileViewport;
 
   // CUJ 22a: Symmetric 3-Person Chronicle Matching (Li Bai × Du Fu × Gao Shi, Cao Cao × Liu Bei × Sun Quan), Monarch Remote-Dispatch Guard & Semicolon Multi-Route Inspect
   {

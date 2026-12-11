@@ -806,6 +806,7 @@
         }
         deduped.push(ev);
       }
+      deduped.sort((a, b) => a.year - b.year || (a.month || 6.5) - (b.month || 6.5));
       if (canCacheSolo && this._soloPersonEventsCache) {
         this._soloPersonEventsCache.set(profile, {
           snapRef,
@@ -3022,7 +3023,7 @@
             const dyn = (this.dynasties || []).find((d) => d.key === ret.dynastyKey);
             if (!dyn) return;
             const ms = dyn.milestones || [];
-            const m = (ret.mIdx >= 0 && ms[ret.mIdx]) || ms.find((x) => x.year === ret.year);
+            const m = (ret.mIdx >= 0 && ms[ret.mIdx]) || ret.milestone || ms.find((x) => x.year === ret.year);
             if (!m) return;
             this.jumpToYear(this._clampYearToDynasty(dyn, m.year));
             this.openMilestoneBalloon(dyn, m);
