@@ -33,8 +33,11 @@
       const button = this._id('act-person-compare');
       if (!profiles || !input || !box || !button) return;
       this._closeQuickSearch();
-      this._personCompare = {
+      const year = this.activePerson.events?.[this.activePersonEventIdx]?.year;
+      const qing = this.dynasties.find((d) => d.key === 'qing');
+      const session = {
         state: this.activePerson,
+        stopYear: Number.isInteger(year) && year < qing?.toYear ? year : null,
         keys: new Set(profiles.map((p) => p.key)),
         anchorZh: profiles[0].zh,
         anchorEn: profiles[0].en,
@@ -42,6 +45,7 @@
         value: input.value,
         label: input.getAttribute('aria-label'),
       };
+      this._personCompare = session;
       input.value = '';
       const placeholder = this._searchPlaceholder(true);
       input.placeholder = placeholder;
@@ -78,6 +82,16 @@
       }
     }
 
+    _refreshCompareSuggestions(session) {
+      if (this._personCompare !== session) return;
+      const input = this._id('inp-map-search');
+      const results = this._id('map-search-results');
+      if (!input || input.value.trim() || !results || results.classList.contains('is-hidden')) return;
+      // Replacing the chips would remove a button the reader is already using.
+      if (results.contains(document.activeElement) || results.matches(':active')) return;
+      this._renderQuickSearchDropdown?.();
+    }
+
     _endPersonCompare() {
       const session = this._personCompare;
       if (!session) return;
@@ -108,8 +122,16 @@
       const excluded = this._personCompare?.keys || new Set(profiles.map((p) => p.key));
       const anchor = profiles[0];
       const allProfiles = HistoricalAtlasController.PERSON_PROFILES || [];
+      const stopYear = this._personCompare?.stopYear;
+      const qingIdx = this.dynasties.findIndex((d) => d.key === 'qing');
+      // Scope the new ranking to historical stops, without changing overview or modern routes.
+      const rankAtStop = Number.isInteger(stopYear) && stopYear < this.dynasties[qingIdx]?.toYear;
+      const eras = rankAtStop
+        ? new Set(this.dynasties.slice(0, qingIdx + 1).map((d) => d.key))
+        : null;
       const eligible = allProfiles.filter(
-        (p) => p && p.key && !p.isStory && !p.isRelic && !excluded.has(p.key)
+        (p) => p && p.key && !p.isStory && !p.isRelic && !excluded.has(p.key) &&
+          (!eras || eras.has(p.dynastyKey))
       );
       if (!eligible.length) return [];
 
@@ -117,10 +139,19 @@
         if (!Array.isArray(a?.span) || !Array.isArray(b?.span)) return 0;
         return Math.min(a.span[1], b.span[1]) - Math.max(a.span[0], b.span[0]);
       };
-      const sameEra = eligible
-        .map((p) => ({ p, ov: spanOverlap(anchor, p) }))
-        .filter(({ p, ov }) => ov >= 5 || (anchor.dynastyKey && p.dynastyKey === anchor.dynastyKey))
+      const candidates = eligible.map((p) => ({
+        p,
+        ov: spanOverlap(anchor, p),
+        atStop: Boolean(rankAtStop && !p.spanUnknown && Array.isArray(p.span) &&
+          Number.isFinite(p.span[0]) && Number.isFinite(p.span[1]) &&
+          p.span[0] <= stopYear && stopYear <= p.span[1]),
+      }));
+      const sameEra = candidates
+        .filter(({ p, ov, atStop }) => atStop || ov >= 5 ||
+          (anchor.dynastyKey && p.dynastyKey === anchor.dynastyKey))
         .sort((a, b) => {
+          const stopDiff = Number(b.atStop) - Number(a.atStop);
+          if (stopDiff !== 0) return stopDiff;
           const ovDiff = (b.ov >= 5 ? 1 : 0) - (a.ov >= 5 ? 1 : 0);
           if (ovDiff !== 0) return ovDiff;
           const jDiff = (b.p.journeyKey ? 1 : 0) - (a.p.journeyKey ? 1 : 0);
@@ -130,8 +161,9 @@
         })
         .map(({ p }) => p);
 
-      const crossEra = eligible
-        .filter((p) => p.dynastyKey !== anchor.dynastyKey && spanOverlap(anchor, p) < 5)
+      const crossEra = candidates
+        .filter(({ p, ov, atStop }) => !atStop && p.dynastyKey !== anchor.dynastyKey && ov < 5)
+        .map(({ p }) => p)
         .sort((a, b) => {
           const jDiff = (b.journeyKey ? 1 : 0) - (a.journeyKey ? 1 : 0);
           if (jDiff !== 0) return jDiff;
@@ -1125,6 +1157,7 @@
             this.activePerson &&
             this.activePerson.profiles.map((p) => p.key).join(',') === stateKey
           ) {
+            const compare = this._personCompare;
             const prevIdx = this.activePersonEventIdx;
             const prevEv =
               prevIdx >= 0 && Array.isArray(this.activePerson.events)
@@ -1165,6 +1198,9 @@
             }
             this._renderPersonPinsOverlay();
             this._renderPersonChronicleCard(true);
+            if (Number.isInteger(compare?.stopYear) && this._isLoreDetailLoaded()) {
+              this._refreshCompareSuggestions(compare);
+            }
           }
         });
       }
