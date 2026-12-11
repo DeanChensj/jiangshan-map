@@ -1036,21 +1036,27 @@
     const tryTerrain = opts.includeTerrain !== false;
     paintCanvas(canvas, ctrl, data, tryTerrain);
 
+    let outCanvas = canvas;
     let dataUrl = '';
     try {
-      dataUrl = canvas.toDataURL('image/png');
+      dataUrl = outCanvas.toDataURL('image/png');
     } catch (_) {
-      // file:// origins taint canvas after drawing a local raster image; fall back to clean vector terrain.
+      // file:// origins taint canvas irreversibly after drawing a local raster image;
+      // allocate a fresh canvas for the clean vector-terrain fallback.
       if (tryTerrain) {
-        paintCanvas(canvas, ctrl, data, false);
+        const cleanCanvas = document.createElement('canvas');
+        cleanCanvas.width = POSTER_W;
+        cleanCanvas.height = POSTER_H;
+        paintCanvas(cleanCanvas, ctrl, data, false);
         try {
-          dataUrl = canvas.toDataURL('image/png');
+          dataUrl = cleanCanvas.toDataURL('image/png');
+          outCanvas = cleanCanvas;
         } catch (__) {
           dataUrl = '';
         }
       }
     }
-    lastRenderState = { canvas, dataUrl, data };
+    lastRenderState = { canvas: outCanvas, dataUrl, data };
     return lastRenderState;
   }
 
@@ -1156,6 +1162,8 @@
       escListenerAttached = true;
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape' && modalRefs && !modalRefs.root.classList.contains('is-hidden')) {
+          e.preventDefault();
+          e.stopPropagation();
           close();
         }
       });
@@ -1201,7 +1209,7 @@
   function open(ctrl) {
     modalCtrlRef = ctrl;
     return ensurePosterAssets(ctrl).then(() => {
-      if (ctrl && ctrl.challenge && !ctrl.challenge.finished) return null;
+      if (!ctrl || !ctrl.challenge || !ctrl.challenge.finished) return null;
       return renderIntoModal(ctrl);
     });
   }
@@ -1220,7 +1228,19 @@
     if (!modalRefs || !modalRefs.root || modalRefs.root.classList.contains('is-hidden')) {
       return Promise.resolve(null);
     }
-    return ensurePosterAssets(ctrl).then(() => renderIntoModal(ctrl));
+    return ensurePosterAssets(ctrl).then(() => {
+      if (
+        !modalRefs ||
+        !modalRefs.root ||
+        modalRefs.root.classList.contains('is-hidden') ||
+        !ctrl ||
+        !ctrl.challenge ||
+        !ctrl.challenge.finished
+      ) {
+        return null;
+      }
+      return renderIntoModal(ctrl);
+    });
   }
 
   if (typeof window !== 'undefined') {

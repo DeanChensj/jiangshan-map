@@ -241,9 +241,9 @@ function executeMcpTool(runtime, name, args = {}) {
       count: hits.length,
       results: hits.map((h) => ({
         kind: h.kind,
-        titleZh: h.titleZh,
+        titleZh: ctrl.locale === 'zh-tw' ? ctrl._zh(h.titleZh) : h.titleZh,
         titleEn: h.titleEn,
-        subZh: h.subZh || '',
+        subZh: ctrl.locale === 'zh-tw' ? ctrl._zh(h.subZh || '') : h.subZh || '',
         subEn: h.subEn || '',
         year: h.year !== undefined ? h.year : h.dynasty ? h.dynasty.focusYear : undefined,
         dynasty: h.dynasty ? h.dynasty.key : undefined,

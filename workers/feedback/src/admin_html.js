@@ -354,8 +354,16 @@ export const ADMIN_HTML = `<!DOCTYPE html>
         return data;
       }
 
+      var loadSeq = 0;
+
       function logout(msg) {
+        loadSeq++;
         state.token = '';
+        state.items = [];
+        state.editingId = null;
+        listEl.textContent = '';
+        var tokenInp = document.getElementById('token-input');
+        if (tokenInp) tokenInp.value = '';
         sessionStorage.removeItem(STORAGE_KEY);
         localStorage.removeItem(STORAGE_KEY);
         authView.classList.remove('hidden');
@@ -366,6 +374,7 @@ export const ADMIN_HTML = `<!DOCTYPE html>
 
       async function loadMessages() {
         clearNotice();
+        var seq = ++loadSeq;
         var qs = '?limit=80';
         if (state.filter === 'pending') qs += '&status=pending';
         else if (state.filter === 'approved') qs += '&kind=comment&status=approved';
@@ -373,6 +382,7 @@ export const ADMIN_HTML = `<!DOCTYPE html>
         else if (state.filter === 'rejected') qs += '&status=rejected';
 
         var data = await api('/admin/messages' + qs);
+        if (seq !== loadSeq) return;
         state.items = data.items || [];
         state.counts = data.counts || state.counts;
         renderTabs();
@@ -555,8 +565,10 @@ export const ADMIN_HTML = `<!DOCTYPE html>
 
       document.getElementById('auth-form').addEventListener('submit', function (e) {
         e.preventDefault();
-        var token = document.getElementById('token-input').value.trim();
+        var tokenInp = document.getElementById('token-input');
+        var token = tokenInp.value.trim();
         if (!token) return;
+        tokenInp.value = '';
         state.token = token;
         if (document.getElementById('remember-chk').checked) {
           localStorage.setItem(STORAGE_KEY, token);

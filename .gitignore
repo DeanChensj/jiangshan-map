@@ -1,6 +1,7 @@
 __pycache__/
 *.py[cod]
 _snap_skill_tmp_*.html
+_shot_*.html
 .DS_Store
 /scripts/search-pinyin/node_modules/
 

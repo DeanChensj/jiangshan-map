@@ -60,6 +60,7 @@ window.EN_LOCALE = {
     "quiz_poster_sub": "Scan to play the 5-round Locate Quiz",
     "quiz_poster_hint": "On mobile, you can also long-press the image to save.",
     "click_for_detail": "Click for details",
+    "play_title": "Autoplay / Pause (Space)",
     "tag_neighbor": "(Surrounding Polity)",
     "tag_prot": "(Protectorate / Tributary)",
     "tag_hist": "(Historical Realm)",

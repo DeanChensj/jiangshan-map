@@ -41,7 +41,9 @@
   class AtlasQuizMixin {
     _sanitizeChallengeClue(text, settlement, displayAncient) {
       if (!text) return '';
-      let out = String(text).replace(/（(?:今|治今|故址在今)[^）]+）|\(Now [^)]+\)/gi, '');
+      const rawText =
+        this.locale === 'zh-tw' && typeof this._toHans === 'function' ? this._toHans(text) : text;
+      let out = String(rawText).replace(/（(?:今|治今|故址在今)[^）]+）|\(Now [^)]+\)/gi, '');
       if (settlement && settlement.modern) {
         const modTokens = String(settlement.modern)
           .split(/[·/、，,\s（）()]+/)
@@ -229,6 +231,13 @@
       if (typeof this.clearCustomRoute === 'function') this.clearCustomRoute();
       this.closeMilestoneBalloon();
       this.closeGenealogyCard();
+      if (
+        typeof window !== 'undefined' &&
+        window.JiangshanQuizPoster &&
+        typeof window.JiangshanQuizPoster.close === 'function'
+      ) {
+        window.JiangshanQuizPoster.close();
+      }
       const sb = this._id('map-search-box');
       if (sb) sb.classList.add('is-hidden');
       const vf = this._id('viewport-frame');
@@ -306,15 +315,19 @@
       }
       if (!keepPaneState) {
         this._syncImmersivePaneState();
+      } else {
+        this._syncMobileOverlayState();
       }
       // keepPaneState marks a hand-off to another view (person, place, route);
       // only a plain exit returns the player to the pre-quiz year and camera.
       const back = this._preChallengeView;
       this._preChallengeView = null;
+      this._invalidateTypographyLayout();
       if (back && !keepPaneState) {
         this.jumpToYear(back.year);
         this._animateCameraTo(back.camera);
       }
+      this._rescaleSvgTypography();
       this._syncDocumentSeoMeta();
     }
 
@@ -942,6 +955,10 @@
               ? this.uiStr('title_400', '州郡从事 · 略通古今')
               : this.uiStr('title_0', '江湖行客 · 不妨多逛逛时间轴');
 
+      this._id('challenge-step').textContent =
+        this.locale === 'en'
+          ? `Q ${q.deck.length} / ${q.deck.length}`
+          : `第 ${q.deck.length} / ${q.deck.length} 题`;
       this._id('challenge-points').textContent = `${this.uiStr('quiz_score', '得分')} ${q.score}`;
       this._id('challenge-question').innerHTML =
         this.locale === 'en'
@@ -1010,7 +1027,15 @@
 
       return readyPromise
         .then((ok) => {
-          if (!ok || typeof window === 'undefined' || !window.JiangshanQuizPoster) return null;
+          if (
+            !ok ||
+            !this.challenge ||
+            !this.challenge.finished ||
+            typeof window === 'undefined' ||
+            !window.JiangshanQuizPoster
+          ) {
+            return null;
+          }
           return window.JiangshanQuizPoster.open(this);
         })
         .catch(() => null)

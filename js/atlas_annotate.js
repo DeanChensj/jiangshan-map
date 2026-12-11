@@ -126,6 +126,7 @@
           spacePan: false,
           drawing: null,
           dragging: null,
+          placingPointerId: null,
           editingId: null,
           editingIsNew: false,
           prevLabel: '',
@@ -525,6 +526,7 @@
           }
         });
         window.addEventListener('blur', () => {
+          this._cancelActiveAnnotGesture();
           if (st.spacePan) {
             st.spacePan = false;
             this._syncAnnotToolCursor();
@@ -615,9 +617,32 @@
       if (delBtn) delBtn.textContent = this._annotText('Delete', '删除');
     }
 
+    _cancelActiveAnnotGesture() {
+      const st = this._ensureAnnotState();
+      if (st.drawing) {
+        const dr = st.drawing;
+        st.drawing = null;
+        if (dr.el && dr.el.parentNode) dr.el.parentNode.removeChild(dr.el);
+        if (this.svg && typeof this.svg.releasePointerCapture === 'function') {
+          try { this.svg.releasePointerCapture(dr.pointerId); } catch (_) {}
+        }
+      }
+      if (st.dragging) {
+        const dr = st.dragging;
+        st.dragging = null;
+        if (this.svg && typeof this.svg.releasePointerCapture === 'function') {
+          try { this.svg.releasePointerCapture(dr.pointerId); } catch (_) {}
+        }
+        if (dr.moved && typeof this._rescaleSvgTypography === 'function') {
+          this._rescaleSvgTypography();
+        }
+      }
+      st.placingPointerId = null;
+    }
+
     openAnnotateBar() {
-      if (this.challenge && typeof this.endChallenge === 'function') {
-        this.endChallenge();
+      if (this.challenge && typeof this.stopChallenge === 'function') {
+        this.stopChallenge();
       }
       this._ensureAnnotateDom();
       const st = this._ensureAnnotState();
@@ -638,12 +663,11 @@
 
     closeAnnotateBar() {
       const st = this._ensureAnnotState();
+      this._cancelActiveAnnotGesture();
       this._closeMarkerMenu();
       this._commitItemEditor(true);
       st.open = false;
       st.spacePan = false;
-      st.drawing = null;
-      st.dragging = null;
       this.setAnnotateTool('pan');
       if (st.barEl) st.barEl.classList.add('is-hidden');
       if (this.viewportFrame) this.viewportFrame.classList.remove('has-active-annotate');
@@ -654,12 +678,11 @@
     setAnnotateTool(tool) {
       const st = this._ensureAnnotState();
       if (tool !== 'pan' && tool !== 'pen' && tool !== 'pin') return;
+      this._cancelActiveAnnotGesture();
       if (tool !== 'pin') this._closeMarkerMenu();
       this._commitItemEditor(true);
       st.tool = tool;
       st.spacePan = false;
-      st.drawing = null;
-      st.dragging = null;
       this._syncAnnotToolCursor();
       this._updateAnnotateUi();
       if (tool !== 'pan' && this.hoverTip) {
@@ -683,6 +706,7 @@
 
     clearAnnotations() {
       const st = this._ensureAnnotState();
+      this._cancelActiveAnnotGesture();
       this._closeMarkerMenu();
       this._hideItemEditor();
       for (const item of st.items) {
@@ -691,8 +715,6 @@
         }
       }
       st.items = [];
-      st.drawing = null;
-      st.dragging = null;
       this._updateAnnotateUi();
     }
 
@@ -1074,6 +1096,7 @@
 
       if (st.tool === 'pin') {
         this._commitItemEditor(true);
+        st.placingPointerId = e.pointerId;
         const [sx, sy] = this._clientToSvgPoint(e.clientX, e.clientY);
         const item = this._createPinItem(sx, sy, st.color);
         if (item) {
@@ -1121,6 +1144,10 @@
 
     _onAnnotPointerUp(e) {
       const st = this._ensureAnnotState();
+      if (st.placingPointerId !== null && st.placingPointerId === e.pointerId) {
+        st.placingPointerId = null;
+        return true;
+      }
       if (st.dragging && st.dragging.pointerId === e.pointerId) {
         const dr = st.dragging;
         st.dragging = null;

@@ -17,7 +17,11 @@
       window.speechSynthesis.getVoices();
       window.addEventListener('pagehide', () => {
         try {
-          window.speechSynthesis.cancel();
+          if (window.atlasApp && typeof window.atlasApp.silenceNarrator === 'function') {
+            window.atlasApp.silenceNarrator();
+          } else {
+            window.speechSynthesis.cancel();
+          }
         } catch (_) {}
       });
     } catch (_) {}
@@ -60,7 +64,9 @@
         } catch (_) {
           voices = [];
         }
-        const hasUsable = voices.some((v) => /^(?:zh|cmn|en)\b/i.test(String((v && v.lang) || '')));
+        const hasUsable = voices.some((v) =>
+          /^(?:zh|cmn|en)(?:$|[-_])/i.test(String((v && v.lang) || ''))
+        );
         if (hasUsable) {
           if (btn && btn.classList) btn.classList.remove('is-hidden');
           return true;
@@ -145,11 +151,22 @@
 
     _cleanSpokenText(raw, firstClauseOnly = false) {
       if (!raw) return '';
+      const isEn = this.locale === 'en';
       let out = String(raw)
         .replace(/（[^）]*）|\([^)]*\)/g, '')
-        .replace(/[《》「」『』“”"']/g, '');
+        .replace(isEn ? /[《》「」『』“”"]/g : /[《》「」『』“”"']/g, '');
       if (firstClauseOnly) {
         out = out.split(/[；;。]/)[0] || out;
+      }
+      if (isEn) {
+        out = out
+          .replace(/\s+/g, ' ')
+          .replace(/[·•：:]/g, ', ')
+          .replace(/\s*(?:—+|→)\s*/g, ' to ')
+          .replace(/,\s*,+/g, ', ')
+          .replace(/^,\s*|,\s*$/g, '')
+          .trim();
+        return out;
       }
       out = out
         .replace(/\s+/g, ' ')
@@ -159,11 +176,9 @@
         .replace(/，+/g, '，')
         .replace(/^，|，$/g, '')
         .trim();
-      if (this.locale !== 'en') {
-        out = out.replace(/(^|[^公元西])前(\d{1,4})\s*年/g, '$1公元前$2年');
-        if (this.locale === 'zh-tw') {
-          out = out.replace(/公元/g, '西元');
-        }
+      out = out.replace(/(^|[^公元西])前(\d{1,4})\s*年/g, '$1公元前$2年');
+      if (this.locale === 'zh-tw') {
+        out = out.replace(/公元/g, '西元');
       }
       return out;
     }
@@ -181,11 +196,11 @@
       const isEn = this.locale === 'en';
       const isTw = this.locale === 'zh-tw';
       const langRe = isEn
-        ? /^en\b/i
+        ? /^en(?:$|[-_])/i
         : isTw
           ? /^(?:zh[-_](?:TW|HK|Hant)|cmn[-_](?:TW|Hant))/i
-          : /^(?:zh|cmn)\b/i;
-      const fallbackZhRe = /^(?:zh|cmn)\b/i;
+          : /^(?:zh|cmn)(?:$|[-_])/i;
+      const fallbackZhRe = /^(?:zh|cmn)(?:$|[-_])/i;
 
       let pool = voices.filter((v) => langRe.test(String(v.lang || '')));
       if (!pool.length && isTw) {
@@ -331,10 +346,11 @@
             const yrStr = this._spokenYear(ev.year);
             const eraStr = speed < 2 ? this._spokenEra(ev.dynasty, ev) : '';
             const rawBody = isEn
-              ? ev.titleEn || ev.noteEn || ev.title || ev.note || ''
-              : this._zh(ev.title || ev.note || '');
+              ? ev.textEn || ev.titleEn || ev.noteEn || ev.textZh || ev.title || ev.note || ''
+              : this._zh(ev.textZh || ev.title || ev.note || '');
             const cleanBody = this._cleanSpokenText(rawBody, speed >= 2);
-            const placeStr = speed < 2 ? this._spokenSiteIfAbsent(ev.ancient, cleanBody) : '';
+            const rawSite = isEn ? ev.siteEn || ev.siteZh || ev.ancient : ev.siteZh || ev.ancient;
+            const placeStr = speed < 2 ? this._spokenSiteIfAbsent(rawSite, cleanBody) : '';
             if (cleanBody) {
               const segs = [yrStr, eraStr, placeStr, cleanBody].filter(Boolean);
               parts.push(segs.join(isEn ? ', ' : '，'));
@@ -471,12 +487,9 @@
           this._clearNarratorTimers();
           this._narratorSpeaking = false;
           this._activeUtterance = null;
+          this._duckMusicForNarration(false);
           if (!this.narrating || (!this.playing && !this.personTimer)) {
-            this._duckMusicForNarration(false);
             return;
-          }
-          if (this.musicPlaying) {
-            this._duckMusicForNarration(false);
           }
           if (this.playing && speed < 4) {
             this.playHoldTicks = Math.max(this.playHoldTicks || 0, speed <= 0.5 ? 2 : 1);
@@ -509,7 +522,10 @@
         utter.onerror = (ev) => {
           if (seq !== this._narratorSeq) return;
           const errCode = ev && ev.error ? String(ev.error) : 'unknown';
-          if (errCode === 'canceled' || errCode === 'interrupted') return;
+          if (errCode === 'canceled' || errCode === 'interrupted') {
+            finish();
+            return;
+          }
           if (!started) {
             tryNextVoiceOrFinish();
             return;
