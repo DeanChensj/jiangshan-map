@@ -2,6 +2,7 @@
   "bainian": { "zh": "中共中央党史和文献研究院《中国共产党一百年大事记》(1921年7月—2021年6月)", "en": "Chronicle of a Century of the Communist Party of China (1921–2021)", "kind": "secondary", "url": "http://www.npc.gov.cn/c2/c30834/202106/t20210628_312170.html" },
   "beiqishu": { "zh": "李百药《北齐书》", "en": "Li Baiyao, Book of Northern Qi (Bei Qi Shu)", "kind": "primary", "url": "https://zh.wikisource.org/wiki/北齊書" },
   "caoxibiezhuan": { "zh": "《曹溪大师别传》", "en": "Biography of the Great Master of Caoxi", "kind": "primary", "url": "https://zh.wikisource.org/wiki/曹溪大師別傳" },
+  "changbian": { "zh": "李焘《续资治通鉴长编》", "en": "Li Tao, Extended Continuation to Zizhi Tongjian (Xu Zizhi Tongjian Changbian)", "kind": "primary", "url": "https://zh.wikisource.org/wiki/續資治通鑑長編" },
   "chenshu": { "zh": "姚思廉《陈书》", "en": "Yao Silian, Book of Chen (Chen Shu)", "kind": "primary" },
   "chengweiyuan_xu": { "zh": "程伟元《红楼梦序》（乾隆五十六年程甲本）", "en": "Cheng Weiyuan, Preface to Dream of the Red Chamber (1791 Cheng Jia Edition)", "kind": "primary" },
   "chuanxilu": { "zh": "王守仁《传习录》", "en": "Wang Shouren, Instructions for Practical Living (Chuan Xi Lu)", "kind": "primary" },
