@@ -1109,6 +1109,9 @@
       this._dismissTraceOnboarding();
       if (!fromYearSync && this.challenge) {
         this.stopChallenge(true);
+        if (this._paneAutoCollapsed && typeof this._syncImmersivePaneState === 'function') {
+          this._syncImmersivePaneState();
+        }
       }
       if (typeof this._clearActivePerson === 'function') this._clearActivePerson();
       if (this.hoverTip) {

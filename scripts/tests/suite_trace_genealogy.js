@@ -2366,6 +2366,8 @@ async function runTraceGenealogySuite(ctx) {
     const prevInnerWidth = sandbox.window.innerWidth;
     const prevIdFn = ctrl._id;
     const prevOpenGenealogy = ctrl._openGenealogy;
+    const hadOwnCloseBalloon = Object.prototype.hasOwnProperty.call(ctrl, 'closeMilestoneBalloon');
+    const prevCloseBalloon = ctrl.closeMilestoneBalloon;
     const tangD = dynasties.find((d) => d.key === 'tang');
     const tangMs = tangD && tangD.milestones && tangD.milestones.find((m) => m.year === 755);
     assert(tangD && tangMs, 'Expected tang:755 milestone for mobile genealogy restore test');
@@ -2388,6 +2390,7 @@ async function runTraceGenealogySuite(ctx) {
     const mockGenBody = { scrollTop: 0 };
     const restoredCalls = [];
     try {
+      delete ctrl.closeMilestoneBalloon;
       sandbox.window.innerWidth = 375;
       ctrl._id = (id) => {
         if (id === 'genealogy-card') return mockGenCard;
@@ -2451,6 +2454,8 @@ async function runTraceGenealogySuite(ctx) {
       sandbox.window.innerWidth = prevInnerWidth;
       ctrl.closeMilestoneBalloon();
       ctrl.closeGenealogyCard();
+      if (hadOwnCloseBalloon) ctrl.closeMilestoneBalloon = prevCloseBalloon;
+      else delete ctrl.closeMilestoneBalloon;
     }
   }
 

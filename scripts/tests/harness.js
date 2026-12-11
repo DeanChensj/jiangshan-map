@@ -263,14 +263,18 @@ function createValidationContext({ fastMode = false } = {}) {
     if (!ctrl.grpPrefectures) ctrl.grpPrefectures = { querySelectorAll: () => [] };
     if (!ctrl.grpMilestones) ctrl.grpMilestones = { querySelectorAll: () => [], classList: { contains: () => false } };
     if (!ctrl.milestoneBalloon) {
-      ctrl.milestoneBalloon = { innerHTML: '', classList: { add() {}, remove() {}, contains: () => true } };
+      ctrl.milestoneBalloon = {
+        innerHTML: '',
+        classList: { add() {}, remove() {}, contains: () => true },
+        querySelector: () => null,
+        querySelectorAll: () => [],
+      };
     }
     if (!Object.prototype.hasOwnProperty.call(ctrl, '_animateCameraTo')) ctrl._animateCameraTo = () => {};
     if (!Object.prototype.hasOwnProperty.call(ctrl, '_positionMilestoneBalloon')) ctrl._positionMilestoneBalloon = () => {};
     if (!Object.prototype.hasOwnProperty.call(ctrl, '_syncMilestoneSelection')) ctrl._syncMilestoneSelection = () => {};
     if (!Object.prototype.hasOwnProperty.call(ctrl, '_highlightCurrentMilestone')) ctrl._highlightCurrentMilestone = () => {};
     if (!Object.prototype.hasOwnProperty.call(ctrl, 'stopAutoplay')) ctrl.stopAutoplay = () => {};
-    if (!Object.prototype.hasOwnProperty.call(ctrl, 'closeMilestoneBalloon')) ctrl.closeMilestoneBalloon = () => {};
     if (!Object.prototype.hasOwnProperty.call(ctrl, '_updateScaleBar')) ctrl._updateScaleBar = () => {};
     if (!Object.prototype.hasOwnProperty.call(ctrl, '_renderLegendBox')) ctrl._renderLegendBox = () => {};
     if (!Object.prototype.hasOwnProperty.call(ctrl, '_dismissTraceOnboarding')) ctrl._dismissTraceOnboarding = () => {};

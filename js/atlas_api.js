@@ -228,6 +228,7 @@
         rawTracks.length > 1 && yearList.length === rawTracks.length;
       const out = [];
       let globalIdx = 0;
+      let inheritedInlineYear = null;
       rawTracks.forEach((trackStr, tIdx) => {
         const rawTokens = this._parsePlaceList(trackStr);
         rawTokens.forEach((tok, sIdx) => {
@@ -235,7 +236,9 @@
             ? yearList[tIdx]
             : yearList.length
               ? yearList[Math.min(globalIdx, yearList.length - 1)]
-              : defaultYear;
+              : inheritedInlineYear !== null
+                ? inheritedInlineYear
+                : defaultYear;
           let stopPlace = tok;
           const m1 = tok.match(/^(-?\d{1,4})\s*[:：]\s*(.+)$/);
           const m2 = !m1 ? tok.match(/^(.+?)\s*[:：]\s*(-?\d{1,4})$/) : null;
@@ -243,10 +246,12 @@
             const y = Math.max(this.minYear, Math.min(this.maxYear, Math.round(Number(m1[1]))));
             stopYear = y === 0 ? 1 : y;
             stopPlace = m1[2].trim();
+            if (!yearList.length) inheritedInlineYear = stopYear;
           } else if (m2) {
             const y = Math.max(this.minYear, Math.min(this.maxYear, Math.round(Number(m2[2]))));
             stopYear = y === 0 ? 1 : y;
             stopPlace = m2[1].trim();
+            if (!yearList.length) inheritedInlineYear = stopYear;
           }
           out.push({
             place: stopPlace,
@@ -1030,20 +1035,35 @@
       const trackIds = Array.from(new Set(stops.map((s) => s.trackIdx || 0)));
       const isMultiTrack = trackIds.length > 1;
 
+      const colorOfTrack = (trackIdx) => {
+        const tPos = trackIds.indexOf(trackIdx || 0);
+        return isMultiTrack ? palette[(tPos >= 0 ? tPos : 0) % palette.length] : '#9e2a2b';
+      };
+
       if (isMultiTrack) {
         for (let i = 0; i < stops.length; i++) {
           delete stops[i].convergence;
         }
         for (let i = 0; i < stops.length; i++) {
-          for (let j = i + 1; j < stops.length; j++) {
-            if ((stops[i].trackIdx || 0) === (stops[j].trackIdx || 0)) continue;
+          const peerList = [];
+          for (let j = 0; j < stops.length; j++) {
+            if (i === j || (stops[i].trackIdx || 0) === (stops[j].trackIdx || 0)) continue;
             const km = this.projector.greatCircleKm(stops[i].coord, stops[j].coord);
             if (km <= 45) {
-              const colorI = palette[(stops[i].trackIdx || 0) % palette.length];
-              const colorJ = palette[(stops[j].trackIdx || 0) % palette.length];
-              stops[i].convergence = { peerIdx: j, peerColor: colorJ, km };
-              stops[j].convergence = { peerIdx: i, peerColor: colorI, km };
+              peerList.push({
+                peerIdx: j,
+                peerColor: colorOfTrack(stops[j].trackIdx),
+                km,
+              });
             }
+          }
+          if (peerList.length) {
+            stops[i].convergence = {
+              peerIdx: peerList[0].peerIdx,
+              peerColor: peerList[0].peerColor,
+              km: peerList[0].km,
+              peers: peerList,
+            };
           }
         }
       }
@@ -1073,6 +1093,7 @@
 
       const isMultiYear = new Set(stops.map((s) => s.year)).size > 1;
       const screenCoords = stops.map((st) => this.projector.toScreen(st.lng, st.lat));
+      const renderedStopIdxs = new Set();
       stops.forEach((st, idx) => {
         const [sx, sy] = screenCoords[idx];
         if (sx < minX) minX = sx;
@@ -1080,16 +1101,24 @@
         if (sy < minY) minY = sy;
         if (sy > maxY) maxY = sy;
 
-        const peerIdx = st.convergence ? st.convergence.peerIdx : undefined;
-        const isCoLocatedPeer =
-          isMultiTrack &&
-          peerIdx !== undefined &&
-          screenCoords[peerIdx] &&
-          Math.hypot(sx - screenCoords[peerIdx][0], sy - screenCoords[peerIdx][1]) < 18;
-        if (isCoLocatedPeer && idx > peerIdx) return;
+        if (renderedStopIdxs.has(idx)) return;
+        const coLocatedPeers =
+          isMultiTrack && st.convergence && Array.isArray(st.convergence.peers)
+            ? st.convergence.peers.filter(
+                (p) =>
+                  !renderedStopIdxs.has(p.peerIdx) &&
+                  screenCoords[p.peerIdx] &&
+                  Math.hypot(sx - screenCoords[p.peerIdx][0], sy - screenCoords[p.peerIdx][1]) < 18
+              )
+            : [];
+        const isCoLocatedPeer = coLocatedPeers.length > 0;
+        renderedStopIdxs.add(idx);
+        const coLocatedPeerIdxs = coLocatedPeers.map((p) => {
+          renderedStopIdxs.add(p.peerIdx);
+          return p.peerIdx;
+        });
 
-        const tPos = trackIds.indexOf(st.trackIdx || 0);
-        const routeColor = isMultiTrack ? palette[tPos % palette.length] : '#9e2a2b';
+        const routeColor = colorOfTrack(st.trackIdx);
         const isTrackEnd =
           idx === 0 ||
           idx === stops.length - 1 ||
@@ -1097,7 +1126,7 @@
           (stops[idx + 1] && (stops[idx + 1].trackIdx || 0) !== (st.trackIdx || 0));
         const isHighlighted =
           this.customRouteStopIdx >= 0
-            ? idx === this.customRouteStopIdx || (isCoLocatedPeer && peerIdx === this.customRouteStopIdx)
+            ? idx === this.customRouteStopIdx || coLocatedPeerIdxs.includes(this.customRouteStopIdx)
             : isTrackEnd || Boolean(st.convergence);
         const convCls = isCoLocatedPeer ? ' is-intersect' : '';
         const g = this._svgNode(
@@ -1113,19 +1142,29 @@
         g.style.color = routeColor;
 
         if (isCoLocatedPeer) {
-          const peerStop = stops[peerIdx];
-          const c0 = routeColor;
-          const c1 = st.convergence.peerColor || '#1d5a7b';
-          const n0 = String(st.trackStepNum || idx + 1);
-          const n1 = String((peerStop && peerStop.trackStepNum) || peerIdx + 1);
+          const members = [
+            { color: routeColor, num: String(st.trackStepNum || idx + 1) },
+            ...coLocatedPeers.map((p) => {
+              const peerStop = stops[p.peerIdx];
+              return {
+                color: p.peerColor || '#1d5a7b',
+                num: String((peerStop && peerStop.trackStepNum) || p.peerIdx + 1),
+              };
+            }),
+          ];
+          const spacing = 10.4;
+          const pillW = Number((14.6 + (members.length - 1) * spacing).toFixed(1));
+          const pillX = Number((-pillW * 0.5).toFixed(1));
           if (isHighlighted) {
+            const pulseW = Number((pillW + 6).toFixed(1));
+            const pulseX = Number((-pulseW * 0.5).toFixed(1));
             this._svgNode(
               'rect',
               {
                 class: 'jn-pulse jn-pulse-pill',
-                x: '-15.5',
+                x: String(pulseX),
                 y: '-10.5',
-                width: '31',
+                width: String(pulseW),
                 height: '21',
                 rx: '10.5',
               },
@@ -1136,20 +1175,21 @@
             'rect',
             {
               class: 'jn-meet-pill',
-              x: '-12.5',
+              x: String(pillX),
               y: '-7.6',
-              width: '25',
+              width: String(pillW),
               height: '15.2',
               rx: '7.6',
             },
             g
           );
-          this._svgNode('circle', { class: 'jn-meet-dot', cx: '-5.2', cy: '0', r: '5.5', fill: c0 }, g);
-          const t0 = this._svgNode('text', { class: 'jn-num', x: '-5.2', y: '0.5' }, g);
-          t0.textContent = n0;
-          this._svgNode('circle', { class: 'jn-meet-dot', cx: '5.2', cy: '0', r: '5.5', fill: c1 }, g);
-          const t1 = this._svgNode('text', { class: 'jn-num', x: '5.2', y: '0.5' }, g);
-          t1.textContent = n1;
+          const startX = -((members.length - 1) * spacing) * 0.5;
+          members.forEach((mem, mIdx) => {
+            const cx = String(Number((startX + mIdx * spacing).toFixed(1)));
+            this._svgNode('circle', { class: 'jn-meet-dot', cx, cy: '0', r: '5.5', fill: mem.color }, g);
+            const tNode = this._svgNode('text', { class: 'jn-num', x: cx, y: '0.5' }, g);
+            tNode.textContent = mem.num;
+          });
         } else {
           if (isHighlighted) {
             this._svgNode('circle', { class: 'jn-pulse', r: 11.2 }, g);
@@ -1163,7 +1203,7 @@
         let nearestDist = Infinity;
         let nearestDy = 0;
         for (let k = 0; k < stops.length; k++) {
-          if (k === idx || (isCoLocatedPeer && k === peerIdx)) continue;
+          if (k === idx || coLocatedPeerIdxs.includes(k)) continue;
           const [ksx, ksy] = screenCoords[k];
           const d = Math.hypot(sx - ksx, sy - ksy);
           if (d < nearestDist) {
@@ -1200,7 +1240,12 @@
 
     _renderCustomRoute(stops, explicitZoom) {
       if (!this.grpJourney || !Array.isArray(stops) || stops.length < 2) return;
-      if (this.challenge) this.stopChallenge(true);
+      if (this.challenge) {
+        this.stopChallenge(true);
+        if (this._paneAutoCollapsed && typeof this._syncImmersivePaneState === 'function') {
+          this._syncImmersivePaneState();
+        }
+      }
       if (this.mobileChronicleOpen && this._isMobileViewport()) {
         this.toggleMobileChronicle(false);
       }
@@ -1411,6 +1456,7 @@
       const snap = this.snapshots[snapKey] || { polities: [], regions: [], prefectures: [] };
 
       const placeTokens = this._parsePlaceTokens(place, year);
+      let partialRouteHit = null;
       if (placeTokens.length >= 2) {
         const route = [];
         let totalKm = 0;
@@ -1496,16 +1542,31 @@
             url: `${basePath}?${params.toString()}`,
           };
         }
+        if (route.length === 1) partialRouteHit = route[0];
       }
 
-      const singlePlace = placeTokens.length === 1 ? placeTokens[0].place : place;
-      const singleYear = placeTokens.length === 1 ? placeTokens[0].year : yr;
+      const singlePlace = partialRouteHit
+        ? partialRouteHit.place
+        : placeTokens.length === 1
+          ? placeTokens[0].place
+          : place;
+      const singleYear = partialRouteHit
+        ? partialRouteHit.year
+        : placeTokens.length === 1
+          ? placeTokens[0].year
+          : yr;
       const singleDyn = this.dynasties[this._findDynastyIndex(singleYear)] || d;
       const singleSnapKey = this._resolveSnapKey(singleDyn, singleYear);
       const singleSnap = this.snapshots[singleSnapKey] || snap;
       const isFiniteCoordVal = (v) =>
         v !== undefined && v !== null && String(v).trim() !== '' && Number.isFinite(Number(v));
-      const hasExplicitCoord = isFiniteCoordVal(lng) && isFiniteCoordVal(lat);
+      const hasExplicitCoord =
+        isFiniteCoordVal(lng) &&
+        isFiniteCoordVal(lat) &&
+        Number(lng) >= -180 &&
+        Number(lng) <= 180 &&
+        Number(lat) >= -85 &&
+        Number(lat) <= 85;
       const resolved = !hasExplicitCoord && singlePlace ? this.resolvePlace(singlePlace, singleYear) : null;
       const cLng = hasExplicitCoord
         ? Number(lng)
@@ -1665,6 +1726,7 @@
         this.jumpToYear(initialYear);
       }
 
+      let partialStop = null;
       if (placeTokens.length >= 2) {
         const stops = placeTokens
           .map((tok) => {
@@ -1693,17 +1755,35 @@
           this._renderCustomRoute(stops, zoom);
           return this.inspect({ year, place, zoom });
         }
+        if (stops.length === 1) {
+          partialStop = stops[0];
+          if (partialStop.year !== undefined && partialStop.year !== this.year) {
+            this.jumpToYear(partialStop.year);
+          }
+        }
       }
 
       if (this.activeCustomRoute) {
         this.clearCustomRoute();
       }
 
-      const singlePlace = placeTokens.length === 1 ? placeTokens[0].place : place;
+      const singlePlace = partialStop
+        ? partialStop.query
+        : placeTokens.length === 1
+          ? placeTokens[0].place
+          : place;
       const isFiniteCoordVal = (v) =>
         v !== undefined && v !== null && String(v).trim() !== '' && Number.isFinite(Number(v));
-      const hasExplicitCoord = isFiniteCoordVal(lng) && isFiniteCoordVal(lat);
-      const resolved = !hasExplicitCoord && singlePlace ? this.resolvePlace(singlePlace, this.year) : null;
+      const hasExplicitCoord =
+        isFiniteCoordVal(lng) &&
+        isFiniteCoordVal(lat) &&
+        Number(lng) >= -180 &&
+        Number(lng) <= 180 &&
+        Number(lat) >= -85 &&
+        Number(lat) <= 85;
+      const resolved = !hasExplicitCoord
+        ? partialStop || (singlePlace ? this.resolvePlace(singlePlace, this.year) : null)
+        : null;
       const targetLng = hasExplicitCoord ? Number(lng) : resolved ? resolved.lng : null;
       const targetLat = hasExplicitCoord ? Number(lat) : resolved ? resolved.lat : null;
 
@@ -1908,7 +1988,7 @@
             await this._ensureLoreDetail();
             if (typeof this._ensureGenealogy === 'function') await this._ensureGenealogy();
             if (typeof this._ensurePerson === 'function') await this._ensurePerson();
-            if (this.locale === 'en' || (args.place && /[a-z]/i.test(String(args.place)))) {
+            if (this.locale === 'en') {
               await this._ensureEnglishLocale();
             }
             if (this.locale === 'zh-tw' || !this._hasZhHant()) await this._ensureZhHant();

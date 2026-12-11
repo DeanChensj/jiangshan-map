@@ -319,13 +319,48 @@ async function handlePublicPost(request, env, ctx, allowedOrigins, cors) {
   const country = (request.cf && request.cf.country) || 'XX';
   const createdAt = nowIsoUtc();
 
-  const insertRes = await env.DB.prepare(
-    `INSERT INTO messages
-     (site, page_key, kind, lang, author, contact, content, context, status, reply, replied_at, ip_hash, country, created_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending', '', '', ?, ?, ?)`
-  )
-    .bind(site, page, kind, lang, author, contact, content, context, ipHash, country, createdAt)
-    .run();
+  let insertRes;
+  if (ipHash) {
+    const cutoffIso = new Date(Date.now() - RATE_LIMIT_SECONDS * 1000)
+      .toISOString()
+      .replace(/\.\d{3}Z$/, 'Z');
+    insertRes = await env.DB.prepare(
+      `INSERT INTO messages
+       (site, page_key, kind, lang, author, contact, content, context, status, reply, replied_at, ip_hash, country, created_at)
+       SELECT ?, ?, ?, ?, ?, ?, ?, ?, 'pending', '', '', ?, ?, ?
+       WHERE NOT EXISTS (
+         SELECT 1 FROM messages WHERE ip_hash = ? AND created_at > ?
+       )`
+    )
+      .bind(
+        site,
+        page,
+        kind,
+        lang,
+        author,
+        contact,
+        content,
+        context,
+        ipHash,
+        country,
+        createdAt,
+        ipHash,
+        cutoffIso
+      )
+      .run();
+    const changes = insertRes && insertRes.meta && insertRes.meta.changes;
+    if (changes === 0) {
+      return jsonResponse({ ok: false, error: 'rate_limited' }, 429, cors);
+    }
+  } else {
+    insertRes = await env.DB.prepare(
+      `INSERT INTO messages
+       (site, page_key, kind, lang, author, contact, content, context, status, reply, replied_at, ip_hash, country, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending', '', '', ?, ?, ?)`
+    )
+      .bind(site, page, kind, lang, author, contact, content, context, ipHash, country, createdAt)
+      .run();
+  }
 
   const insertedId = (insertRes && insertRes.meta && insertRes.meta.last_row_id) || 0;
   const record = {
