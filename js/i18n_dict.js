@@ -357,27 +357,27 @@ window.EN_LOCALE = {
       "Ye (Anyang)"
     ],
     "xijin:304": [
-      "Released to Bingzhou by Sima Ying, Liu Yuan proclaims Han Zhao as Li Xiong claims Chengdu",
+      "Released by Sima Ying, Liu Yuan proclaims Han; Li Te's son Li Xiong claims Chengdu",
       "Zuoguocheng (Lishi) · Chengdu"
     ],
     "xijin:306": [
-      "Li Xiong proclaims Cheng Han emperor as Prince Yue prevails",
+      "Li Xiong proclaims Great Cheng emperor; Prince Sima Yue enthrones Emperor Huai",
       "Chengdu · Luoyang"
     ],
     "xijin:307": [
-      "Sima Rui and Wang Dao assume command of Jianye to stabilize Jiangdong",
+      "Prince of Langya Sima Rui and Wang Dao take command of Jianye, stabilizing Jiangdong",
       "Jianye"
     ],
     "xijin:311": [
-      "Disaster of Yongjia: Han Zhao captures Luoyang and Emperor Huai",
+      "Disaster of Yongjia: Han Emperor Liu Cong sends Liu Yao to sack Luoyang and capture Huai",
       "Luoyang"
     ],
     "xijin:313": [
-      "Emperor Min enthroned in Chang'an; Zu Ti launches northern expedition",
+      "After Emperor Huai is slain, Min is enthroned in Chang'an; Zu Ti marches north",
       "Chang'an · Jingkou"
     ],
     "xijin:316": [
-      "Liu Yao captures Chang’an and Emperor Min, ending Western Jin as northern states fragment",
+      "Han general Liu Yao takes Chang'an and Emperor Min, ending Western Jin as the north splits",
       "Chang'an"
     ],
     "dongjin:317": [
@@ -385,7 +385,7 @@ window.EN_LOCALE = {
       "Jiankang"
     ],
     "dongjin:319": [
-      "Liu Yao renames Han to Former Zhao at Chang'an; Shi Le founds Later Zhao at Xiangguo",
+      "After Pingyang strife, Liu Yao renames Han to Zhao at Chang'an; Shi Le founds Later Zhao",
       "Chang'an · Xiangguo"
     ],
     "dongjin:322": [
