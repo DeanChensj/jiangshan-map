@@ -9,7 +9,7 @@
       "s_qin_c/赵 · 代",
       "s_qin_c/齐",
       "s_qin_c/燕",
-      "南越（赵佗）~2",
+      "南越~2",
       "s_qin_c/闽越",
       "s_qin/狮子国",
       "s_qin/安息",
@@ -3265,9 +3265,9 @@
     },
     {
       "type": "Feature",
-      "id": "南越（赵佗）",
+      "id": "南越",
       "properties": {
-        "title": "南越（赵佗）",
+        "title": "南越",
         "role": "rival",
         "tint": "#7d5a38",
         "anchor": [110.3, 24.2]
@@ -4842,9 +4842,9 @@
     },
     {
       "type": "Feature",
-      "id": "南越（赵佗）~2",
+      "id": "南越~2",
       "properties": {
-        "title": "南越（赵佗）",
+        "title": "南越",
         "role": "rival",
         "tint": "#7d5a38",
         "anchor": [114.5, 24]

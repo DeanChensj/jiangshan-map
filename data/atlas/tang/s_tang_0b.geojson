@@ -7,7 +7,7 @@
     "prefRef": "s_tang_a",
     "polities": [
       "唐",
-      "汉东（刘黑闼）",
+      "汉东",
       "宋（辅公祏）",
       "s_tang_a0/吐谷浑",
       "s_tang_a0/吐蕃",
@@ -2106,9 +2106,9 @@
     },
     {
       "type": "Feature",
-      "id": "汉东（刘黑闼）",
+      "id": "汉东",
       "properties": {
-        "title": "汉东（刘黑闼）",
+        "title": "汉东",
         "role": "rival",
         "tint": "#298a5e",
         "anchor": [115.6, 37.6]

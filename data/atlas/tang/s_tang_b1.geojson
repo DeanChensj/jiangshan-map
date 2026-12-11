@@ -7,8 +7,8 @@
     "prefRef": "s_tang_a",
     "polities": [
       "唐",
-      "安西都护府（孤悬坚守）",
-      "北庭都护府（孤悬坚守）",
+      "安西都护府",
+      "北庭都护府",
       "吐蕃",
       "南诏",
       "s_tang_b0a/占城",
@@ -1933,9 +1933,9 @@
     },
     {
       "type": "Feature",
-      "id": "安西都护府（孤悬坚守）",
+      "id": "安西都护府",
       "properties": {
-        "title": "安西都护府（孤悬坚守）",
+        "title": "安西都护府",
         "tint": "#c6952b",
         "role": "protectorate",
         "anchor": [84.5, 39.6]
@@ -2388,9 +2388,9 @@
     },
     {
       "type": "Feature",
-      "id": "北庭都护府（孤悬坚守）",
+      "id": "北庭都护府",
       "properties": {
-        "title": "北庭都护府（孤悬坚守）",
+        "title": "北庭都护府",
         "tint": "#c6952b",
         "role": "protectorate",
         "anchor": [86.8, 45.4]

@@ -8,7 +8,7 @@
     "polities": [
       "s_tang_a1/唐",
       "s_tang_a1/漠北羁縻府州（薛延陀）",
-      "吐谷浑（唐册封诺曷钵）",
+      "吐谷浑",
       "吐蕃",
       "s_tang_a0/六诏",
       "s_tang_a0/高昌 · 西域诸国",
@@ -55,9 +55,9 @@
   "features": [
     {
       "type": "Feature",
-      "id": "吐谷浑（唐册封诺曷钵）",
+      "id": "吐谷浑",
       "properties": {
-        "title": "吐谷浑（唐册封诺曷钵）",
+        "title": "吐谷浑",
         "role": "protectorate",
         "tint": "#4a8590",
         "anchor": [97.8, 36.8]

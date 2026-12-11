@@ -7,7 +7,7 @@
     "prefRef": "s_tang_a",
     "polities": [
       "唐",
-      "归义军（张议潮）",
+      "归义军",
       "吐蕃诸部",
       "南诏",
       "s_tang_b0a/占城",
@@ -1798,9 +1798,9 @@
     },
     {
       "type": "Feature",
-      "id": "归义军（张议潮）",
+      "id": "归义军",
       "properties": {
-        "title": "归义军（张议潮）",
+        "title": "归义军",
         "tint": "#c6952b",
         "role": "protectorate",
         "anchor": [100.58, 38.39]

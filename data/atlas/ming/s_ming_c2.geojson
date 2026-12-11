@@ -7,8 +7,8 @@
     "polities": [
       "明",
       "s_ming_c/清",
-      "大顺（李自成）",
-      "大西（张献忠）",
+      "大顺",
+      "大西",
       "s_ming_a/马来诸苏丹国",
       "s_ming_a/朝鲜",
       "s_ming_c0/安南",
@@ -1934,9 +1934,9 @@
     },
     {
       "type": "Feature",
-      "id": "大顺（李自成）",
+      "id": "大顺",
       "properties": {
-        "title": "大顺（李自成）",
+        "title": "大顺",
         "role": "rival",
         "tint": "#c86428",
         "anchor": [108.5, 35.5]
@@ -2454,9 +2454,9 @@
     },
     {
       "type": "Feature",
-      "id": "大西（张献忠）",
+      "id": "大西",
       "properties": {
-        "title": "大西（张献忠）",
+        "title": "大西",
         "role": "rival",
         "tint": "#7a4b8c",
         "anchor": [112.5, 28.2]

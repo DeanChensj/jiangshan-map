@@ -7,9 +7,9 @@
     "prefRef": "s_tang_a",
     "polities": [
       "唐",
-      "安西都护府（西州）",
-      "燕然（安北）都护府",
-      "s_tang_a1b/吐谷浑（唐册封诺曷钵）",
+      "安西都护府",
+      "燕然都护府",
+      "s_tang_a1b/吐谷浑",
       "s_tang_a1b/吐蕃",
       "s_tang_a0/六诏",
       "龟兹 · 西域诸国",
@@ -2095,9 +2095,9 @@
     },
     {
       "type": "Feature",
-      "id": "安西都护府（西州）",
+      "id": "安西都护府",
       "properties": {
-        "title": "安西都护府（西州）",
+        "title": "安西都护府",
         "role": "protectorate",
         "tint": "#c6952b",
         "anchor": [91.2, 42.4]
@@ -2278,9 +2278,9 @@
     },
     {
       "type": "Feature",
-      "id": "燕然（安北）都护府",
+      "id": "燕然都护府",
       "properties": {
-        "title": "燕然（安北）都护府",
+        "title": "燕然都护府",
         "tint": "#c6952b",
         "role": "protectorate",
         "anchor": [106.5, 45.8]

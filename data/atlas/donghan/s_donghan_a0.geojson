@@ -8,8 +8,8 @@
     "prefRef": "s_donghan",
     "polities": [
       "东汉",
-      "赤眉（刘盆子）",
-      "成家（公孙述）",
+      "赤眉军",
+      "成家",
       "s_xihan_e/隗嚣",
       "s_xihan_e/窦融",
       "s_donghan_a/西域诸国",
@@ -2253,9 +2253,9 @@
     },
     {
       "type": "Feature",
-      "id": "赤眉（刘盆子）",
+      "id": "赤眉军",
       "properties": {
-        "title": "赤眉（刘盆子）",
+        "title": "赤眉军",
         "tint": "#d46b27",
         "role": "rival",
         "anchor": [108.9, 34.8]
@@ -2391,9 +2391,9 @@
     },
     {
       "type": "Feature",
-      "id": "成家（公孙述）",
+      "id": "成家",
       "properties": {
-        "title": "成家（公孙述）",
+        "title": "成家",
         "tint": "#b89830",
         "role": "rival",
         "anchor": [104, 30.2]

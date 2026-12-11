@@ -16,7 +16,7 @@
       "s_wudai_e/南汉",
       "武平",
       "s_wudai_a/黔中诸部（羁縻）",
-      "荆南（南平）~beisong",
+      "荆南~beisong",
       "党项（定难军）",
       "大理~beisong",
       "日本（平安）",
@@ -4197,9 +4197,9 @@
     },
     {
       "type": "Feature",
-      "id": "荆南（南平）",
+      "id": "荆南",
       "properties": {
-        "title": "荆南（南平）",
+        "title": "荆南",
         "role": "rival",
         "anchor": [112.24, 30.33],
         "tint": "#9c5a7c"
@@ -4286,9 +4286,9 @@
     },
     {
       "type": "Feature",
-      "id": "荆南（南平）~beisong",
+      "id": "荆南~beisong",
       "properties": {
-        "title": "荆南（南平）",
+        "title": "荆南",
         "role": "rival",
         "anchor": [112.24, 30.33],
         "tint": "#9c5a7c"
