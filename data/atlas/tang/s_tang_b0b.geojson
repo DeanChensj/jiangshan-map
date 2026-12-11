@@ -7,7 +7,7 @@
     "prefRef": "s_tang_a",
     "polities": [
       "唐",
-      "大燕（史思明）",
+      "大燕",
       "s_tang_a5/安西都护府",
       "s_tang_a5/北庭都护府",
       "s_tang_b0a/吐蕃",
@@ -2440,9 +2440,9 @@
     },
     {
       "type": "Feature",
-      "id": "大燕（史思明）",
+      "id": "大燕",
       "properties": {
-        "title": "大燕（史思明）",
+        "title": "大燕",
         "role": "rival",
         "tint": "#8c3b3b",
         "anchor": [115.6, 38.6]

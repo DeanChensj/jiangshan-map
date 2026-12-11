@@ -7,7 +7,7 @@
     "polities": [
       "清",
       "南明",
-      "南明（明郑）",
+      "明郑",
       "s_qing_a00/日本（江户幕府）",
       "s_ming_b0/菲律宾",
       "s_qing_a00/马来亚（英属）",
@@ -2609,9 +2609,9 @@
     },
     {
       "type": "Feature",
-      "id": "南明（明郑）",
+      "id": "明郑",
       "properties": {
-        "title": "南明（明郑）",
+        "title": "明郑",
         "tint": "#b23a3a",
         "role": "rival",
         "anchor": [121, 23.6]

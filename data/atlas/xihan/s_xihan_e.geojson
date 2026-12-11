@@ -6,7 +6,7 @@
     "note": "州郡政区：历代州部与郡级政区",
     "regionRef": "s_xihan_d",
     "polities": [
-      "更始（汉）",
+      "更始",
       "刘秀",
       "赤眉军",
       "公孙述（蜀）",
@@ -99,9 +99,9 @@
   "features": [
     {
       "type": "Feature",
-      "id": "更始（汉）",
+      "id": "更始",
       "properties": {
-        "title": "更始（汉）",
+        "title": "更始",
         "role": "main",
         "tint": "#a63a50",
         "anchor": [109.6, 34.6]

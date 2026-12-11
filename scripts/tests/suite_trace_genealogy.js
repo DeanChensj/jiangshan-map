@@ -430,22 +430,22 @@ async function runTraceGenealogySuite(ctx) {
       `Expected English Luoyang Five Dynasties row at 926 CE to show Realm: Later Tang (926 CE), got ${lyWudai926En}`
     );
 
-    // Trailing parenthesis merge check: Changsha in 950 CE belongs to 楚（马楚）
+    // Trailing parenthesis merge check: Taipei in 1900 CE belongs to 台湾（日占）
     ctrl.locale = 'zh';
-    ctrl.year = 950;
-    ctrl.dynastyIdx = 10;
-    ctrl.openGenealogyAt(112.941, 28.231, '长沙', { fromYearSync: true });
-    const csWudai950 = mockTimelineItems[10].innerHTML;
+    ctrl.year = 1900;
+    ctrl.dynastyIdx = 15;
+    ctrl.openGenealogyAt(121.565, 25.033, '台北', { fromYearSync: true });
+    const tpQing1900 = mockTimelineItems[15].innerHTML;
     assert(
-      csWudai950.includes('楚（马楚 · 950年）') && !csWudai950.includes('）（'),
-      `Expected Changsha Five Dynasties row at 950 CE to merge trailing parenthesis cleanly, got ${csWudai950}`
+      tpQing1900.includes('台湾（日占 · 1900年）') && !tpQing1900.includes('）（'),
+      `Expected Taipei Qing row at 1900 CE to merge trailing parenthesis cleanly, got ${tpQing1900}`
     );
     ctrl.locale = 'en';
-    ctrl.openGenealogyAt(112.941, 28.231, 'Changsha', { fromYearSync: true });
-    const csWudai950En = mockTimelineItems[10].innerHTML;
+    ctrl.openGenealogyAt(121.565, 25.033, 'Taipei', { fromYearSync: true });
+    const tpQing1900En = mockTimelineItems[15].innerHTML;
     assert(
-      csWudai950En.includes('Chu (Ma Chu, 950 CE)') && !csWudai950En.includes(') ('),
-      `Expected English Changsha Five Dynasties row at 950 CE to merge trailing parenthesis cleanly, got ${csWudai950En}`
+      tpQing1900En.includes('Taiwan (Japanese-occupied, 1900 CE)') && !tpQing1900En.includes(') ('),
+      `Expected English Taipei Qing row at 1900 CE to merge trailing parenthesis cleanly, got ${tpQing1900En}`
     );
 
     ctrl.year = savedYear;
@@ -831,7 +831,7 @@ async function runTraceGenealogySuite(ctx) {
     for (const sk of ['s_tang_a4', 's_tang_a', 's_tang_wz1']) {
       assert(pointInShape(...kucha, pol(sk, '安西都护府').shape), `${sk}: 龟兹 must be inside 安西都护府`);
     }
-    for (const [sk, title] of [['s_tang_a4b', '安西都护府（西州）'], ['s_tang_a6', '安西都护府（西州）'], ['s_tang_a7', '安西都护府'], ['s_tang_wz0', '安西都护府']]) {
+    for (const [sk, title] of [['s_tang_a4b', '安西都护府'], ['s_tang_a6', '安西都护府'], ['s_tang_a7', '安西都护府'], ['s_tang_wz0', '安西都护府']]) {
       const lostAnxi = pol(sk, title);
       assert(lostAnxi && pointInShape(...xizhou, lostAnxi.shape), `${sk}: 西州 must be inside ${title}`);
       assert(pointInShape(88.17, 39.02, lostAnxi.shape), `${sk}: 石城镇 (under 沙州 from 675) must stay inside ${title}`);
@@ -840,8 +840,8 @@ async function runTraceGenealogySuite(ctx) {
         assert(pointInShape(...pt, pol(sk, '吐蕃').shape), `${sk}: ${pt} (a Four Garrisons town) must be inside 吐蕃`);
       }
     }
-    const anxi = pol('s_tang_b1', '安西都护府（孤悬坚守）').shape;
-    const beiting = pol('s_tang_b1', '北庭都护府（孤悬坚守）').shape;
+    const anxi = pol('s_tang_b1', '安西都护府').shape;
+    const beiting = pol('s_tang_b1', '北庭都护府').shape;
     for (const [name, pt] of [['龟兹', [82.96, 41.72]], ['于阗', [79.93, 37.11]], ['疏勒', [75.99, 39.47]], ['西州', [89.18, 42.95]]]) {
       assert(pointInShape(...pt, anxi), `s_tang_b1: ${name} must be inside 安西都护府`);
     }
@@ -1151,7 +1151,7 @@ async function runTraceGenealogySuite(ctx) {
     's_sui_a2 (587–589 CE) must merge Jiangling ([112.241, 30.331]) into 隋 after Emperor Wen abolishes Western Liang'
   );
 
-  // 23i. Verify Ming Hexi Corridor (Jiayuguan & Xining) and contiguous Seven Guards West of Jiayuguan (哈密卫（关西七卫）)
+  // 23i. Verify Ming Hexi Corridor (Jiayuguan & Xining) and contiguous Seven Guards West of Jiayuguan (哈密卫)
   for (const sk of ['s_ming_a0', 's_ming_a', 's_ming_a2', 's_ming_b', 's_ming_c']) {
     const mingPol = (snapshots[sk].polities || []).find((p) => p.title === '明');
     assert(
@@ -1169,7 +1169,7 @@ async function runTraceGenealogySuite(ctx) {
   }
   for (const sk of ['s_ming_a', 's_ming_a2']) {
     const mingPol = (snapshots[sk].polities || []).find((p) => p.title === '明');
-    const hamiPol = (snapshots[sk].polities || []).find((p) => p.title === '哈密卫（关西七卫）');
+    const hamiPol = (snapshots[sk].polities || []).find((p) => p.title === '哈密卫');
     const mongolPol = (snapshots[sk].polities || []).find((p) => p.title === '蒙古诸部 · 东察合台');
     assert(
       hamiPol &&
@@ -1178,7 +1178,7 @@ async function runTraceGenealogySuite(ctx) {
         pointInShape(93.86, 40.35, hamiPol.shape) &&
         pointInShape(94.06, 39.93, hamiPol.shape) &&
         pointInShape(95.45, 40.0, hamiPol.shape),
-      `${sk}: 哈密卫（关西七卫） must contain Hami ([93.511, 42.821]), Yumen Pass ([93.86, 40.35]), Yangguan ([94.06, 39.93]), and Handong ([95.45, 40.0])`
+      `${sk}: 哈密卫 must contain Hami ([93.511, 42.821]), Yumen Pass ([93.86, 40.35]), Yangguan ([94.06, 39.93]), and Handong ([95.45, 40.0])`
     );
     const mingVertSet = new Set(
       mingPol.shape.coordinates[0][0].map((pt) => `${pt[0].toFixed(2)},${pt[1].toFixed(2)}`)
@@ -1188,7 +1188,7 @@ async function runTraceGenealogySuite(ctx) {
     );
     assert(
       sharedWithMing.length >= 8,
-      `${sk}: 哈密卫（关西七卫） must share at least 8 contiguous boundary vertices with 明 at Jiayuguan, found ${sharedWithMing.length}`
+      `${sk}: 哈密卫 must share at least 8 contiguous boundary vertices with 明 at Jiayuguan, found ${sharedWithMing.length}`
     );
     assert(
       mongolPol && !pointInShape(93.511, 42.821, mongolPol.shape),

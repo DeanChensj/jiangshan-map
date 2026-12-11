@@ -7,7 +7,7 @@
     "prefRef": "s_tang_a",
     "polities": [
       "唐",
-      "大齐（黄巢）",
+      "大齐",
       "沙州归义军",
       "甘州回鹘",
       "党项（定难军）",
@@ -2068,9 +2068,9 @@
     },
     {
       "type": "Feature",
-      "id": "大齐（黄巢）",
+      "id": "大齐",
       "properties": {
-        "title": "大齐（黄巢）",
+        "title": "大齐",
         "role": "rival",
         "tint": "#8c3b3b",
         "anchor": [111.9, 34.35]

@@ -7,7 +7,7 @@
     "regionRef": "s_xihan_d",
     "prefRef": "s_xihan_b",
     "polities": [
-      "新（王莽）",
+      "新朝",
       "赤眉军",
       "绿林军",
       "s_xihan_d/西域诸国",
@@ -45,9 +45,9 @@
   "features": [
     {
       "type": "Feature",
-      "id": "新（王莽）",
+      "id": "新朝",
       "properties": {
-        "title": "新（王莽）",
+        "title": "新朝",
         "tint": "#9b5b34",
         "role": "main",
         "anchor": [109.2, 28]
