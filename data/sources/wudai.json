@@ -1,6 +1,10 @@
 {
   "event:wudai:914": [{ "w": "songshi", "loc": "卷490 列传第二百四十九 外国六 沙州", "url": "https://zh.wikisource.org/wiki/宋史/卷490", "note": "史作曹义金，朱梁时州人推为帅" }, { "w": "xinwudaishi", "loc": "卷74 四夷附录第三", "url": "https://zh.wikisource.org/wiki/新五代史/卷74", "note": "拜归义军节度使系于后唐庄宗时；914年与营建莫高窟二书未载" }],
+  "event:wudai:914b": [{ "w": "zztj", "loc": "卷269 后梁纪四 乾化四年十一月", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷269" }],
+  "event:wudai:933b": [{ "w": "xinwudaishi", "loc": "卷74 四夷附录第三 吐蕃", "url": "https://zh.wikisource.org/wiki/新五代史/卷74", "note": "后唐明宗长兴四年（933）凉州留后孙超遣拓跋承谦入贡，拜凉州刺史、河西军节度留后" }],
   "event:wudai:949": [{ "w": "zztj", "loc": "卷288 后汉纪三 乾祐二年 南唐以泉州为清源军，以留从效为节度使", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷288" }],
+  "event:wudai:954b": [{ "w": "zztj", "loc": "卷290 后周纪一 广顺元年十二月；卷292 后周纪三 显德元年七月", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷292" }, { "w": "xinwudaishi", "loc": "卷74 四夷附录第三 吐蕃", "url": "https://zh.wikisource.org/wiki/新五代史/卷74" }],
+  "event:wudai:956": [{ "w": "zztj", "loc": "卷293 后周纪四 显德三年七月", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷293" }],
   "event:wudai:959": [{ "w": "zztj", "loc": "卷294 后周纪五 显德六年四月幸沧州北伐收关南" }],
   "milestone:wudai:907": [{ "w": "zztj", "loc": "卷266 后梁纪一 开平元年三月；四月；五月；九月", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷266" }, { "w": "liaoshi", "loc": "卷1 本纪第一 太祖上 元年正月", "url": "https://zh.wikisource.org/wiki/遼史/卷1", "note": "《辽史》作燔柴告天即皇帝位；《通鉴》称契丹王，叙其不肯受代" }],
   "milestone:wudai:909": [{ "w": "zztj", "loc": "卷267 后梁纪二 开平三年四月；九月", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷267" }],
