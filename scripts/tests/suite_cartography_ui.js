@@ -574,10 +574,10 @@ async function runCartographyUiSuite(ctx) {
       }
       assert(
         hasPolAt('s_sui_c', '隋', 93.51, 42.82) &&
-          hasPolAt('s_sui_c', '西海、鄯善等四郡', 99.82, 36.85) &&
+          hasPolAt('s_sui_c', '西海等四郡', 99.82, 36.85) &&
           hasPolAt('s_sui_c', '吐谷浑', 99.2, 34.1) &&
           !hasPolAt('s_sui_c', '吐谷浑', 92.0, 34.0),
-        's_sui_c (609-618 CE): Hami must belong to 隋, Qinghai Lake to 西海·鄯善等四郡, and Fuyun remnant to southeastern Bayan Har / Hequ ([99.2, 34.1])'
+        's_sui_c (609-618 CE): Hami must belong to 隋, Qinghai Lake to 西海等四郡, and Fuyun remnant to southeastern Bayan Har / Hequ ([99.2, 34.1])'
       );
       assert(
         hasPolAt('s_tang_a1b', '吐谷浑', 99.82, 36.85) &&
