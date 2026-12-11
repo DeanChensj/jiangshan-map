@@ -2188,6 +2188,46 @@ async function runSearchRuntimeSuite(ctx) {
             ),
           'Jurchen Jin polity events must exclude Li Qingzhao epigraphy false positive'
         );
+        const evText = (e) => (e.milestone && e.milestone.headline) || (e.landmark && e.landmark.zh) || '';
+        const dashunEvs = ctrl._polityEvents(ctrl._resolvePolity('大顺（李自成）', 1644));
+        assert(
+          dashunEvs.length >= 5 && !dashunEvs.some((e) => evText(e).includes('建元大顺')),
+          'Dashun polity events must exclude Zhang Xianzhong reign-era false positive'
+        );
+        const nxnEvs = ctrl._polityEvents(ctrl._resolvePolity('南匈奴（内附）', 100));
+        assert(
+          nxnEvs.length >= 3 && !nxnEvs.some((e) => /诛大将军窦宪|班超/.test(evText(e))),
+          'Southern Xiongnu polity events must exclude Ban Chao and Dou Xian purge false positives'
+        );
+        const cjEvs = ctrl._polityEvents(ctrl._resolvePolity('成家（公孙述）', 30));
+        assert(
+          cjEvs.length >= 3 && !cjEvs.some((e) => evText(e).includes('刘永')),
+          'Chengjia polity events must exclude Wu Han campaign against Liu Yong'
+        );
+        const mkEvs = ctrl._polityEvents(ctrl._resolvePolity('伪满洲国（日占）', 1932));
+        assert(
+          mkEvs.length >= 3 &&
+            mkEvs.some((e) => evText(e).includes('江桥抗战')) &&
+            !mkEvs.some((e) => evText(e).includes('收回台湾')),
+          'Manchukuo polity events must include Jiangqiao and exclude Taiwan retrocession'
+        );
+        const whwEvs = ctrl._polityEvents(ctrl._resolvePolity('威海卫（英租）', 1900));
+        assert(
+          whwEvs.length >= 1 && !whwEvs.some((e) => evText(e).includes('戊戌六君子')),
+          'Weihaiwei lease events must exclude Wuxu Six Martyrs false positive'
+        );
+        if (sandbox.window.ZH_HANT_CONV) {
+          assert.strictEqual(
+            sandbox.window.ZH_HANT_CONV.toHant('东察合台'),
+            '東察合台',
+            'ZH_HANT_CONV must preserve 察合台 in 東察合台'
+          );
+          assert.strictEqual(
+            sandbox.window.ZH_HANT_CONV.toHant('清 · 被占地区'),
+            '清 · 被佔地區',
+            'ZH_HANT_CONV must convert 被占 to 被佔'
+          );
+        }
         const dynByKey = (k) => ctrl.dynasties.find((d) => d.key === k);
         for (const [title, dk, expMain] of [
           ['唐', 'tang', true],
@@ -2306,6 +2346,40 @@ async function runSearchRuntimeSuite(ctx) {
           assert(ctrl._dismissTopOverlay() === true && !ctrl.activePolity, 'Escape must exit a regime profile');
           ctrl.openPolity('宋');
           assert(ctrl._dismissTopOverlay() === true && !ctrl.eraFocus, 'Escape must clear the era-regime focus');
+          // Role-aware fallback copy and ruler-row labels
+          assert(polEls.get('polity-extra').innerHTML.includes('>帝系<') || (ctrl.openPolityByKey('nantang') && polEls.get('polity-extra').innerHTML.includes('>帝系<')), 'Imperial dynasty must use 帝系 label');
+          ctrl.openPolityByKey('manchukuo');
+          assert(polEls.get('polity-extra').innerHTML.includes('>统治<'), 'Occupation regime manchukuo must use 统治 label');
+          ctrl.openPolityByKey('anxi_duhufu');
+          assert(polEls.get('polity-extra').innerHTML.includes('>历任<'), 'Protectorate anxi_duhufu must use 历任 label');
+          ctrl.openPolityByKey('beiyang_zhixi');
+          assert(polEls.get('polity-extra').innerHTML.includes('>主政<'), 'Warlord clique beiyang_zhixi must use 主政 label');
+          ctrl.jumpToYear(1900);
+          ctrl.openPolity('威海卫（英租）');
+          assert(
+            polEls.get('dynasty-seat').textContent.includes('近代租借地') &&
+              !polEls.get('dynasty-seat').textContent.includes('并立政权'),
+            `Weihaiwei must render leased territory copy, got ${polEls.get('dynasty-seat').textContent}`
+          );
+          ctrl.openPolity('台湾（日占）');
+          assert(
+            polEls.get('dynasty-seat').textContent.includes('被占地区'),
+            `Japanese-occupied Taiwan must render occupied territory copy, got ${polEls.get('dynasty-seat').textContent}`
+          );
+          ctrl.jumpToYear(1730);
+          ctrl.openPolity('西藏（驻藏大臣）');
+          assert(
+            polEls.get('dynasty-seat').textContent.includes('边疆辖区') &&
+              !polEls.get('dynasty-seat').textContent.includes('并立政权'),
+            `Qing Tibet Amban must render frontier jurisdiction copy, got ${polEls.get('dynasty-seat').textContent}`
+          );
+          ctrl.jumpToYear(1915);
+          ctrl.openPolity('外蒙古（自治）');
+          assert(
+            polEls.get('dynasty-seat').textContent.includes('边疆自治地区'),
+            `Outer Mongolia must render autonomous frontier copy, got ${polEls.get('dynasty-seat').textContent}`
+          );
+          ctrl.closePolity();
         } finally {
           for (const [k, v] of Object.entries(polSaved)) ctrl[k] = v;
           sandbox.document = polDocSaved;
