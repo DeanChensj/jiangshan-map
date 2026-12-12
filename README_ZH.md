@@ -296,7 +296,7 @@ hit.prefecture;                  // 默认为 null；加 --with-prefectures 导�
 
 **参考资料（非数据来源）**：边界依据史籍并参照谭其骧主编《中国历史地图集》核对。本仓库不包含该图集的任何图像或数据。
 
-**郡 / 州 / 府级边界（CHGIS）**：该图层不适用 GPL-3.0，仅用于本站非商业的科普展示。请勿从本仓库转载或再分发；如需郡州府边界，请从 CHGIS 官方渠道（Harvard Dataverse）按其条款获取。`scripts/export_geojson.js` 默认不导出该图层，加 `--with-prefectures` 参数才会导出。引用格式：*CHGIS, Version: 6. © Fairbank Center for Chinese Studies of Harvard University and the Center for Historical Geographical Studies at Fudan University, 2016.* 数据来源细节见 [data/atlas/README.md](data/atlas/README.md)。
+**郡 / 州 / 府级边界（CHGIS）**：依据 CHGIS 条款，非商业用途默认已获授权；该图层不适用 GPL-3.0，仅保留于本站作非商业科普展示。本层边界的处理方式为：按朝代阶段自 **CHGIS V6** 与 **Robert M. Hartwell China Historical GIS** 提取几何并剥离原始属性，将坐标简化至 0.01° 精度，再对照史籍与地形手工修绘。请勿从本仓库转载或再分发；如需郡州府边界，请从 CHGIS 官方渠道（Harvard Dataverse）按其条款获取。`scripts/export_geojson.js` 默认不导出该图层，加 `--with-prefectures` 参数才会导出。引用格式：*CHGIS, Version: 6. © Fairbank Center for Chinese Studies of Harvard University and the Center for Historical Geographical Studies at Fudan University, 2016.* CHGIS 不保证覆盖所有朝代或地区的完整性；本衍生数据的质量控制以及任何错漏均由江山时序项目自行负责，不代表 CHGIS。数据来源细节见 [data/atlas/README.md](data/atlas/README.md)。
 
 **近似边界**：地图中的历史疆域与政区边界为示意性近似，用于直观呈现各时期大致的管辖范围，并非测绘成果，请勿作为精确或权威的边界依据引用。
 
