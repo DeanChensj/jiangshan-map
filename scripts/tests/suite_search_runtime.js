@@ -1392,6 +1392,9 @@ async function runSearchRuntimeSuite(ctx) {
             _getDefaultCamera: () => ({ x: 0, y: 0, w: 1000, h: 700, zoom: 1 }),
             resetCamera: () => {},
             jumpToYear: (y) => { qCtrl.year = y; },
+            _ensureDynastySnapshots: () => Promise.resolve(),
+            _invalidateTypographyLayout: () => {},
+            _syncMobileOverlayState: () => {},
             _rescaleSvgTypography: () => { qCtrl._rescaleQuizChip(1000, 1); },
           });
           qCtrl._initTimelineBands();
@@ -1492,6 +1495,223 @@ async function runSearchRuntimeSuite(ctx) {
               true,
               `#act-share-quiz must hide on stopChallenge (${loc})`
             );
+          }
+
+          // Era Guess Quiz (看图断代) scoring, deck, clue sanitization, lifecycle, and poster tests
+          {
+            const exact = qCtrl._scoreEraGuess(1145, 1141, 1161, false);
+            assert.strictEqual(exact.errYears, 0);
+            assert.strictEqual(exact.pts, 20);
+            const exactHint = qCtrl._scoreEraGuess(1145, 1141, 1161, true);
+            assert.strictEqual(exactHint.pts, 15, 'Paid clue must deduct 5 pts from round score');
+            const zeroClamped = qCtrl._scoreEraGuess(1800, -221, -210, true);
+            assert.strictEqual(zeroClamped.pts, 0, 'Hint penalty must clamp at >= 0');
+            const near = qCtrl._scoreEraGuess(1171, 1141, 1161, false);
+            assert(near.errYears === 10 && near.pts >= 17 && near.pts <= 19, `Unexpected near score: ${JSON.stringify(near)}`);
+
+            const segs = qCtrl._getEraScaleSegments();
+            assert.strictEqual(segs.length, 17, 'Era ruler must expose 17 pre-PRC dynasty bands');
+            assert(!segs.some((s) => s.dynasty.key === 'prc'), 'Era ruler must exclude prc');
+            for (const testY of [-403, -221, 100, 618, 1141, 1644, 1949]) {
+              const pct = qCtrl._eraYearToPct(testY);
+              const rt = qCtrl._eraPctToYear(pct);
+              assert(Math.abs(rt - testY) <= 1, `Piecewise scale roundtrip drifted at ${testY}: got ${rt}`);
+            }
+
+            for (const loc of ['zh', 'zh-tw', 'en']) {
+              qCtrl.locale = loc;
+              qCtrl.year = 755;
+              qCtrl.dynastyIdx = dynasties.findIndex((d) => d.key === 'tang');
+              qCtrl.startChallenge({ variant: 'locate' });
+              const savedPreView = qCtrl._preChallengeView;
+              assert(savedPreView && savedPreView.year === 755, `Locate start must record _preChallengeView (${loc})`);
+
+              qCtrl.startChallenge({ variant: 'era', preferCurrentDynasty: true });
+              assert(
+                qCtrl.challenge &&
+                  qCtrl.challenge.variant === 'era' &&
+                  qCtrl.challenge.deck.length === 5,
+                `Era deck failed for ${loc}`
+              );
+              assert.strictEqual(
+                qCtrl._preChallengeView,
+                savedPreView,
+                `Switching from locate to era tab must preserve original _preChallengeView (${loc})`
+              );
+              assert.strictEqual(
+                qCtrl.challenge.deck[0].dynasty.key,
+                'tang',
+                `preferCurrentDynasty must put Tang first (${loc})`
+              );
+              const dynKeys = new Set(qCtrl.challenge.deck.map((r) => r.dynasty.key));
+              assert.strictEqual(dynKeys.size, 5, `Era deck must span 5 distinct dynasties (${loc})`);
+              assert(!dynKeys.has('prc'), `Era deck must exclude prc (${loc})`);
+
+              for (const rd of qCtrl.challenge.deck) {
+                const clue = qCtrl._buildEraClueText(rd);
+                assert(clue && clue.length >= 6, `Clue empty for ${rd.dynasty.key} (${loc})`);
+                assert(
+                  !/(?:公元前?\d+|\b\d{3,4}\s*(?:BCE|CE)\b|\d{2,4}年|前\d{2,4})/i.test(clue),
+                  `Era clue leaked explicit year in ${loc}: ${clue}`
+                );
+              }
+
+              // All 228 pre-PRC phases must sanitize cleanly in zh & en
+              for (const d of qCtrl.dynasties) {
+                if (!d || d.key === 'prc') continue;
+                const phases = d.phases || [];
+                for (let pi = 0; pi < phases.length; pi++) {
+                  const sy = pi === 0 ? d.fromYear : phases[pi - 1].until;
+                  const ey = Math.min(d.toYear, phases[pi].until - 1);
+                  const ms = qCtrl._pickEraMilestone(d, sy, ey);
+                  const clue = qCtrl._buildEraClueText({
+                    dynasty: d,
+                    phase: phases[pi],
+                    phaseIdx: pi,
+                    startYear: sy,
+                    endYear: ey,
+                    milestone: ms,
+                  });
+                  assert(clue && clue.length >= 6, `Empty clue ${d.key}[${pi}] (${loc})`);
+                  assert(
+                    !/前\d{2,4}|\b\d{3,4}\s*(?:BCE|CE)\b|当朝朝|Seven the realm|(?<!\d),\s*000/i.test(
+                      clue
+                    ),
+                    `Corrupt or leaky clue ${d.key}[${pi}] (${loc}): ${clue}`
+                  );
+                }
+              }
+
+              // Shifting year must update needle cleanly without rebuilding the whole dock DOM
+              let fullDockRenders = 0;
+              const origRenderEraDock = qCtrl._renderEraDock.bind(qCtrl);
+              let needleUpdates = 0;
+              const origNeedleOnly = qCtrl._updateEraDockNeedleOnly.bind(qCtrl);
+              qCtrl._renderEraDock = () => {
+                fullDockRenders++;
+                return origRenderEraDock();
+              };
+              qCtrl._updateEraDockNeedleOnly = () => {
+                needleUpdates++;
+                return origNeedleOnly();
+              };
+              qCtrl._shiftEraGuessYear(10);
+              assert.strictEqual(
+                fullDockRenders,
+                0,
+                `_shiftEraGuessYear must not trigger full _renderEraDock rebuild (${loc})`
+              );
+              assert.strictEqual(
+                needleUpdates,
+                1,
+                `_shiftEraGuessYear must update needle incrementally (${loc})`
+              );
+              qCtrl._renderEraDock = origRenderEraDock;
+              qCtrl._updateEraDockNeedleOnly = origNeedleOnly;
+
+              assert.strictEqual(
+                getQuizEl('viewport-frame').classList.contains('is-era-challenge'),
+                true,
+                `#viewport-frame must carry is-era-challenge (${loc})`
+              );
+              assert.strictEqual(
+                getQuizEl('scrubber-dock').classList.contains('is-era-hidden'),
+                true,
+                `#scrubber-dock must hide during Era Quiz (${loc})`
+              );
+              assert.strictEqual(
+                getQuizEl('era-quiz-dock').classList.contains('is-hidden'),
+                false,
+                `#era-quiz-dock must show during Era Quiz (${loc})`
+              );
+
+              qCtrl._revealEraHint();
+              assert.strictEqual(qCtrl.challenge.hintUsed, true, `Hint flag not set (${loc})`);
+              assert.strictEqual(
+                getQuizEl('challenge-era-hint-box').classList.contains('is-hidden'),
+                false,
+                `Hint box must show after clicking hint (${loc})`
+              );
+
+              qCtrl.challenge.guessYear = qCtrl.challenge.deck[0].focusYear;
+              qCtrl._evaluateEraGuess();
+              assert.strictEqual(qCtrl.challenge.answered, true);
+              assert.strictEqual(qCtrl.challenge.lastPts, 15, `Exact hit with hint must score 15 (${loc})`);
+              assert.strictEqual(
+                getQuizEl('viewport-frame').classList.contains('is-challenge-answered'),
+                true,
+                `Reveal must add is-challenge-answered (${loc})`
+              );
+
+              qCtrl._finishEraChallenge();
+              assert.strictEqual(qCtrl.challenge.finished, true);
+              assert.strictEqual(
+                getQuizEl('era-quiz-dock').classList.contains('is-hidden'),
+                true,
+                `#era-quiz-dock must hide on finish (${loc})`
+              );
+              assert.strictEqual(
+                getQuizEl('challenge-era-recap').classList.contains('is-hidden'),
+                false,
+                `#challenge-era-recap must show on finish (${loc})`
+              );
+
+              const eraPosterData = sandbox.window.JiangshanQuizPoster.buildPosterData(qCtrl);
+              assert.strictEqual(eraPosterData.variant, 'era');
+              assert.strictEqual(eraPosterData.total, 15);
+              assert.strictEqual(eraPosterData.items.length, 1);
+
+              // Verify recap pill click clears _preChallengeView and calls stopChallenge(false) before jumpToYear
+              {
+                const pillStub = { dataset: { year: String(qCtrl.challenge.deck[0].focusYear) }, onclick: null };
+                const recapEl = getQuizEl('challenge-era-recap');
+                recapEl.querySelectorAll = () => [pillStub];
+                qCtrl._finishEraChallenge();
+                assert.strictEqual(typeof pillStub.onclick, 'function', `Recap pill must bind onclick (${loc})`);
+                let stopArg = 'unset';
+                let jumpedYr = null;
+                const origStop = qCtrl.stopChallenge.bind(qCtrl);
+                const origJump = qCtrl.jumpToYear.bind(qCtrl);
+                qCtrl.stopChallenge = (keep) => {
+                  stopArg = keep;
+                  return origStop(keep);
+                };
+                qCtrl.jumpToYear = (y) => {
+                  jumpedYr = y;
+                  return origJump(y);
+                };
+                qCtrl._preChallengeView = { year: -221, camera: { x: 0, y: 0, w: 1000, h: 700, zoom: 1 } };
+                pillStub.onclick();
+                assert.strictEqual(qCtrl._preChallengeView, null, `Recap pill must clear _preChallengeView (${loc})`);
+                assert.strictEqual(stopArg, false, `Recap pill must call stopChallenge(false) (${loc})`);
+                assert.strictEqual(
+                  jumpedYr,
+                  qCtrl.year,
+                  `Recap pill jumpToYear must land on round focusYear (${loc})`
+                );
+                qCtrl.stopChallenge = origStop;
+                qCtrl.jumpToYear = origJump;
+                delete recapEl.querySelectorAll;
+              }
+
+              qCtrl.stopChallenge();
+              assert.strictEqual(qCtrl.challenge, null);
+              assert.strictEqual(
+                getQuizEl('viewport-frame').classList.contains('is-era-challenge'),
+                false,
+                `stopChallenge must clear is-era-challenge (${loc})`
+              );
+              assert.strictEqual(
+                getQuizEl('scrubber-dock').classList.contains('is-era-hidden'),
+                false,
+                `stopChallenge must restore #scrubber-dock (${loc})`
+              );
+              assert.strictEqual(
+                getQuizEl('era-quiz-dock').classList.contains('is-hidden'),
+                true,
+                `stopChallenge must hide #era-quiz-dock (${loc})`
+              );
+            }
           }
           // Verify smooth intermediate distance scoring (~140 km -> 17..19 pts; >750 km -> 0 pts)
           qCtrl.locale = 'zh';

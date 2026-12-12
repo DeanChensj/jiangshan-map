@@ -495,16 +495,28 @@
         });
       }
 
-      // 0b. Map Pinpoint Quiz Mode (舆图寻址 · 古地名小试)
+      // 0b. Map Pinpoint & Era Guess Quiz Modes (舆图寻址 · 看图断代)
       entries.push({
         kind: 'quiz',
+        quizVariant: 'locate',
         dynasty: this.dynasties[2] || this.dynasties[0],
         year: null,
         titleZh: '舆图寻址 · 古地名小试',
-        subZh: '盲图标点历代名城与雄关 · 10题计分',
+        subZh: '盲图标点历代名城与雄关 · 5题计分',
         titleEn: 'Map Pinpoint · Ancient Place Quiz',
-        subEn: 'Pinpoint 10 ancient cities & strategic passes on the map',
+        subEn: 'Pinpoint 5 ancient cities & strategic passes on the map',
         keywords: '舆图寻址 古地名小试 挑战 猜地名 雅集 quiz pinpoint challenge game'.toLowerCase(),
+      });
+      entries.push({
+        kind: 'quiz',
+        quizVariant: 'era',
+        dynasty: this.dynasties[9] || this.dynasties[0],
+        year: null,
+        titleZh: '看图断代 · 舆图断年小试',
+        subZh: '观疆域分合与无字城点定年份 · 5题计分',
+        titleEn: 'Era Guess · Historical Map Timeline Quiz',
+        subEn: 'Inspect a blind historical map and pinpoint its year across 5 rounds',
+        keywords: '看图断代 舆图断年 猜年份 猜朝代 断代 挑战 雅集 era year quiz timeline game'.toLowerCase(),
       });
 
       // 0. Dynasties / Historical Periods
@@ -1606,8 +1618,9 @@
       this._clearQuickSearchInput();
 
       if (item.kind === 'quiz') {
-        if (this.challenge) this.stopChallenge();
-        else this._openChallenge();
+        const wantVar = item.quizVariant || 'locate';
+        if (this.challenge && this.challenge.variant === wantVar) this.stopChallenge();
+        else this._openChallenge({ variant: wantVar });
         return;
       }
 
