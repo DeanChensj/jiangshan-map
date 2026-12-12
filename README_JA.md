@@ -1,145 +1,128 @@
+<div align="center">
+
 # Chronicles of the Realm · 江山时序
 
-<p align="left">
+<p>
   <a href="README.md">English</a> · <a href="README_ZH.md">简体中文 (Chinese)</a> · <a href="README_ZH_HANT.md">繁體中文</a> · <strong>日本語</strong>
 </p>
 
-**戦国時代（紀元前 403 年）から現在までの、中国のインタラクティブな歴史地図 — 時間をスクロールし、古都の歴史をたどり、歴史上の人物の足跡を追いかけられます**
+<p><strong>戦国時代（紀元前 403 年）から現在までの中国歴史インタラクティブ地図 — 時間をスクロールし、古都の歴史をたどり、歴史上の人物の足跡を追えます。</strong></p>
 
-[**ライブデモを試す（英語 UI）→ https://deanchen.me/jiangshan-map/?lang=en**](https://deanchen.me/jiangshan-map/?lang=en)
+<p><a href="https://deanchen.me/jiangshan-map/?lang=en"><strong>ライブデモを試す（英語 UI）→ deanchen.me/jiangshan-map</strong></a></p>
 
-*誕生の経緯（中国語）：[教科書の地図から GitHub の 1k スターまで](https://deanchen.me/history/atlas/2026/10/25/jiangshan-map-story.html)*
-
-<p align="center">
-  <a href="https://www.star-history.com/deanchensj/jiangshan-map">
+<p>
+  <a href="https://www.star-history.com/DeanChensj/jiangshan-map">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/badge?repo=DeanChensj/jiangshan-map&type=trending&theme=dark" />
       <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/badge?repo=DeanChensj/jiangshan-map&type=trending" />
-      <img alt="GitHub Trending · Repository of the Day #1" src="https://api.star-history.com/badge?repo=DeanChensj/jiangshan-map&type=trending" height="56" />
+      <img alt="GitHub Trending · Repository of the Day #1" src="https://api.star-history.com/badge?repo=DeanChensj/jiangshan-map&type=trending" height="44" />
     </picture>
   </a>
 </p>
 
-<p align="center">
+<p>
   <a href="https://deanchen.me/jiangshan-map/?lang=en">
-    <img src="assets/hero_demo_en.webp" alt="Chronicles of the Realm — 15 秒のインタラクティブな概要（戦国の統一、2,400 年にわたる王朝のスクロール、長安の地名の系譜、蘇軾の流謫の道のり）" width="100%" />
+    <img src="assets/hero_demo_en.webp" alt="Chronicles of the Realm — 15 秒のインタラクティブ概要（戦国の統一、2,400 年の王朝スクロール、長安の地名系譜、蘇軾の流謫ルート）" width="100%" />
   </a>
 </p>
+
+</div>
 
 ---
 
 ## 探索が楽しい理由
 
-中国の歴史や古典の詩を読みながら、こんなことを考えたことはありませんか。
-- *「建康（六朝の都）、黄州（蘇東坡が流謫の地で『赤壁賦』を詠んだ場所）、秦嶺山脈の藍関（韓愈が雪の中で馬を止めた場所）、朱仙鎮（岳飛の北伐の最前線）は、今の地図ではいったいどこにあるのだろう？」*
-- *「長安は 2,000 年の間にいくつの名前を持ち、その地ではどんな重要な出来事が起きたのだろう？」*
-- *「司馬光の『資治通鑑』の冒頭にある三家分晋と戦国七雄（紀元前 403 年）から、秦の統一戦争、漢の武帝による河西回廊の開拓、盛唐の安西四鎮、元の宣政院によるチベットの管轄、曽紀沢によるイリの回復（1881 年）、そして 20 世紀の『秋海棠』（秋海棠）の地図から『雄鶏』（雄鸡）の地図への移り変わりまで、天下はどのように一歩ずつ変わってきたのだろう？」*
+中国の歴史や漢詩を読みながら、こんな疑問を持ったことはありませんか。
+- *「建康（六朝の都）、黄州（蘇東坡が流謫中に『赤壁賦』を詠んだ地）、秦嶺山脈の藍関（韓愈が雪の中で馬を止めた場所）、朱仙鎮（岳飛の北伐の前線）は、現在の地図ではどこにあるのだろう？」*
+- *「長安は 2,000 年のあいだにいくつの名前を持ち、その土地でどんな歴史的転機が起きたのだろう？」*
+- *「『資治通鑑』の冒頭を飾る三家分晋（紀元前 403 年）から、秦の統一、漢の河西回廊、盛唐の安西都護府、元の宣政院によるチベット管轄、1881 年のイリ回復、そして 20 世紀の『秋海棠』から『雄鶏』への版図変化まで、中国の領域はどのように移り変わったのだろう？」*
 
-**Chronicles of the Realm（`jiangshan-map`）** は、**18 の歴史的な時代**にわたる **2,400 年以上**の中国の歴史を、1 枚のインタラクティブな羊皮紙風の地図にまとめています。**200 以上の多段階の領土と行政区画のスナップショット**、**古都**、**戦略上の峠**、**詩と戦場の名所**、**年代順の出来事**、**在位中の君主と元号**を収めています。重い印刷の地図帳は必要ありません。タイムラインをドラッグし、どの都市でもクリックすれば、時空を旅できます。
+**Chronicles of the Realm（`jiangshan-map`）** は、**18 の歴史区分**にわたる **2,400 年以上**の歴史を 1 枚のインタラクティブな羊皮紙風地図に凝縮しました。**200 以上の多段階の領土・州郡スナップショット**、**古都**、**戦略上の峠**、**詩や古戦場の名所**、**年表の出来事**、**在位君主・元号**を収録。重い地図帳を繰ることなく、タイムラインをドラッグし都市をクリックするだけで時空を旅できます。
 
 ---
 
-### 機能 1：タイムラインをスクロールして、国々の興亡を眺め、君主を追い、古今の国境を比べる
+## 主な機能
 
-- **1 枚のキャンバスで複数の勢力が対峙**：戦国七雄（秦、楚、斉、燕、趙、魏、韓）と周、越、巴蜀、中山、義渠から、三国時代の群雄（袁紹、曹操、劉備、孫権、遼東の公孫氏）、南北朝、五代十国、そして宋、遼、西夏、大理、金、モンゴルまで、すべてが伝統的な羊皮紙のコントラストの強い色合いで並べて描かれます。左下の凡例でどれかの勢力にカーソルを合わせるとその領土が強調され、クリックするとその勢力のプロフィール（存続期間、都の移り変わり、概要）が開き、その領土へズームします。
-- **多段階の領土の変遷と、破線の「Ghost Boundary Diff」**：秦の巴蜀の征服（紀元前 316 年）、燕の将軍・秦開による遼東への拡大（紀元前 300 年）、交趾に立てた馬援の銅柱（43 年）、司馬懿の遼東遠征（238 年）、李靖による吐谷渾の征服（635 年）、安西四鎮と王玄策の中天竺への遠征（648 年）、元の宣政院によるチベットの統治（1288 年）、明による安南への交趾布政司の設置（1407 年）、イリを回復した 1881 年のサンクトペテルブルク条約、1898 年の外国の租借地、1945 年の台湾の返還、そして 1946 年の **「秋海棠」（秋海棠）** の地図から **「雄鶏」（雄鸡）** の地図への移行など、領土の大きな節目ごとに、出来事や時期の点をクリックすると地図が切り替わり、前の時期の朱色の破線の **Ghost Boundary Diff** が表示されるので、領土の増減がひと目でわかります。
-- **在位中の君主をタイムラインに表示**：タイムライン上部の吹き出しに、その年に在位している君主が表示されます（例：`100 BCE · Western Han · Emp. Wu`、`630 CE · Tang · Emp. Taizong`、`1700 CE · Qing · Kangxi Emp. (Shengzu)`）。中国語の画面では元号の年も表示されます（`唐太宗·贞观四年`）。
-- **古代の行政区画のホバーでの確認と、現代の省界の重ね合わせ**：第一級の行政区画（郡、道、路、省）は、重複を除いた **Parchment Casing** の境界線で描かれます。ズームしてどの行政区画（例：明の `Yingtian Prefecture` や三国時代の `Jingzhou`）にカーソルを合わせても、その管轄と対応する現代の省を確認できます。右上の **Layers** メニューにある `Provinces`（初期状態でオン）は現代の省の境界線を歴史地図の上に重ね、`Prov. Names` をオンにすると省名も表示されます。
-- **動く河道、古代の湖、大規模な土木事業**：時間をスクロールすると、黄河の流路の歴史的な変化、広がったり縮んだりする古代の湖（*雲夢沢*、*ロプノール / 蒲昌海*）、戦国・秦・漢・明の長城、隋唐の運河と大運河、シルクロード、鄭和の航路が、それぞれの時代に合わせて変わっていきます。渤海湾、江蘇北部、長江河口、珠江デルタの古代の海岸線も、時代とともに前進・後退します。
-- **ズームでき、領土の変化だけをたどれるタイムライン**：タイムライン両端のハンドルを内側へドラッグすると、その期間だけを拡大できます（秦、三国、五代のような短い時代に便利です）。タイムラインをダブルクリックすると全体表示に戻ります。**Layers** メニューで **Events** をオフにすると、ステップ送りと自動再生は領土が変わる年だけに止まります。
-- **年表への出典表示**：年代記のマイルストーンを選ぶと、その下に拠り所とした古典の巻次が表示されます（例：据《后汉书》卷88、中国語 UI のみ）。
-- **音声ナレーション**：再生ボタンの横にあるナレーションの切り替えをオンにすると、自動再生に合わせて、ブラウザー内蔵の音声がその年と出来事を読み上げます。人物の足跡の自動再生でも使えます（音声合成に対応したブラウザーが必要です）。
+### 1. タイムラインで辿る王朝興亡・在位君主・破線残影
+
+- **複数勢力の対峙を同画面で表示**：戦国七雄（秦・楚・斉・燕・趙・魏・韓）と周・越・巴蜀・中山・義渠から、三国時代の群雄（袁紹・曹操・劉備・孫権・遼東公孫氏）、南北朝、五代十国、宋・遼・西夏・大理・金・モンゴルまで、コントラストの高い伝統的な羊皮紙色で並べて描かれます。左下の凡例にカーソルを合わせるとその領土を強調し、クリックするとプロフィール（存続期間・都の変遷・解説）を開いて領土へズームします。
+- **破線の「Ghost Boundary Diff」で領土の増減を比較**：年表の出来事や時期の点をクリックして地図を切り替えると、直前の時期の境界が朱色の破線（**Ghost Boundary Diff**）として浮かび上がり、領土の得失がひと目でわかります——秦の巴蜀征服（紀元前 316 年）、唐の安西四鎮（648 年）、元の宣政院によるチベット統治（1288 年）から、明清交代、1881 年のイリ回復、1945 年の台湾返還・1946 年の **『秋海棠』から『雄鶏』** への変化まで対応。
+- **在位君主と一次史料の出典**：タイムライン上部の吹き出しにその年の在位君主を表示（例：`100 BCE · Western Han · Emp. Wu`、`630 CE · Tang · Emp. Taizong`、`1700 CE · Qing · Kangxi Emp. (Shengzu)`）。中国語 UI では元号の年（`唐太宗·贞观四年`）と、選択した出来事の出典巻次（例：`据《后汉书》卷 88`）も確認できます。
+- **古代行政区画のホバー確認と現代省界の重ね合わせ**：第一級行政区画（郡・道・路・省）は重複を除いた **Parchment Casing** の境界線で描画。拡大して任意の州郡（明の `Yingtian Fu` や三国時代の `Jingzhou` など）にカーソルを合わせると、管轄と対応する現代の省が表示されます。右上の **Layers** メニューから `Provinces`（初期状態でオン）や `Prov. Names` を切り替えられます。
+- **動く河川・古湖・大土木事業・古代海岸線**：黄河の流路変遷、古代の湖（*雲夢沢*・*ロプノール / 蒲昌海*）、戦国・秦・漢・明の長城、大運河、シルクロード、鄭和の航路、さらには渤海湾・江蘇北部・長江河口・珠江デルタの海岸線が年代に連動して変化します。
+- **ズーム可能なタイムライン・領土変化限定ステップ・音声読み上げ**：タイムライン両端のハンドルを内側にドラッグすると短い時代を拡大表示できます（ダブルクリックで全体表示に戻ります）。**Layers** で **Events** をオフにすると領土が変わる年だけに停止。再生ボタン横のナレーションをオンにすると、ブラウザーの音声合成で年・出来事・人物の足跡を読み上げます。
 
 > [ライブで試す：明の永楽 13 年（1415 年）· 両京十三布政使司と「Yingtian Fu」の確認 →](https://deanchen.me/jiangshan-map/?year=1415&zoom=1.75&center=115.8,33.2&hover=Yingtian%20Fu&lang=en)
 
-![明 1415 年 · Yingtian Fu のホバーのプレビュー](assets/preview_1415_ming_yingtian_en.webp)
+![明 1415 年 · Yingtian Fu のホバープレビュー](assets/preview_1415_ming_yingtian_en.webp)
 
----
+### 2. Trace Place：古都や峠の 2,400 年をひもとく
 
-### 機能 2：古都や戦略上の峠をクリックして、2,400 年の歴史をひもとく（`Trace Place`）
+地図上の**任意の古都や峠をクリック**（または地図のどこかをダブルクリック）すると、**Trace Place** の系譜カードが開きます。
+- **都市の伝承バナーと 18 時代の行政系譜**：カード上部に厳選された**詩の題辞と歴史小伝**を表示し、その下に戦国・秦の郡、漢の刺史部、唐の道、宋の路、元明清の省・府州から現代の都市まで 18 時代を通じた名称と管轄の変遷を `Capital` バッジ付きで一覧できます。
+- **その地で起きた重大事件**：各王朝の行の下に、その場所で起きた出来事（咸陽の*商鞅の変法*、樊城の*関羽の水攻め*、長安の*玄武門の変*、臨安の*岳飛の死*など）が埋め込まれています。カード右上の **`Chronicles`** ピルで出来事のある時代だけに絞り込め、出来事をクリックするとその年へ移動します。
+- **戦略上の峠と詩・戦場の名所**：*函谷関*・*潼関*・*剣門関*・*雁門関*・*玉門関*・*陽関*・*山海関* などの名関を伝統的な *漢闕* アイコンと地形メモで表示。*赤壁*・*垓下*・*五丈原*・*蘭亭*・*岳陽楼*・*滕王閣*・*藍関*・*楼蘭*・*ロプノール*・*イシク・クル* などの戦場・文学名所も収録しています。
 
-地図上の **古都や峠をクリック** する（またはキャンバスのどこかをダブルクリックする）と、その **Trace Place** の系譜カードが開きます。
-- **2 か国語の都市の伝承バナーと、2,400 年にわたる行政の系譜**：カードの上部では、その都市について厳選した **詩の題辞と歴史の紹介** を読めます。その下では、戦国と秦の郡、漢の州刺史部、唐の道、宋の路から、元・明・清の省、現代の市まで、18 のすべての時代を通じて、その名前と行政上の管轄がどう変わったかをたどれます。`Capital` のバッジと、王朝の治所についての注記も付いています。
-- **その地で起きた出来事**：それぞれの王朝の行の下で、まさにその場所で起きた大きな歴史上の出来事を確認できます（例：咸陽での *商鞅の変法* と *秦の統一*、樊城での *関羽の水攻め（七軍を水没させる）*、長安での *玄武門の変*、臨安での *岳飛の死*）。カードの右上にある **`Chronicles`** のピルをクリックすると大きな出来事のある王朝だけに絞り込め、どの出来事をクリックしてもその年へタイムトラベルできます！
-- **戦略上の峠と、詩・戦場の名所**：*函谷関*、*潼関*、*剣門関*、*雁門関*、*玉門関*、*陽関*、*山海関* などの有名な峠を探索できます。これらは伝統的な *漢闕* の門楼のアイコンと、戦略上の地形のメモとともに描かれます。あわせて、*赤壁*、*垓下*、*五丈原*、*蘭亭*、*岳陽楼*、*滕王閣*、*藍関*、*楼蘭*、*ロプノール*、*イシク・クル* などの有名な戦場と文学の名所もあります。
-
-> [ライブで試す：盛唐の開元 29 年（741 年）· 長安の 2,400 年の系譜カードを開く →](https://deanchen.me/jiangshan-map/?year=741&place=Chang'an&lang=en)
+> [ライブで試す：盛唐の開元 29 年（741 年）· 長安の 2,400 年系譜カードを開く →](https://deanchen.me/jiangshan-map/?year=741&place=Chang'an&lang=en)
 
 ![盛唐 741 年 · 長安の Trace Place と Key Events](assets/preview_741_tang_trace_en.webp)
 
----
+### 3. Person Chronicles・複数人物比較・事件ストーリーライン
 
-### 機能 3：Person Chronicles — 歴史上の人物を時空を超えてたどる
+左上の **Universal Search Box**（事件ストーリーラインと歴史人物の**2 本の入れ替え可能なサンプル**と、`Chang'an / Hangu Pass / Zhenguan / Jiankang` のクイックチップ付き）を開くと、3 つのモードで時空の軌跡をたどれます。
+- **精選旅程と国宝ルート（Person Chronicles / `点人溯事`）**：**張騫**・**霍去病**・**諸葛亮**・**劉裕**・**玄奘**・**李白**・**杜甫**・**蘇軾**・**王陽明**・**徐霞客**の **10 本の精選旅程**と、**伝国璽**・**『清明上河図』**の **2 本の国宝ルート**を一駅ずつたどれるほか、任意の君主・武将・詩人（`Cao Cao`、`Sima Qian`、`Yue Fei`、`Zheng He` など）を検索できます。
+- **複数人物の同時比較**：2〜3 人の名前を入力すると（例：`Li Bai, Du Fu, Gao Shi` や `Cao Cao, Liu Bei, Sun Quan`）、それぞれの足跡が色分けされて 1 本のタイムラインに統合されます。同時代を生きた期間を示す定規が表示され、同年同地での出会いは線で結ばれ、**`Shared N`** ピルで交差地点だけを絞り込めます。
+- **歴史事件のストーリーライン（2 陣営サンドボックス）**：**8 つの大戦と歴史的転換点**（*秦の六国統一*・*楚漢戦争*・*赤壁の戦い*・*安史の乱*・*靖康の変*・*靖難の変*・*太平天国の乱*・*紅軍長征*）を、対立する両陣営を 2 色で描き分けながら地点ごとに追体験できます。
 
-左上の **Universal Search Box** をクリックする（`e.g.` の人物のプレビューが切り替わり、クイック検索のチップもあります。または `Cao Cao`、`Huo Qubing`、`Sima Qian`、`Yue Fei`、`Zheng He` など、君主、武将、政治家、僧、詩人を入力します）と、**Person Chronicle（`点人溯事`）** が開き、変わっていく王朝の国境の上に、その人物の生涯のすべての節目を、番号付きのピンで示します。
-- **張騫の西域への使節（紀元前 138～126 年）**：長安を出発し、10 年以上にわたる匈奴での捕囚にも漢の節を手放さずに耐え、大宛（フェルガナ）、康居、大月氏への道を切り開きます。
-- **諸葛亮の登場と北伐（207～234 年）**：隆中での三顧の礼と、赤壁の前の柴桑での同盟から、蜀への入国、白帝城での託孤、瀘水を渡った南征、漢中での『出師表』、祁山、そして五丈原の秋風まで。
-- **劉裕の北伐と劉宋建国（404～422 年）**：京口での挙兵による桓玄の平定、広固攻略による南燕滅亡、建康へ引き返しての盧循撃破、江陵平定と朱齢石派遣による譙蜀の平定から、彭城での北伐誓師、却月陣による北魏撃破、洛陽・長安の回復、そして建康での南朝劉宋建国まで。
-- **玄奘のインドへの巡礼（627～645 年）**：ひとりで玉門関をすり抜けて莫賀延磧を渡り、凍てつくベデル峠を越え、インダス川を渡り、ナーランダー僧院で学び、曲女城（カナウジ）で論争してから長安に戻ります。
-- **李白の唐全土への大旅行（701～762 年）**：砕葉と蜀での少年時代から、24 歳で三峡を下って船出し、揚州で金を散じ、長安の翰林院に仕え、洛陽で杜甫に出会い、白帝城で恩赦を受け、晩年の当塗まで。
-- **蘇軾の宋全土にわたる文学と流謫（1056～1101 年）**：眉山を出て都の開封に向かい、密州で月を眺め、黄州での流謫中に『赤壁賦』を詠み、恵州を経て、海を渡って海南島の儋州へ至るまで。
-- **王陽明の知行合一（1472～1529 年）**：余姚での誕生と北京での投獄から、貴州の龍場での悟り、南贛での賊の平定、35 日で寧王の反乱を捕らえたこと、1521 年の「致良知」の提唱と 1527 年の紹興・天泉橋での四句教の問答、そして南安での最期の言葉 *「此の心光明なり、亦た復た何をか言わん」* まで。
-- **複数人物の同時表示**：検索ボックスに 2〜3 人の名前を入力すると（例：`李白 杜甫 高適`、`曹操 劉備 孫権`）、それぞれの足跡が色分けされて 1 本のタイムラインにまとめられます。「同世」の目盛りで同時代に生きた年がわかり、同じ年に同じ場所で出会った地点は線で結ばれ、`同途 N` のピルでその地点だけに絞り込めます。
-- **歴史的事件のストーリーライン**：大きな事件も、人物の生涯と同じように地点ごとにたどれます。秦の六国統一、楚漢戦争、安史の乱、靖康の変、紅軍長征などがあり、対立する両陣営を 2 色で塗り分け、両陣営の動きと領土の移り変わりが地点ごとに進みます。
+`‹ / ›`・`← / →`・`Space`（自動再生）でステップを進めると、**タイムラインの年・在位君主・元号・王朝の領土が連動して切り替わり**、該当区間の弧線と一次史料・その地で詠まれた詩が表示されます。
 
-次の出来事に進むたびに（`‹ / ›`、`← / →`、または `Space` で自動再生）、**タイムラインの年、在位中の君主、元号、王朝の領土が、その人物の足取りに合わせて変わります**。現在の移動の弧が強調され、まさにその場所で書かれた 2 か国語の一次史料の抜粋や詩も表示されます。
+> [ライブで試す：蘇東坡の生涯と流謫の足跡（1037–1101 年）→](https://deanchen.me/jiangshan-map/?person=sushi&lang=en)
 
-> [ライブで試す：蘇東坡の生涯と流謫の足跡（1037～1101 年）→](https://deanchen.me/jiangshan-map/?person=sushi&lang=en)
+![Person Chronicle · 蘇軾の生涯と流謫ルート](assets/preview_journey_sushi_en.webp)
 
-![Person Chronicle · 蘇軾の生涯と流謫の道のり](assets/preview_journey_sushi_en.webp)
+### 4. マップクイズ：古地名ピン留め（Pinpoint）& 時代当て（Era Guess）
 
----
+上部ツールバーの **`Quiz`** ドロップダウン（または **Universal Search Box** で `quiz` を検索して **`Map Pinpoint · Ancient Place Quiz`** を選択）から、5 問構成の 2 つの歴史地理クイズに挑戦できます。
+- **Pinpoint（`?quiz=locate`）**：都市名を隠した白地図で、段階的に難度が上がる 5 問に出題される**王朝の歴史の手がかり**をもとにピンを置き、**`Confirm ↵`** で確定すると同心円の距離スコアが表示されます。**Grand Historian · Master of the Realm**、**Director of Prefectures**、**Prefectural Aide** などの朝廷称号と共有用 **Scorecard Poster** を獲得できます。
+- **Era Guess（`?quiz=era`）**：すべての勢力名を隠した白地図から、境界線・河川・都の手がかりだけで王朝と年代を推測する 5 問チャレンジ。精密年表定規をドラッグして解答し（`-5 pts` の歴史ヒントあり）、**Hanlin Academician · Master of Eras** や **Hanlin Compiler** などの称号と Scorecard Poster を取得できます。
 
-### 機能 4：イースターエッグ · Map Pinpoint Challenge — あなたは朝廷でどの位を得られるか？
+> ライブで試す：[Pinpoint クイズ（前漢 紀元前 100 年）→](https://deanchen.me/jiangshan-map/?year=-100&quiz=locate&lang=en) · [Era Guess クイズ →](https://deanchen.me/jiangshan-map/?quiz=era&lang=en)
 
-中国の歴史地理に詳しいつもりですか？上部ツールバーの **`Quiz`** ボタンをクリックしてください（または **Universal Search Box** で `quiz` と入力すると **`Map Pinpoint · Ancient Place Quiz`** が開きます）。
-- **王朝の歴史の手がかり + 白地図でのピン留め**：都市のラベルが隠され、難易度が段階的に上がる 10 ラウンドの出題で、古都の場所を当てるよう求められます。**王朝の歴史の手がかり** が添えられます（現代の都市名はネタバレしません）。ピンを置いてプレビューと調整をし、ピンの横の **`Confirm ↵`** をクリックすると答えが確定し、同心円の距離のスコアの輪が表示されます。本当の座標までの大圏距離にもとづいて得点できます！
-- 10 ラウンドを終えると、**太史令 · 舆图大家（Grand Historian & Master Cartographer）**、**职方郎中（Director of the Bureau of Operations）**、**州郡从事（Prefectural Retainer）** のような、伝統的な朝廷の地図に関する称号が授けられます。
+![前漢 紀元前 100 年 · Map Pinpoint Challenge のプレビュー](assets/preview_quiz_challenge_en.webp)
 
-> [ライブで試す：前漢の武帝、元狩 2 年（紀元前 121 年）· Map Pinpoint Challenge を始める →](https://deanchen.me/jiangshan-map/?year=-121&quiz=locate&lang=en)
+### 5. さらに読む：テーマ別ガイド
 
-![前漢 紀元前 121 年 · Map Pinpoint Challenge のプレビュー](assets/preview_quiz_challenge_en.webp)
+地図をドラッグするより読み物として味わいたい場合は、[**テーマ別ガイド**](https://deanchen.me/jiangshan-map/topics/)（中国語）をご覧ください。主要事件のストーリーライン、詩の旅路と名戦役、18 時代の領土・行政変遷、人物・都市・関所の年代記を静的ページにまとめており、記事内の年・地名・人物から地図の該当画面へ直接ジャンプできます。
 
 ---
 
-### さらに読む：テーマ別ガイド
-
-地図をドラッグするより、じっくり読みたいときは [**テーマ別ガイド**](https://deanchen.me/jiangshan-map/topics/)（中国語）をどうぞ。地図の内容を、読んで・検索して・共有できる静的なページにまとめています。大事件のストーリーライン、詩に詠まれた道のりと名高い戦い、18 の時代ごとの領土と行政区画の変遷、歴史上の人物・都市・関所の年代記を収録し、ページ内の年・地名・人物から地図の該当画面へ一気に戻れます。
-
----
-
-## キーボードショートカットと共有できるディープリンク
+## キーボードショートカット・ディープリンク・埋め込み
 
 ### キーボードショートカット
 
 | キー / 操作 | 効果 |
 | :--- | :--- |
-| **`/`** または **`Cmd/Ctrl + K`** | **Universal Search Box** にフォーカスします。**歴史上の人物**（`Qin Shi Huang`/`Zhang Qian`/`Su Shi`）、**古今の都市**（`Xianyang`/`Chang'an`/`Luoyang`/`Kaifeng`）、**在位中の君主**（`Emperor Wu of Han`/`Taizong of Tang`/`Liu Che`/`Li Shimin`）、**元号**（`Zhenguan`/`Yongle`/`Kangxi`）、**詩と戦場の名所**（`Red Cliffs`/`Wuzhang Plains`/`Languan`/`Lanting`）、**峠**（`Hangu Pass`/`Jianmen Pass`/`Yumen Pass`）、**歴史上の出来事**、または **Ancient Place Quiz** を検索できます |
-| **`←` / `→`** または下部の **`‹ / ›`** | 前 / 次の歴史的な時期、出来事、人物の出来事の地点へ移動します（`Shift + ← / →` を押したままにすると `10` 年ずつ進みます） |
-| **`Space`** | タイムラインの変遷を自動再生 / 一時停止します（Person Chronicle のモードでは地点を自動で進めます） |
-| **`Esc`** | 開いているポップアップやカードを閉じる、検索の強調表示を消す、または独自の複数地点のルートを終了します |
-| **`Single-click city` / `Double-click map`** | その場所の 18 の時代にわたる **Trace Place & Key Events** の系譜カードを開きます |
-| **`Hover / Click legend swatch`** | カーソルを合わせるとその勢力の領土だけを強調し、クリックするとプロフィールが開き、その領土へズームします |
+| **`/`** または **`Cmd/Ctrl + K`** | **Universal Search Box** にフォーカス：**歴史人物**（`Qin Shi Huang`/`Zhang Qian`/`Su Shi`）、**古今の都市**（`Xianyang`/`Chang'an`/`Luoyang`/`Kaifeng`）、**在位君主**（`Emperor Wu of Han`/`Taizong of Tang`/`Liu Che`/`Li Shimin`）、**元号**（`Zhenguan`/`Yongle`/`Kangxi`）、**名所・古戦場**（`Red Cliffs`/`Wuzhang Plains`/`Languan`/`Lanting`）、**峠**（`Hangu Pass`/`Jianmen Pass`/`Yumen Pass`）、**歴史事件**、**Ancient Place Quiz** を横断検索 |
+| **`←` / `→`** または **`‹ / ›`** | 前 / 次の歴史段階・マイルストーン・人物地点へ移動（`Shift + ← / →` で `10` 年ずつ移動） |
+| **`Space`** | タイムラインの自動再生 / 一時停止（Person Chronicle モードでは地点を自動送り） |
+| **`Esc`** | 開いているカードやポップアップを閉じる、検索強調を解除、独自ルートを終了 |
+| **`都市をクリック` / `地図をダブルクリック`** | 18 時代にわたる **Trace Place & Key Events** 系譜カードを開く |
+| **`凡例の色ブロックにホバー / クリック`** | ホバーでその勢力の領土だけを強調、クリックでプロフィールを開き領土へズーム |
 
 ### 共有できるディープリンク
 
-クエリパラメーターを付けると、どんな歴史の瞬間、戦い、都市の系譜、複数地点のルートでも共有できます。
-- **特定の年や領土の変化にジャンプ**：[`?year=-403&lang=en`](https://deanchen.me/jiangshan-map/?year=-403&lang=en)（紀元前 403 年 · 三家分晋）/ [`?year=-121&lang=en`](https://deanchen.me/jiangshan-map/?year=-121&lang=en)（紀元前 121 年 · 霍去病が河西回廊を開く）/ [`?year=648&lang=en`](https://deanchen.me/jiangshan-map/?year=648&lang=en)（648 年 · 安西四鎮とインドの王玄策）/ [`?year=1288&lang=en`](https://deanchen.me/jiangshan-map/?year=1288&lang=en)（1288 年 · 元の宣政院によるチベットの管轄）/ [`?year=1881&lang=en`](https://deanchen.me/jiangshan-map/?year=1881&lang=en)（1881 年 · 曽紀沢がイリを回復）/ [`?year=1945&lang=en`](https://deanchen.me/jiangshan-map/?year=1945&lang=en)（1945 年 · 台湾の返還）
-- **有名な戦いの場所を示す**：[`?year=-260&place=长平&lang=en`](https://deanchen.me/jiangshan-map/?year=-260&place=长平&lang=en)（長平の戦い）/ [`?year=208&place=赤壁&lang=en`](https://deanchen.me/jiangshan-map/?year=208&place=赤壁&lang=en)（赤壁の戦い）/ [`?year=383&place=淝水&lang=en`](https://deanchen.me/jiangshan-map/?year=383&place=淝水&lang=en)（淝水の戦い）
-- **都市の 2,400 年の系譜を確認**：[`?year=741&place=长安&lang=en`](https://deanchen.me/jiangshan-map/?year=741&place=长安&lang=en)（長安 / 西安）/ [`?year=1415&place=应天府&lang=en`](https://deanchen.me/jiangshan-map/?year=1415&place=应天府&lang=en)（建康 / 応天 / 南京）/ [`?year=819&place=蓝关&lang=en`](https://deanchen.me/jiangshan-map/?year=819&place=蓝关&lang=en)（藍関の韓愈）
-- **独自の詩や遠征のルートを描く**：[`?year=763&place=剑外,巴峡,巫峡,襄阳,洛阳&lang=en`](https://deanchen.me/jiangshan-map/?year=763&place=剑外,巴峡,巫峡,襄阳,洛阳&lang=en)（763 年の杜甫の帰郷の道のり）/ [`?year=1079,1080,1094,1097&place=湖州,黄州,惠州,儋州&lang=en`](https://deanchen.me/jiangshan-map/?year=1079,1080,1094,1097&place=湖州,黄州,惠州,儋州&lang=en)（湖州、黄州、恵州、儋州にわたる、蘇軾の何年にもわたる流謫の道のり）
-- **人物の時空の年代記を開く**：[`?person=zhangqian&lang=en`](https://deanchen.me/jiangshan-map/?person=zhangqian&lang=en)（張騫）/ [`?person=zhugeliang&lang=en`](https://deanchen.me/jiangshan-map/?person=zhugeliang&lang=en)（諸葛亮）/ [`?person=liuyu&lang=en`](https://deanchen.me/jiangshan-map/?person=liuyu&lang=en)（劉裕）/ [`?person=xuanzang&lang=en`](https://deanchen.me/jiangshan-map/?person=xuanzang&lang=en)（玄奘）/ [`?person=libai&lang=en`](https://deanchen.me/jiangshan-map/?person=libai&lang=en)（李白）/ [`?person=sushi&lang=en`](https://deanchen.me/jiangshan-map/?person=sushi&lang=en)（蘇軾）/ [`?person=wangyangming&lang=en`](https://deanchen.me/jiangshan-map/?person=wangyangming&lang=en)（王陽明）
-- **複数人物の比較や事件をたどる**：[`?person=libai,dufu&lang=en`](https://deanchen.me/jiangshan-map/?person=libai,dufu&lang=en)（李白と杜甫）/ [`?person=caocao,liubei,sunquan&lang=en`](https://deanchen.me/jiangshan-map/?person=caocao,liubei,sunquan&lang=en)（曹操・劉備・孫権）/ [`?event=qintongyi&lang=en`](https://deanchen.me/jiangshan-map/?event=qintongyi&lang=en)（秦の六国統一）/ [`?event=chuhan&lang=en`](https://deanchen.me/jiangshan-map/?event=chuhan&lang=en)（楚漢戦争）/ [`?event=anshi&lang=en`](https://deanchen.me/jiangshan-map/?event=anshi&lang=en)（安史の乱）/ [`?event=jingkang&lang=en`](https://deanchen.me/jiangshan-map/?event=jingkang&lang=en)（靖康の変）/ [`?event=changzheng&lang=en`](https://deanchen.me/jiangshan-map/?event=changzheng&lang=en)（紅軍長征）
-- **クイズを始める**：[`?year=-121&quiz=locate&lang=en`](https://deanchen.me/jiangshan-map/?year=-121&quiz=locate&lang=en)（Map Pinpoint Challenge）
-- **UI の言語を切り替える**：[`?lang=en`](https://deanchen.me/jiangshan-map/?lang=en)（英語）/ [`?lang=zh-tw`](https://deanchen.me/jiangshan-map/?lang=zh-tw)（繁体字中国語）/ [`/`](https://deanchen.me/jiangshan-map/)（簡体字中国語）
+URL にクエリパラメーターを付けると、特定の時代・戦い・都市系譜・移動ルートをそのまま共有できます（`place=` は英語名・中国語名の両方に対応）。
+- **特定の年や領土変化**：[`?year=-403&lang=en`](https://deanchen.me/jiangshan-map/?year=-403&lang=en)（三家分晋） / [`?year=-121&lang=en`](https://deanchen.me/jiangshan-map/?year=-121&lang=en)（河西回廊） / [`?year=648&lang=en`](https://deanchen.me/jiangshan-map/?year=648&lang=en)（安西都護府） / [`?year=1288&lang=en`](https://deanchen.me/jiangshan-map/?year=1288&lang=en)（元のチベット管轄） / [`?year=1881&lang=en`](https://deanchen.me/jiangshan-map/?year=1881&lang=en)（イリ回復） / [`?year=1945&lang=en`](https://deanchen.me/jiangshan-map/?year=1945&lang=en)（台湾返還）
+- **有名な戦い**：[`?year=-260&place=Changping&lang=en`](https://deanchen.me/jiangshan-map/?year=-260&place=Changping&lang=en)（長平の戦い） / [`?year=208&place=Red%20Cliffs&lang=en`](https://deanchen.me/jiangshan-map/?year=208&place=Red%20Cliffs&lang=en)（赤壁の戦い） / [`?year=383&place=Fei%20River&lang=en`](https://deanchen.me/jiangshan-map/?year=383&place=Fei%20River&lang=en)（淝水の戦い）
+- **都市や峠の系譜**：[`?year=741&place=Chang'an&lang=en`](https://deanchen.me/jiangshan-map/?year=741&place=Chang'an&lang=en)（長安 / 西安） / [`?year=1415&place=Yingtian%20Fu&lang=en`](https://deanchen.me/jiangshan-map/?year=1415&place=Yingtian%20Fu&lang=en)（建康 / 応天 / 南京） / [`?year=819&place=Languan%20Pass&lang=en`](https://deanchen.me/jiangshan-map/?year=819&place=Languan%20Pass&lang=en)（藍関）
+- **独自の詩・遠征ルート**：[`?year=763&place=剑外,巴峡,巫峡,襄阳,洛阳&lang=en`](https://deanchen.me/jiangshan-map/?year=763&place=剑外,巴峡,巫峡,襄阳,洛阳&lang=en)（杜甫、763 年） / [`?year=1079,1080,1094,1097&place=湖州,黄州,惠州,儋州&lang=en`](https://deanchen.me/jiangshan-map/?year=1079,1080,1094,1097&place=湖州,黄州,惠州,儋州&lang=en)（蘇軾の流謫）
+- **人物の年代記**：[`?person=zhangqian&lang=en`](https://deanchen.me/jiangshan-map/?person=zhangqian&lang=en)（張騫） / [`?person=zhugeliang&lang=en`](https://deanchen.me/jiangshan-map/?person=zhugeliang&lang=en)（諸葛亮） / [`?person=liuyu&lang=en`](https://deanchen.me/jiangshan-map/?person=liuyu&lang=en)（劉裕） / [`?person=xuanzang&lang=en`](https://deanchen.me/jiangshan-map/?person=xuanzang&lang=en)（玄奘） / [`?person=libai&lang=en`](https://deanchen.me/jiangshan-map/?person=libai&lang=en)（李白） / [`?person=sushi&lang=en`](https://deanchen.me/jiangshan-map/?person=sushi&lang=en)（蘇軾） / [`?person=wangyangming&lang=en`](https://deanchen.me/jiangshan-map/?person=wangyangming&lang=en)（王陽明）
+- **複数人物の比較・事件ストーリーライン**：[`?person=libai,dufu&lang=en`](https://deanchen.me/jiangshan-map/?person=libai,dufu&lang=en) / [`?person=caocao,liubei,sunquan&lang=en`](https://deanchen.me/jiangshan-map/?person=caocao,liubei,sunquan&lang=en) / [`?event=qintongyi&lang=en`](https://deanchen.me/jiangshan-map/?event=qintongyi&lang=en) / [`?event=chuhan&lang=en`](https://deanchen.me/jiangshan-map/?event=chuhan&lang=en) / [`?event=chibi&lang=en`](https://deanchen.me/jiangshan-map/?event=chibi&lang=en) / [`?event=anshi&lang=en`](https://deanchen.me/jiangshan-map/?event=anshi&lang=en) / [`?event=jingkang&lang=en`](https://deanchen.me/jiangshan-map/?event=jingkang&lang=en) / [`?event=changzheng&lang=en`](https://deanchen.me/jiangshan-map/?event=changzheng&lang=en)
+- **クイズと言語切替**：[`?year=-100&quiz=locate&lang=en`](https://deanchen.me/jiangshan-map/?year=-100&quiz=locate&lang=en) · [`?quiz=era&lang=en`](https://deanchen.me/jiangshan-map/?quiz=era&lang=en) · [`?lang=zh-tw`](https://deanchen.me/jiangshan-map/?lang=zh-tw) · [`/`](https://deanchen.me/jiangshan-map/)
 
 ### 自分のページに埋め込む
 
-地図のどんなビューでも、ブログの記事、Notion のページ、講座のサイトに入れられます。
-
-1. 地図を開き、表示したいビュー（年、政権のプロフィール、場所のカード、人物の足跡）を設定します。アドレスバーには常に、表示している内容が反映されています。
-2. URL をコピーし、`&embed=1` を追加します。
-3. それを `<iframe>` に貼り付けます。
+URL に `&embed=1` を付けて `<iframe>` に貼ると、ブログ記事・Notion・講座ページに任意の地図画面を埋め込めます。
 
 ```html
 <iframe
@@ -148,26 +131,26 @@
   title="Chronicles of the Realm · 1104 CE, Northern Song"></iframe>
 ```
 
-埋め込まれた地図では、サイトの枠が隠され、地図、コンパクトなタイムライン、タイトルのチップ、「Open in Jiangshan Atlas ↗」のリンク、歴史上の国境はおおよそのものだという注記だけが残ります。読者は 1 回クリックしてから地図の移動やズームを始めるので、ページのスクロールが地図に引っかかることはありません。
+埋め込みモードではサイト周囲の UI を隠し、地図・コンパクトなタイムライン・タイトルチップ・「Open in Jiangshan Atlas ↗」リンク・概略境界の注記のみを表示します。読者が 1 回クリックするまでパンやズームは無効のため、記事のスクロールが邪魔されません。
 
 | パラメーター | 効果 |
-|---|---|
-| `embed=1` | 埋め込みモードをオンにします（必須） |
-| `year`、`polity`、`person`、`stop`、`trace`、`lang` | 上の共有リンクと同じです |
-| `from=1072&to=1126` | タイムラインをこの範囲に限定します。タイムラインはこの範囲だけを表示するようにズームします |
-| `lock=1` | 地図を `year` で固定し、タイムラインを隠します |
-| `autoplay=1` | 人物の足跡を 1 か所ずつ再生する（`person` と組み合わせる）か、タイムラインを再生します |
+| :--- | :--- |
+| `embed=1` | 埋め込みモードを有効化（必須） |
+| `year`、`polity`、`place`、`person`、`event`、`stop`、`trace`、`lang` | 上記の共有リンクと同じ挙動 |
+| `from=1072&to=1126` | タイムラインを指定範囲に制限してズーム表示 |
+| `lock=1` | `year` で年を固定しタイムラインを非表示にする |
+| `autoplay=1` | `person` の軌跡またはタイムラインを自動再生 |
 
-WeChat の公式アカウント、Zhihu、Xiaohongshu では iframe が使えないので、代わりに通常のリンクを共有してください。
+*(WeChat 公式アカウント、Zhihu、Xiaohongshu では iframe が利用できないため、通常リンクを共有してください。)*
 
 ---
 
 ## AI エージェント、MCP、LLM との連携
 
-**Chronicles of the Realm** は、そのままで **LLM、MCP クライアント、AI エージェントのための歴史地理の可視化エンジン** として使えます。モデルが **緯度や経度の座標を推測する必要はまったくありません**。詩や歴史の文章から **`year`** と **`place`** という 2 つの意味的なパラメーターを取り出すだけで、地図が古今の地名を自動で解決し、カメラを中央に合わせ、王朝の国境と複数地点の足跡を描いて、**Trace Place** の系譜カードを開きます。
+**Chronicles of the Realm** は、そのまま **LLM・MCP クライアント・AI エージェント向けの歴史地理可視化エンジン** として動作します。モデルは**緯度経度を推測する必要がなく**、詩や歴史記述から **`year`** と **`place`** の 2 つの意味パラメーターを抽出するだけで、古今地名の解決、カメラ位置合わせ、境界・軌跡描画、**Trace Place** カード展開を自動で行います。
 
-- **機械が読める仕様**：[`llms.txt`](llms.txt)
-- **依存のないローカルの MCP サーバー（`stdio`）**：[`scripts/mcp_server.js`](scripts/mcp_server.js) — Claude Desktop、Cursor、Windsurf、Gemini CLI の `mcpServers` に追加します。
+- **機械可読仕様**：[`llms.txt`](llms.txt)
+- **依存ゼロのローカル MCP サーバー (`stdio`)**：[`scripts/mcp_server.js`](scripts/mcp_server.js)（オフライン応答 `<5ms`、npm 依存なし）— `inspect_place({ year, place, lang? })`、`inspect_person({ person, stop?, lang? })`、`search_atlas({ query, limit?, lang? })` を公開：
   ```json
   {
     "mcpServers": {
@@ -178,50 +161,48 @@ WeChat の公式アカウント、Zhihu、Xiaohongshu では iframe が使えな
     }
   }
   ```
-  3 つのネイティブの MCP ツールを公開しています（オフラインで `<5ms` の応答、npm の依存なし）。
-  - `inspect_place({ year, place, lang? })`：在位中の君主 / 元号、支配していた政権（`polity`）、広域の地域（`dao/lu/province`）、行政区画（`jun/zhou/fu`）、現代の省 / 市、2,400 年の `lore`、共有できるディープリンクの URL を返します。
-  - `inspect_person({ person, stop?, lang? })`：歴史上の人物や君主の伝記、王朝をまたいで年代順に位置情報を付けた地点、共有できるディープリンクの URL を返します。
-  - `search_atlas({ query, limit?, lang? })`：すべての古都、詩と戦場の名所、峠、歴史上の人物、元号、年代順の出来事を横断して検索します。
-- **すぐに使える Agent Skill**：[`skills/jiangshan-atlas/SKILL.md`](skills/jiangshan-atlas/SKILL.md)（依存のない CLI のレンダラー [`skills/jiangshan-atlas/scripts/jiangshan.py`](skills/jiangshan-atlas/scripts/jiangshan.py) を含みます）
+- **すぐ使える Agent Skill**：[`skills/jiangshan-atlas/SKILL.md`](skills/jiangshan-atlas/SKILL.md)（依存ゼロの CLI レンダラー [`skills/jiangshan-atlas/scripts/jiangshan.py`](skills/jiangshan-atlas/scripts/jiangshan.py) 同梱）：
   ```bash
-  # Install into Claude Code / Gemini / Jetski global skills directory:
+  # Claude Code / Gemini CLI のグローバルスキルディレクトリへインストール：
   mkdir -p ~/.claude/skills ~/.gemini/config/skills && cp -r skills/jiangshan-atlas ~/.claude/skills/ && cp -r skills/jiangshan-atlas ~/.gemini/config/skills/
   ```
 
-### 1. 座標不要の 2 パラメーターの URL プロトコル（0D の地点 / 1D の同年のルート / 4D の複数年のルート）
+### 1. 座標不要の 2 パラメーター URL プロトコル（0D / 1D / 4D）
 
-| モード | URL の例 | 自動の描画の動作 |
+| モード | URL の例 | 自動描画の動作 |
 | :--- | :--- | :--- |
-| **単一地点（0D）** | [`?year=819&place=蓝关&lang=en`](https://deanchen.me/jiangshan-map/?year=819&place=蓝关&lang=en)<br>*（819 年、藍関での韓愈の流謫の詩）* | 唐の元和 14 年（819 年）にジャンプし、秦嶺山脈の藍関にピンを置いて、その 2,400 年の行政の系譜カードを開きます |
-| **同じ年の複数地点のルート（1D）** | [`?year=763&place=剑外,巴峡,巫峡,襄阳,洛阳&lang=en`](https://deanchen.me/jiangshan-map/?year=763&place=剑外,巴峡,巫峡,襄阳,洛阳&lang=en)<br>*（763 年、河南と河北の奪還を詠んだ杜甫の詩）* | 763 年の唐の地図の上に、`1` → `5` の番号付きの朱色の弧を描き、表示範囲を自動で合わせます。どの地点をクリックしても、その系譜を確認できます |
-| **複数年の時空のルート（4D）** | [`?year=1079,1080,1094,1097&place=湖州,黄州,惠州,儋州&lang=en`](https://deanchen.me/jiangshan-map/?year=1079,1080,1094,1097&place=湖州,黄州,惠州,儋州&lang=en)<br>*（湖州、黄州、恵州、儋州にわたる蘇軾の経歴）* | `year[i]` と `place[i]` を組にし、地点にその歴史上の年のラベルを付けて、地点をクリックするたびに下にある王朝の地図を切り替えます |
+| **単一地点（0D）** | [`?year=819&place=蓝关&lang=en`](https://deanchen.me/jiangshan-map/?year=819&place=蓝关&lang=en)<br>*(819 年・藍関での韓愈の詩)* | 唐の元和 14 年（819 年）へ移動し、秦嶺の藍関にピンを立てて 2,400 年の行政系譜カードを開きます |
+| **同年複数地点ルート（1D）** | [`?year=763&place=剑外,巴峡,巫峡,襄阳,洛阳&lang=en`](https://deanchen.me/jiangshan-map/?year=763&place=剑外,巴峡,巫峡,襄阳,洛阳&lang=en)<br>*(763 年・杜甫の帰郷の詩)* | 763 年の唐の地図上に `1` → `5` の朱色弧線を描き、視野を自動調整します |
+| **複数年時空ルート（4D）** | [`?year=1079,1080,1094,1097&place=湖州,黄州,惠州,儋州&lang=en`](https://deanchen.me/jiangshan-map/?year=1079,1080,1094,1097&place=湖州,黄州,惠州,儋州&lang=en)<br>*(湖州・黄州・恵州・儋州をめぐる蘇軾の経歴)* | `year[i]` と `place[i]` を対応付け、各地点をクリックするたびにその年の王朝地図へ切り替えます |
 
-### 2. CLI のワンコマンドのスクリーンショットと JSON の検索（エージェントのツール呼び出し用）
+### 2. CLI ワンコマンドでのスクリーンショット & JSON 検索
 
 ```bash
-# Single-point poetic landmark screenshot
+# 単一地点の名所スクリーンショット
 python3 skills/jiangshan-atlas/scripts/jiangshan.py --year 819 --place 蓝关 --out /tmp/languan_819.png
 
-# Same-year multi-stop trajectory screenshot
+# 同年複数地点ルートのスクリーンショット
 python3 skills/jiangshan-atlas/scripts/jiangshan.py --year 763 --place 剑外,巴峡,巫峡,襄阳,洛阳 --out /tmp/dufu_763.png
 
-# Multi-year space-time trajectory screenshot
+# 複数年時空ルートのスクリーンショット
 python3 skills/jiangshan-atlas/scripts/jiangshan.py --year 1079,1080,1094,1097 --place 湖州,黄州,惠州,儋州 --out /tmp/sushi_exile.png
 ```
 
-### 3. ブラウザーの JavaScript API（`window.atlasAPI`）とブラウザー内の WebMCP（`navigator.modelContext`）
+### 3. ブラウザー JavaScript API（`window.atlasAPI`）& WebMCP（`navigator.modelContext`）
 
-ブラウザーの自動化の環境（Playwright）や、WebMCP に対応した AI ブラウザー（`navigator.modelContext`）では、ページが自動で `jiangshan_locate`、`jiangshan_inspect`、`jiangshan_open_person` を登録し、`window.atlasAPI` を公開します。
-- `window.atlasAPI.locate({ year, place, zoom? })`：地図を単一の場所や複数地点の足跡に動かし、構造化された歴史地理のメタデータを返します。
-- `window.atlasAPI.inspect({ year, place, person?, stop? })`：読み取り専用の問い合わせで、支配していた勢力、古代の行政区画、現代の省 / 市、区間の距離、人物の出来事、正規の共有用 URL を返します。
-- `window.atlasAPI.resolvePlace(place, year?)`：都市、戦略上の峠、詩の名所、戦場の古今の名前を解決します。
-- `window.atlasAPI.openPerson(person, stop?)` と `window.atlasAPI.search(query)`：地図上で人物の年代記を開くか、地図全体を検索します。
+Playwright などの自動ブラウザーや WebMCP 対応 AI ブラウザー（`navigator.modelContext`）では、`jiangshan_locate`・`jiangshan_inspect`・`jiangshan_open_person` が自動登録され、`window.atlasAPI` が公開されます。
+- `window.atlasAPI.locate({ year, place, zoom? })` — 単一地点や複数地点ルートへ移動し構造化メタデータを返す。
+- `window.atlasAPI.inspect({ year, place, person?, stop? })` — 支配勢力、古代行政区画、現代省市、区間距離、人物の出来事、正規共有 URL を取得する読み取り専用クエリ。
+- `window.atlasAPI.resolvePlace(place, year?)` — 都市・峠・詩的名所・戦場の古今地名を解決。
+- `window.atlasAPI.openPerson(person, stop?)` & `window.atlasAPI.search(query)` — 人物年代記を開く、または全図を検索。
 
 ---
 
-## ローカルで実行する
+## ローカル実行と Docker デプロイ
 
-依存関係もビルドの手順も必要ありません。クローンして、任意の静的な HTTP サーバーで配信します。
+### 静的 HTTP サーバー
+
+ビルド手順もランタイム依存も不要です。クローンして任意の静的サーバーで配信し、`http://localhost:8000` を開いてください。
 
 ```bash
 git clone https://github.com/DeanChensj/jiangshan-map.git
@@ -229,90 +210,74 @@ cd jiangshan-map
 python3 -m http.server 8000
 ```
 
-その後、ブラウザーで `http://localhost:8000` を開きます。`topics/` 配下の静的テーマ別ガイドはデプロイ時に生成されます。ローカルで `/topics/` を閲覧したい場合は、先に `node scripts/build_seo_topics.js --html-only` を実行してください。
+*(配下の `topics/` 静的ガイドはデプロイ時に生成されます。ローカルで `/topics/` を閲覧する場合は先に `node scripts/build_seo_topics.js --html-only` を実行してください。)*
 
-## Docker で実行する
+### Docker
 
-ローカルの依存関係は必要ありません。Docker Compose でビルドして起動します。
+Docker Compose でローカルビルドして起動し、`http://localhost:8008` を開きます（`docker-compose.yml` で設定、レジストリへの公開なし）。
 
 ```bash
 docker compose up -d --build
 ```
 
-その後、`http://localhost:8008` を開きます（ポートの対応付け `8008:80` は `docker-compose.yml` で設定されています）。
+- ポート変更：`docker-compose.yml` の `ports`（例：`"9000:80"`）を編集して `docker compose up -d` を再実行。
+- Compose を使わない場合：`docker build -t jiangshan-map:latest . && docker run -d -p 8008:80 --name jiangshan-map jiangshan-map:latest`。
 
-`Dockerfile` は 2 段階ビルドを採用しています。`node:20-alpine` ステージで `node scripts/build_seo_topics.js --html-only` を実行して静的テーマ別ガイドを生成し、最終の `nginx:alpine` イメージには実行時に必要な静的ファイル（`index.html`、`assets/`、`css/`、`js/`、`geojson/`、`topics/` など）のみを `/usr/share/nginx/html` にコピーします。`.dockerignore` は `.git`、`.github`、`docs/`、`skills/`、`workers/`、不要な `data/` や `scripts/` サブディレクトリ、Markdown ファイル、`geojson/demo.html`、README 用のデモ画像（`assets/hero_demo_*.webp`、`assets/preview_*.webp`）を除外します。
+<details>
+<summary>Docker イメージの 2 段階ビルド構成と除外ファイル</summary>
 
-別のポートを使うには、`docker-compose.yml` の `ports` の対応付けを変え（例：`"9000:80"`）、もう一度 `docker compose up -d` を実行します。
+`Dockerfile` は `node:20-alpine` ステージで静的 `topics/*.html` ページを生成し、`nginx:alpine` イメージが実行時静的ファイル（`index.html`、`assets/`、`css/`、`js/`、`geojson/`、`topics/` およびメタデータ）のみを `/usr/share/nginx/html` から配信します。`.dockerignore` は `.git`、`.github`、`docs/`、`skills/`、`workers/`、非実行時 `data/`・`scripts/` サブディレクトリ、Markdown ファイル、`geojson/demo.html`、README 用デモ画像（`assets/hero_demo_*.webp`、`assets/preview_*.webp`）を除外します。
 
-上流の変更を取り込んだ後は、`docker compose up -d --build` で再ビルドします。Compose を使わない場合：`docker build -t jiangshan-map:latest .` を実行してから `docker run -d -p 8008:80 --name jiangshan-map jiangshan-map:latest` を実行します。
-
-注意：イメージはローカルでビルドするもので、どのレジストリにも公開していません。
+</details>
 
 ---
 
-## GeoJSON のエクスポート（Leaflet / MapLibre / QGIS 用）
+## GeoJSON のエクスポート（Leaflet / MapLibre / QGIS）
 
-アプリは、トポロジーの重複を除いたコンパクトな VLQ のバンドルとしてジオメトリを同梱しています。ほかのプロジェクトでベクターのレイヤーを使うには、標準の RFC 7946 GeoJSON（EPSG:4326、lon/lat）をローカルで生成します。出力は `geojson/` に置かれ、コミットはされません。エクスポートの対象は紀元前 403 年から 1948 年までで、それより後の年と現代の省のレイヤーは含まれません。郡 / 州 / 府のレイヤーは CHGIS に由来し、その条件で再配布が禁止されているため、デフォルトでは出力しません。ローカルでの学術・非商用の利用に限り、`--with-prefectures` を付けると出力できます。その結果は公開しないでください。
+本アプリはトポロジー重複を除いたコンパクトな VLQ バンドルとして幾何データを同梱しています。他プロジェクト用に標準 RFC 7946 GeoJSON（EPSG:4326）をローカルの `geojson/` に生成できます（対象は紀元前 403 年〜1948 年で、以降の年と現代省界は含みません）。
 
 ```bash
-node scripts/export_geojson.js            # or: node scripts/export_geojson.js <outDir>
-node scripts/export_geojson.js --with-prefectures   # adds the CHGIS-derived prefecture layer (local academic use only)
+node scripts/export_geojson.js                      # または: node scripts/export_geojson.js <outDir>
+node scripts/export_geojson.js --with-prefectures   # CHGIS 由来の郡州府レイヤーを含める（ローカル学術利用のみ・再配布禁止）
 ```
 
-- `snapshots/<id>.geojson` — 領土の時期ごとに 1 ファイルです。各フィーチャーには `bbox` と `layer`（`polity` / `region`。`--with-prefectures` を付けたときは `prefecture` も）、`title`、`title_en`、`category`、`tint`、`anchor` があります。
-- `index.json` — すべての王朝の時期と、その `from` / `to` の年（負の値 = 紀元前、0 年はなし）、対応するスナップショットのファイルです。
-- `corridors.geojson`（長城、運河、道路、航路）、`settlements.geojson`、`milestones.geojson`、`neighbors.geojson`、そして `modern/`（河川、湖、水系のラベル。`appear` / `vanish` は、歴史上の河道や湖が表示される年を示します）。
+- `snapshots/<id>.geojson` — 領土段階ごとのファイル。`bbox`、`layer`（`polity` / `region`、`--with-prefectures` 指定時は `prefecture` も含む）、`title`、`title_en`、`category`、`tint`、`anchor` を保持。
+- `index.json` — 各王朝の段階（`from` / `to`、負数 = 紀元前、0 年なし）と対応するスナップショットファイル名。
+- `corridors.geojson`（長城・運河・道路・航路）、`settlements.geojson`、`milestones.geojson`、`neighbors.geojson`、および `modern/`（河川・湖・水系ラベル、`appear` / `vanish` で表示年を指定）。
 
-すべての時期を読み込まずに地点を調べるには、[`geojson/jiangshan-locate.js`](geojson/jiangshan-locate.js) を使います。`index.json` と、その年をカバーするスナップショットだけを読み込み、bbox で絞り込んだうえで点がポリゴン内にあるかを判定します。
+[`geojson/jiangshan-locate.js`](geojson/jiangshan-locate.js) を使うと、全段階を読み込まずに該当年のスナップショットだけで座標判定を行えます。
 
 ```js
-const atlas = JiangshanLocate.create(); // or create({ base: '<url of geojson/>' })
+const atlas = JiangshanLocate.create(); // または create({ base: '<url of geojson/>' })
 const hit = await atlas.locate(118.78, 32.06, 1415); // lon, lat, year
 hit.polity.properties.title;     // 明
 hit.region.properties.title;     // 南直隶
-hit.prefecture;                  // null unless exported with --with-prefectures (then 应天府)
+hit.prefecture;                  // --with-prefectures なしで null（指定時は 应天府）
 ```
 
-エクスポートした後、リポジトリを配信し（`python3 -m http.server 8000`）、`http://localhost:8000/geojson/demo.html` を開くと Leaflet の例を見られます。年のスライダーをドラッグしたり、地図をクリックしたり、`demo.html?year=1415&lon=118.78&lat=32.06` を開いて自動で読み込み、強調表示、ズームさせたりできます。歴史上の国境は概略的な近似であり、測量された境界ではありません。データは GPL-3.0 ですが、郡 / 州 / 府レベルの境界は例外です。[データの出典とライセンス](#データの出典とライセンス)をご覧ください。
+リポジトリを配信し（`python3 -m http.server 8000`）、`http://localhost:8000/geojson/demo.html`（または `demo.html?year=1415&lon=118.78&lat=32.06`）を開くと Leaflet のインタラクティブデモを確認できます。ライセンス上の境界については[データの出典とライセンス](#データの出典とライセンス)をご参照ください。
 
 ---
 
 ## データの出典とライセンス
 
-コードとこのプロジェクトが作成したデータは **GPL-3.0** で公開しています。例外は 1 つだけで、CHGIS に由来する郡 / 州 / 府レベルの境界は、CHGIS 自身の条件に従います。
+コードおよび本プロジェクトが作成したデータは **GPL-3.0** で公開しています。例外は 1 点のみで、CHGIS 由来の郡 / 州 / 府レベルの境界は CHGIS 自身の利用条件に従います。
 
 | レイヤー | 出典 | ライセンス |
 | :-- | :-- | :-- |
 | コード（アプリ、スクリプト、CLI、MCP サーバー） | このプロジェクト | GPL-3.0 |
-| 政権の領域（`polity`） | [aourednik/historical-basemaps](https://github.com/aourednik/historical-basemaps)（GPL-3.0）をもとに、史書に照らして手作業で描き直したもの | GPL-3.0 |
-| 第一級行政区画（`region`：刺史部 / 道 / 路 / 省 など） | 史書にもとづき手作業で作成。初期版の出典は記録されていません | GPL-3.0 |
-| **郡 / 州 / 府レベルの境界**（`prefecture`、戦国と秦の郡を含む） | **CHGIS V6** と **Robert M. Hartwell China Historical GIS** に由来し、0.01° に簡略化して手作業で修正 | **GPL-3.0 ではありません**。学術・非商用の利用に限り、再配布は禁止です。下記を参照 |
-| 古地名、主要な出来事、旅程、人物年譜、地名の沿革 | 史書にもとづきこのプロジェクトが整理 | GPL-3.0 |
+| 政権の領域（`polity`） | [aourednik/historical-basemaps](https://github.com/aourednik/historical-basemaps)（GPL-3.0）をもとに、史書に照らして手作業で再描画 | GPL-3.0 |
+| 第一級行政区画（`region`：刺史部 / 道 / 路 / 省 など） | 史書にもとづき手作業で描画（初期版の出典記録なし） | GPL-3.0 |
+| **郡 / 州 / 府レベルの境界**（`prefecture`：戦国・秦の郡を含む） | **CHGIS V6** と **Robert M. Hartwell China Historical GIS** に由来し、0.01° に簡略化して手作業で修正 | **GPL-3.0 対象外**。学術・非商用利用のみ、再配布禁止 |
+| 古地名・出来事・旅程・人物年譜・地名沿革 | 史書にもとづき本プロジェクトが整理 | GPL-3.0 |
 | 現代の省界 | DataV GeoAtlas（Alibaba Cloud） | DataV GeoAtlas の条件に従う |
-| 河川、湖、周辺国 | パブリックドメインのデータ | パブリックドメイン |
-| 地形の陰影 | `scripts/build_terrain_tiles.py` が [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/)（パブリックドメインの **SRTM**、**GMTED2010**、**ETOPO1**）から描画。公開しているのは、解像度が 1 ピクセルあたり約 1 km より細かくない陰影画像だけです | GPL-3.0（画像） |
-| 古琴の音声 | Wikimedia Commons（*流水*、*平沙落雁*、*陽関三畳*、*酔漁唱晩*、*酒狂*） | パブリックドメイン |
+| 河川・湖・周辺国 | パブリックドメインのデータ | パブリックドメイン |
+| 地形の陰影 | `scripts/build_terrain_tiles.py` が [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/)（**SRTM**・**GMTED2010**・**ETOPO1**）から描画；解像度約 500 m/ピクセル以下の陰影画像として公開 | GPL-3.0（画像） |
+| 古琴の音声 | Wikimedia Commons（*流水*・*平沙落雁*・*陽関三畳*・*酔漁唱晩*・*酒狂*） | パブリックドメイン |
 
-**参考文献（データの出典ではありません）**：境界は、史書と譚其驤の *The Historical Atlas of China*（谭其骧主编《中国历史地图集》）に照らして確認しています。この地図集の画像やデータは、このリポジトリには含まれていません。
-
-**郡 / 州 / 府レベルの境界（CHGIS）**：CHGIS の規約により非商用利用は既定で許可されています。このレイヤーは GPL-3.0 の対象外であり、本サイトでの非商用・教育目的の表示にのみ保持しています。本レイヤーは **CHGIS V6** および **Robert M. Hartwell China Historical GIS** から時期ごとのジオメトリを抽出して元の属性情報を除き、座標を 0.01° 精度に簡略化したうえで、史書と地形に照らして手作業で調整して作成しました。このリポジトリから再公開しないでください。郡州府の境界が必要な場合は、CHGIS の公式配布元（Harvard Dataverse）から、その条件に従って入手してください。`scripts/export_geojson.js` は、`--with-prefectures` を付けて実行しない限り、このレイヤーを出力しません。引用形式：*CHGIS, Version: 6. © Fairbank Center for Chinese Studies of Harvard University and the Center for Historical Geographical Studies at Fudan University, 2016.* CHGIS はすべての時代・地域の網羅性を保証するものではありません。派生データの品質管理および誤り・遺漏の責任はすべて江山时序（Jiangshan Atlas）にあり、CHGIS には帰属しません。出典の詳細は [data/atlas/README.md](data/atlas/README.md) をご覧ください。
-
-**おおよその境界**：この地図の歴史上の領域と行政境界は、おおまかな管轄を示す概略的な近似です。科学的な測量によるものではなく、正確な、あるいは権威ある境界として引用しないでください。
-
-**このプロジェクトの再利用**：GPL-3.0 のレイヤーを再利用するときは、https://github.com/DeanChensj/jiangshan-map へのリンクとともに **江山时序 Jiangshan Atlas** のクレジットを記し、上に挙げた出典も引用してください。郡州府レイヤーが写っているスクリーンショットにも、CHGIS の条件が適用されます。
-
-**フォーク、ミラー、派生プロジェクト**：このプロジェクトをもとにした開発や、独自のデプロイを歓迎します。その際は次の点をお願いします。
-- コードを新しいリポジトリにコピーするのではなく、GitHub の **Fork** ボタンでリポジトリを作成してください。訪問者が上流のプロジェクトを見つけやすくなり、今後の更新も取り込みやすくなります。
-- サイト上に https://github.com/DeanChensj/jiangshan-map への見えるリンクを残してください（ページ内の GitHub リンクで十分です。削除しないでください）。
-- サイトと README に、公式サイトではなく第三者によるデプロイまたは派生プロジェクトであることを明記してください。
-
-**プロジェクト名**：公式サイトは https://deanchen.me/jiangshan-map/ です。第三者によるデプロイや派生プロジェクトは、江山时序 / Chronicles of the Realm の公式サイトであるかのように見せないでください。「江山时序をもとにした」「江山时序の非公式ミラー」といった表記は問題ありません。
-
-**権利者の方へ**：このリポジトリの内容について権利をお持ちで、不適切な利用だとお考えの場合は、[issue](https://github.com/DeanChensj/jiangshan-map/issues) でお知らせください。確認のうえ対応し、必要に応じて削除します。
-
-**コントリビュート**：リポジトリの構成、データの規約、検証のチェックについては [CONTRIBUTING.md](CONTRIBUTING.md)（[中文贡献指南](CONTRIBUTING_ZH.md)）をご覧ください。
-
-**データの誤りの報告**：年代・地名・記述の誤りを見つけたら、[データ修正の issue](https://github.com/DeanChensj/jiangshan-map/issues/new?template=data-error.yml) を作成してください。出典があれば添えてください。
+- **郡 / 州 / 府レベルの境界（CHGIS）と参考文献**：CHGIS の規約により非商用利用は既定で許可されています。このレイヤーは GPL-3.0 の対象外であり、本サイトでの非商用・教育目的の表示にのみ保持しています。本レイヤーは **CHGIS V6** および **Robert M. Hartwell China Historical GIS** から時期ごとのジオメトリを抽出して元の属性情報を除き、座標を 0.01° 精度に簡略化したうえで、史書と地形に照らして手作業で調整して作成しました（譚其驤主編『中国歴史地図集』も参照して確認していますが、同地図集の画像やデータは一切含みません）。このリポジトリから郡州府レイヤーを再公開しないでください（`scripts/export_geojson.js` は `--with-prefectures` を付けない限り出力しません）。公式データは Harvard Dataverse の CHGIS 配布元からその条件に従って入手してください。引用形式：*CHGIS, Version: 6. © Fairbank Center for Chinese Studies of Harvard University and the Center for Historical Geographical Studies at Fudan University, 2016.* CHGIS はすべての時代・地域の網羅性を保証するものではありません。派生データの品質管理および誤り・遺漏の責任はすべて江山时序（Jiangshan Atlas）にあり、CHGIS には帰属しません。出典の詳細は [data/atlas/README.md](data/atlas/README.md) をご覧ください。
+- **概略境界とクレジット表記**：歴史上の領域と行政境界は概略的な近似であり、測量された境界ではありません。権威ある正確な境界として引用しないでください。GPL-3.0 レイヤーを再利用する際は、[github.com/DeanChensj/jiangshan-map](https://github.com/DeanChensj/jiangshan-map) へのリンクとともに **江山时序 Jiangshan Atlas** を明記し、上記の出典を引用してください。郡州府レイヤーを含むスクリーンショットにも CHGIS の条件が適用されます。
+- **フォーク・ミラー・公式名称**：フォークや独自デプロイを歓迎します。コードのコピー再アップロードではなく GitHub の **Fork** ボタンを使い、サイト上に上流リポジトリへの見えるリンクを残し（ページ組み込みの GitHub リンクを削除しないでください）、非公式ミラーまたは派生プロジェクト（例：「江山时序をもとにした」）であることを明記してください。公式サイトは [deanchen.me/jiangshan-map](https://deanchen.me/jiangshan-map/) であり、公式サイトであるかのように表示しないでください。
+- **権利者の方へ・コントリビュート・誕生秘話**：不適切な利用とお考えの権利者の方は [issue](https://github.com/DeanChensj/jiangshan-map/issues) でお知らせください。コントリビュートやデータ誤りの報告は [CONTRIBUTING.md](CONTRIBUTING.md)（[中文贡献指南](CONTRIBUTING_ZH.md)）または[データ修正 issue](https://github.com/DeanChensj/jiangshan-map/issues/new?template=data-error.yml) をご利用ください。開発の経緯（中国語）：[教科書の地図から GitHub 1k スターまで](https://deanchen.me/history/atlas/2026/10/25/jiangshan-map-story.html)。
 
 Copyright © 2026 DeanChensj. 上記の例外を除き、GPL-3.0 で公開しています（[LICENSE](LICENSE) をご覧ください）。
