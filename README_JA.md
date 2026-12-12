@@ -267,7 +267,7 @@ hit.prefecture;                  // --with-prefectures なしで null（指定�
 | :-- | :-- | :-- |
 | コード（アプリ、スクリプト、CLI、MCP サーバー） | このプロジェクト | GPL-3.0 |
 | 政権の領域（`polity`） | [aourednik/historical-basemaps](https://github.com/aourednik/historical-basemaps)（GPL-3.0）をもとに、史書に照らして手作業で再描画 | GPL-3.0 |
-| 第一級行政区画（`region`：刺史部 / 道 / 路 / 省 など） | 史書にもとづき手作業で描画（初期版の出典記録なし） | GPL-3.0 |
+| 第一級行政区画（`region`：刺史部 / 道 / 路 / 省 など） | 史書にもとづき手作業で描画 | GPL-3.0 |
 | **郡 / 州 / 府レベルの境界**（`prefecture`：戦国・秦の郡を含む） | **CHGIS V6** と **Robert M. Hartwell China Historical GIS** に由来し、0.01° に簡略化して手作業で修正 | **GPL-3.0 対象外**。学術・非商用利用のみ、再配布禁止 |
 | 古地名・出来事・旅程・人物年譜・地名沿革 | 史書にもとづき本プロジェクトが整理 | GPL-3.0 |
 | 現代の省界 | DataV GeoAtlas（Alibaba Cloud） | DataV GeoAtlas の条件に従う |

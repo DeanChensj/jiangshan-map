@@ -271,7 +271,7 @@ hit.prefecture;                  // 預設為 null；加 --with-prefectures 匯�
 | :--- | :--- | :--- |
 | 程式碼（頁面、腳本、CLI、MCP 服務） | 本專案 | GPL-3.0 |
 | 政權疆域輪廓（`polity`） | 以 [aourednik/historical-basemaps](https://github.com/aourednik/historical-basemaps)（GPL-3.0）為起點，此後依據史籍手工重繪 | GPL-3.0 |
-| 一級政區（`region`：刺史部 / 道 / 路 / 省等） | 依據史籍手工繪製（早期版本原始來源未記錄） | GPL-3.0 |
+| 一級政區（`region`：刺史部 / 道 / 路 / 省等） | 依據史籍手工繪製 | GPL-3.0 |
 | **郡 / 州 / 府級邊界**（`prefecture`，含戰國與秦的郡） | 源自 **CHGIS V6** 與 **Robert M. Hartwell China Historical GIS**，簡化至 0.01° 並手工調整 | **不適用 GPL-3.0**。僅限學術、非商業用途，不得再分發 |
 | 古地名、重大事件、行跡路線、人物年譜、地名沿革 | 本專案依據史籍整理 | GPL-3.0 |
 | 現代省界 | DataV GeoAtlas（阿里雲） | 以 DataV GeoAtlas 條款為準 |

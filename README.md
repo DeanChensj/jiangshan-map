@@ -267,7 +267,7 @@ Code and project-authored data are licensed under **GPL-3.0**, with one exceptio
 | :-- | :-- | :-- |
 | Code (app, scripts, CLI, MCP server) | This project | GPL-3.0 |
 | Polity outlines (`polity`) | Started from [aourednik/historical-basemaps](https://github.com/aourednik/historical-basemaps) (GPL-3.0), redrawn by hand against historical texts | GPL-3.0 |
-| First-level divisions (`region`: 刺史部 / 道 / 路 / 省 …) | Drawn by hand from historical texts (early version provenance unrecorded) | GPL-3.0 |
+| First-level divisions (`region`: 刺史部 / 道 / 路 / 省 …) | Drawn by hand from historical texts | GPL-3.0 |
 | **Prefecture-level boundaries** (`prefecture`: 郡 / 州 / 府, incl. Warring States & Qin commanderies) | Derived from **CHGIS V6** and the **Robert M. Hartwell China Historical GIS**, simplified to 0.01° and edited by hand | **Not GPL-3.0.** Academic, non-commercial use only; do not redistribute |
 | Settlements, milestones, journeys, person chronicles, place lore | Compiled by this project from historical texts | GPL-3.0 |
 | Modern provinces | DataV GeoAtlas (Alibaba Cloud) | Subject to DataV GeoAtlas terms |
