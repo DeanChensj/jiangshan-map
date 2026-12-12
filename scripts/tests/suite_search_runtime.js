@@ -5309,7 +5309,7 @@ async function runSearchRuntimeSuite(ctx) {
         `atlas_track.js hooks a controller method that no longer exists: ${method}`
       );
     }
-    const ctrlSrc = ['app.js', 'atlas_person.js', 'atlas_genealogy.js', 'atlas_quiz.js']
+    const ctrlSrc = ['app.js', 'atlas_person.js', 'atlas_genealogy.js', 'atlas_quiz.js', 'atlas_quiz_era.js']
       .map((f) => fs.readFileSync(path.join(JS_DIR, f), 'utf8'))
       .join('\n');
     for (const needle of [
@@ -5360,15 +5360,32 @@ async function runSearchRuntimeSuite(ctx) {
     // The quiz bundle is lazy: its methods reach the prototype long after the hooks are set up,
     // and until then the app relies on `typeof this.startChallenge` being 'undefined'.
     assert.strictEqual(typeof app.startChallenge, 'undefined', 'A hook must not make an unloaded lazy method look present');
-    t.FakeApp.prototype.startChallenge = function () {
-      this.challenge = { finished: false };
+    assert.strictEqual(typeof app.startEraChallenge, 'undefined', 'A hook must not make unloaded startEraChallenge look present');
+    assert.strictEqual(typeof app._finishEraChallenge, 'undefined', 'A hook must not make unloaded _finishEraChallenge look present');
+    t.FakeApp.prototype.startChallenge = function (opts = {}) {
+      if (opts && opts.variant === 'era') {
+        this.startEraChallenge(opts);
+        return;
+      }
+      this.challenge = { variant: 'locate', finished: false };
     };
     t.FakeApp.prototype._finishChallenge = function () {
+      this.challenge.finished = true;
+    };
+    t.FakeApp.prototype.startEraChallenge = function () {
+      this.challenge = { variant: 'era', finished: false };
+    };
+    t.FakeApp.prototype._finishEraChallenge = function () {
       this.challenge.finished = true;
     };
     app.startChallenge();
     app._finishChallenge();
     app._finishChallenge();
+    app.startChallenge({ variant: 'era' });
+    app._finishEraChallenge();
+    app._finishEraChallenge();
+    app.startEraChallenge();
+    app._finishEraChallenge();
     app.challenge = null;
 
     assert.strictEqual(typeof app.openAnnotateBar, 'undefined', 'A hook must not make unloaded annotate methods look present');
@@ -5460,6 +5477,8 @@ async function runSearchRuntimeSuite(ctx) {
         'feat/place_card': 3,
         'feat/quiz_start': 1,
         'feat/quiz_finish': 1,
+        'feat/quiz_era_start': 2,
+        'feat/quiz_era_finish': 2,
         'feat/annot:open': 1,
         'feat/annot:flag': 1,
         'feat/annot:drop': 1,
