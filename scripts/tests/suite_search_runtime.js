@@ -1609,6 +1609,95 @@ async function runSearchRuntimeSuite(ctx) {
               qCtrl._renderEraDock = origRenderEraDock;
               qCtrl._updateEraDockNeedleOnly = origNeedleOnly;
 
+              if (loc === 'zh') {
+                assert(
+                  indexHtml.includes('id="quiz-popover"') &&
+                    indexHtml.includes('id="act-quiz-locate"') &&
+                    indexHtml.includes('id="act-quiz-era"') &&
+                    indexHtml.includes('id="challenge-mode-title"') &&
+                    !indexHtml.includes('id="challenge-mode-tabs"') &&
+                    !indexHtml.includes('id="tab-quiz-locate"') &&
+                    !indexHtml.includes('id="tab-quiz-era"'),
+                  'index.html must expose #quiz-popover and static #challenge-mode-title without dual card tabs'
+                );
+                const styleCss = fs.readFileSync(path.join(ROOT, 'css/style.css'), 'utf8');
+                assert(
+                  styleCss.includes('.quiz-popover {') &&
+                    styleCss.includes('.is-era-challenge:not(.is-challenge-answered) .polity-shape:not(.neighbor):nth-of-type(6n+1)') &&
+                    styleCss.includes('#viewport-frame.is-era-challenge[data-era-shift="1"]') &&
+                    styleCss.includes('touch-action: none;'),
+                  'css/style.css must style .quiz-popover, rotated blind-map palette, and touch-action: none'
+                );
+                assert(
+                  /^[0-5]$/.test(String(getQuizEl('viewport-frame').dataset.eraShift || '')),
+                  'presentEraRound must assign viewport-frame.dataset.eraShift in 0..5'
+                );
+                assert.strictEqual(
+                  getQuizEl('challenge-mode-title').textContent,
+                  '看图断代',
+                  'Era challenge must update #challenge-mode-title'
+                );
+
+                // Verify wheel nudge and vertical-pull precision scrubbing on #era-ruler-track
+                const dockEl = getQuizEl('era-quiz-dock');
+                const trackListeners = new Map();
+                const mobBubbleStub = makeQuizEl('div');
+                const floatBubbleStub = makeQuizEl('div');
+                const trackStub = makeQuizEl('div');
+                trackStub.getBoundingClientRect = () => ({ left: 100, top: 700, width: 400, height: 34 });
+                trackStub.addEventListener = (type, fn) => trackListeners.set(type, fn);
+                const origDockQS = dockEl.querySelector;
+                dockEl.querySelector = (sel) => {
+                  if (sel === '#era-ruler-track') return trackStub;
+                  if (sel === '.era-mobile-bubble') return mobBubbleStub;
+                  if (sel === '.era-float-bubble') return floatBubbleStub;
+                  return null;
+                };
+                qCtrl._renderEraDock();
+                const wheelFn = trackListeners.get('wheel');
+                assert.strictEqual(typeof wheelFn, 'function', 'Era ruler must bind wheel nudge handler');
+                let prevented = false;
+                let stopped = false;
+                const baseYr = qCtrl.challenge.guessYear;
+                wheelFn({
+                  deltaY: 30,
+                  deltaX: 0,
+                  shiftKey: false,
+                  preventDefault: () => { prevented = true; },
+                  stopPropagation: () => { stopped = true; },
+                });
+                assert(prevented && stopped, 'Era ruler wheel handler must block map zoom');
+                assert.strictEqual(qCtrl.challenge.guessYear, baseYr + 5, 'Wheel down must nudge +5 years');
+                wheelFn({
+                  deltaY: -30,
+                  deltaX: 0,
+                  shiftKey: true,
+                  preventDefault: () => {},
+                  stopPropagation: () => {},
+                });
+                assert.strictEqual(qCtrl.challenge.guessYear, baseYr + 4, 'Shift+Wheel up must nudge -1 year');
+
+                const pDown = trackListeners.get('pointerdown');
+                const pMove = trackListeners.get('pointermove');
+                const pUp = trackListeners.get('pointerup');
+                pDown({ clientX: 300, clientY: 715, cancelable: true, pointerId: 1, preventDefault: () => {} });
+                const directStartYr = qCtrl.challenge.guessYear;
+                const directAt340 = qCtrl._eraPctToYear(((340 - 100) / 400) * 100);
+                // Pull 45px above track top (fine 1/4x scrubbing) while moving +40px horizontally
+                pMove({ clientX: 340, clientY: 655 });
+                const fineYr = qCtrl.challenge.guessYear;
+                assert.strictEqual(trackStub.dataset.precision, 'fine', 'Pulling 45px up must enter fine scrubbing tier');
+                assert(
+                  fineYr > directStartYr && fineYr < directAt340,
+                  `Fine scrubbing must move slower than direct 1:1 (start=${directStartYr}, fine=${fineYr}, direct340=${directAt340})`
+                );
+                assert(mobBubbleStub.textContent.includes('精调'), 'Mobile bubble must show precision tag');
+                pUp();
+                assert.strictEqual(trackStub.dataset.precision, undefined, 'pointerup must clear precision dataset');
+                assert.strictEqual(qCtrl.challenge._precisionTier, 0, 'pointerup must clear _precisionTier');
+                dockEl.querySelector = origDockQS;
+              }
+
               assert.strictEqual(
                 getQuizEl('viewport-frame').classList.contains('is-era-challenge'),
                 true,
@@ -1660,6 +1749,11 @@ async function runSearchRuntimeSuite(ctx) {
               assert.strictEqual(eraPosterData.variant, 'era');
               assert.strictEqual(eraPosterData.total, 15);
               assert.strictEqual(eraPosterData.items.length, 1);
+              assert.strictEqual(
+                eraPosterData.sealText,
+                qCtrl._zh('国子监生'),
+                `Era poster must use Ming Hanlin seal system (${loc})`
+              );
 
               // Verify recap pill click clears _preChallengeView and calls stopChallenge(false) before jumpToYear
               {
@@ -1696,6 +1790,11 @@ async function runSearchRuntimeSuite(ctx) {
 
               qCtrl.stopChallenge();
               assert.strictEqual(qCtrl.challenge, null);
+              assert.strictEqual(
+                getQuizEl('viewport-frame').dataset.eraShift,
+                undefined,
+                `stopChallenge must clear dataset.eraShift (${loc})`
+              );
               assert.strictEqual(
                 getQuizEl('viewport-frame').classList.contains('is-era-challenge'),
                 false,

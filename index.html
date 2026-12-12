@@ -359,7 +359,7 @@
         var i18n = document.createElement('link');
         i18n.rel = 'preload';
         i18n.as = 'script';
-        i18n.href = 'js/i18n_dict.js?v=0c57bc31';
+        i18n.href = 'js/i18n_dict.js?v=98af8e81';
         document.head.appendChild(i18n);
       }
       if (/[?&](?:person|event|journey)=/.test(location.search)) {
@@ -401,27 +401,27 @@
     })();
   </script>
   <title>江山时序 · 中国历史地图时间轴（战国至现代历代疆域、州郡政区与古今地名沿革）</title>
-  <link rel="stylesheet" href="css/style.css?v=1ab49729" />
+  <link rel="stylesheet" href="css/style.css?v=e267ed0f" />
   <script defer src="js/china_geo_data.js?v=aa50363b"></script>
   <script defer src="js/atlas_boot.js?v=5b299b56"></script>
   <script defer src="js/map_data.js?v=5c1d7dd1"></script>
   <script defer src="js/lore_core.js?v=7bb811a8"></script>
   <script defer id="atlas-app-script"
-    src="js/app.js?v=7cbd96c6"
+    src="js/app.js?v=31fc0fab"
     data-v-hant="79e2cb86"
     data-v-snapshots="fc477233"
-    data-v-quiz-poster="389b1468"
+    data-v-quiz-poster="82a17fcd"
     data-v-lore="af4c884e"
     data-v-genealogy="0182d9eb"
     data-v-sources="19195fe7"
     data-v-annotate="354c908e"
-    data-v-i18n="0c57bc31"
+    data-v-i18n="98af8e81"
     data-v-narrator="539f2fc8"
     data-v-person="c3ae3a50"
     data-v-feedback="c001fe92"
     data-v-pinyin="c25c6300"
-    data-v-quiz="05124dbe"
-    data-v-quiz-era="302e08d4"
+    data-v-quiz="e568c35e"
+    data-v-quiz-era="1b65a80a"
     data-v-api="76b75cfa"
   ></script>
   <script defer src="js/atlas_search.js?v=aea4767d"></script>
@@ -824,7 +824,7 @@
         </h1>
       </div>
       <div class="control-strip" role="toolbar" aria-label="地图图层与交互模式">
-        <button id="act-challenge" class="action-btn subtle challenge-trigger-btn" type="button" aria-pressed="false" title="舆图小试 · 古地名定位挑战">
+        <button id="act-challenge" class="action-btn subtle challenge-trigger-btn" type="button" aria-pressed="false" aria-expanded="false" aria-controls="quiz-popover" aria-haspopup="menu" title="舆图小试 · 古地名寻址 / 看图断代">
           <svg class="btn-svg" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
             <circle cx="8" cy="8" r="5.2" fill="none" stroke="currentColor" stroke-width="1.35"/>
             <circle cx="8" cy="8" r="1.5" fill="currentColor"/>
@@ -834,6 +834,7 @@
             <line x1="12.5" y1="8" x2="14.7" y2="8" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/>
           </svg>
           <span id="lbl-challenge"><span id="lbl-challenge-full" class="chal-full">舆图小试</span><span id="lbl-challenge-short" class="chal-short">小试</span></span>
+          <span class="caret-mark" aria-hidden="true">▾</span>
         </button>
         <button id="act-layers-menu" class="action-btn subtle layers-trigger-btn" type="button" aria-expanded="false" aria-controls="layers-popover" title="展开或收起地图图层开关">
           <svg class="btn-svg" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M8 1.8L1.5 5.2 8 8.6l6.5-3.4L8 1.8zM1.5 8.2L8 11.6l6.5-3.4M1.5 11.2L8 14.6l6.5-3.4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -896,6 +897,33 @@
             <label class="layer-chip"><input type="checkbox" id="chk-prov-names" /><span id="lbl-prov-names">现代省名</span></label>
           </div>
         </div>
+      </div>
+
+      <div id="quiz-popover" class="quiz-popover is-hidden" role="menu" aria-label="选择小试模式">
+        <button id="act-quiz-locate" class="more-pop-link" type="button" role="menuitem">
+          <svg class="btn-svg" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+            <circle cx="8" cy="8" r="5.2" fill="none" stroke="currentColor" stroke-width="1.35"/>
+            <circle cx="8" cy="8" r="1.5" fill="currentColor"/>
+            <line x1="8" y1="1.3" x2="8" y2="3.5" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/>
+            <line x1="8" y1="12.5" x2="8" y2="14.7" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/>
+            <line x1="1.3" y1="8" x2="3.5" y2="8" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/>
+            <line x1="12.5" y1="8" x2="14.7" y2="8" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/>
+          </svg>
+          <span class="more-link-text">
+            <span id="lbl-quiz-locate" class="more-link-title">舆图寻址</span>
+            <span id="sub-quiz-locate" class="more-link-sub">点图辨古地名</span>
+          </span>
+        </button>
+        <button id="act-quiz-era" class="more-pop-link" type="button" role="menuitem">
+          <svg class="btn-svg" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+            <circle cx="8" cy="8" r="5.6" fill="none" stroke="currentColor" stroke-width="1.35"/>
+            <path d="M8 4.4V8l2.5 1.8" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="more-link-text">
+            <span id="lbl-quiz-era" class="more-link-title">看图断代</span>
+            <span id="sub-quiz-era" class="more-link-sub">盲图猜朝代年份</span>
+          </span>
+        </button>
       </div>
 
       <div id="locale-popover" class="locale-popover is-hidden" role="menu" aria-label="切换语言 / Switch language">
@@ -1057,10 +1085,7 @@
 
         <div id="challenge-card" class="is-hidden" role="region" aria-label="古地名挑战">
           <div class="challenge-top">
-            <div id="challenge-mode-tabs" class="challenge-mode-tabs" role="tablist" aria-label="小试模式">
-              <button id="tab-quiz-locate" class="mode-pill is-active" type="button" role="tab" aria-selected="true">舆图寻址</button>
-              <button id="tab-quiz-era" class="mode-pill" type="button" role="tab" aria-selected="false">看图断代</button>
-            </div>
+            <span id="challenge-mode-title" class="challenge-mode-title">舆图寻址</span>
             <span id="challenge-step" class="pill-badge">第 1 / 5 题</span>
             <span id="challenge-points" class="score-readout">得分 0</span>
             <button id="act-close-challenge" class="icon-close" title="退出挑战" aria-label="退出挑战">

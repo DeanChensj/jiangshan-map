@@ -15,6 +15,32 @@
   const ERA_HINT_PENALTY = 5;
   const ERA_ROUND_MAX = 20;
   const ERA_DEFAULT_GUESS = 600;
+  const ERA_BLIND_PALETTE_RGB = [
+    [193, 99, 76],
+    [75, 139, 107],
+    [79, 114, 153],
+    [196, 138, 58],
+    [136, 99, 143],
+    [63, 138, 142],
+  ];
+
+  function pickBlindShift(dynastyTint, neighborCount) {
+    const m = /^#?([0-9a-f]{6})$/i.exec(String(dynastyTint || '').trim());
+    const shifts = [0, 1, 2, 3, 4, 5];
+    let pool = shifts;
+    if (m) {
+      const hex = parseInt(m[1], 16);
+      const tr = (hex >> 16) & 255;
+      const tg = (hex >> 8) & 255;
+      const tb = hex & 255;
+      const far = shifts.filter((s) => {
+        const [r, g, b] = ERA_BLIND_PALETTE_RGB[(neighborCount + s) % 6];
+        return Math.hypot(r - tr, g - tg, b - tb) >= 105;
+      });
+      if (far.length) pool = far;
+    }
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
 
   // Five chronological buckets spanning all 17 pre-PRC dynasties so every 5-round
   // game covers the full 2,400-year historical arc without repeating a dynasty.
@@ -547,6 +573,17 @@
         this._ensureDynastySnapshots(cur.dynasty.key, cur.phase && cur.phase.snap);
       }
       this.jumpToYear(targetYear);
+      const snapKey =
+        (cur.phase && cur.phase.snap) ||
+        (typeof this._resolveSnapKey === 'function' ? this._resolveSnapKey(cur.dynasty, targetYear) : '');
+      const snap = snapKey && this.snapshots ? this.snapshots[snapKey] : null;
+      const neighborCount =
+        snap && Array.isArray(snap.polities)
+          ? snap.polities.filter((p) => p && p.role === 'neighbor').length
+          : 0;
+      if (vf && vf.dataset) {
+        vf.dataset.eraShift = String(pickBlindShift(cur.dynasty && cur.dynasty.tint, neighborCount));
+      }
       this._preloadEraRoundSnapshot(q.index + 1);
 
       this.grpSettlements.classList.remove('is-hidden');
@@ -805,36 +842,89 @@
 
         const track = dock.querySelector('#era-ruler-track');
         if (track && !answered) {
-          const updateFromClientX = (clientX) => {
-            const rect = track.getBoundingClientRect();
-            if (!rect || rect.width <= 0) return;
-            const pct = ((clientX - rect.left) / rect.width) * 100;
-            q.guessYear = this._eraPctToYear(pct);
-            this._updateEraDockNeedleOnly();
+          const clampPct = (p) => Math.max(0, Math.min(100, p));
+          const setPrecisionAttr = (tier) => {
+            if (!track.dataset) track.dataset = {};
+            if (tier === 2) track.dataset.precision = 'ultra';
+            else if (tier === 1) track.dataset.precision = 'fine';
+            else delete track.dataset.precision;
           };
           let dragging = false;
+          let lastX = 0;
+          let virtualPct = guessPct;
+          let enteredFine = false;
           track.addEventListener('pointerdown', (e) => {
             if (q.answered || q.finished) return;
+            if (typeof e.button === 'number' && e.button !== 0) return;
+            const rect = track.getBoundingClientRect();
+            if (!rect || rect.width <= 0) return;
             if (e.cancelable) e.preventDefault();
             dragging = true;
+            lastX = e.clientX;
+            virtualPct = clampPct(((e.clientX - rect.left) / rect.width) * 100);
+            enteredFine = false;
+            q._precisionTier = 0;
+            setPrecisionAttr(0);
             track.classList.add('is-dragging');
             if (typeof track.setPointerCapture === 'function') {
               try {
                 track.setPointerCapture(e.pointerId);
               } catch (_) {}
             }
-            updateFromClientX(e.clientX);
+            q.guessYear = this._eraPctToYear(virtualPct);
+            this._updateEraDockNeedleOnly();
           });
           track.addEventListener('pointermove', (e) => {
             if (!dragging || q.answered || q.finished) return;
-            updateFromClientX(e.clientX);
+            const rect = track.getBoundingClientRect();
+            if (!rect || rect.width <= 0) return;
+            const pullUp = Math.max(0, rect.top - e.clientY);
+            const tier = pullUp >= 84 ? 2 : pullUp >= 32 ? 1 : 0;
+            const dxPct = ((e.clientX - lastX) / rect.width) * 100;
+            if (tier > 0) {
+              enteredFine = true;
+              const rate = tier === 2 ? 0.1 : 0.25;
+              virtualPct = clampPct(virtualPct + dxPct * rate);
+            } else if (enteredFine) {
+              virtualPct = clampPct(virtualPct + dxPct);
+            } else {
+              virtualPct = clampPct(((e.clientX - rect.left) / rect.width) * 100);
+            }
+            lastX = e.clientX;
+            q._precisionTier = tier;
+            setPrecisionAttr(tier);
+            q.guessYear = this._eraPctToYear(virtualPct);
+            this._updateEraDockNeedleOnly();
           });
           const stopDrag = () => {
+            if (!dragging) return;
             dragging = false;
+            enteredFine = false;
+            q._precisionTier = 0;
+            setPrecisionAttr(0);
             track.classList.remove('is-dragging');
+            this._updateEraDockNeedleOnly();
           };
           track.addEventListener('pointerup', stopDrag);
           track.addEventListener('pointercancel', stopDrag);
+
+          let wheelAcc = 0;
+          track.addEventListener(
+            'wheel',
+            (e) => {
+              if (q.answered || q.finished) return;
+              if (typeof e.preventDefault === 'function') e.preventDefault();
+              if (typeof e.stopPropagation === 'function') e.stopPropagation();
+              const raw = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+              if (!raw) return;
+              wheelAcc += raw;
+              if (Math.abs(wheelAcc) < 24) return;
+              const dir = wheelAcc > 0 ? 1 : -1;
+              wheelAcc = 0;
+              this._shiftEraGuessYear(dir * (e.shiftKey ? 1 : 5));
+            },
+            { passive: false }
+          );
         }
       }
     }
@@ -858,7 +948,19 @@
       const yearLbl = isEn
         ? formatYearShort(this, guessYear)
         : this._zh(this.formatYear(guessYear));
-      const bubbleText = guessDynLbl ? `${yearLbl} · ${guessDynLbl}` : yearLbl;
+      const baseBubbleText = guessDynLbl ? `${yearLbl} · ${guessDynLbl}` : yearLbl;
+      const precisionTier = !q.answered ? q._precisionTier || 0 : 0;
+      const precisionTag =
+        precisionTier === 2
+          ? isEn
+            ? ' · Ultra'
+            : this._zh(' · 超精调')
+          : precisionTier === 1
+            ? isEn
+              ? ' · Fine'
+              : this._zh(' · 精调')
+            : '';
+      const bubbleText = `${baseBubbleText}${precisionTag}`;
 
       const floatBubble = dock.querySelector('.era-float-bubble');
       if (floatBubble && !q.answered) {
@@ -866,10 +968,16 @@
         floatBubble.style.left = `clamp(96px, ${guessPct.toFixed(3)}%, calc(100% - 96px))`;
         if (floatBubble.classList && typeof floatBubble.classList.toggle === 'function') {
           floatBubble.classList.toggle('is-edge-clamped', guessPct < 12 || guessPct > 88);
+          floatBubble.classList.toggle('is-precision', precisionTier > 0);
         }
       }
       const mobBubble = dock.querySelector('.era-mobile-bubble');
-      if (mobBubble) mobBubble.textContent = bubbleText;
+      if (mobBubble) {
+        mobBubble.textContent = bubbleText;
+        if (mobBubble.classList && typeof mobBubble.classList.toggle === 'function') {
+          mobBubble.classList.toggle('is-precision', precisionTier > 0);
+        }
+      }
       const needle = dock.querySelector('.era-guess-needle');
       if (needle) needle.style.left = `${guessPct.toFixed(3)}%`;
       const track = dock.querySelector('#era-ruler-track');
@@ -884,6 +992,7 @@
     _evaluateEraGuess() {
       const q = this.challenge;
       if (!q || q.variant !== 'era' || q.answered || q.index >= q.deck.length) return;
+      q._precisionTier = 0;
       q.answered = true;
 
       const cur = q.deck[q.index];
@@ -1046,12 +1155,12 @@
       const total = q.deck.length * ERA_ROUND_MAX;
       const rankRaw =
         q.score >= 85
-          ? this.uiStr('title_850', '太史令 · 舆图大家')
+          ? this.uiStr('era_title_850', '翰林学士 · 贯通古今')
           : q.score >= 65
-            ? this.uiStr('title_650', '职方郎中 · 熟稔疆理')
+            ? this.uiStr('era_title_650', '翰林编修 · 谙熟兴替')
             : q.score >= 40
-              ? this.uiStr('title_400', '州郡从事 · 略通古今')
-              : this.uiStr('title_0', '江湖行客 · 不妨多逛逛时间轴');
+              ? this.uiStr('era_title_400', '翰林检讨 · 略识历代')
+              : this.uiStr('era_title_0', '国子监生 · 不妨多览史志');
       const sepIdx = rankRaw.indexOf(' · ');
       const rankTitle = sepIdx >= 0 ? rankRaw.slice(0, sepIdx).trim() : rankRaw;
       const rankSub = sepIdx >= 0 ? rankRaw.slice(sepIdx + 3).trim() : '';

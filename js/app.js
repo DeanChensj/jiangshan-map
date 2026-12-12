@@ -960,6 +960,7 @@
       const shortLbl = this._id('lbl-challenge-short');
       const active = Boolean(this.challenge);
       const isEn = this.locale === 'en';
+      if (active && typeof this._closeQuizPopover === 'function') this._closeQuizPopover();
       if (btn) {
         btn.classList.toggle('is-active', active);
         btn.setAttribute('aria-pressed', active ? 'true' : 'false');
@@ -2608,10 +2609,27 @@
       if (typeof this._syncQuizModeTabs === 'function') {
         this._syncQuizModeTabs();
       } else {
-        const locTab = this._id('tab-quiz-locate');
-        const eraTab = this._id('tab-quiz-era');
-        if (locTab) locTab.textContent = this.locale === 'en' ? 'Pinpoint' : this._zh('舆图寻址');
-        if (eraTab) eraTab.textContent = this.locale === 'en' ? 'Era Guess' : this._zh('看图断代');
+        const modeTitle = this._id('challenge-mode-title');
+        if (modeTitle) {
+          const isEra = Boolean(this.challenge && this.challenge.variant === 'era');
+          modeTitle.textContent = isEra
+            ? this.locale === 'en'
+              ? 'Era Guess'
+              : this._zh('看图断代')
+            : this.locale === 'en'
+              ? 'Pinpoint'
+              : this._zh('舆图寻址');
+        }
+      }
+      const quizLocaleText = [
+        ['lbl-quiz-locate', 'Pinpoint', '舆图寻址'],
+        ['sub-quiz-locate', 'Locate ancient cities on the map', '点图辨古地名'],
+        ['lbl-quiz-era', 'Era Guess', '看图断代'],
+        ['sub-quiz-era', 'Guess dynasty & year from a blind map', '盲图猜朝代年份'],
+      ];
+      for (const [id, enTxt, zhTxt] of quizLocaleText) {
+        const el = this._id(id);
+        if (el) el.textContent = this.locale === 'en' ? enTxt : this._zh(zhTxt);
       }
       const searchInp = this._id('inp-map-search');
       const searchBox = this._id('map-search-box');
@@ -2661,6 +2679,7 @@
         }
       }
       const ariaMap = [
+        ['quiz-popover', 'Select quiz mode', '选择小试模式'],
         ['layers-popover', 'Map layers', '地图图层开关'],
         ['more-popover', 'More actions & about', '更多操作与关于'],
         ['challenge-card', 'Ancient Place Quiz', '古地名小试挑战'],
@@ -11413,6 +11432,45 @@
       }
     }
 
+    _closeQuizPopover() {
+      const quizPopover = this._id('quiz-popover');
+      const chalBtn = this._id('act-challenge');
+      if (
+        !quizPopover ||
+        quizPopover.classList.contains('is-hidden') ||
+        !chalBtn ||
+        !chalBtn.classList.contains('is-menu-open')
+      ) {
+        return false;
+      }
+      quizPopover.classList.add('is-hidden');
+      chalBtn.classList.remove('is-menu-open');
+      chalBtn.setAttribute('aria-expanded', 'false');
+      return true;
+    }
+
+    _positionQuizPopover() {
+      const quizPopover = this._id('quiz-popover');
+      const chalBtn = this._id('act-challenge');
+      const navBar = this._id('nav-bar');
+      if (
+        !quizPopover ||
+        !chalBtn ||
+        !navBar ||
+        typeof chalBtn.getBoundingClientRect !== 'function' ||
+        typeof navBar.getBoundingClientRect !== 'function'
+      ) {
+        return;
+      }
+      const btnRect = chalBtn.getBoundingClientRect();
+      const barRect = navBar.getBoundingClientRect();
+      if (!barRect.width) return;
+      const popWidth = Math.min(228, Math.max(180, barRect.width - 16));
+      const leftPx = Math.max(8, Math.min(barRect.width - popWidth - 8, btnRect.left - barRect.left));
+      quizPopover.style.left = `${Math.round(leftPx)}px`;
+      quizPopover.style.right = 'auto';
+    }
+
     _closeLayersPopover() {
       const layersPopover = this._id('layers-popover');
       const layersBtn = this._id('act-layers-menu');
@@ -11478,6 +11536,7 @@
       if (this._closeMobileYearEditor && this._closeMobileYearEditor()) return true;
       if (this._closeLocalePopover && this._closeLocalePopover()) return true;
       if (this._closeMorePopover && this._closeMorePopover()) return true;
+      if (this._closeQuizPopover && this._closeQuizPopover()) return true;
       if (this._closeLayersPopover()) return true;
       if (this._closeQuickSearch && this._closeQuickSearch()) return true;
       if (this.playing || this.personTimer) {
@@ -11822,6 +11881,7 @@
         const searchBox = this._id('map-search-box');
         const clearSearchBtn = this._id('act-clear-search');
         const closeTopPopovers = () => {
+          this._closeQuizPopover();
           this._closeLayersPopover();
           this._closeMorePopover();
           this._closeLocalePopover();
@@ -11966,6 +12026,7 @@
       this._attachQuickSearchListeners();
 
       const chalBtn = this._id('act-challenge');
+      const quizPopover = this._id('quiz-popover');
       if (chalBtn) {
         chalBtn.addEventListener('click', (e) => {
           e.stopPropagation();
@@ -11974,11 +12035,48 @@
           this._closeLocalePopover();
           this._closeQuickSearch();
           if (this.challenge) {
+            this._closeQuizPopover();
             this.stopChallenge();
+          } else if (quizPopover) {
+            const willOpen = quizPopover.classList.contains('is-hidden');
+            if (willOpen) {
+              quizPopover.classList.remove('is-hidden');
+              this._positionQuizPopover();
+              chalBtn.classList.add('is-menu-open');
+              chalBtn.setAttribute('aria-expanded', 'true');
+            } else {
+              this._closeQuizPopover();
+            }
           } else {
             this.stopAutoplay();
             if (typeof this.clearCustomRoute === 'function') this.clearCustomRoute();
             this._openChallenge();
+          }
+        });
+      }
+      if (quizPopover && chalBtn) {
+        for (const [btnId, variant] of [
+          ['act-quiz-locate', 'locate'],
+          ['act-quiz-era', 'era'],
+        ]) {
+          const itemBtn = this._id(btnId);
+          if (itemBtn) {
+            itemBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              this._closeQuizPopover();
+              this.stopAutoplay();
+              if (typeof this.clearCustomRoute === 'function') this.clearCustomRoute();
+              this._openChallenge({ variant });
+            });
+          }
+        }
+        document.addEventListener('pointerdown', (e) => {
+          if (
+            !quizPopover.classList.contains('is-hidden') &&
+            !quizPopover.contains(e.target) &&
+            !chalBtn.contains(e.target)
+          ) {
+            this._closeQuizPopover();
           }
         });
       }
@@ -11987,6 +12085,7 @@
       if (annotTriggerBtn) {
         annotTriggerBtn.addEventListener('click', (e) => {
           e.stopPropagation();
+          this._closeQuizPopover();
           this._closeLayersPopover();
           this._closeMorePopover();
           this._closeLocalePopover();
@@ -12005,6 +12104,7 @@
       if (layersBtn && layersPopover) {
         layersBtn.addEventListener('click', (e) => {
           e.stopPropagation();
+          this._closeQuizPopover();
           this._closeMorePopover();
           this._closeLocalePopover();
           this._closeQuickSearch();
@@ -12046,6 +12146,7 @@
       if (localeBtn && localePopover) {
         localeBtn.addEventListener('click', (e) => {
           e.stopPropagation();
+          this._closeQuizPopover();
           this._closeLayersPopover();
           this._closeMorePopover();
           this._closeQuickSearch();
@@ -12098,6 +12199,7 @@
       if (moreBtn && morePopover) {
         moreBtn.addEventListener('click', (e) => {
           e.stopPropagation();
+          this._closeQuizPopover();
           this._closeLayersPopover();
           this._closeLocalePopover();
           this._closeQuickSearch();
@@ -12597,7 +12699,7 @@
           if (!isInteractiveFocus) return false;
           if (
             e.target.closest(
-              'a, select, [role="menuitem"], [role="menuitemradio"], #more-popover, #layers-popover, #locale-popover, #genealogy-card, #challenge-card'
+              'a, select, [role="menuitem"], [role="menuitemradio"], #quiz-popover, #more-popover, #layers-popover, #locale-popover, #genealogy-card, #challenge-card'
             )
           ) {
             return true;
