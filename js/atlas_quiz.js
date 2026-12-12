@@ -223,7 +223,49 @@
       }
     }
 
+    _syncQuizModeTabs() {
+      const locateTab = this._id('tab-quiz-locate');
+      const eraTab = this._id('tab-quiz-era');
+      const isEra = Boolean(this.challenge && this.challenge.variant === 'era');
+      const isEn = this.locale === 'en';
+      if (locateTab) {
+        locateTab.textContent = isEn ? 'Pinpoint' : this._zh('舆图寻址');
+        locateTab.classList.toggle('is-active', !isEra);
+        locateTab.setAttribute('aria-selected', !isEra ? 'true' : 'false');
+        locateTab.onclick = () => {
+          if (this.challenge && this.challenge.variant === 'locate') return;
+          this.startChallenge({ variant: 'locate' });
+        };
+      }
+      if (eraTab) {
+        eraTab.textContent = isEn ? 'Era Guess' : this._zh('看图断代');
+        eraTab.classList.toggle('is-active', isEra);
+        eraTab.setAttribute('aria-selected', isEra ? 'true' : 'false');
+        eraTab.onclick = () => {
+          if (this.challenge && this.challenge.variant === 'era') return;
+          this.startChallenge({ variant: 'era' });
+        };
+      }
+    }
+
     startChallenge(opts = {}) {
+      if (opts && opts.variant === 'era') {
+        if (typeof this.startEraChallenge === 'function') {
+          this.startEraChallenge(opts);
+          return Promise.resolve(true);
+        }
+        if (typeof this._ensureEraQuiz === 'function') {
+          const wasActive = Boolean(this.challenge);
+          return this._ensureEraQuiz().then((ok) => {
+            if (wasActive && !this.challenge) return false;
+            if (ok && typeof this.startEraChallenge === 'function') {
+              this.startEraChallenge(opts);
+              return true;
+            }
+            return false;
+          });
+        }
+      }
       this._recordGestureClick();
       this.stopAutoplay();
       if (typeof this._closeMobileYearEditor === 'function') this._closeMobileYearEditor();
@@ -243,7 +285,13 @@
       const vf = this._id('viewport-frame');
       if (vf) {
         vf.classList.add('has-active-challenge');
-        vf.classList.remove('is-challenge-answered', 'is-challenge-finished');
+        vf.classList.remove('is-era-challenge', 'is-challenge-answered', 'is-challenge-finished');
+      }
+      const scrubberDock = this._id('scrubber-dock');
+      if (scrubberDock) scrubberDock.classList.remove('is-era-hidden');
+      for (const hid of ['era-quiz-dock', 'challenge-era-hint-row', 'challenge-era-recap']) {
+        const el = this._id(hid);
+        if (el) el.classList.add('is-hidden');
       }
       this._syncChallengeScrubberState(true);
       // Remember where the player was so a deliberate exit can return there;
@@ -264,6 +312,7 @@
       if (typeof this._syncChallengeTriggerUi === 'function') {
         this._syncChallengeTriggerUi();
       }
+      this._syncQuizModeTabs();
       this.svg.classList.add('is-crosshair');
       this.grpSettlements.classList.add('is-hidden');
       if (this.grpMilestones) this.grpMilestones.classList.add('is-hidden');
@@ -295,8 +344,21 @@
       this._id('challenge-card').classList.add('is-hidden');
       const vf = this._id('viewport-frame');
       if (vf) {
-        vf.classList.remove('has-active-challenge', 'is-challenge-answered', 'is-challenge-finished');
+        vf.classList.remove(
+          'has-active-challenge',
+          'is-era-challenge',
+          'is-challenge-answered',
+          'is-challenge-finished'
+        );
       }
+      const scrubberDock = this._id('scrubber-dock');
+      if (scrubberDock) scrubberDock.classList.remove('is-era-hidden');
+      for (const hid of ['era-quiz-dock', 'challenge-era-hint-row', 'challenge-era-recap']) {
+        const el = this._id(hid);
+        if (el) el.classList.add('is-hidden');
+      }
+      const recapEl = this._id('challenge-era-recap');
+      if (recapEl) recapEl.innerHTML = '';
       this._syncChallengeScrubberState(false);
       const sb = this._id('map-search-box');
       if (sb) sb.classList.remove('is-hidden');
@@ -448,7 +510,7 @@
       const finishRow = this._id('challenge-mobile-finish-actions');
       if (!dock) return;
       const q = this.challenge;
-      if (!q) {
+      if (!q || (q.variant === 'era' && !q.finished)) {
         dock.classList.add('is-hidden');
         if (hint) hint.classList.add('is-hidden');
         if (cta) cta.classList.add('is-hidden');

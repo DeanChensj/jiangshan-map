@@ -2585,10 +2585,44 @@ html[lang="en"] #gesture-guide {
 }
 
 /* Quiz / Challenge Overlay */
+#viewport-frame.has-active-challenge.is-era-challenge.is-challenge-answered #grp-polity-labels,
+#viewport-frame.has-active-challenge.is-era-challenge.is-challenge-answered #grp-region-labels,
+#viewport-frame.has-active-challenge.is-era-challenge.is-challenge-answered .neighbor-caption,
+#viewport-frame.has-active-challenge.is-era-challenge.is-challenge-answered .hydro-label,
+#viewport-frame.has-active-challenge.is-era-challenge.is-challenge-answered .corridor-caption,
+#viewport-frame.has-active-challenge.is-era-challenge.is-challenge-answered .settlement-node text {
+  transition: opacity 0.28s ease;
+}
+
+#viewport-frame.has-active-challenge #grp-ghost-diff {
+  display: none !important;
+}
+
+#viewport-frame.has-active-challenge.is-era-challenge:not(.is-challenge-answered) #act-toggle-pane {
+  display: none !important;
+}
+
 #viewport-frame.has-active-challenge:not(.is-challenge-answered) .region-caption,
-#viewport-frame.has-active-challenge:not(.is-challenge-answered) #grp-prov-names {
+#viewport-frame.has-active-challenge:not(.is-challenge-answered) #grp-prov-names,
+#viewport-frame.has-active-challenge.is-era-challenge:not(.is-challenge-answered) #grp-polity-labels,
+#viewport-frame.has-active-challenge.is-era-challenge:not(.is-challenge-answered) #grp-region-labels,
+#viewport-frame.has-active-challenge.is-era-challenge:not(.is-challenge-answered) .neighbor-caption,
+#viewport-frame.has-active-challenge.is-era-challenge:not(.is-challenge-answered) .hydro-label,
+#viewport-frame.has-active-challenge.is-era-challenge:not(.is-challenge-answered) .corridor-caption,
+#viewport-frame.has-active-challenge.is-era-challenge:not(.is-challenge-answered) #map-key,
+#viewport-frame.has-active-challenge.is-era-challenge:not(.is-challenge-answered) .settlement-node text {
   opacity: 0 !important;
+  transition: none !important;
   pointer-events: none !important;
+}
+
+#viewport-frame.has-active-challenge.is-era-challenge:not(.is-challenge-finished) #map-key,
+#viewport-frame.has-active-challenge.is-era-challenge:not(.is-challenge-finished) #canvas-br-dock {
+  bottom: 96px;
+}
+
+#scrubber-dock.is-era-hidden {
+  display: none !important;
 }
 
 #challenge-card {
@@ -2618,6 +2652,16 @@ html[lang="en"] #gesture-guide {
   flex-wrap: wrap;
 }
 
+.challenge-mode-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 999px;
+  background: rgba(43, 38, 34, 0.06);
+  border: 1px solid rgba(43, 38, 34, 0.1);
+}
+
 .mode-pill {
   border: none;
   background: transparent;
@@ -2625,6 +2669,12 @@ html[lang="en"] #gesture-guide {
   border-radius: 999px;
   font-size: 11.5px;
   color: var(--text-secondary);
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.mode-pill:hover:not(.is-active) {
+  color: var(--text-main);
 }
 
 .mode-pill.is-active {
@@ -2731,6 +2781,541 @@ html[lang="en"] #gesture-guide {
 
 .challenge-star-link:hover {
   text-decoration: underline;
+}
+
+/* Era Guess Quiz Controls & Dock */
+#viewport-frame.is-era-challenge.is-challenge-answered:not(.is-challenge-finished) #challenge-question {
+  display: none;
+}
+
+#viewport-frame.is-era-challenge.is-challenge-answered:not(.is-challenge-finished) .challenge-feedback {
+  margin-top: 2px;
+  padding-top: 0;
+  border-top: none;
+}
+
+.era-prompt-line {
+  font-size: 14.5px;
+  line-height: 1.48;
+  color: var(--text-main);
+}
+
+.challenge-era-hint-row {
+  margin-top: 7px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.challenge-era-hint-row .challenge-clue-box {
+  width: 100%;
+  margin-top: 0;
+  box-sizing: border-box;
+}
+
+.era-hint-btn {
+  padding: 3.5px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(181, 69, 47, 0.34);
+  background: rgba(255, 252, 245, 0.94);
+  color: var(--vermilion);
+  font-family: var(--sans-stack);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.era-hint-btn:hover:not(:disabled) {
+  background: rgba(181, 69, 47, 0.08);
+  border-color: var(--vermilion);
+  box-shadow: 0 1px 4px rgba(181, 69, 47, 0.14);
+}
+
+.era-verdict-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.era-score-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 1.5px 8px;
+  border-radius: 999px;
+  background: rgba(43, 38, 34, 0.08);
+  color: var(--text-main);
+  font-size: 11.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.era-score-pill.is-high {
+  background: var(--vermilion);
+  color: #fffaf0;
+}
+
+.era-verdict-headline {
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.era-clue-badge {
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: rgba(181, 69, 47, 0.1);
+  color: var(--vermilion);
+  font-size: 10.5px;
+  font-weight: 600;
+}
+
+.era-answer-meta {
+  margin-top: 6px;
+  font-family: var(--serif-stack);
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.era-answer-note {
+  margin-top: 3px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.48;
+}
+
+.era-finish-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 2px 0 1px;
+}
+
+.era-finish-rank-col {
+  min-width: 0;
+}
+
+.era-finish-rank {
+  font-family: var(--serif-stack);
+  font-size: 21px;
+  font-weight: 700;
+  color: var(--text-main);
+  line-height: 1.2;
+}
+
+.era-finish-sub {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.era-finish-score-col {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 3px;
+}
+
+.era-finish-num {
+  font-family: var(--serif-stack);
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--vermilion);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.era-finish-denom {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.challenge-era-recap {
+  margin-top: 8px;
+  padding-top: 7px;
+  border-top: 1px dashed var(--hairline);
+}
+
+.era-recap-heading {
+  font-size: 10.5px;
+  color: var(--text-muted);
+  margin-bottom: 5px;
+}
+
+.era-recap-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.era-recap-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3.5px 8.5px;
+  border-radius: 999px;
+  border: 1px solid rgba(43, 38, 34, 0.14);
+  background: rgba(255, 253, 248, 0.94);
+  color: var(--text-main);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: border-color 0.14s ease, color 0.14s ease, transform 0.12s ease;
+}
+
+.era-recap-pill:hover {
+  border-color: var(--vermilion);
+  color: var(--vermilion);
+  transform: translateY(-0.5px);
+}
+
+.era-recap-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.era-recap-dot.is-great {
+  background: var(--vermilion);
+}
+
+.era-recap-dot.is-mid {
+  background: #c6952b;
+}
+
+.era-recap-dot.is-far {
+  background: #a3998e;
+}
+
+.era-recap-err {
+  color: var(--text-muted);
+  font-size: 10.5px;
+}
+
+#era-quiz-dock {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  background: rgba(243, 238, 228, 0.96);
+  border-top: 1px solid var(--hairline);
+  padding: 27px 20px 10px;
+  box-shadow: 0 -4px 18px rgba(43, 38, 34, 0.08);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  z-index: 12;
+  box-sizing: border-box;
+}
+
+.era-dock-scrubber {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+}
+
+.era-float-bubble {
+  position: absolute;
+  top: -25px;
+  transform: translateX(-50%);
+  background: var(--text-main);
+  color: #f8f3e8;
+  font-family: var(--serif-stack);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 2px 10px;
+  border-radius: 6px;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 2px 7px rgba(0, 0, 0, 0.22);
+  z-index: 5;
+  transition: left 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.era-float-bubble::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -4px;
+  transform: translateX(-50%);
+  border: 4px solid transparent;
+  border-top-color: var(--text-main);
+  border-bottom: 0;
+}
+
+.era-float-bubble.is-revealed {
+  background: var(--vermilion);
+  color: #fffaf0;
+}
+
+.era-float-bubble.is-revealed::after {
+  border-top-color: var(--vermilion);
+}
+
+.era-float-bubble.is-edge-clamped::after {
+  display: none;
+}
+
+.era-ruler-wrap:has(.era-guess-needle) {
+  outline: none;
+}
+
+.era-dock-scrubber:has(.is-dragging) .era-float-bubble {
+  transition: none;
+}
+
+.era-dock-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.era-mobile-bubble {
+  display: none;
+}
+
+.era-guess-summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3.5px 10px;
+  border-radius: 999px;
+  background: rgba(255, 253, 248, 0.88);
+  border: 1px solid var(--hairline);
+  white-space: nowrap;
+}
+
+.era-summary-kicker {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.era-year-val {
+  font-family: var(--serif-stack);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-main);
+  font-variant-numeric: tabular-nums;
+}
+
+.era-dyn-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-family: var(--serif-stack);
+  font-size: 11px;
+  font-weight: 600;
+  color: #fffaf0;
+  background: var(--band-tint, #8a7c6c);
+}
+
+.era-nudge-group {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  border: 1px solid var(--hairline);
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow: 0 1px 4px rgba(43, 38, 34, 0.08);
+  overflow: hidden;
+}
+
+.era-nudge-btn {
+  padding: 5px 9px;
+  border: none;
+  border-right: 1px solid rgba(43, 38, 34, 0.1);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 11.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.era-nudge-btn:last-child {
+  border-right: none;
+}
+
+.era-nudge-btn:hover {
+  background: rgba(181, 69, 47, 0.1);
+  color: var(--vermilion);
+}
+
+.era-submit-btn {
+  padding: 7px 17px;
+  font-size: 12.8px;
+  font-weight: 700;
+  border-radius: 999px;
+  flex-shrink: 0;
+  box-shadow: 0 2px 6px rgba(181, 69, 47, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.era-ruler-wrap {
+  position: relative;
+  height: 34px;
+  border-radius: 8px;
+  background: #e3dac8;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.16);
+  cursor: pointer;
+  touch-action: none;
+}
+
+@media (pointer: coarse) {
+  .era-ruler-wrap::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -8px;
+    bottom: -12px;
+  }
+}
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.era-ruler-wrap.is-locked {
+  cursor: default;
+}
+
+.era-bands-row {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 8px;
+}
+
+.era-band {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--band-tint, #8a7c6c);
+  opacity: 0.74;
+  border-right: 1px solid rgba(255, 255, 255, 0.35);
+  overflow: hidden;
+  transition: opacity 0.18s ease, filter 0.18s ease;
+}
+
+.era-band:last-child {
+  border-right: none;
+}
+
+.era-ruler-wrap:not(.is-locked) .era-band:hover {
+  opacity: 0.92;
+}
+
+.era-band.is-selected {
+  opacity: 1;
+  filter: saturate(1.1);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 250, 240, 0.58);
+}
+
+.era-ruler-wrap.is-locked .era-band:not(.is-actual) {
+  opacity: 0.52;
+}
+
+.era-ruler-wrap.is-locked .era-band.is-actual {
+  opacity: 1;
+  filter: saturate(1.12);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 250, 240, 0.68);
+}
+
+.era-band-lbl {
+  font-family: var(--serif-stack);
+  font-size: 11.5px;
+  font-weight: 500;
+  color: #fffaf0;
+  letter-spacing: 0.04em;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.36);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.era-band.is-selected .era-band-lbl,
+.era-band.is-actual .era-band-lbl {
+  font-weight: 700;
+}
+
+.era-true-span {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  border-radius: 5px;
+  background: rgba(32, 26, 21, 0.9);
+  border: 1.5px solid #fffaf0;
+  box-shadow: 0 2px 7px rgba(0, 0, 0, 0.34);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.era-error-bridge {
+  position: absolute;
+  top: 50%;
+  height: 0;
+  border-top: 2px dashed #fffaf0;
+  filter: drop-shadow(0 0 1.5px rgba(184, 50, 42, 0.9));
+  transform: translateY(-50%);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.era-guess-needle {
+  position: absolute;
+  top: -6px;
+  bottom: -6px;
+  width: 4px;
+  transform: translateX(-50%);
+  background: var(--text-main);
+  border-radius: 2px;
+  box-shadow: 0 0 0 2px rgba(243, 238, 228, 0.92), 0 2px 6px rgba(0, 0, 0, 0.24);
+  pointer-events: none;
+  z-index: 4;
+  transition: left 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.era-guess-needle.is-locked {
+  background: #b8322a;
+  box-shadow: 0 0 0 2px #fffaf0, 0 2px 6px rgba(0, 0, 0, 0.32);
+}
+
+.era-ruler-wrap.is-dragging .era-guess-needle {
+  transition: none;
+}
+
+.era-ruler-ticks {
+  position: relative;
+  height: 15px;
+  margin-top: 4px;
+}
+
+.era-tick {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  font-size: 10px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.era-tick.is-start {
+  transform: none;
+}
+
+.era-tick.is-end {
+  transform: translateX(-100%);
 }
 
 /* Quiz markers: the guess is a vermilion annotation, the answer an ink circle. */
@@ -3836,6 +4421,9 @@ html[lang="en"] .genealogy-list li {
     overflow-y: auto;
     padding: 8px 10px;
     z-index: 14;
+  }
+  #viewport-frame.is-era-challenge.is-challenge-finished #challenge-card {
+    max-height: min(62%, 360px);
   }
   #genealogy-card {
     top: auto;
@@ -5220,6 +5808,82 @@ html[lang="en"] #act-toggle-pane .tp-label {
     top: 8px;
     bottom: auto;
   }
+  #viewport-frame.has-active-challenge.is-era-challenge #canvas-br-dock {
+    bottom: 116px;
+  }
+  #viewport-frame.has-active-challenge.is-era-challenge.is-challenge-finished #canvas-br-dock {
+    bottom: 64px;
+  }
+  #era-quiz-dock {
+    left: 0;
+    right: 0;
+    width: 100%;
+    padding: 8px 16px calc(10px + env(safe-area-inset-bottom, 0px));
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: 7px;
+  }
+  .era-float-bubble {
+    display: none;
+  }
+  .era-dock-actions {
+    width: 100%;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .era-mobile-bubble {
+    display: inline-flex;
+    align-items: center;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding: 4px 9px;
+    border-radius: 6px;
+    background: var(--text-main);
+    color: #f8f3e8;
+    font-family: var(--serif-stack);
+    font-size: 12px;
+    font-weight: 600;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+    white-space: nowrap;
+  }
+  .era-guess-summary {
+    min-width: 0;
+    overflow: hidden;
+    padding: 3px 9px;
+    gap: 5px;
+  }
+  .era-nudge-group {
+    flex-shrink: 0;
+  }
+  .era-band-lbl {
+    font-size: 10.5px;
+    letter-spacing: 0.01em;
+  }
+  .era-true-span {
+    min-width: 6px;
+  }
+}
+
+@media (max-width: 900px) and (max-height: 500px) {
+  #viewport-frame.is-era-challenge #challenge-card {
+    right: auto;
+    width: min(390px, calc(100% - 16px));
+    max-height: min(48%, 170px);
+    padding: 6px 10px;
+  }
+  #era-quiz-dock {
+    padding: 5px 16px 6px;
+    gap: 4px;
+  }
+  .era-ruler-wrap {
+    height: 28px;
+  }
+  .era-ruler-ticks {
+    height: 13px;
+    margin-top: 2px;
+  }
 }
 
 @media (max-width: 640px) {
@@ -5229,12 +5893,82 @@ html[lang="en"] #act-toggle-pane .tp-label {
   #challenge-card {
     padding: 7px 10px;
   }
-  #txt-challenge-kicker {
-    display: none;
+  .challenge-mode-tabs {
+    padding: 1.5px;
+  }
+  .mode-pill {
+    padding: 2.5px 7px;
+    font-size: 11px;
   }
   .challenge-top {
     margin-bottom: 4px;
     gap: 5px;
+    font-size: 11px;
+  }
+  #era-quiz-dock {
+    padding: 8px 14px calc(9px + env(safe-area-inset-bottom, 0px));
+  }
+  .era-mobile-bubble {
+    padding: 4px 9px;
+    font-size: 11.5px;
+  }
+  .era-prompt-line {
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .era-guess-summary {
+    padding: 2.5px 8px;
+  }
+  .era-year-val {
+    font-size: 11.5px;
+  }
+  .era-dyn-pill {
+    padding: 1px 6px;
+    font-size: 10.5px;
+  }
+  .era-hint-btn {
+    min-height: 28px;
+    padding: 4px 11px;
+  }
+  .era-nudge-btn {
+    min-height: 30px;
+    padding: 5px 10px;
+    font-size: 11.5px;
+  }
+  .era-submit-btn {
+    min-height: 32px;
+    padding: 6px 14px;
+    font-size: 12px;
+  }
+  .era-ruler-wrap {
+    height: 36px;
+  }
+  .era-band-lbl {
+    font-size: 8.8px;
+    letter-spacing: 0;
+  }
+  html[lang="en"] .era-band-lbl {
+    font-size: 8px;
+  }
+  html:not([lang="en"]) .era-band.is-tight .era-band-lbl {
+    writing-mode: vertical-rl;
+    text-orientation: upright;
+    font-size: 8px;
+    line-height: 1;
+    letter-spacing: 0;
+  }
+  html[lang="en"] .era-band.is-tight .era-band-lbl {
+    font-size: 7.2px;
+    letter-spacing: -0.05em;
+  }
+  .era-finish-rank {
+    font-size: 17.5px;
+  }
+  .era-finish-num {
+    font-size: 23px;
+  }
+  .era-recap-pill {
+    padding: 2.5px 7px;
     font-size: 11px;
   }
   .challenge-prompt {

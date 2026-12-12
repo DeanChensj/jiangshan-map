@@ -26,6 +26,7 @@ const CONTROLLER_SCRIPTS = [
   'js/atlas_search.js',
   'js/atlas_api.js',
   'js/atlas_quiz.js',
+  'js/atlas_quiz_era.js',
   'js/atlas_narrator.js',
   'js/atlas_feedback.js',
   'js/atlas_annotate.js',
@@ -60,6 +61,7 @@ const LAZY_ATTR_ASSETS = [
   { attr: 'data-v-feedback', datasetKey: 'vFeedback', relPath: 'js/atlas_feedback.js' },
   { attr: 'data-v-pinyin', datasetKey: 'vPinyin', relPath: 'js/event_pinyin.js' },
   { attr: 'data-v-quiz', datasetKey: 'vQuiz', relPath: 'js/atlas_quiz.js' },
+  { attr: 'data-v-quiz-era', datasetKey: 'vQuizEra', relPath: 'js/atlas_quiz_era.js' },
   { attr: 'data-v-api', datasetKey: 'vApi', relPath: 'js/atlas_api.js' },
 ];
 

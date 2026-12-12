@@ -748,6 +748,7 @@ async function runCoreDataSuite(ctx) {
     'atlas_search.js',
     'atlas_api.js',
     'atlas_quiz.js',
+    'atlas_quiz_era.js',
     'lore_data.js',
     'lore_core.js',
     'lore_detail.js',
@@ -903,6 +904,31 @@ async function runCoreDataSuite(ctx) {
     '_finishChallenge',
     '_openQuizPoster',
   ];
+  const ERA_QUIZ_METHODS = [
+    '_scoreEraGuess',
+    '_getEraPhaseBounds',
+    '_pickEraMilestone',
+    '_buildEraChallengeDeck',
+    '_buildEraClueText',
+    '_getEraScaleSegments',
+    '_eraYearToPct',
+    '_eraPctToYear',
+    '_eraDynastyAtYear',
+    '_shiftEraGuessYear',
+    '_preloadEraRoundSnapshot',
+    'startEraChallenge',
+    'presentEraRound',
+    '_renderEraQuestionCard',
+    '_revealEraHint',
+    '_renderEraDock',
+    '_updateEraDockNeedleOnly',
+    '_evaluateEraGuess',
+    '_renderEraAnsweredVerdict',
+    '_formatEraChallengeFinishSummary',
+    '_finishEraChallenge',
+    '_handleEraQuizKeydown',
+    '_refreshEraChallengeLocale',
+  ];
   const NARRATOR_METHODS = [
     '_hasSpeechSynthesis',
     '_markNarratorUnsupported',
@@ -989,6 +1015,13 @@ async function runCoreDataSuite(ctx) {
       `atlas_quiz.js must attach ${quizMethod} as a non-enumerable method on HistoricalAtlasController.prototype`
     );
   }
+  for (const eraMethod of ERA_QUIZ_METHODS) {
+    const desc = Object.getOwnPropertyDescriptor(ControllerClass.prototype, eraMethod);
+    assert(
+      desc && typeof desc.value === 'function' && desc.enumerable === false,
+      `atlas_quiz_era.js must attach ${eraMethod} as a non-enumerable method on HistoricalAtlasController.prototype`
+    );
+  }
   for (const narratorMethod of NARRATOR_METHODS) {
     const desc = Object.getOwnPropertyDescriptor(ControllerClass.prototype, narratorMethod);
     assert(
@@ -1023,6 +1056,7 @@ async function runCoreDataSuite(ctx) {
       ...SEARCH_METHODS,
       ...API_METHODS,
       ...QUIZ_METHODS,
+      ...ERA_QUIZ_METHODS,
       ...NARRATOR_METHODS,
       ...FEEDBACK_METHODS,
       ...ANNOTATE_METHODS,
@@ -1060,6 +1094,7 @@ async function runCoreDataSuite(ctx) {
         SEARCH_METHODS.every((m) => typeof ReorderedClass.prototype[m] === 'function') &&
         API_METHODS.every((m) => typeof ReorderedClass.prototype[m] === 'function') &&
         QUIZ_METHODS.every((m) => typeof ReorderedClass.prototype[m] === 'function') &&
+        ERA_QUIZ_METHODS.every((m) => typeof ReorderedClass.prototype[m] === 'function') &&
         NARRATOR_METHODS.every((m) => typeof ReorderedClass.prototype[m] === 'function') &&
         FEEDBACK_METHODS.every((m) => typeof ReorderedClass.prototype[m] === 'function') &&
         Array.isArray(ReorderedClass.PERSON_TRACK_PALETTE) &&
@@ -1196,6 +1231,7 @@ async function runCoreDataSuite(ctx) {
                 vLore: '11223344',
                 vHant: '55667788',
                 vQuiz: '99aabbcc',
+                vQuizEra: '12345678',
                 vQuizPoster: '00112233',
                 vNarrator: 'ddeeff00',
                 vFeedback: '1122aabb',
@@ -1230,6 +1266,11 @@ async function runCoreDataSuite(ctx) {
       '_lazyAssetUrl must read data-v-quiz from #atlas-app-script'
     );
     assert.strictEqual(
+      ctrl._lazyAssetUrl('js/atlas_quiz_era.js', 'vQuizEra'),
+      'js/atlas_quiz_era.js?v=12345678',
+      '_lazyAssetUrl must read data-v-quiz-era from #atlas-app-script'
+    );
+    assert.strictEqual(
       ctrl._lazyAssetUrl('js/quiz_poster.js', 'vQuizPoster'),
       'js/quiz_poster.js?v=00112233',
       '_lazyAssetUrl must read data-v-quiz-poster from #atlas-app-script'
@@ -1251,6 +1292,11 @@ async function runCoreDataSuite(ctx) {
     );
     assert.strictEqual(ctrl._hasZhHant(), true, '_hasZhHant must detect loaded ZH_HANT_CONV');
     assert.strictEqual(ctrl._isQuizLoaded(), true, '_isQuizLoaded must detect installed AtlasQuizMixin');
+    assert.strictEqual(
+      ctrl._isEraQuizLoaded(),
+      true,
+      '_isEraQuizLoaded must detect installed AtlasEraQuizMixin'
+    );
     assert.strictEqual(
       ctrl._isNarratorLoaded(),
       true,
@@ -1316,12 +1362,14 @@ async function runCoreDataSuite(ctx) {
         !perfReport.syncScripts.some((s) => s.relPath === 'js/lore_detail.js') &&
         !perfReport.syncScripts.some((s) => s.relPath === 'js/zh_hant.js') &&
         !perfReport.syncScripts.some((s) => s.relPath === 'js/atlas_quiz.js') &&
+        !perfReport.syncScripts.some((s) => s.relPath === 'js/atlas_quiz_era.js') &&
         !perfReport.syncScripts.some((s) => s.relPath === 'js/atlas_narrator.js') &&
         !perfReport.syncScripts.some((s) => s.relPath === 'js/atlas_person.js') &&
         !perfReport.syncScripts.some((s) => s.relPath === 'js/atlas_genealogy.js') &&
         perfReport.lazyScripts.some((s) => s.relPath === 'js/lore_detail.js') &&
         perfReport.lazyScripts.some((s) => s.relPath === 'js/zh_hant.js') &&
         perfReport.lazyScripts.some((s) => s.relPath === 'js/atlas_quiz.js') &&
+        perfReport.lazyScripts.some((s) => s.relPath === 'js/atlas_quiz_era.js') &&
         perfReport.lazyScripts.some((s) => s.relPath === 'js/atlas_narrator.js') &&
         perfReport.lazyScripts.some((s) => s.relPath === 'js/atlas_person.js') &&
         perfReport.lazyScripts.some((s) => s.relPath === 'js/atlas_genealogy.js'),
