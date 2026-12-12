@@ -296,7 +296,7 @@ hit.prefecture;                  // null unless exported with --with-prefectures
 
 **参考文献（データの出典ではありません）**：境界は、史書と譚其驤の *The Historical Atlas of China*（谭其骧主编《中国历史地图集》）に照らして確認しています。この地図集の画像やデータは、このリポジトリには含まれていません。
 
-**郡 / 州 / 府レベルの境界（CHGIS）**：このレイヤーは GPL-3.0 の対象外で、このサイトでの非商用・教育目的の表示に使っています。このリポジトリから再公開しないでください。郡州府の境界が必要な場合は、CHGIS の公式配布元（Harvard Dataverse）から、その条件に従って入手してください。`scripts/export_geojson.js` は、`--with-prefectures` を付けて実行しない限り、このレイヤーを出力しません。引用形式：*CHGIS, Version: 6. © Fairbank Center for Chinese Studies of Harvard University and the Center for Historical Geographical Studies at Fudan University, 2016.* 出典の詳細は [data/atlas/README.md](data/atlas/README.md) をご覧ください。
+**郡 / 州 / 府レベルの境界（CHGIS）**：CHGIS の規約により非商用利用は既定で許可されています。このレイヤーは GPL-3.0 の対象外であり、本サイトでの非商用・教育目的の表示にのみ保持しています。本レイヤーは **CHGIS V6** および **Robert M. Hartwell China Historical GIS** から時期ごとのジオメトリを抽出して元の属性情報を除き、座標を 0.01° 精度に簡略化したうえで、史書と地形に照らして手作業で調整して作成しました。このリポジトリから再公開しないでください。郡州府の境界が必要な場合は、CHGIS の公式配布元（Harvard Dataverse）から、その条件に従って入手してください。`scripts/export_geojson.js` は、`--with-prefectures` を付けて実行しない限り、このレイヤーを出力しません。引用形式：*CHGIS, Version: 6. © Fairbank Center for Chinese Studies of Harvard University and the Center for Historical Geographical Studies at Fudan University, 2016.* CHGIS はすべての時代・地域の網羅性を保証するものではありません。派生データの品質管理および誤り・遺漏の責任はすべて江山时序（Jiangshan Atlas）にあり、CHGIS には帰属しません。出典の詳細は [data/atlas/README.md](data/atlas/README.md) をご覧ください。
 
 **おおよその境界**：この地図の歴史上の領域と行政境界は、おおまかな管轄を示す概略的な近似です。科学的な測量によるものではなく、正確な、あるいは権威ある境界として引用しないでください。
 
