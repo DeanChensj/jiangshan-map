@@ -669,6 +669,61 @@
         });
       }
 
+      // 1d. Curated Transcontinental & Maritime Corridors (Silk Road / Maritime Silk Road)
+      const findCorrDyn = (k) =>
+        (this.dynasties || []).find((d) => d.key === k) || (this.dynasties || [])[0];
+      const silkCorridorItems = [
+        {
+          corridorGroup: 'silk_land',
+          span: [-121, 1400],
+          year: 742,
+          dynasty: findCorrDyn('tang'),
+          spanTagZh: '汉—明',
+          spanTagEn: 'Han–Ming',
+          titleZh: '陆上丝绸之路',
+          titleEn: 'Land Silk Road',
+          subZh: '长安 · 河西走廊 · 西域南北道（高亮路线与沿线节点）',
+          subEn: "Chang'an · Hexi Corridor · Tarim Routes",
+          aliases: [
+            '丝绸之路',
+            '陆上丝路',
+            '丝路',
+            '西域丝路',
+            'silk road',
+            'land silk road',
+            'hexi corridor',
+          ],
+        },
+        {
+          corridorGroup: 'silk_sea',
+          span: [618, 1433],
+          year: 1411,
+          dynasty: findCorrDyn('ming'),
+          spanTagZh: '唐—明',
+          spanTagEn: 'Tang–Ming',
+          titleZh: '海上丝绸之路',
+          titleEn: 'Maritime Silk Road',
+          subZh: '泉州 · 广州 · 占城 · 马六甲（高亮路线与港口节点）',
+          subEn: 'Quanzhou · Guangzhou · Champa · Malacca',
+          aliases: [
+            '海上丝路',
+            '海丝',
+            '海上丝绸之路',
+            '郑和航线',
+            '郑和下西洋航线',
+            'maritime silk road',
+            'sea silk road',
+          ],
+        },
+      ];
+      for (const sc of silkCorridorItems) {
+        entries.push({
+          kind: 'corridor',
+          ...sc,
+          keywords: `${sc.titleZh} ${sc.titleEn} ${sc.subZh} ${sc.subEn} ${sc.aliases.join(' ')} 古道 商路 航线 route`.toLowerCase(),
+        });
+      }
+
       // 2. Prefectures & Macro Regions across snapshots
       const seenAdmin = new Set();
       for (const d of this.dynasties) {
@@ -1127,6 +1182,7 @@
         item.kind === 'city' ||
         item.kind === 'pass' ||
         item.kind === 'gazetteer' ||
+        item.kind === 'corridor' ||
         item.kind === 'prefecture' ||
         item.kind === 'region'
       ) {
@@ -1639,6 +1695,21 @@
 
       if (item.kind === 'polity') {
         this.openPolityByKey(item.polityKey);
+        return;
+      }
+
+      if (item.kind === 'corridor') {
+        if (
+          Array.isArray(item.span) &&
+          (this.year < item.span[0] || this.year > item.span[1]) &&
+          item.year !== null &&
+          item.year !== undefined
+        ) {
+          this.jumpToYear(item.year);
+        }
+        if (typeof this.focusCorridorGroup === 'function') {
+          this.focusCorridorGroup(item.corridorGroup, { fitView: true });
+        }
         return;
       }
 

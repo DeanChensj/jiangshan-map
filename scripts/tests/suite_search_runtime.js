@@ -6761,6 +6761,197 @@ async function runSearchRuntimeSuite(ctx) {
         );
         assert.strictEqual(chainDots, 3, 'Non-transitive convergence chain must render all 3 stops without dropping stop 2');
       }
+
+      // Silk Road & Maritime Silk Road quick search + corridor focus mode (Discussion #779)
+      {
+        const landHits = ctrl._queryQuickSearch('丝绸之路');
+        assert(
+          landHits.some((h) => h.kind === 'corridor' && h.corridorGroup === 'silk_land'),
+          'Quick search for "丝绸之路" must return kind="corridor" hit for silk_land'
+        );
+        assert.strictEqual(
+          ctrl._resolvePersonProfile('丝绸之路'),
+          null,
+          '"丝绸之路" must continue returning null from _resolvePersonProfile'
+        );
+        assert(
+          !landHits.some((h) => h.kind === 'person'),
+          'Quick search for "丝绸之路" must still avoid fabricated person hits'
+        );
+
+        const seaHits = ctrl._queryQuickSearch('海上丝绸之路');
+        assert(
+          seaHits.some((h) => h.kind === 'corridor' && h.corridorGroup === 'silk_sea'),
+          'Quick search for "海上丝绸之路" must return kind="corridor" hit for silk_sea'
+        );
+
+        const makeClassList = () => {
+          const set = new Set();
+          return {
+            add: (...cls) => cls.forEach((c) => set.add(c)),
+            remove: (...cls) => cls.forEach((c) => set.delete(c)),
+            toggle: (c, force) => {
+              const on = force === undefined ? !set.has(c) : Boolean(force);
+              if (on) set.add(c);
+              else set.delete(c);
+              return on;
+            },
+            contains: (c) => set.has(c),
+          };
+        };
+        const makeEl = (tag, attrs = {}) => {
+          const el = {
+            tag,
+            attrs: { ...attrs },
+            dataset: {},
+            children: [],
+            textContent: '',
+            classList: makeClassList(),
+            get firstChild() {
+              return this.children[0] || null;
+            },
+            set innerHTML(v) {
+              if (v === '') this.children = [];
+            },
+            getAttribute(k) {
+              return this.attrs[k] !== undefined ? String(this.attrs[k]) : null;
+            },
+            setAttribute(k, v) {
+              this.attrs[k] = String(v);
+              if (k === 'class') {
+                String(v)
+                  .split(/\s+/)
+                  .filter(Boolean)
+                  .forEach((c) => this.classList.add(c));
+              } else if (k.startsWith('data-')) {
+                const dk = k.slice(5).replace(/-([a-z])/g, (_, ch) => ch.toUpperCase());
+                this.dataset[dk] = String(v);
+              }
+            },
+            querySelectorAll(sel) {
+              const classes = sel.split(',').map((s) => s.trim().replace(/^\./, ''));
+              const out = [];
+              const walk = (n) => {
+                for (const ch of n.children || []) {
+                  if (classes.some((c) => ch.classList.contains(c))) out.push(ch);
+                  walk(ch);
+                }
+              };
+              walk(this);
+              return out;
+            },
+          };
+          for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+          return el;
+        };
+
+        const chkCorridors = { checked: true };
+        const corrCtrl = Object.assign(Object.create(ctrl), {
+          year: 742,
+          locale: 'zh',
+          corridors: ctrl.corridors,
+          projector: ctrl.projector,
+          activeCorridorFocus: null,
+          _hoverCorridorFocus: null,
+          activeTrace: null,
+          activePerson: null,
+          activePolity: null,
+          eraFocus: null,
+          activeMilestone: null,
+          activeCustomRoute: null,
+          challenge: null,
+          playing: false,
+          personTimer: null,
+          mobileChronicleOpen: false,
+          svg: makeEl('svg'),
+          grpCorridors: makeEl('g'),
+          grpCorridorNodes: makeEl('g'),
+          _id: (id) => (id === 'chk-corridors' ? chkCorridors : null),
+          _svgNode(tag, attrs, parent) {
+            const node = makeEl(tag, attrs);
+            if (parent && parent.children) parent.children.push(node);
+            return node;
+          },
+          _rescaleSvgTypography() {},
+          _renderLegendBox() {},
+          closeMilestoneBalloon() {},
+        });
+        corrCtrl._renderCorridors();
+        assert(corrCtrl.focusCorridorGroup('silk_land'), 'focusCorridorGroup("silk_land") must succeed in 742 CE');
+        assert.strictEqual(
+          corrCtrl.activeCorridorFocus && corrCtrl.activeCorridorFocus.group,
+          'silk_land',
+          'activeCorridorFocus.group must be set to silk_land'
+        );
+        assert(
+          corrCtrl.svg.classList.contains('has-corridor-focus'),
+          'svg must carry has-corridor-focus while locked'
+        );
+        const focusedNodes = corrCtrl.grpCorridorNodes.querySelectorAll('.corridor-node');
+        const nodeNames = focusedNodes.map((n) => n.dataset.rawName);
+        for (const expectedStop of ['长安', '敦煌', '高昌', '龟兹', '疏勒', '于阗']) {
+          assert(nodeNames.includes(expectedStop), `Focused Land Silk Road nodes must include ${expectedStop}`);
+        }
+        assert.strictEqual(
+          nodeNames.filter((n) => n === '疏勒').length,
+          1,
+          'Overlapping Kashgar (疏勒) endpoint between silk_north and silk_south must be deduplicated'
+        );
+        assert.strictEqual(corrCtrl._dismissTopOverlay(), true, '_dismissTopOverlay() must clear activeCorridorFocus');
+        assert.strictEqual(corrCtrl.activeCorridorFocus, null, 'activeCorridorFocus must be null after dismiss');
+        assert.strictEqual(
+          corrCtrl.grpCorridorNodes.querySelectorAll('.corridor-node').length,
+          0,
+          '#grp-corridor-nodes must be cleared when corridor focus exits'
+        );
+
+        // Unchecking #chk-corridors while focused must clear focus cleanly
+        assert(corrCtrl.focusCorridorGroup('silk_sea'), 'focusCorridorGroup("silk_sea") must succeed in 742 CE');
+        const tangSeaNames = corrCtrl.grpCorridorNodes.querySelectorAll('.corridor-node').map((n) => n.dataset.rawName);
+        assert(
+          tangSeaNames.includes('马六甲海峡') && !tangSeaNames.includes('满剌加'),
+          '742 CE Maritime Silk Road must show 马六甲海峡 rather than anachronistic Ming 满剌加'
+        );
+
+        // Auto milestone balloon must stay suppressed during corridor focus
+        let autoBalloonOpened = false;
+        const origOpenBalloon = corrCtrl.openMilestoneBalloon;
+        corrCtrl.openMilestoneBalloon = () => { autoBalloonOpened = true; };
+        corrCtrl._syncAutoMilestoneBalloon(dynasties.find((d) => d.key === 'tang'));
+        assert.strictEqual(autoBalloonOpened, false, '_syncAutoMilestoneBalloon must stay suppressed during corridor focus');
+        corrCtrl.openMilestoneBalloon = origOpenBalloon;
+
+        chkCorridors.checked = false;
+        corrCtrl.grpCorridors.classList.toggle('is-hidden', true);
+        corrCtrl.svg.classList.toggle('is-corridors-hidden', true);
+        corrCtrl.clearCorridorFocus({ renderLegend: false });
+        assert.strictEqual(corrCtrl.activeCorridorFocus, null);
+        assert.strictEqual(corrCtrl.grpCorridorNodes.children.length, 0);
+
+        // In 1411 CE (Zheng He window), narrower zhenghe span must override sea_silk endpoint with 满剌加
+        chkCorridors.checked = true;
+        corrCtrl.grpCorridors.classList.toggle('is-hidden', false);
+        corrCtrl.svg.classList.toggle('is-corridors-hidden', false);
+        corrCtrl.year = 1411;
+        corrCtrl.activeCorridorMask = null;
+        corrCtrl._renderCorridors();
+        assert(corrCtrl.focusCorridorGroup('silk_sea'), 'focusCorridorGroup("silk_sea") must succeed in 1411 CE');
+        const mingSeaNames = corrCtrl.grpCorridorNodes.querySelectorAll('.corridor-node').map((n) => n.dataset.rawName);
+        assert(
+          mingSeaNames.includes('满剌加') && mingSeaNames.includes('泉州') && !mingSeaNames.includes('马六甲海峡'),
+          '1411 CE Maritime Silk Road must merge sea_silk + zhenghe and display 满剌加'
+        );
+
+        // All corridor nodes with English labels must stay free of CJK characters
+        for (const corr of ctrl.corridors) {
+          for (const node of corr.nodes || []) {
+            assert(!/[\u4e00-\u9fff]/.test(node.en || ''), `Corridor node ${node.name} en must be English-only`);
+            if (node.modernEn) {
+              assert(!/[\u4e00-\u9fff]/.test(node.modernEn), `Corridor node ${node.name} modernEn must be English-only`);
+            }
+          }
+        }
+      }
     } finally {
       ctrl.locale = prevLoc;
       ctrl.year = prevYear;

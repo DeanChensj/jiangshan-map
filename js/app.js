@@ -404,6 +404,8 @@
       this.activeSnapKey = null;
       this.activeSettlementMask = null;
       this.activeCorridorMask = null;
+      this.activeCorridorFocus = null;
+      this._hoverCorridorFocus = null;
       this.lastRenderedSnap = null;
       this.playing = false;
       this.playSpeed = 1;
@@ -920,6 +922,7 @@
     }
 
     _openChallenge(opts = {}) {
+      if (this.activeCorridorFocus) this.clearCorridorFocus();
       if (typeof this.closeAnnotateBar === 'function') this.closeAnnotateBar();
       const needEra = Boolean(opts && opts.variant === 'era');
       if (
@@ -1101,6 +1104,7 @@
     }
 
     _openPerson(personOrQuery, initialIdx = -1) {
+      if (this.activeCorridorFocus) this.clearCorridorFocus();
       if (this._isPersonLoaded() && this._isApiLoaded()) {
         this._clearLazyRetryListener();
         return this.openPersonChronicle(personOrQuery, initialIdx);
@@ -1116,6 +1120,7 @@
     }
 
     _openJourney(journeyKey, stopIdx = -1) {
+      if (this.activeCorridorFocus) this.clearCorridorFocus();
       if (this._isPersonLoaded() && this._isApiLoaded()) {
         this._clearLazyRetryListener();
         return this.openJourneyAsPerson(journeyKey, stopIdx);
@@ -1455,6 +1460,7 @@
       this.prefClipPath = this._id('prefecture-clip-path');
       this.grpGhostDiff = this._id('grp-ghost-diff');
       this.grpCorridors = this._id('grp-corridors');
+      this.grpCorridorNodes = this._id('grp-corridor-nodes');
       this.grpJourney = this._id('grp-journey');
       this.grpSettlements = this._id('grp-settlements');
       this.grpMilestones = this._id('grp-milestones');
@@ -4389,6 +4395,298 @@
       this._rescaleSvgTypography();
     }
 
+    _activeCorridorsInYear(year = this.year) {
+      return (this.corridors || []).filter(
+        (c) => !c.span || (year >= c.span[0] && year <= c.span[1])
+      );
+    }
+
+    _corridorGroupOf(corr) {
+      return (corr && (corr.group || corr.kind)) || '';
+    }
+
+    _resolveCorridorGroupForKind(kind, year = this.year) {
+      const active = this._activeCorridorsInYear(year);
+      if (kind === 'road') {
+        return active.some((c) => this._corridorGroupOf(c) === 'silk_land') ? 'silk_land' : 'zhidao';
+      }
+      if (kind === 'sea') return 'silk_sea';
+      return kind;
+    }
+
+    _corridorGroupLabel(groupKey, isEn = this.locale === 'en') {
+      if (groupKey === 'silk_land') return isEn ? 'Land Silk Road' : '陆上丝绸之路';
+      if (groupKey === 'silk_sea') return isEn ? 'Maritime Silk Road' : '海上丝绸之路';
+      if (groupKey === 'wall') return isEn ? 'Great Wall' : '长城';
+      if (groupKey === 'canal') return isEn ? 'Grand Canal' : '大运河';
+      if (groupKey === 'zhidao') return isEn ? 'Qin Direct Road' : '秦直道';
+      return groupKey;
+    }
+
+    focusCorridorGroup(groupKey, { fitView = false } = {}) {
+      if (!groupKey) return false;
+      const chk = this._id('chk-corridors');
+      if (chk && !chk.checked) {
+        chk.checked = true;
+        if (this.grpCorridors) this.grpCorridors.classList.remove('is-hidden');
+        if (this.svg) this.svg.classList.remove('is-corridors-hidden');
+      }
+      const matched = this._activeCorridorsInYear().filter(
+        (c) => this._corridorGroupOf(c) === groupKey
+      );
+      if (!matched.length) return false;
+      if (
+        (this.activePerson || this.activeTrace) &&
+        typeof this.closeGenealogyCard === 'function'
+      ) {
+        this.closeGenealogyCard({ skipMilestoneRestore: true });
+      }
+      if (this.activeCustomRoute && typeof this.clearCustomRoute === 'function') {
+        this.clearCustomRoute();
+      }
+      if (this.activePolity) this.closePolity();
+      if (this.eraFocus) this.clearEraFocus();
+      if (typeof this.closeMilestoneBalloon === 'function') this.closeMilestoneBalloon();
+
+      if (this.hoverTip) {
+        this.hoverTip.classList.add('is-hidden');
+        this.hoverTip.classList.remove('is-interactive');
+      }
+      this.activeCorridorFocus = { group: groupKey, kind: matched[0].kind };
+      this._hoverCorridorFocus = null;
+      this._syncCorridorFocusDom();
+      if (fitView === 'auto') {
+        const cam = this.camera;
+        const pad = 24;
+        let outOfView = !cam || !Number.isFinite(cam.x);
+        if (!outOfView) {
+          for (const corr of matched) {
+            for (const seg of corr.segments || []) {
+              for (const pt of seg || []) {
+                const [sx, sy] = this.projector.toScreen(pt[0], pt[1]);
+                if (
+                  sx < cam.x + pad ||
+                  sx > cam.x + cam.w - pad ||
+                  sy < cam.y + pad ||
+                  sy > cam.y + cam.h - pad
+                ) {
+                  outOfView = true;
+                  break;
+                }
+              }
+              if (outOfView) break;
+            }
+            if (outOfView) break;
+          }
+        }
+        if (outOfView) this._fitCorridorGroupCamera(matched);
+      } else if (fitView) {
+        this._fitCorridorGroupCamera(matched);
+      }
+      if (this.lastRenderedSnap) this._renderLegendBox(this.lastRenderedSnap);
+      return true;
+    }
+
+    toggleCorridorFocus(groupKey, opts = {}) {
+      if (this.activeCorridorFocus && this.activeCorridorFocus.group === groupKey) {
+        this.clearCorridorFocus();
+        return false;
+      }
+      return this.focusCorridorGroup(groupKey, opts);
+    }
+
+    clearCorridorFocus({ renderLegend = true } = {}) {
+      const hadFocus = Boolean(this.activeCorridorFocus || this._hoverCorridorFocus);
+      this.activeCorridorFocus = null;
+      this._hoverCorridorFocus = null;
+      if (this.hoverTip) {
+        this.hoverTip.classList.add('is-hidden');
+        this.hoverTip.classList.remove('is-interactive');
+      }
+      if (this.svg) this.svg.classList.remove('has-corridor-focus');
+      if (this.grpCorridors) {
+        this.grpCorridors.classList.remove('has-corridor-focus');
+        this.grpCorridors
+          .querySelectorAll('.is-focused')
+          .forEach((el) => el.classList.remove('is-focused'));
+      }
+      if (this.grpCorridorNodes) this.grpCorridorNodes.innerHTML = '';
+      if (hadFocus) {
+        this._typoDirty = true;
+        this._rescaleSvgTypography();
+        if (renderLegend && this.lastRenderedSnap) {
+          this._renderLegendBox(this.lastRenderedSnap);
+        }
+      }
+    }
+
+    _setCorridorHoverPreview(groupKey) {
+      if (this.activeCorridorFocus) return;
+      const next = groupKey || null;
+      if (this._hoverCorridorFocus === next) return;
+      this._hoverCorridorFocus = next;
+      this._syncCorridorFocusDom();
+    }
+
+    _syncCorridorFocusDom() {
+      const lockedGroup = this.activeCorridorFocus ? this.activeCorridorFocus.group : null;
+      const targetGroup = lockedGroup || this._hoverCorridorFocus || null;
+      if (this.svg) this.svg.classList.toggle('has-corridor-focus', Boolean(targetGroup));
+      if (this.grpCorridors) {
+        this.grpCorridors.classList.toggle('has-corridor-focus', Boolean(targetGroup));
+        this.grpCorridors.querySelectorAll('.corridor-item').forEach((itemEl) => {
+          const isMatch = Boolean(targetGroup && itemEl.dataset.corrGroup === targetGroup);
+          itemEl.classList.toggle('is-focused', isMatch);
+          itemEl
+            .querySelectorAll('.corridor-casing, .corridor-line, .corridor-hit, .corridor-caption')
+            .forEach((child) => child.classList.toggle('is-focused', isMatch));
+        });
+      }
+      if (lockedGroup) {
+        this._renderCorridorFocusNodes(lockedGroup);
+      } else if (this.grpCorridorNodes) {
+        const hadNodes = Boolean(this.grpCorridorNodes.firstChild);
+        this.grpCorridorNodes.innerHTML = '';
+        if (hadNodes) {
+          this._typoDirty = true;
+          this._rescaleSvgTypography();
+        }
+      }
+    }
+
+    _renderCorridorFocusNodes(groupKey) {
+      if (!this.grpCorridorNodes) return;
+      this.grpCorridorNodes.innerHTML = '';
+      const active = this._activeCorridorsInYear()
+        .filter((c) => this._corridorGroupOf(c) === groupKey)
+        .sort((a, b) => {
+          const spanLen = (c) => (Array.isArray(c.span) ? c.span[1] - c.span[0] : Infinity);
+          return spanLen(a) - spanLen(b);
+        });
+      const deduped = [];
+      for (const corr of active) {
+        const corrTitle = this.corridorTitle(corr);
+        for (const node of corr.nodes || []) {
+          if (!node || !Array.isArray(node.coord)) continue;
+          const existing = deduped.find(
+            (d) => Math.hypot(d.coord[0] - node.coord[0], d.coord[1] - node.coord[1]) < 0.15
+          );
+          if (existing) {
+            if (node.role === 'hub' && existing.role !== 'hub') {
+              existing.role = 'hub';
+            }
+            continue;
+          }
+          deduped.push({
+            ...node,
+            kind: corr.kind,
+            corrTitle,
+          });
+        }
+      }
+      if (!deduped.length) {
+        this._typoDirty = true;
+        this._rescaleSvgTypography();
+        return;
+      }
+      // Sort hubs first so key cities claim clean label positions before intermediate stations.
+      deduped.sort((a, b) => (b.role === 'hub' ? 1 : 0) - (a.role === 'hub' ? 1 : 0));
+      const isEn = this.locale === 'en';
+      const nodesGroup = this._svgNode('g', {}, this.grpCorridorNodes);
+      const labelsGroup = this._svgNode('g', {}, this.grpCorridorNodes);
+      for (const node of deduped) {
+        const [sx, sy] = this.projector.toScreen(node.coord[0], node.coord[1]);
+        const sxStr = sx.toFixed(1);
+        const syStr = sy.toFixed(1);
+        const isHub = node.role === 'hub';
+        const displayName = isEn ? node.en || this.trTerm(node.name) : this._mapText(node.name);
+        const g = this._svgNode(
+          'g',
+          {
+            class: `corridor-node ${node.kind}${isHub ? ' is-hub' : ''}`,
+            'data-x': sxStr,
+            'data-y': syStr,
+            'data-lng': node.coord[0],
+            'data-lat': node.coord[1],
+            'data-raw-name': node.name,
+            'data-name': displayName,
+            'data-name-en': node.en || '',
+            'data-modern': node.modern || '',
+            'data-modern-en': node.modernEn || '',
+            'data-corr-title': node.corrTitle || '',
+          },
+          nodesGroup
+        );
+        this._svgNode('circle', { class: 'cn-hit', r: '8.5', cx: '0', cy: '0' }, g);
+        if (isHub) {
+          this._svgNode('circle', { class: 'cn-hub-ring', r: '5.1', cx: '0', cy: '0' }, g);
+        }
+        this._svgNode(
+          'circle',
+          { class: 'cn-dot', r: isHub ? '3.2' : '2.4', cx: '0', cy: '0' },
+          g
+        );
+        const lbl = this._svgNode(
+          'text',
+          {
+            class: `corridor-node-label ${node.kind}${isHub ? ' is-hub' : ''}`,
+            'data-base-x': sxStr,
+            'data-base-y': syStr,
+            'data-x': sxStr,
+            'data-y': syStr,
+            'data-is-hub': isHub ? '1' : '0',
+          },
+          labelsGroup
+        );
+        lbl.textContent = displayName;
+      }
+      this._typoDirty = true;
+      this._rescaleSvgTypography();
+    }
+
+    _fitCorridorGroupCamera(corridors) {
+      let minX = Infinity;
+      let minY = Infinity;
+      let maxX = -Infinity;
+      let maxY = -Infinity;
+      for (const corr of corridors || []) {
+        for (const seg of corr.segments || []) {
+          for (const pt of seg || []) {
+            const [sx, sy] = this.projector.toScreen(pt[0], pt[1]);
+            if (sx < minX) minX = sx;
+            if (sx > maxX) maxX = sx;
+            if (sy < minY) minY = sy;
+            if (sy > maxY) maxY = sy;
+          }
+        }
+      }
+      if (!Number.isFinite(minX) || !Number.isFinite(minY)) return;
+      if (typeof window !== 'undefined' && window.innerWidth <= 900) {
+        this._fitMobileBox(minX, minY, maxX, maxY);
+        return;
+      }
+      const cx = (minX + maxX) * 0.5;
+      const cy = (minY + maxY) * 0.5;
+      const aspect = this._getViewportAspect() || 0.7;
+      const spanW = Math.max(maxX - minX, (maxY - minY) / aspect) * 1.44;
+      const w = Math.max(220, Math.min(1120, spanW));
+      const h = w * aspect;
+      const maxCamY = Math.max(700 - h + 140, maxY - h * 0.8 + 20);
+      let camX = Math.max(-180, Math.min(1000 - w + 180, cx - w * 0.5));
+      const camY = Math.max(-140, Math.min(maxCamY, cy - h * 0.47));
+      // Keep southern endpoints (e.g. Malacca) clear of the bottom-left #map-key legend box.
+      if ((minX - camX) / w < 0.36 && (maxY - camY) / h > 0.65) {
+        const minClearX = minX - w * 0.39;
+        camX = Math.max(-180, Math.min(camX, minClearX));
+      }
+      this._animateCameraTo({
+        x: camX,
+        y: camY,
+        w,
+        h,
+      });
+    }
+
     _renderCorridors() {
       const y = this.year;
       const mask =
@@ -4404,6 +4702,9 @@
       const group = this._svgNode('g', {}, this.grpCorridors);
       for (const corr of this.corridors) {
         if (corr.span && (y < corr.span[0] || y > corr.span[1])) continue;
+        const corrGroup = this._corridorGroupOf(corr);
+        const corrTitle = this.corridorTitle(corr);
+        const corrSummary = this.corridorSummary(corr);
 
         let pathStr = '';
         for (const seg of corr.segments) {
@@ -4412,13 +4713,54 @@
             pathStr += (i === 0 ? 'M' : 'L') + px.toFixed(1) + ' ' + py.toFixed(1);
           }
         }
-        const p = this._svgNode(
-          'path',
-          { d: pathStr, class: `corridor-line ${corr.kind}` },
+        const itemG = this._svgNode(
+          'g',
+          {
+            class: 'corridor-item',
+            'data-corr-key': corr.key,
+            'data-corr-group': corrGroup,
+            'data-corr-kind': corr.kind,
+          },
           group
         );
-        p.dataset.corrTitle = this.corridorTitle(corr);
-        p.dataset.corrSummary = this.corridorSummary(corr);
+        this._svgNode(
+          'path',
+          {
+            d: pathStr,
+            class: `corridor-casing ${corr.kind}`,
+            'data-corr-key': corr.key,
+            'data-corr-group': corrGroup,
+            'data-corr-kind': corr.kind,
+          },
+          itemG
+        );
+        const p = this._svgNode(
+          'path',
+          {
+            d: pathStr,
+            class: `corridor-line ${corr.kind}`,
+            'data-corr-key': corr.key,
+            'data-corr-group': corrGroup,
+            'data-corr-kind': corr.kind,
+          },
+          itemG
+        );
+        p.dataset.corrTitle = corrTitle;
+        p.dataset.corrSummary = corrSummary;
+
+        const hit = this._svgNode(
+          'path',
+          {
+            d: pathStr,
+            class: `corridor-hit ${corr.kind}`,
+            'data-corr-key': corr.key,
+            'data-corr-group': corrGroup,
+            'data-corr-kind': corr.kind,
+          },
+          itemG
+        );
+        hit.dataset.corrTitle = corrTitle;
+        hit.dataset.corrSummary = corrSummary;
 
         if (corr.labelAt) {
           const [lx, ly] = this.projector.toScreen(corr.labelAt[0], corr.labelAt[1]);
@@ -4426,15 +4768,30 @@
             'text',
             {
               class: `corridor-caption ${corr.kind}`,
+              'data-corr-key': corr.key,
+              'data-corr-group': corrGroup,
+              'data-corr-kind': corr.kind,
               'data-base-x': lx.toFixed(1),
               'data-base-y': ly.toFixed(1),
               'data-x': lx.toFixed(1),
               'data-y': ly.toFixed(1),
             },
-            group
+            itemG
           );
-          lbl.textContent = this._mapText(this.corridorTitle(corr));
+          lbl.textContent = this._mapText(corrTitle);
         }
+      }
+      if (this.activeCorridorFocus) {
+        const stillValid = this._activeCorridorsInYear().some(
+          (c) => this._corridorGroupOf(c) === this.activeCorridorFocus.group
+        );
+        if (!stillValid) {
+          this.clearCorridorFocus({ renderLegend: false });
+        } else {
+          this._syncCorridorFocusDom();
+        }
+      } else if (this._hoverCorridorFocus) {
+        this._syncCorridorFocusDom();
       }
       this._rescaleSvgTypography();
       if (this.lastRenderedSnap) this._renderLegendBox(this.lastRenderedSnap);
@@ -4849,6 +5206,7 @@
         milestonesHidden ||
         this.challenge ||
         this.activePerson ||
+        this.activeCorridorFocus ||
         mobileOverlayBusy
       ) {
         if (this.activeMilestone && this.activeMilestone.isAuto) {
@@ -6087,6 +6445,7 @@
     }
 
     openPolity(title, opts = {}) {
+      if (this.activeCorridorFocus) this.clearCorridorFocus({ renderLegend: false });
       if (this.activePerson && typeof this.closeGenealogyCard === 'function') {
         this.closeGenealogyCard({ skipMilestoneRestore: true });
       }
@@ -6659,7 +7018,9 @@
         chkCorr ? 1 : 0
       }:${this.activeCorridorMask || ''}:${zhengHeWindow}:${
         this.activePolity ? this.activePolity.key : ''
-      }:${this._eraFocusTitle() || ''}`;
+      }:${this._eraFocusTitle() || ''}:${
+        this.activeCorridorFocus ? this.activeCorridorFocus.group : ''
+      }`;
       if (
         this._lastLegendSnap === snap &&
         this._lastLegendKey === legendKey &&
@@ -6870,14 +7231,93 @@
             ['road', '#9c6317', '2 3', this.uiStr('leg_road', '陆上丝路 / 古道')],
             ['sea', '#2c5d8f', '2 3', seaLabel],
           ];
+          const activeCorrGroups = new Set();
+          for (const c of this.corridors) {
+            if (!c.span || (this.year >= c.span[0] && this.year <= c.span[1])) {
+              activeCorrGroups.add(this._corridorGroupOf(c));
+            }
+          }
+          const isEn = this.locale === 'en';
+          const focusedCorrGroup = this.activeCorridorFocus ? this.activeCorridorFocus.group : null;
           for (const [k, col, dash, label] of meta) {
             if (!activeKinds.has(k)) continue;
+            const groupKey =
+              k === 'road'
+                ? activeCorrGroups.has('silk_land')
+                  ? 'silk_land'
+                  : 'zhidao'
+                : k === 'sea'
+                  ? 'silk_sea'
+                  : k;
+            const isFocused = focusedCorrGroup === groupKey;
             const s = document.createElement('span');
-            s.className = 'key-entry';
+            s.className = `key-entry is-interactive${isFocused ? ' is-active' : ''}`;
+            s.setAttribute('role', 'button');
+            s.setAttribute('tabindex', '0');
+            s.setAttribute('aria-pressed', isFocused ? 'true' : 'false');
+            s.title = isFocused
+              ? isEn
+                ? 'Click to exit route focus'
+                : '点击退出路线高亮'
+              : isEn
+                ? 'Hover to highlight · Click to lock route & stops'
+                : '悬停高亮路线 · 点击锁定并查看沿线节点';
             s.innerHTML = `<svg width="18" height="8"><line x1="0" y1="4" x2="18" y2="4" stroke="${col}" stroke-width="2.2" stroke-dasharray="${dash}"/></svg>${label}`;
+            s.addEventListener('pointerenter', (e) => {
+              if (e.pointerType !== 'touch') this._setCorridorHoverPreview(groupKey);
+            });
+            s.addEventListener('click', () => {
+              this.toggleCorridorFocus(groupKey, { fitView: true });
+            });
+            s.addEventListener('keydown', (e) => {
+              if (e.key !== 'Enter' && e.key !== ' ') return;
+              e.preventDefault();
+              s.click();
+            });
             row.appendChild(s);
           }
+          row.addEventListener('pointerleave', (e) => {
+            if (e.pointerType !== 'touch') this._setCorridorHoverPreview(null);
+          });
           this.mapKey.appendChild(row);
+        }
+        if (this.activeCorridorFocus) {
+          const isEn = this.locale === 'en';
+          const fGroup = this.activeCorridorFocus.group;
+          const focusBar = document.createElement('div');
+          focusBar.className = 'key-corridor-focus-bar';
+          const focusTitle = document.createElement('span');
+          focusTitle.className = 'key-corridor-focus-title';
+          focusTitle.textContent = this._corridorGroupLabel(fGroup, isEn);
+          focusBar.appendChild(focusTitle);
+
+          const addPersonShortcut = (personKey, labelZh, labelEn) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'key-corridor-btn';
+            btn.textContent = isEn ? labelEn : labelZh;
+            btn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              this._openPerson(personKey, -1);
+            });
+            focusBar.appendChild(btn);
+          };
+          if (fGroup === 'silk_land') {
+            addPersonShortcut('zhangqian', '张骞凿空西域', 'Zhang Qian');
+            addPersonShortcut('xuanzang', '玄奘西行求法', 'Xuanzang');
+          } else if (fGroup === 'silk_sea' && this.year >= 1405 && this.year <= 1433) {
+            addPersonShortcut('zhenghe', '郑和', 'Zheng He');
+          }
+          const clearBtn = document.createElement('button');
+          clearBtn.type = 'button';
+          clearBtn.className = 'key-corridor-btn is-clear';
+          clearBtn.textContent = isEn ? 'Clear' : '退出聚焦';
+          clearBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            this.clearCorridorFocus();
+          });
+          focusBar.appendChild(clearBtn);
+          this.mapKey.appendChild(focusBar);
         }
       }
       if (this.locale === 'zh-tw') this._applyZhHantDom(this.mapKey);
@@ -9651,7 +10091,7 @@
       // Scale static markers (milestones, journey waypoints, directional chevrons, challenge pins, genealogy overlays)
       this.svg
         .querySelectorAll(
-          '.milestone-pin, #grp-journey g[data-x], #grp-challenge g[data-x], #grp-genealogy g[data-x], #grp-annotations g[data-x]'
+          '.milestone-pin, #grp-corridor-nodes g[data-x], #grp-journey g[data-x], #grp-challenge g[data-x], #grp-genealogy g[data-x], #grp-annotations g[data-x]'
         )
         .forEach((node) => {
           if (this.activePerson && node.classList && node.classList.contains('journey-node')) {
@@ -10499,6 +10939,93 @@
         }
       }
 
+      // Tier 2d: Focused corridor stop labels (on-demand only when a corridor group is focused)
+      if (showCorridors && this.grpCorridorNodes && this.grpCorridorNodes.firstChild) {
+        const corrNodeOccupied = [];
+        const corrNodeOverlap = (box) => {
+          let total = 0;
+          for (let i = 0; i < corrNodeOccupied.length; i++) {
+            const b = corrNodeOccupied[i];
+            const ox = Math.min(box.x2, b.x2) - Math.max(box.x1, b.x1);
+            if (ox <= 0) continue;
+            const oy = Math.min(box.y2, b.y2) - Math.max(box.y1, b.y1);
+            if (oy > 0) total += ox * oy;
+          }
+          return total;
+        };
+        this.grpCorridorNodes.querySelectorAll('.corridor-node').forEach((cn) => {
+          const cx = parseFloat(cn.getAttribute('data-x'));
+          const cy = parseFloat(cn.getAttribute('data-y'));
+          if (isNaN(cx) || isNaN(cy)) return;
+          const r = (cn.classList.contains('is-hub') ? 4.6 : 3.4) * s;
+          const box = { x1: cx - r, y1: cy - r, x2: cx + r, y2: cy + r };
+          corrNodeOccupied.push(box);
+          occupied.push(box);
+        });
+        const cnOffsets = [
+          [0, -10],
+          [0, 12],
+          [14, 2],
+          [-14, 2],
+          [12, -9],
+          [-12, -9],
+          [12, 11],
+          [-12, 11],
+          [0, -19],
+          [0, 21],
+        ];
+        this.grpCorridorNodes.querySelectorAll('.corridor-node-label').forEach((node) => {
+          const baseX = parseFloat(node.getAttribute('data-base-x') || node.getAttribute('data-x'));
+          const baseY = parseFloat(node.getAttribute('data-base-y') || node.getAttribute('data-y'));
+          if (isNaN(baseX) || isNaN(baseY)) return;
+          const hw = (this._estimateLocalTextWidth(node.textContent, 9.2, 0.5) * 0.5 + 3.2) * s;
+          const hh = 5.6 * s;
+          if (zoomOnly && node.dataset.placed === '1') {
+            const cx = parseFloat(node.getAttribute('data-x'));
+            const cy = parseFloat(node.getAttribute('data-y'));
+            if (!node.classList.contains('is-crowded-hidden')) {
+              applyNodeScale(node, cx.toFixed(1), cy.toFixed(1));
+              occupied.push({ x1: cx - hw, y1: cy - hh, x2: cx + hw, y2: cy + hh });
+            }
+            return;
+          }
+          let best = null;
+          let bestScore = Infinity;
+          for (let i = 0; i < cnOffsets.length; i++) {
+            const [ox, oy] = cnOffsets[i];
+            const cx = baseX + ox * s;
+            const cy = baseY + oy * s;
+            const candBox = { x1: cx - hw, y1: cy - hh, x2: cx + hw, y2: cy + hh };
+            const nodeOv = corrNodeOverlap(candBox);
+            const candArea = (candBox.x2 - candBox.x1) * (candBox.y2 - candBox.y1);
+            if (nodeOv > candArea * 0.04) continue;
+            const bgOv = overlapArea(candBox) + i * 0.8 * s * s;
+            if (bgOv < bestScore) {
+              bestScore = bgOv;
+              best = { cx, cy, candBox };
+              if (bgOv <= candArea * 0.04) break;
+            }
+          }
+          node.dataset.placed = '1';
+          if (best) {
+            const cxStr = best.cx.toFixed(1);
+            const cyStr = best.cy.toFixed(1);
+            setSvgAttribute(node, 'data-x', cxStr);
+            setSvgAttribute(node, 'data-y', cyStr);
+            applyNodeScale(node, cxStr, cyStr);
+            node.classList.remove('is-crowded-hidden');
+            corrNodeOccupied.push(best.candBox);
+            occupied.push(best.candBox);
+          } else {
+            const bxStr = baseX.toFixed(1);
+            const byStr = baseY.toFixed(1);
+            setSvgAttribute(node, 'data-x', bxStr);
+            setSvgAttribute(node, 'data-y', byStr);
+            node.classList.add('is-crowded-hidden');
+          }
+        });
+      }
+
       // Tier 3: Corridor captions (dodge or hide if colliding with city/polity labels)
       const corrOffsets = [
         [0, 0],
@@ -10516,8 +11043,9 @@
         const baseY = parseFloat(node.getAttribute('data-base-y') || node.getAttribute('data-y'));
         if (isNaN(baseX)) return;
         if (!showCorridors) return;
-        const hw = (this._estimateLocalTextWidth(node.textContent, 8.2, 1.4) * 0.5 + 3) * s;
-        const hh = 5.2 * s;
+        const corrFontPx = node.classList.contains('is-focused') ? 9.2 : 8.2;
+        const hw = (this._estimateLocalTextWidth(node.textContent, corrFontPx, 1.4) * 0.5 + 3.5) * s;
+        const hh = 5.4 * s;
         if (zoomOnly && node.dataset.placed === '1') {
           const cx = parseFloat(node.getAttribute('data-x'));
           const cy = parseFloat(node.getAttribute('data-y'));
@@ -10533,7 +11061,7 @@
           const cx = baseX + ox * s;
           const cy = baseY + oy * s;
           const candBox = { x1: cx - hw, y1: cy - hh, x2: cx + hw, y2: cy + hh };
-          if (overlapArea(candBox) <= (candBox.x2 - candBox.x1) * (candBox.y2 - candBox.y1) * 0.08) {
+          if (overlapArea(candBox) <= (candBox.x2 - candBox.x1) * (candBox.y2 - candBox.y1) * 0.02) {
             node.dataset.placed = '1';
             const cxStr = cx.toFixed(1);
             const cyStr = cy.toFixed(1);
@@ -11330,6 +11858,10 @@
         this.clearEraFocus();
         return true;
       }
+      if (this.activeCorridorFocus) {
+        this.clearCorridorFocus();
+        return true;
+      }
       return false;
     }
 
@@ -11368,6 +11900,7 @@
           city: this.locale === 'en' ? 'City' : '古城',
           pass: this.locale === 'en' ? 'Pass' : '雄关',
           gazetteer: this.locale === 'en' ? 'Landmark' : '名胜',
+          corridor: this.locale === 'en' ? 'Route' : '古道',
           prefecture: this.locale === 'en' ? 'Prefecture' : '州府',
           region: this.locale === 'en' ? 'Circuit/Prov' : '大区',
           event: this.locale === 'en' ? 'Event' : '史事',
@@ -11591,7 +12124,9 @@
               ? this.locale === 'en'
                 ? 'Warring–5 Dyn · Relic'
                 : this._zh('战国—五代 · 国器')
-              : `${this.dynastyBadge(item.dynasty)} · ${this._zh(kindLabel[item.kind] || '')}`;
+              : item.kind === 'corridor' && item.spanTagZh
+                ? `${this._zh(this.locale === 'en' ? item.spanTagEn : item.spanTagZh)} · ${this._zh(kindLabel[item.kind] || '')}`
+                : `${this.dynastyBadge(item.dynasty)} · ${this._zh(kindLabel[item.kind] || '')}`;
           const bucketAttr = item.bucket ? ` data-bucket="${escHtml(item.bucket)}"` : '';
           li.innerHTML =
             `<div><span class="sr-main">${escHtml(mainText)}</span>${subText ? `<span class="sr-sub">${escHtml(subText)}</span>` : ''}</div>` +
@@ -12046,6 +12581,9 @@
       this._id('chk-corridors').addEventListener('change', (e) => {
         this.grpCorridors.classList.toggle('is-hidden', !e.target.checked);
         this.svg.classList.toggle('is-corridors-hidden', !e.target.checked);
+        if (!e.target.checked && this.activeCorridorFocus) {
+          this.clearCorridorFocus({ renderLegend: false });
+        }
         this._rescaleSvgTypography();
         if (this.lastRenderedSnap) this._renderLegendBox(this.lastRenderedSnap);
       });
@@ -12678,9 +13216,10 @@
           return null;
         };
         const journeyNodeEl = findClosest('.journey-node');
+        const corridorNodeEl = this.activeCorridorFocus ? findClosest('.corridor-node') : null;
         const settlementNameEl = findClosest('.settlement-node .name');
         const settlementEl = findClosest('.settlement-node');
-        const corridorEl = findClosest('.corridor-line');
+        const corridorEl = findClosest('.corridor-hit, .corridor-line');
         const milestoneEl = findClosest('.milestone-pin');
         const cur = this.dynasties[this.dynastyIdx];
         const mHit = milestoneEl && cur ? this._resolvePinMilestone(cur, milestoneEl) : null;
@@ -12748,6 +13287,27 @@
             );
             return;
           }
+        } else if (corridorNodeEl) {
+          const isEn = this.locale === 'en';
+          const nodeName = corridorNodeEl.dataset.name || '';
+          const nodeMod = corridorNodeEl.dataset.modern || '';
+          const nodeModEn = corridorNodeEl.dataset.modernEn || '';
+          const routeTitle = corridorNodeEl.dataset.corrTitle || '';
+          const modSuffix = isEn
+            ? nodeModEn && nodeModEn !== nodeName
+              ? ` (Now ${nodeModEn})`
+              : ''
+            : nodeMod && nodeMod !== nodeName
+              ? `（今${nodeMod}）`
+              : '';
+          const traceHint = isEn ? 'Click to trace place history' : '点击查看此地历代沿革';
+          this._showHoverTip(
+            e,
+            `<b>${escHtml(nodeName)}${escHtml(modSuffix)}</b><div class="tt-sub">${
+              routeTitle ? escHtml(routeTitle) + ' · ' : ''
+            }${traceHint}</div>`
+          );
+          return;
         } else if (milestoneEl && !settlementNameEl && mHit) {
           const eraPart = this.locale === 'en' ? '' : ` · ${this._eventEraLabel(cur, mHit)}`;
           const pinSiteIdx =
@@ -12821,9 +13381,22 @@
             settlementEl ? settlementEl.querySelector('.name') : null
           );
         } else if (corridorEl) {
+          const corrGroup = corridorEl.dataset.corrGroup || corridorEl.dataset.corrKind || '';
+          const isFocused = Boolean(
+            this.activeCorridorFocus && this.activeCorridorFocus.group === corrGroup
+          );
+          const actionHint = isFocused
+            ? this.locale === 'en'
+              ? 'Click to exit route focus'
+              : '点击退出路线高亮'
+            : this.locale === 'en'
+              ? 'Click to highlight route & key stops'
+              : '点击高亮路线与沿线节点';
           this._showHoverTip(
             e,
-            `<b>${corridorEl.dataset.corrTitle}</b><div class="tt-sub">${corridorEl.dataset.corrSummary || ''}</div>`
+            `<b>${escHtml(corridorEl.dataset.corrTitle || '')}</b><div class="tt-sub">${escHtml(
+              corridorEl.dataset.corrSummary || ''
+            )}</div><div class="tt-sub">${actionHint}</div>`
           );
         } else if (
           target &&
@@ -13089,6 +13662,16 @@
               return;
             }
           }
+          const corridorNodeEl = this.activeCorridorFocus ? findClosest('.corridor-node') : null;
+          if (corridorNodeEl && corridorNodeEl.dataset.lng && corridorNodeEl.dataset.lat) {
+            this._openGenealogy(
+              Number(corridorNodeEl.dataset.lng),
+              Number(corridorNodeEl.dataset.lat),
+              corridorNodeEl.dataset.rawName || corridorNodeEl.dataset.name || null,
+              corridorNodeEl.dataset.nameEn ? { labelEn: corridorNodeEl.dataset.nameEn } : {}
+            );
+            return;
+          }
           const settlementNameEl = findClosest('.settlement-node .name');
           let settlementEl = findClosest('.settlement-node');
           let milestoneEl = findClosest('.milestone-pin');
@@ -13166,6 +13749,21 @@
               }
               return;
             }
+          }
+
+          const corridorHitEl = findClosest('.corridor-hit, .corridor-line');
+          if (corridorHitEl) {
+            const corrGroup =
+              corridorHitEl.dataset.corrGroup ||
+              this._resolveCorridorGroupForKind(corridorHitEl.dataset.corrKind);
+            if (corrGroup) {
+              this.toggleCorridorFocus(corrGroup, { fitView: 'auto' });
+              return;
+            }
+          }
+
+          if (this.activeCorridorFocus && e.pointerType !== 'touch') {
+            this.clearCorridorFocus();
           }
 
           if (e.pointerType === 'touch') {

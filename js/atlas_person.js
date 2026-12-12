@@ -1138,6 +1138,9 @@
         if (!state || !state.events.length) return false;
       }
       const { events } = state;
+      if (this.activeCorridorFocus && typeof this.clearCorridorFocus === 'function') {
+        this.clearCorridorFocus();
+      }
       const stateKey = state.profiles.map((p) => p.key).join(',');
 
       if (!this._fullSnapshotsLoaded) {
