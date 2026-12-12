@@ -1707,8 +1707,8 @@
         ) {
           this.jumpToYear(item.year);
         }
-        if (typeof this.focusCorridorGroup === 'function') {
-          this.focusCorridorGroup(item.corridorGroup, { fitView: true });
+        if (typeof this._focusCorridor === 'function') {
+          this._focusCorridor(item.corridorGroup, { fitView: true });
         }
         return;
       }
