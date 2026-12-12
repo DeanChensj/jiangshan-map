@@ -224,27 +224,17 @@
     }
 
     _syncQuizModeTabs() {
-      const locateTab = this._id('tab-quiz-locate');
-      const eraTab = this._id('tab-quiz-era');
+      const titleEl = this._id('challenge-mode-title');
       const isEra = Boolean(this.challenge && this.challenge.variant === 'era');
       const isEn = this.locale === 'en';
-      if (locateTab) {
-        locateTab.textContent = isEn ? 'Pinpoint' : this._zh('舆图寻址');
-        locateTab.classList.toggle('is-active', !isEra);
-        locateTab.setAttribute('aria-selected', !isEra ? 'true' : 'false');
-        locateTab.onclick = () => {
-          if (this.challenge && this.challenge.variant === 'locate') return;
-          this.startChallenge({ variant: 'locate' });
-        };
-      }
-      if (eraTab) {
-        eraTab.textContent = isEn ? 'Era Guess' : this._zh('看图断代');
-        eraTab.classList.toggle('is-active', isEra);
-        eraTab.setAttribute('aria-selected', isEra ? 'true' : 'false');
-        eraTab.onclick = () => {
-          if (this.challenge && this.challenge.variant === 'era') return;
-          this.startChallenge({ variant: 'era' });
-        };
+      if (titleEl) {
+        titleEl.textContent = isEra
+          ? isEn
+            ? 'Era Guess'
+            : this._zh('看图断代')
+          : isEn
+            ? 'Pinpoint'
+            : this._zh('舆图寻址');
       }
     }
 
@@ -350,6 +340,7 @@
           'is-challenge-answered',
           'is-challenge-finished'
         );
+        if (vf.dataset) delete vf.dataset.eraShift;
       }
       const scrubberDock = this._id('scrubber-dock');
       if (scrubberDock) scrubberDock.classList.remove('is-era-hidden');

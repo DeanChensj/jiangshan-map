@@ -134,21 +134,28 @@ h2 {
   flex-shrink: 0;
 }
 
-.layers-trigger-btn .caret-mark {
+.layers-trigger-btn .caret-mark,
+.challenge-trigger-btn .caret-mark {
   font-size: 10px;
   opacity: 0.75;
   transition: transform 0.15s ease;
 }
 
-.layers-trigger-btn.is-active {
+.layers-trigger-btn.is-active,
+.challenge-trigger-btn.is-menu-open {
   background: #fff !important;
   color: var(--vermilion) !important;
   border-color: var(--vermilion) !important;
   font-weight: 600;
 }
 
-.layers-trigger-btn.is-active .caret-mark {
+.layers-trigger-btn.is-active .caret-mark,
+.challenge-trigger-btn.is-menu-open .caret-mark {
   transform: rotate(180deg);
+}
+
+.challenge-trigger-btn.is-active .caret-mark {
+  display: none;
 }
 
 .challenge-trigger-btn .chal-short {
@@ -161,6 +168,24 @@ h2 {
   color: var(--vermilion) !important;
   border-color: var(--vermilion) !important;
   font-weight: 600;
+}
+
+.quiz-popover {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 12px;
+  width: 228px;
+  max-width: calc(100vw - 16px);
+  background: rgba(251, 248, 241, 0.98);
+  border: 1px solid rgba(181, 69, 47, 0.32);
+  border-radius: 12px;
+  box-shadow: 0 12px 30px rgba(43, 38, 34, 0.18);
+  padding: 6px;
+  z-index: 50;
+  backdrop-filter: blur(8px);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
 .layers-popover {
@@ -2811,6 +2836,70 @@ html[lang="en"] #gesture-guide {
 }
 
 /* Quiz / Challenge Overlay */
+#viewport-frame.is-era-challenge {
+  --ep-c0: #c1634c;
+  --ep-c1: #4b8b6b;
+  --ep-c2: #4f7299;
+  --ep-c3: #c48a3a;
+  --ep-c4: #88638f;
+  --ep-c5: #3f8a8e;
+  --ep-0: var(--ep-c0);
+  --ep-1: var(--ep-c1);
+  --ep-2: var(--ep-c2);
+  --ep-3: var(--ep-c3);
+  --ep-4: var(--ep-c4);
+  --ep-5: var(--ep-c5);
+}
+
+#viewport-frame.is-era-challenge[data-era-shift="1"] {
+  --ep-0: var(--ep-c1);
+  --ep-1: var(--ep-c2);
+  --ep-2: var(--ep-c3);
+  --ep-3: var(--ep-c4);
+  --ep-4: var(--ep-c5);
+  --ep-5: var(--ep-c0);
+}
+
+#viewport-frame.is-era-challenge[data-era-shift="2"] {
+  --ep-0: var(--ep-c2);
+  --ep-1: var(--ep-c3);
+  --ep-2: var(--ep-c4);
+  --ep-3: var(--ep-c5);
+  --ep-4: var(--ep-c0);
+  --ep-5: var(--ep-c1);
+}
+
+#viewport-frame.is-era-challenge[data-era-shift="3"] {
+  --ep-0: var(--ep-c3);
+  --ep-1: var(--ep-c4);
+  --ep-2: var(--ep-c5);
+  --ep-3: var(--ep-c0);
+  --ep-4: var(--ep-c1);
+  --ep-5: var(--ep-c2);
+}
+
+#viewport-frame.is-era-challenge[data-era-shift="4"] {
+  --ep-0: var(--ep-c4);
+  --ep-1: var(--ep-c5);
+  --ep-2: var(--ep-c0);
+  --ep-3: var(--ep-c1);
+  --ep-4: var(--ep-c2);
+  --ep-5: var(--ep-c3);
+}
+
+#viewport-frame.is-era-challenge[data-era-shift="5"] {
+  --ep-0: var(--ep-c5);
+  --ep-1: var(--ep-c0);
+  --ep-2: var(--ep-c1);
+  --ep-3: var(--ep-c2);
+  --ep-4: var(--ep-c3);
+  --ep-5: var(--ep-c4);
+}
+
+#viewport-frame.has-active-challenge.is-era-challenge.is-challenge-answered .polity-shape:not(.neighbor) {
+  transition: fill 0.38s ease, stroke 0.38s ease, fill-opacity 0.28s ease;
+}
+
 #viewport-frame.has-active-challenge.is-era-challenge.is-challenge-answered #grp-polity-labels,
 #viewport-frame.has-active-challenge.is-era-challenge.is-challenge-answered #grp-region-labels,
 #viewport-frame.has-active-challenge.is-era-challenge.is-challenge-answered .neighbor-caption,
@@ -2818,6 +2907,37 @@ html[lang="en"] #gesture-guide {
 #viewport-frame.has-active-challenge.is-era-challenge.is-challenge-answered .corridor-caption,
 #viewport-frame.has-active-challenge.is-era-challenge.is-challenge-answered .settlement-node text {
   transition: opacity 0.28s ease;
+}
+
+/* Rotated mineral-pigment blind-map palette before submitting (separates concurrent regimes without leaking dynasty hue) */
+#viewport-frame.has-active-challenge.is-era-challenge:not(.is-challenge-answered) .polity-shape:not(.neighbor):nth-of-type(6n+1) {
+  fill: var(--ep-0);
+  stroke: var(--ep-0);
+}
+
+#viewport-frame.has-active-challenge.is-era-challenge:not(.is-challenge-answered) .polity-shape:not(.neighbor):nth-of-type(6n+2) {
+  fill: var(--ep-1);
+  stroke: var(--ep-1);
+}
+
+#viewport-frame.has-active-challenge.is-era-challenge:not(.is-challenge-answered) .polity-shape:not(.neighbor):nth-of-type(6n+3) {
+  fill: var(--ep-2);
+  stroke: var(--ep-2);
+}
+
+#viewport-frame.has-active-challenge.is-era-challenge:not(.is-challenge-answered) .polity-shape:not(.neighbor):nth-of-type(6n+4) {
+  fill: var(--ep-3);
+  stroke: var(--ep-3);
+}
+
+#viewport-frame.has-active-challenge.is-era-challenge:not(.is-challenge-answered) .polity-shape:not(.neighbor):nth-of-type(6n+5) {
+  fill: var(--ep-4);
+  stroke: var(--ep-4);
+}
+
+#viewport-frame.has-active-challenge.is-era-challenge:not(.is-challenge-answered) .polity-shape:not(.neighbor):nth-of-type(6n+6) {
+  fill: var(--ep-5);
+  stroke: var(--ep-5);
 }
 
 #viewport-frame.has-active-challenge #grp-ghost-diff {
@@ -2878,35 +2998,13 @@ html[lang="en"] #gesture-guide {
   flex-wrap: wrap;
 }
 
-.challenge-mode-tabs {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  padding: 2px;
-  border-radius: 999px;
-  background: rgba(43, 38, 34, 0.06);
-  border: 1px solid rgba(43, 38, 34, 0.1);
-}
-
-.mode-pill {
-  border: none;
-  background: transparent;
-  padding: 3px 9px;
-  border-radius: 999px;
-  font-size: 11.5px;
-  color: var(--text-secondary);
-  cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease;
-}
-
-.mode-pill:hover:not(.is-active) {
+.challenge-mode-title {
+  font-family: var(--serif-stack);
+  font-size: 12.5px;
+  font-weight: 700;
   color: var(--text-main);
-}
-
-.mode-pill.is-active {
-  background: var(--vermilion);
-  color: #fff;
-  font-weight: 600;
+  letter-spacing: 0.04em;
+  margin-right: 2px;
 }
 
 .pill-badge {
@@ -3276,6 +3374,11 @@ html[lang="en"] #gesture-guide {
   border-bottom: 0;
 }
 
+.era-float-bubble.is-precision {
+  border: 1px solid rgba(181, 69, 47, 0.65);
+  box-shadow: 0 2px 10px rgba(181, 69, 47, 0.26);
+}
+
 .era-float-bubble.is-revealed {
   background: var(--vermilion);
   color: #fffaf0;
@@ -3393,6 +3496,8 @@ html[lang="en"] #gesture-guide {
   box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.16);
   cursor: pointer;
   touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 @media (pointer: coarse) {
@@ -3404,10 +3509,6 @@ html[lang="en"] #gesture-guide {
     top: -8px;
     bottom: -12px;
   }
-}
-  touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
 }
 
 .era-ruler-wrap.is-locked {
@@ -4836,6 +4937,7 @@ html[lang="en"] .genealogy-list li {
   }
   .toolbar-divider,
   .layers-trigger-btn .caret-mark,
+  .challenge-trigger-btn .caret-mark,
   #act-challenge .btn-svg,
   .challenge-trigger-btn .chal-full,
   #act-layers-menu .btn-svg,
@@ -6074,6 +6176,10 @@ html[lang="en"] #act-toggle-pane .tp-label {
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
     white-space: nowrap;
   }
+  .era-mobile-bubble.is-precision {
+    border: 1px solid rgba(181, 69, 47, 0.75);
+    box-shadow: 0 2px 8px rgba(181, 69, 47, 0.28);
+  }
   .era-guess-summary {
     min-width: 0;
     overflow: hidden;
@@ -6119,12 +6225,8 @@ html[lang="en"] #act-toggle-pane .tp-label {
   #challenge-card {
     padding: 7px 10px;
   }
-  .challenge-mode-tabs {
-    padding: 1.5px;
-  }
-  .mode-pill {
-    padding: 2.5px 7px;
-    font-size: 11px;
+  .challenge-mode-title {
+    font-size: 12px;
   }
   .challenge-top {
     margin-bottom: 4px;
@@ -8079,6 +8181,19 @@ html[lang="en"] .mp-lore-lbl {
   align-items: center;
   gap: 8px;
   min-width: 0;
+}
+
+.quiz-poster-kicker {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--vermilion);
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .quiz-poster-title {
