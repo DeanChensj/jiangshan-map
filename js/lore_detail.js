@@ -1819,9 +1819,55 @@
     "wushengguan": {"chokepointZh":"春秋称大隧、直辕、冥阨（义阳三关），扼淮河上游与江汉平原分水岭最低山口，历为中原南下武汉、荆襄之兵家必争通道。","chokepointEn":"One of the Three Passes of Yiyang at the saddle between the Tongbai and Dabie mountains, controlling the north-south corridor between the Central Plains and the middle Yangtze."},
     "xianxiaguan": {"chokepointZh":"唐乾符五年黄巢军自浙入闽刊山开道七百里，始通仙霞古道；崇山峻岭夹峙竹林石级，为钱塘江流域通往建州（福建）之唯一陆路锁钥。","chokepointEn":"Cut through the Xianxia Mountains by Huang Chao’s army in 878 CE, guarding the mountain trail linking Zhejiang with Fujian."},
     "meiguan": {"chokepointZh":"秦置横浦关，唐开元四年张九龄奉诏凿辟大庾岭新路，沟通长江水系章水与珠江水系浈水，成为唐宋明清南北商旅与文人迁谪第一驿道。","chokepointEn":"Widened across the Dayu Ridge by Zhang Jiuling in 716 CE to link the Gan and Pearl river basins across the Five Ridges."}
+  },
+  "CORRIDOR_NODES": {
+    "silk_hexi": [
+      {"name":"长安","en":"Chang'an","modern":"西安","modernEn":"Xi'an","coord":[108.94,34.34],"role":"hub"},
+      {"name":"金城","en":"Jincheng","modern":"兰州","modernEn":"Lanzhou","coord":[103.8,36.06]},
+      {"name":"武威","en":"Wuwei","modern":"武威","coord":[102.6,37.93]},
+      {"name":"张掖","en":"Zhangye","modern":"张掖","coord":[100.45,38.93]},
+      {"name":"酒泉","en":"Jiuquan","modern":"酒泉","coord":[98.5,39.75]},
+      {"name":"敦煌","en":"Dunhuang","modern":"敦煌","coord":[94.66,40.14],"role":"hub"},
+      {"name":"玉门关","en":"Yumen Pass","modern":"敦煌西北","modernEn":"NW Dunhuang","coord":[93.9,40.35]}
+    ],
+    "silk_north": [
+      {"name":"伊吾","en":"Yiwu","modern":"哈密","modernEn":"Hami","coord":[93.5,42.8]},
+      {"name":"高昌","en":"Gaochang","modern":"吐鲁番","modernEn":"Turpan","coord":[89.2,42.95]},
+      {"name":"焉耆","en":"Yanqi","modern":"焉耆","coord":[86.1,41.75]},
+      {"name":"龟兹","en":"Kucha","modern":"库车","modernEn":"Kuqa","coord":[82.96,41.72],"role":"hub"},
+      {"name":"疏勒","en":"Kashgar","modern":"喀什","modernEn":"Kashgar","coord":[75.98,39.47],"role":"hub"},
+      {"name":"大宛","en":"Dayuan","modern":"费尔干纳","modernEn":"Fergana","coord":[71.5,40.2]},
+      {"name":"康居","en":"Kangju","modern":"撒马尔罕","modernEn":"Samarkand","coord":[67,39.7]}
+    ],
+    "silk_south": [
+      {"name":"楼兰","en":"Loulan","modern":"若羌东北","modernEn":"NE Ruoqiang","coord":[88.17,39.02]},
+      {"name":"且末","en":"Qiemo","modern":"且末","coord":[85.5,38.15]},
+      {"name":"于阗","en":"Khotan","modern":"和田","modernEn":"Hotan","coord":[79.93,37.11],"role":"hub"},
+      {"name":"莎车","en":"Yarkand","modern":"莎车","coord":[77.25,38.4]},
+      {"name":"疏勒","en":"Kashgar","modern":"喀什","modernEn":"Kashgar","coord":[75.98,39.47],"role":"hub"}
+    ],
+    "sea_silk": [
+      {"name":"泉州","en":"Quanzhou","modern":"泉州","coord":[118.6,24.9],"role":"hub"},
+      {"name":"广州","en":"Guangzhou","modern":"广州","coord":[113.26,23.13],"role":"hub"},
+      {"name":"占城","en":"Champa","modern":"越南中部","modernEn":"Central Vietnam","coord":[109.2,15.6]},
+      {"name":"马六甲海峡","en":"Malacca Strait","modern":"马六甲海峡","coord":[102.25,2.2],"role":"hub"}
+    ],
+    "zhenghe": [
+      {"name":"南京龙江关","en":"Nanjing","modern":"南京","coord":[118.8,32.06],"role":"hub"},
+      {"name":"刘家港","en":"Liujiagang","modern":"苏州太仓","modernEn":"Taicang, Suzhou","coord":[121.1,31.5]},
+      {"name":"长乐太平港","en":"Changle","modern":"福州长乐","modernEn":"Changle, Fuzhou","coord":[119.6,25.95]},
+      {"name":"占城","en":"Champa","modern":"越南中部","modernEn":"Central Vietnam","coord":[109.2,15.6]},
+      {"name":"满剌加","en":"Malacca","modern":"马六甲","modernEn":"Malacca","coord":[102.25,2.2],"role":"hub"}
+    ]
   }
 };
   const lore = (window.ATLAS_LORE_DATA = Object.assign(window.ATLAS_LORE_DATA || {}, detail));
+  if (typeof window !== 'undefined' && Array.isArray(window.CORRIDOR_DATA) && detail.CORRIDOR_NODES) {
+    for (const c of window.CORRIDOR_DATA) {
+      const nodes = c && detail.CORRIDOR_NODES[c.key];
+      if (nodes) c.nodes = nodes;
+    }
+  }
   if (Array.isArray(lore.POLITY_PROFILES) && detail.POLITY_SUMMARIES) {
     for (const p of lore.POLITY_PROFILES) {
       const s = p && detail.POLITY_SUMMARIES[p.key];

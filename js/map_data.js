@@ -2847,6 +2847,7 @@ window.CORRIDOR_DATA = [
   {
     "key": "wall_zhanguo",
     "kind": "wall",
+    "group": "wall",
     "title": "战国长城（秦·赵·燕北长城）",
     "span": [-300,-216],
     "summary": "战国中后期秦昭襄王、赵武灵王、燕昭王分别于陇西北地、阴山河套、燕山辽东修筑北长城以拒匈奴、林胡、楼烦与东胡，后为秦始皇万里长城之前身。",
@@ -2856,6 +2857,7 @@ window.CORRIDOR_DATA = [
   {
     "key": "wall_qin",
     "kind": "wall",
+    "group": "wall",
     "title": "秦长城",
     "span": [-215,-128],
     "summary": "蒙恬北逐匈奴收河南地设九原郡后，连接秦、赵、燕旧长城并北推至河套以北阴山（狼山—大青山），西起临洮，东至辽东。",
@@ -2865,6 +2867,7 @@ window.CORRIDOR_DATA = [
   {
     "key": "wall_han",
     "kind": "wall",
+    "group": "wall",
     "title": "汉长城",
     "span": [-127,220],
     "summary": "卫青收河南地置朔方、五原郡后复缮秦蒙恬阴山塞垣，武帝夺河西后复向西延筑，经河西四郡直抵玉门关、盐泽（罗布泊）。",
@@ -2874,6 +2877,7 @@ window.CORRIDOR_DATA = [
   {
     "key": "wall_han_hexi",
     "kind": "wall",
+    "group": "wall",
     "title": "汉长城（河西段）",
     "span": [-121,220],
     "summary": "汉武帝元鼎、元封年间筑令居至酒泉、敦煌塞垣，列亭障至玉门关、阳关以护河西四郡与丝路孔道。",
@@ -2883,6 +2887,7 @@ window.CORRIDOR_DATA = [
   {
     "key": "wall_ming",
     "kind": "wall",
+    "group": "wall",
     "title": "明长城",
     "span": [1368,9999],
     "summary": "明代二百余年陆续修筑的九边长城，西起嘉峪关，东至山海关，今存墙体多为此期遗存。",
@@ -2892,6 +2897,7 @@ window.CORRIDOR_DATA = [
   {
     "key": "wall_ming_liaodong",
     "kind": "wall",
+    "group": "wall",
     "title": "辽东边墙",
     "span": [1442,1644],
     "summary": "明正统至成化年间修筑，西起山海关锥子山，环绕辽河流域东抵鸭绿江畔江沿台，以屏护辽东都司。",
@@ -2901,6 +2907,7 @@ window.CORRIDOR_DATA = [
   {
     "key": "zhidao",
     "kind": "road",
+    "group": "zhidao",
     "title": "秦直道",
     "span": [-212,220],
     "summary": "秦始皇命蒙恬所修的军用快道，自咸阳北直抵九原（今包头），全长约 700 公里。",
@@ -2910,6 +2917,7 @@ window.CORRIDOR_DATA = [
   {
     "key": "silk_hexi",
     "kind": "road",
+    "group": "silk_land",
     "title": "丝绸之路·河西道",
     "span": [-121,1400],
     "summary": "自长安出发，沿渭河、河西走廊西行至敦煌，为陆上丝路主干。",
@@ -2919,6 +2927,7 @@ window.CORRIDOR_DATA = [
   {
     "key": "silk_north",
     "kind": "road",
+    "group": "silk_land",
     "title": "丝绸之路·天山南路",
     "span": [-60,1400],
     "summary": "出玉门关经伊吾、高昌（吐鲁番），沿天山南麓经焉耆、龟兹、疏勒，越葱岭（帕米尔）通往大宛与康居。",
@@ -2928,6 +2937,7 @@ window.CORRIDOR_DATA = [
   {
     "key": "silk_south",
     "kind": "road",
+    "group": "silk_land",
     "title": "丝绸之路·昆仑北路",
     "span": [-100,1000],
     "summary": "出阳关沿昆仑山北麓、塔里木盆地南缘，经楼兰（鄯善）、且末、于阗、莎车，越葱岭通往大月氏与身毒。",
@@ -2937,6 +2947,7 @@ window.CORRIDOR_DATA = [
   {
     "key": "canal_tongji",
     "kind": "canal",
+    "group": "canal",
     "title": "隋唐大运河·通济渠",
     "span": [605,1292],
     "summary": "大业元年开通济渠，自洛阳引黄河水经汴州、宋州、宿州入淮，再接邗沟、江南河直通余杭。",
@@ -2946,6 +2957,7 @@ window.CORRIDOR_DATA = [
   {
     "key": "canal_hangou",
     "kind": "canal",
+    "group": "canal",
     "title": "邗沟 · 江南河",
     "span": [605,1292],
     "summary": "隋炀帝大业元年至六年拓浚山阳渎（邗沟）通江都，复自京口（镇江）开江南河经吴郡直达余杭（杭州）。",
@@ -2955,6 +2967,7 @@ window.CORRIDOR_DATA = [
   {
     "key": "canal_yongji",
     "kind": "canal",
+    "group": "canal",
     "title": "隋唐大运河·永济渠",
     "span": [608,1292],
     "summary": "隋大业四年开凿，引沁水南达黄河，北经卫州、魏州、德州直抵涿郡（今北京），为隋唐经营河北与辽东之水运命脉。",
@@ -2964,6 +2977,7 @@ window.CORRIDOR_DATA = [
   {
     "key": "canal_jinghang",
     "kind": "canal",
+    "group": "canal",
     "title": "京杭大运河",
     "span": [1293,9999],
     "summary": "元代开会通河、通惠河，运河改走山东直通大都，全线约 1800 公里。",
@@ -2973,6 +2987,7 @@ window.CORRIDOR_DATA = [
   {
     "key": "sea_silk",
     "kind": "sea",
+    "group": "silk_sea",
     "title": "海上丝绸之路",
     "span": [618,1433],
     "summary": "自广州、泉州出海，经占城、马六甲通往印度洋与阿拉伯，唐宋时广州设市舶使。",
@@ -2982,6 +2997,7 @@ window.CORRIDOR_DATA = [
   {
     "key": "zhenghe",
     "kind": "sea",
+    "group": "silk_sea",
     "title": "郑和下西洋航线",
     "span": [1405,1433],
     "summary": "永乐三年起七下西洋，自南京龙江关出发，驻泊刘家港、长乐太平港，远达东非。",

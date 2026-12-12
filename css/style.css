@@ -1219,12 +1219,49 @@ html.deeplink-boot #inp-year {
   transition: opacity 0.25s;
 }
 
+.corridor-casing {
+  fill: none;
+  stroke: rgba(248, 243, 232, 0.72);
+  stroke-opacity: 0.56;
+  vector-effect: non-scaling-stroke;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.corridor-casing.wall {
+  stroke-width: 3.8;
+}
+
+.corridor-casing.canal {
+  stroke-width: 3.8;
+}
+
+.corridor-casing.silk,
+.corridor-casing.road,
+.corridor-casing.sea {
+  stroke-width: 4.1;
+}
+
 .corridor-line {
   fill: none;
   vector-effect: non-scaling-stroke;
   stroke-linecap: round;
   stroke-linejoin: round;
   cursor: pointer;
+  pointer-events: none;
+  transition: opacity 0.2s, stroke-width 0.16s;
+}
+
+.corridor-hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 12;
+  vector-effect: non-scaling-stroke;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  cursor: pointer;
+  pointer-events: stroke;
 }
 
 .corridor-line.wall {
@@ -1241,19 +1278,165 @@ html.deeplink-boot #inp-year {
 
 .corridor-line.silk,
 .corridor-line.road {
-  stroke: #9c6317;
-  stroke-width: 1.7;
-  stroke-dasharray: 2.5 3.5;
+  stroke: #9a5b13;
+  stroke-width: 2.15;
+  stroke-dasharray: 5 3.5;
 }
 
 .corridor-line.sea {
-  stroke: #2c5d8f;
-  stroke-width: 1.7;
-  stroke-dasharray: 2 4;
+  stroke: #235789;
+  stroke-width: 2.15;
+  stroke-dasharray: 4.5 3.5;
 }
 
-.corridor-line:hover {
-  stroke-width: 3.4;
+.corridor-item:hover .corridor-line {
+  stroke-width: 3.2;
+}
+
+#grp-corridors.has-corridor-focus .corridor-line:not(.is-focused),
+#grp-corridors.has-corridor-focus .corridor-casing:not(.is-focused),
+#grp-corridors.has-corridor-focus .corridor-caption:not(.is-focused) {
+  opacity: 0.14;
+}
+
+#grp-corridors.has-corridor-focus .corridor-casing.is-focused {
+  stroke: rgba(255, 250, 238, 0.94);
+  stroke-opacity: 0.92;
+  stroke-width: 5.8 !important;
+}
+
+#grp-corridors.has-corridor-focus .corridor-line.is-focused {
+  stroke-width: 3.2 !important;
+  opacity: 1;
+}
+
+#grp-corridors.has-corridor-focus .corridor-caption.is-focused:not(.is-crowded-hidden) {
+  opacity: 1;
+  font-size: 9.2px;
+}
+
+#atlas-svg.has-corridor-focus #grp-polities .polity-shape {
+  fill-opacity: 0.2;
+  stroke-opacity: 0.38;
+}
+
+#atlas-svg.has-corridor-focus #grp-polity-labels,
+#atlas-svg.has-corridor-focus #grp-region-labels {
+  opacity: 0.26;
+}
+
+#atlas-svg.has-corridor-focus #grp-settlements,
+#atlas-svg.has-corridor-focus #grp-milestones {
+  opacity: 0.22;
+}
+
+#atlas-svg.is-corridors-hidden #grp-corridor-nodes {
+  display: none;
+}
+
+#grp-corridor-nodes {
+  pointer-events: auto;
+}
+
+.corridor-node {
+  cursor: pointer;
+}
+
+.corridor-node .cn-hit {
+  fill: transparent;
+  stroke: none;
+  pointer-events: all;
+}
+
+.corridor-node .cn-hub-ring {
+  fill: none;
+  stroke: #9a5b13;
+  stroke-width: 1.15;
+  stroke-opacity: 0.65;
+  pointer-events: none;
+}
+
+.corridor-node .cn-dot {
+  fill: #fdf6ea;
+  stroke: #9a5b13;
+  stroke-width: 1.8;
+  pointer-events: none;
+  transition: transform 0.14s ease, fill 0.14s ease;
+}
+
+.corridor-node.is-hub .cn-dot {
+  fill: #9a5b13;
+  stroke: #fdf6ea;
+  stroke-width: 1.5;
+}
+
+.corridor-node.sea .cn-hub-ring {
+  stroke: #235789;
+}
+
+.corridor-node.sea .cn-dot {
+  stroke: #235789;
+}
+
+.corridor-node.sea.is-hub .cn-dot {
+  fill: #235789;
+  stroke: #fdf6ea;
+}
+
+.corridor-node.canal .cn-hub-ring {
+  stroke: #1f6f8b;
+}
+
+.corridor-node.canal .cn-dot {
+  stroke: #1f6f8b;
+}
+
+.corridor-node.canal.is-hub .cn-dot {
+  fill: #1f6f8b;
+  stroke: #fdf6ea;
+}
+
+.corridor-node.wall .cn-hub-ring {
+  stroke: #5a3826;
+}
+
+.corridor-node.wall .cn-dot {
+  stroke: #5a3826;
+}
+
+.corridor-node.wall.is-hub .cn-dot {
+  fill: #5a3826;
+  stroke: #fdf6ea;
+}
+
+.corridor-node-label {
+  font-family: var(--serif-stack);
+  font-size: 9.2px;
+  font-weight: 700;
+  fill: #4f2f10;
+  text-anchor: middle;
+  pointer-events: none;
+  paint-order: stroke fill;
+  stroke: rgba(252, 248, 240, 0.96);
+  stroke-width: 2.8px;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.corridor-node-label.sea {
+  fill: #173c61;
+}
+
+.corridor-node-label.canal {
+  fill: #12485c;
+}
+
+.corridor-node-label.wall {
+  fill: #3d2417;
+}
+
+.corridor-node-label.is-crowded-hidden {
+  display: none;
 }
 
 .corridor-caption {
@@ -2183,6 +2366,49 @@ html.deeplink-boot #inp-year {
   border-top: 1px dashed var(--hairline);
   padding-top: 3px;
   font-size: 11px;
+}
+
+.key-corridor-focus-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  border-top: 1px dashed var(--hairline);
+  padding-top: 4px;
+  font-size: 11px;
+}
+
+.key-corridor-focus-title {
+  font-family: var(--serif-stack);
+  font-weight: 700;
+  color: var(--text-main);
+  margin-right: 2px;
+}
+
+.key-corridor-btn {
+  border: 1px solid rgba(154, 91, 19, 0.34);
+  background: rgba(255, 250, 240, 0.85);
+  color: #6b3f0e;
+  font: inherit;
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  padding: 2px 7px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.14s, border-color 0.14s, color 0.14s;
+}
+
+.key-corridor-btn:hover {
+  background: rgba(181, 69, 47, 0.12);
+  border-color: var(--vermilion);
+  color: var(--text-main);
+}
+
+.key-corridor-btn.is-clear {
+  border-color: var(--hairline);
+  background: rgba(255, 255, 255, 0.68);
+  color: var(--text-secondary);
 }
 
 .key-entry {
@@ -6810,10 +7036,27 @@ html[lang="en"] #act-toggle-pane .tp-label {
     stroke-dasharray: 5 2.5;
   }
 
+  .corridor-casing.silk,
+  .corridor-casing.road,
+  .corridor-casing.sea {
+    stroke-width: 3.1;
+  }
+
   .corridor-line.silk,
   .corridor-line.road,
   .corridor-line.sea {
-    stroke-width: 1.1;
+    stroke-width: 1.65;
+  }
+
+  .key-corridor-focus-bar {
+    gap: 4px 5px;
+    font-size: 10px;
+    padding-top: 3px;
+  }
+
+  .key-corridor-btn {
+    font-size: 10px;
+    padding: 2px 6px;
   }
 
   .hydro-river-casing {

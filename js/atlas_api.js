@@ -1250,6 +1250,9 @@
         this.toggleMobileChronicle(false);
       }
       this.closeMilestoneBalloon();
+      if (this.activeCorridorFocus && typeof this.clearCorridorFocus === 'function') {
+        this.clearCorridorFocus();
+      }
       if (this.activeCustomRoute !== stops) {
         this.closeGenealogyCard();
         this.customRouteStopIdx = -1;
