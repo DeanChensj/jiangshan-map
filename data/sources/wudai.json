@@ -10,7 +10,7 @@
   "event:wudai:926": [{ "w": "zztj", "loc": "卷275 后唐纪四 天成元年四月", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷275", "note": "维基文库“乙丑，嗣源入洛陽”，乙丑不在四月内，疑当作己丑" }],
   "event:wudai:926b": [{ "w": "liaoshi", "loc": "卷2 本纪第二 太祖下 天显元年正月；二月", "url": "https://zh.wikisource.org/wiki/遼史/卷2" }],
   "event:wudai:927": [{ "w": "zztj", "loc": "卷275 后唐纪四 天成二年六月", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷275" }, { "w": "zztj", "loc": "卷274 后唐纪三 同光三年闰十二月", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷274", "note": "铸铅铁钱见此处“初”字追叙" }, { "w": "zztj", "loc": "卷266 后梁纪一 开平二年六月；七月", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷266", "note": "高郁茶策在开平二年（908）" }],
-  "event:wudai:928": [{ "w": "zztj", "loc": "卷276 后唐纪五 天成三年十二月", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷276" }, { "w": "zztj", "loc": "卷287 后汉纪二 天福十二年八月", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷287", "note": "“所向称臣”见此处追叙；转输商贸不载，原文称荆南曾掠过境贡物" }],
+  "event:wudai:928": [{ "w": "zztj", "loc": "卷276 后唐纪五 天成三年十二月", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷276" }, { "w": "zztj", "loc": "卷287 后汉纪二 天福十二年八月", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷287", "note": "“所向称臣”见此处追叙，原文亦载荆南尝掠过境贡物、时号“高赖子”" }],
   "event:wudai:931": [{ "w": "zztj", "loc": "卷277 后唐纪六 长兴二年", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷277", "note": "事系是岁末；自称静海军节度使《通鉴》不载" }],
   "event:wudai:932": [{ "w": "zztj", "loc": "卷277 后唐纪六 长兴三年二月", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷277" }, { "w": "zztj", "loc": "卷291 后周纪二 广顺三年六月", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷291", "note": "冯道、李愚奏请校刻《九经》见此处“初”字追叙；板成在广顺三年（953）" }],
   "event:wudai:933": [{ "w": "zztj", "loc": "卷278 后唐纪七 长兴四年正月；十二月", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷278" }],
