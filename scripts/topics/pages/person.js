@@ -23,6 +23,7 @@ const {
 } = require('../layout');
 
 function resolvePersonEventSourceKey(profile, ev, yearSeen, loreData) {
+  if (ev.journeySourceKey) return ev.journeySourceKey;
   if (profile.isRelic) {
     const cnt = (yearSeen.get(ev.year) || 0) + 1;
     yearSeen.set(ev.year, cnt);
