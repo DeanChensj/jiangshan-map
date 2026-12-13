@@ -4912,6 +4912,9 @@ html[lang="en"] .genealogy-list li {
     padding-bottom: 4px;
     gap: 4px;
   }
+  #act-person-compare {
+    display: none;
+  }
   #genealogy-lore {
     padding: 5px 8px;
     margin-bottom: 5px;
@@ -8981,7 +8984,6 @@ html.has-mirror-banner #atlas-shell {
 @media (max-width: 900px), (hover: none), (pointer: coarse) {
   .more-desktop-only,
   #annotate-bar,
-  #annotate-marker-menu,
   #annotate-pin-editor {
     display: none !important;
   }
@@ -9048,88 +9050,6 @@ html.has-mirror-banner #atlas-shell {
 .annot-btn:disabled {
   opacity: 0.36;
   cursor: default;
-}
-
-.annot-caret {
-  font-size: 9px;
-  opacity: 0.72;
-  margin-left: 1px;
-}
-
-#annotate-marker-menu {
-  position: absolute;
-  z-index: 12;
-  min-width: 158px;
-  padding: 5px;
-  border-radius: 10px;
-  background: rgba(250, 246, 237, 0.97);
-  border: 1px solid rgba(139, 108, 76, 0.34);
-  box-shadow: 0 8px 24px rgba(36, 28, 20, 0.16);
-  backdrop-filter: blur(8px);
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  font-family: var(--serif-stack);
-}
-
-#annotate-marker-menu.is-hidden {
-  display: none;
-}
-
-.annot-marker-opt {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  padding: 6px 8px;
-  border: none;
-  border-radius: 7px;
-  background: transparent;
-  color: var(--text-main);
-  text-align: left;
-  font-family: inherit;
-  cursor: pointer;
-  transition: background 0.14s ease, color 0.14s ease;
-}
-
-.annot-marker-opt:hover {
-  background: rgba(181, 69, 47, 0.08);
-  color: var(--vermilion);
-}
-
-.annot-marker-opt.is-selected {
-  background: rgba(181, 69, 47, 0.12);
-  color: var(--vermilion);
-}
-
-.annot-opt-text {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-width: 0;
-  gap: 1px;
-}
-
-.annot-opt-title {
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 1.2;
-}
-
-.annot-opt-sub {
-  font-size: 10.5px;
-  color: var(--text-muted);
-  line-height: 1.2;
-}
-
-.annot-opt-check {
-  font-size: 12px;
-  font-weight: 700;
-  opacity: 0;
-}
-
-.annot-marker-opt.is-selected .annot-opt-check {
-  opacity: 1;
 }
 
 .annot-sep {

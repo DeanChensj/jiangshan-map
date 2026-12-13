@@ -5912,9 +5912,7 @@ async function runSearchRuntimeSuite(ctx) {
     t.FakeApp.prototype.openAnnotateBar = function () {};
     t.FakeApp.prototype._createPinItem = function () {};
     app.openAnnotateBar();
-    app._annot = { markerStyle: 'flag' };
-    app._createPinItem();
-    app._annot.markerStyle = 'drop';
+    app._annot = {};
     app._createPinItem();
 
     app.openPersonChronicle([{ key: 'sushi' }]);
@@ -6001,7 +5999,6 @@ async function runSearchRuntimeSuite(ctx) {
         'feat/quiz_era_finish': 2,
         'feat/annot:open': 1,
         'feat/annot:flag': 1,
-        'feat/annot:drop': 1,
         'feat/person:sushi': 1,
         'feat/multi:dufu.libai': 1,
         'feat/story:anshi': 1,
@@ -7209,6 +7206,22 @@ async function runSearchRuntimeSuite(ctx) {
       ctrl.activeTraceLabel = '长安';
       assert(ctrl._buildFeedbackContext().includes('长安'), 'Feedback context must include traced place label');
       assert(!appCode.includes('this.endChallenge'), 'atlas_annotate.js must call stopChallenge(), not nonexistent endChallenge()');
+      {
+        const annotSrc = fs.readFileSync(path.join(ROOT, 'js', 'atlas_annotate.js'), 'utf8');
+        assert(
+          !annotSrc.includes('annotate-marker-menu') &&
+            !annotSrc.includes('annot-marker-drop') &&
+            !annotSrc.includes('annot-caret'),
+          'atlas_annotate.js must not retain removed drop marker style or marker submenu'
+        );
+        const styleSrc = fs.readFileSync(path.join(ROOT, 'css', 'style.css'), 'utf8');
+        assert(!styleSrc.includes('#annotate-marker-menu'), 'css/style.css must remove #annotate-marker-menu styles');
+        const mobileBlock = styleSrc.slice(styleSrc.indexOf('@media (max-width: 900px)'));
+        assert(
+          /#act-person-compare\s*\{\s*display:\s*none;\s*\}/.test(mobileBlock),
+          'css/style.css must hide #act-person-compare inside @media (max-width: 900px)'
+        );
+      }
       assert(!fs.existsSync(path.join(ROOT, '_shot_144.html')), 'Temporary _shot_144.html must not exist at repo root');
 
       // 10. P2 regression guards: synthetic milestone badges, Mercator/coord bounds, embed year-0 & step clamp,

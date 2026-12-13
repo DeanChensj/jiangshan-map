@@ -131,10 +131,7 @@
       name: (app, args) => 'search:' + slug((args[0] && args[0].kind) || 'other'),
     },
     { method: 'openAnnotateBar', name: () => 'annot:open' },
-    {
-      method: '_createPinItem',
-      name: (app) => (app._annot && app._annot.markerStyle === 'drop' ? 'annot:drop' : 'annot:flag'),
-    },
+    { method: '_createPinItem', name: () => 'annot:flag' },
   ];
 
   function controlName(el) {
