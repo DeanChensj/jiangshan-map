@@ -3096,6 +3096,31 @@ html[lang="en"] #gesture-guide {
   margin-left: auto;
 }
 
+.challenge-verdict-main {
+  display: block;
+  line-height: 1.45;
+}
+
+.challenge-guess-place {
+  margin-top: 4px;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: 12.2px;
+  line-height: 1.4;
+  color: var(--text-secondary);
+}
+
+.quiz-guess-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #b8322a;
+  box-shadow: 0 0 0 1.4px #fbf3e4, 0 0 0 2.2px rgba(184, 50, 42, 0.35);
+  flex-shrink: 0;
+  margin-top: 0.42em;
+}
+
 .challenge-finish-verdict {
   display: flex;
   flex-direction: column;
@@ -6389,6 +6414,12 @@ html[lang="en"] #act-toggle-pane .tp-label {
     padding-top: 5px;
     font-size: 12.2px;
     line-height: 1.4;
+  }
+  .challenge-guess-place {
+    margin-top: 3px;
+    font-size: 11.4px;
+    line-height: 1.35;
+    gap: 5px;
   }
   #viewport-frame.has-active-challenge .quiz-chip {
     display: none;
