@@ -909,7 +909,11 @@
     {"id":"yuan:1359b","dynastyKey":"yuan","year":1359,"coord":[115.99,29.71],"site":"江州（九江）","siteEn":"Jiangzhou (Jiujiang)","zh":"陈友谅攻克龙兴、江州，自称汉王并迁天完都城于江州","en":"Chen Youliang captures Longxing and Jiangzhou, styling himself King of Han and moving the court there"},
     {"id":"qing:1644b","dynastyKey":"qing","year":1644,"coord":[116.4,39.9],"site":"北京","siteEn":"Beijing","zh":"摄政王多尔衮迎顺治帝入主北京紫禁城，清朝正式定鼎中原","en":"Prince Regent Dorgon escorts the Shunzhi Emperor into Beijing's Forbidden City to establish Qing rule"},
     {"id":"qing:1855c","dynastyKey":"qing","year":1855,"coord":[115.78,33.87],"site":"亳州 · 雉河集","siteEn":"Bozhou & Zhiheji","zh":"咸丰五年张乐行等捻军首领于亳州雉河集会盟，转战皖豫鲁苏十余年","en":"Nian leaders led by Zhang Lexing ally at Zhiheji near Bozhou, campaigning across North China for a decade"},
-    {"id":"qing:1862b","dynastyKey":"qing","year":1862,"coord":[109.51,34.5],"site":"渭南 · 关中","siteEn":"Weinan, Guanzhong","zh":"同治元年陕甘回民起义于关中渭南爆发，战事波及陕甘十余年","en":"The Shaanxi–Gansu Hui uprising erupts around Weinan, engulfing the northwest for over a decade"}
+    {"id":"qing:1862b","dynastyKey":"qing","year":1862,"coord":[109.51,34.5],"site":"渭南 · 关中","siteEn":"Weinan, Guanzhong","zh":"同治元年陕甘回民起义于关中渭南爆发，战事波及陕甘十余年","en":"The Shaanxi–Gansu Hui uprising erupts around Weinan, engulfing the northwest for over a decade"},
+    {"id":"qing:1671","dynastyKey":"qing","year":1671,"coord":[106.55,29.56],"site":"重庆府","siteEn":"Chongqing Prefecture","zh":"清初诏令招民垦荒，百余年间湖广闽粤移民溯江入川，史称“湖广填四川”","en":"Early Qing repopulation edicts draw millions from Huguang and South China up the Yangtze into Sichuan"},
+    {"id":"qing:1684b","dynastyKey":"qing","year":1684,"coord":[118.08,24.45],"site":"厦门 · 闽海","siteEn":"Xiamen & Fujian Coast","zh":"平定台湾后清廷废二十余年迁界禁海令，展界复业并设江浙闽粤四海关","en":"After taking Taiwan, the Qing lifts its two-decade coastal evacuation ban and opens four maritime customs"},
+    {"id":"qing:1877b","dynastyKey":"qing","year":1877,"coord":[112.55,37.87],"site":"太原府","siteEn":"Taiyuan Prefecture","zh":"晋豫陕直鲁五省连年大旱酿丁戊奇荒，山西灾情尤重、华北元气大伤","en":"The 1876–1879 Dingwu Famine devastates five northern provinces, hitting Shanxi hardest"},
+    {"id":"qing:1907","dynastyKey":"qing","year":1907,"coord":[123.43,41.8],"site":"盛京（沈阳）","siteEn":"Shengjing (Shenyang)","zh":"清廷裁盛京等三将军改设东三省行省，开禁实边掀起关内闯关东潮","en":"The Qing reorganizes the Northeast into three provinces, accelerating Chuang Guandong migration"}
   ],
   "HISTORICAL_JOURNEYS": [
     {

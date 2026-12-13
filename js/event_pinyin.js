@@ -1532,6 +1532,10 @@ window.ATLAS_EVENT_PINYIN = {
     ["chenyoulianggongkelongxing","jiangzhou","zichenghanwangbingqiantianwanduchengyujiangzhou","chenyoulianggongkelongxingjiangzhouzichenghanwangbingqiantianwanduchengyujiangzhou","jiujiang"],
     ["shezhengwangduoergunyingshunzhidiruzhubeijingzijincheng","qingchaozhengshidingdingzhongyuan","shezhengwangduoergunyingshunzhidiruzhubeijingzijinchengqingchaozhengshidingdingzhongyuan","beijing"],
     ["xianfengwunianzhanglexingdengnianjunshoulingyubozhouzhihejihuimeng","zhuanzhanwanyulusushiyunian","xianfengwunianzhanglexingdengnianjunshoulingyubozhouzhihejihuimengzhuanzhanwanyulusushiyunian","bozhou","zhiheji"],
-    ["tongzhiyuannianshanganhuiminqiyiyuguanzhongweinanbaofa","zhanshibojishanganshiyunian","tongzhiyuannianshanganhuiminqiyiyuguanzhongweinanbaofazhanshibojishanganshiyunian","weinan","guanzhong"]
+    ["tongzhiyuannianshanganhuiminqiyiyuguanzhongweinanbaofa","zhanshibojishanganshiyunian","tongzhiyuannianshanganhuiminqiyiyuguanzhongweinanbaofazhanshibojishanganshiyunian","weinan","guanzhong"],
+    ["qingchuzhaolingzhaominkenhuang","baiyunianjianhuguangminyueyiminsujiangruchuan","shicheng","huguangtiansichuan","qingchuzhaolingzhaominkenhuangbaiyunianjianhuguangminyueyiminsujiangruchuanshichenghuguangtiansichuan","chongqingfu"],
+    ["pingdingtaiwanhouqingtingfeiershiyunianqianjiejinhailing","zhanjiefuyebingshejiangzheminyuesihaiguan","pingdingtaiwanhouqingtingfeiershiyunianqianjiejinhailingzhanjiefuyebingshejiangzheminyuesihaiguan","xiamen","minhai"],
+    ["jinyushanzhiluwushenglianniandahanniangdingwuqihuang","shanxizaiqingyouzhong","huabeiyuanqidashang","jinyushanzhiluwushenglianniandahanniangdingwuqihuangshanxizaiqingyouzhonghuabeiyuanqidashang","taiyuanfu"],
+    ["qingtingcaishengjingdengsanjiangjungaishedongsanshengxingsheng","kaijinshibianxianqiguanneichuangguandongchao","qingtingcaishengjingdengsanjiangjungaishedongsanshengxingshengkaijinshibianxianqiguanneichuangguandongchao","shengjing","shenyang"]
   ]
 };
