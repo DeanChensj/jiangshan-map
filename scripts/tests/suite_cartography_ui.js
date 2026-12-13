@@ -575,10 +575,23 @@ async function runCartographyUiSuite(ctx) {
       assert(
         hasPolAt('s_sui_c', '隋', 93.51, 42.82) &&
           hasPolAt('s_sui_c', '西海等四郡', 99.82, 36.85) &&
+          hasPolAt('s_sui_c', '西海等四郡', 85.53, 38.14) &&
+          hasPolAt('s_sui_c', '西海等四郡', 88.17, 39.02) &&
+          !hasPolAt('s_sui_c', '西海等四郡', 75.99, 39.47) &&
           hasPolAt('s_sui_c', '吐谷浑', 99.2, 34.1) &&
           !hasPolAt('s_sui_c', '吐谷浑', 92.0, 34.0),
-        's_sui_c (609-618 CE): Hami must belong to 隋, Qinghai Lake to 西海等四郡, and Fuyun remnant to southeastern Bayan Har / Hequ ([99.2, 34.1])'
+        's_sui_c (609-618 CE): Hami must belong to 隋, Qinghai Lake & Qiemo/Shanshan ([85.53, 38.14], [88.17, 39.02]) to 西海等四郡 while Kashgar stays outside, and Fuyun remnant to southeastern Bayan Har / Hequ ([99.2, 34.1])'
       );
+      assert(
+        !hasPolAt('s_sanguo_220', '西域长史府', 89.9, 40.5),
+        's_sanguo_220 (220-221 CE): 西域长史府 is not yet re-established before 222 CE'
+      );
+      for (const sk of ['s_sanguo_221', 's_sanguo_a', 's_sanguo', 's_sanguo_b', 's_sanguo_c', 's_xijin_a', 's_xijin', 's_xijin_a2', 's_xijin_b']) {
+        assert(
+          hasPolAt(sk, '西域长史府', 89.9, 40.5) && hasPolAt(sk, '西域长史府', 89.19, 42.95),
+          `${sk}: Loulan ([89.9, 40.5]) and Turpan ([89.19, 42.95]) must belong to 西域长史府`
+        );
+      }
       assert(
         hasPolAt('s_tang_a1b', '吐谷浑', 99.82, 36.85) &&
           hasPolAt('s_tang_a1b', '吐蕃', 97.5, 34.8) &&
