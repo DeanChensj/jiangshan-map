@@ -1530,6 +1530,8 @@ window.ATLAS_EVENT_PINYIN = {
     ["jianzhendongduyufengpiaozhizhedong","zhuliumingzhouayuwangsijianglvchuanjie","jianzhendongduyufengpiaozhizhedongzhuliumingzhouayuwangsijianglvchuanjie","mingzhou","ningbo"],
     ["guiyijunjiedushizhangyichaoruchaochangan","tangyizongshouyoushenwutongjunbingcidi","guiyijunjiedushizhangyichaoruchaochangantangyizongshouyoushenwutongjunbingcidi","changan"],
     ["chenyoulianggongkelongxing","jiangzhou","zichenghanwangbingqiantianwanduchengyujiangzhou","chenyoulianggongkelongxingjiangzhouzichenghanwangbingqiantianwanduchengyujiangzhou","jiujiang"],
-    ["shezhengwangduoergunyingshunzhidiruzhubeijingzijincheng","qingchaozhengshidingdingzhongyuan","shezhengwangduoergunyingshunzhidiruzhubeijingzijinchengqingchaozhengshidingdingzhongyuan","beijing"]
+    ["shezhengwangduoergunyingshunzhidiruzhubeijingzijincheng","qingchaozhengshidingdingzhongyuan","shezhengwangduoergunyingshunzhidiruzhubeijingzijinchengqingchaozhengshidingdingzhongyuan","beijing"],
+    ["xianfengwunianzhanglexingdengnianjunshoulingyubozhouzhihejihuimeng","zhuanzhanwanyulusushiyunian","xianfengwunianzhanglexingdengnianjunshoulingyubozhouzhihejihuimengzhuanzhanwanyulusushiyunian","bozhou","zhiheji"],
+    ["tongzhiyuannianshanganhuiminqiyiyuguanzhongweinanbaofa","zhanshibojishanganshiyunian","tongzhiyuannianshanganhuiminqiyiyuguanzhongweinanbaofazhanshibojishanganshiyunian","weinan","guanzhong"]
   ]
 };

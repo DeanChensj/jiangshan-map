@@ -6250,7 +6250,7 @@ window.EN_LOCALE = {
     "高雷阳道治所，粤西文教与军政首府": "Seat of the Gao-Lei-Yang Circuit and administrative center of western Guangdong",
     "西江航运总汇，光绪二十三年辟梧州为通商口岸": "Premier shipping hub on the Xi River, opened as a treaty port in 1897 CE",
     "光绪三十一年升崖州直隶州，统领海南岛南部四县": "Elevated to Yazhou Directly-Governed Zhou in 1905 CE governing southern Hainan Island",
-    "甘省东路重镇，左宗棠西征平定陕甘回乱驻节于此": "Eastern Gansu stronghold where Zuo Zongtang headquartered his northwest campaign",
+    "甘省东路重镇，同治陕甘战事间左宗棠西征驻节于此": "Eastern Gansu stronghold where Zuo Zongtang headquartered his northwest campaign",
     "陇东粮仓与边防要冲": "Granary and strategic frontier prefecture of eastern Gansu",
     "迤西道重镇，滇缅商道咽喉": "Major prefecture of the Yixi Circuit commanding the Yunnan-Burma trade route",
     "滇南首府，个旧锡矿兴起与滇越铁路支线枢纽": "Premier prefecture of southern Yunnan, hub for Gejiu tin mining and the Yunnan-Vietnam Railway branch",
