@@ -4300,7 +4300,7 @@ async function runSearchRuntimeSuite(ctx) {
       const text316 = html316.replace(/<[^>]+>/g, '');
       assert.strictEqual(
         text316,
-        '据《资治通鉴》卷89、91 《晋书》卷108',
+        '据《资治通鉴》卷89、91 《晋书》卷86、108',
         'xijin:316 source line omits repeated 卷 per work, in citation order'
       );
       assert(!html316.includes('<a '), 'the line is plain text: Wikisource is unreachable for many readers');
