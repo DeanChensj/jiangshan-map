@@ -308,6 +308,27 @@ async function runSearchRuntimeSuite(ctx) {
         "The 1598 person's landmark must preserve the independently dated preface in both languages"
       );
 
+      const simaqian = ctrl._resolvePersonProfile('司马迁');
+      const hanwudi = ctrl._resolvePersonProfile('汉武帝');
+      const simaEvents = ctrl._collectPersonEvents(simaqian);
+      const wuEvents = ctrl._collectPersonEvents(hanwudi);
+      assert.deepStrictEqual(
+        Array.from(simaEvents, (ev) => [ev.year, ev.siteZh]),
+        [[-145, '夏阳龙门（韩城）'], [-126, '会稽（绍兴）'], [-110, '河洛之间'], [-104, '长安'], [-99, '长安'], [-91, '长安']],
+        'Sima Qian must keep six ordered events, with the third stop in Heluo, not on Mount Tai'
+      );
+      assert.strictEqual(simaEvents[2].journeySourceKey, 'journey:simaqian:-110');
+      assert(simaEvents[2].textZh.includes('具体会面地点未详') && simaEvents[2].textEn.includes('exact meeting site is unknown'));
+      const taishan = wuEvents.find((ev) => ev.year === -110 && ev.siteZh === '泰山');
+      assert.strictEqual(wuEvents.length, 23);
+      assert(taishan && taishan.month === 4 && !taishan.textZh.includes('司马'), 'Emperor Wu retains the distinct Mount Tai rites');
+      assert(!Object.hasOwn(simaqian.stops[0], 'month'), 'The Heluo meeting has no independently established month');
+      const comparedSimaWu = ctrl._buildPersonTracksAndEvents([simaqian, hanwudi]);
+      for (const site of ['河洛之间', '泰山']) {
+        const stop = comparedSimaWu.events.find((ev) => ev.year === -110 && ev.siteZh === site);
+        assert(stop && !stop.isSharedEncounter, `Sima Qian and Emperor Wu must not merge their distinct -110 BCE stops at ${site}`);
+      }
+
       const yuxiProfile = ctrl._resolvePersonProfile('传国玉玺');
       assert(
         yuxiProfile && yuxiProfile.isRelic && ctrl._resolvePersonProfile('玉玺') === yuxiProfile && ctrl._resolvePersonProfile('和氏璧') === yuxiProfile,
