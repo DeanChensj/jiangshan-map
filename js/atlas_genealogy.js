@@ -763,7 +763,12 @@
         const nearAnc = near && near.km <= 25 && near.s ? near.s.ancient : '';
         const dynKey = d ? d.key : '';
 
-        if (dynKey === 'sui') {
+        if (
+          (dynKey === 'xihan' || dynKey === 'donghan' || dynKey === 'dongjin') &&
+          ['珠崖郡', '儋耳郡', '朱崖洲'].includes(prefTitle)
+        ) {
+          setReg('交州');
+        } else if (dynKey === 'sui') {
           if (
             [
               '蒋州', '润州', '丹阳郡', '毗陵郡', '吴郡', '吴州', '苏州', '余杭郡', '杭州',
@@ -864,18 +869,28 @@
           }
         }
 
-        if (
+        const fallbackPolities =
+          dynKey === 'sanguo'
+            ? ['魏', '蜀汉', '吴', '刘备', '孙权']
+            : dynKey === 'wudai'
+              ? ['吴', '南唐', '吴越', '前蜀', '后蜀', '南汉', '马楚', '闽', '荆南', '北汉']
+              : [];
+        const canFallbackToNearestRegion =
           regionObjs.length === 0 &&
           polity &&
+          dynKey !== 'zhanguo' &&
           snap.polities &&
           ((snap.polities[0] && polity === snap.polities[0].title) ||
-            ['魏', '蜀', '吴', '南唐', '吴越', '前蜀', '后蜀', '南汉', '楚', '闽', '荆南', '北汉'].includes(
-              polity
-            ))
-        ) {
+            fallbackPolities.includes(polity));
+        if (canFallbackToNearestRegion) {
+          // Only bridge coastal/border slivers (~55 km) within the same polity.
+          const MAX_FALLBACK_D2 = 0.55 * 0.55;
           let bestReg = null;
-          let bestD2 = Infinity;
+          let bestD2 = MAX_FALLBACK_D2;
           for (const reg of snap.regions) {
+            const regAnchor = this._shapeAnchorOrCentroid(reg);
+            const regPol = this._polityAt(regAnchor[0], regAnchor[1], snap);
+            if (regPol && regPol.title !== polity) continue;
             const d2 = this._minVertexDistSq(lng, lat, reg.shape);
             if (d2 < bestD2) {
               bestD2 = d2;

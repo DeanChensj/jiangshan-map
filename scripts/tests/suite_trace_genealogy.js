@@ -3043,6 +3043,81 @@ async function runTraceGenealogySuite(ctx) {
     }
   }
 
+  // CUJ 42: Place Genealogy nearest-region fallback must not leak across polities, Warring States, or distant frontiers
+  {
+    const getDyn = (k) => dynasties.find((d) => d.key === k);
+
+    // 1. Warring States -365 (s_zhanguo_a1): Chu/Shu territories outside sparse commandery polygons stay clean
+    for (const [name, lng, lat, expPolity] of [
+      ['合肥', 117.27, 31.86, '楚'],
+      ['南昌', 115.86, 28.68, '楚'],
+      ['长沙', 112.94, 28.23, '楚'],
+      ['成都', 104.07, 30.67, '蜀'],
+    ]) {
+      const hit = ctrl._resolveEraPlaceAt(lng, lat, getDyn('zhanguo'), snapshots.s_zhanguo_a1, null, undefined, -365);
+      assert.strictEqual(hit.polity, expPolity, `-365 ${name} must resolve polity ${expPolity}`);
+      assert.strictEqual(
+        hit.regionObjs.length,
+        0,
+        `-365 ${name} must not snap to distant commandery (got ${hit.regionObjs.map((r) => r.title).join(',')})`
+      );
+    }
+    // Positive controls in Warring States (direct polygon hits)
+    const xa365 = ctrl._resolveEraPlaceAt(108.94, 34.26, getDyn('zhanguo'), snapshots.s_zhanguo_a1, null, undefined, -365);
+    assert(xa365.polity === '秦' && xa365.regionObjs.some((r) => r.title === '关中（内史）'), '-365 西安 must retain 关中（内史）');
+    const cz365 = ctrl._resolveEraPlaceAt(113.12, 36.19, getDyn('zhanguo'), snapshots.s_zhanguo_a1, null, undefined, -365);
+    assert(cz365.polity === '韩' && cz365.regionObjs.some((r) => r.title === '上党郡'), '-365 长治 must retain 上党郡');
+    const cd310 = ctrl._resolveEraPlaceAt(104.07, 30.67, getDyn('zhanguo'), snapshots.s_zhanguo_b0, null, undefined, -310);
+    assert(cd310.polity === '秦' && cd310.regionObjs.some((r) => r.title === '蜀郡'), '-310 成都 must retain 蜀郡');
+
+    // 2. Early Northern Song Ten Kingdoms must not snap to Song circuits
+    const sy962 = ctrl._resolveEraPlaceAt(109.51, 18.25, getDyn('beisong'), snapshots.s_beisong_a0, null, undefined, 962);
+    assert(sy962.polity === '南汉' && sy962.regionObjs.length === 0, 's_beisong_a0 三亚 (南汉) must not snap to Song circuit');
+    const fz965 = ctrl._resolveEraPlaceAt(119.3, 26.08, getDyn('beisong'), snapshots.s_beisong_a, null, undefined, 965);
+    assert(fz965.polity === '吴越' && fz965.regionObjs.length === 0, 's_beisong_a 福州 (吴越) must not snap to Song circuit');
+
+    // 3. Distant frontier points (> 0.55°) must not snap to faraway regions
+    for (const [dk, sk, yr, name, lng, lat] of [
+      ['qing', 's_qing_1755', 1755, '托克马克', 75.3, 42.8],
+      ['qing', 's_qing_e', 1800, '包头', 109.84, 40.66],
+      ['ming', 's_ming_0c', 1403, '抚顺', 123.96, 41.88],
+      ['tang', 's_tang_c', 760, '辽源', 125.1, 42.9],
+    ]) {
+      const hit = ctrl._resolveEraPlaceAt(lng, lat, getDyn(dk), snapshots[sk], null, undefined, yr);
+      assert.strictEqual(
+        hit.regionObjs.length,
+        0,
+        `${sk} ${name} must not snap to distant region (got ${hit.regionObjs.map((r) => r.title).join(',')})`
+      );
+    }
+
+    // 4. Same-polity guard & valid coastal/border slivers & Han/Jin Hainan -> 交州
+    const hc950 = ctrl._resolveEraPlaceAt(108.091, 24.691, getDyn('wudai'), snapshots.s_wudai_d, null, undefined, 950);
+    assert(hc950.polity === '马楚' && hc950.regionObjs.length === 0, 's_wudai_d 河池 (马楚) must not cross-snap to South Han 岭南');
+
+    const zh250 = ctrl._resolveEraPlaceAt(113.57, 22.27, getDyn('sanguo'), snapshots.s_sanguo, null, undefined, 250);
+    assert(zh250.polity === '吴' && zh250.regionObjs.some((r) => r.title === '交州'), 's_sanguo 珠海 must still bridge coastal sliver to 交州');
+    const gy250 = ctrl._resolveEraPlaceAt(106.24, 36.01, getDyn('sanguo'), snapshots.s_sanguo, null, undefined, 250);
+    assert(gy250.polity === '魏' && gy250.regionObjs.some((r) => r.title === '雍州'), 's_sanguo 固原 must still bridge border sliver to 雍州');
+
+    for (const [dk, sk, yr] of [
+      ['xihan', 's_xihan_b', -100],
+      ['donghan', 's_donghan', 100],
+      ['dongjin', 's_dongjin_c', 383],
+    ]) {
+      for (const [city, lng, lat] of [
+        ['三亚', 109.51, 18.25],
+        ['海口', 110.33, 20.03],
+      ]) {
+        const hit = ctrl._resolveEraPlaceAt(lng, lat, getDyn(dk), snapshots[sk], null, undefined, yr);
+        assert(
+          hit.regionObjs.some((r) => r.title === '交州'),
+          `${sk} ${city} must map to 交州 (got ${hit.regionObjs.map((r) => r.title).join(',')})`
+        );
+      }
+    }
+  }
+
 }
 
 module.exports = { runTraceGenealogySuite };
