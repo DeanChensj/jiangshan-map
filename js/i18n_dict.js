@@ -1382,7 +1382,7 @@ window.EN_LOCALE = {
       "Beijing"
     ],
     "ming:1636": [
-      "Hong Taiji proclaims the Great Qing dynasty at Shengjing (Mukden)",
+      "Acclaimed by Southern Mongols, Hong Taiji proclaims the Great Qing at Shengjing",
       "Shengjing (Shenyang)"
     ],
     "qing:1661": [

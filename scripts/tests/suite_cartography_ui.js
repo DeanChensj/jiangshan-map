@@ -596,6 +596,27 @@ async function runCartographyUiSuite(ctx) {
           `${sk}: Loulan ([89.9, 40.5]), Turpan ([89.19, 42.95]), and Kucha ([82.96, 41.72]) must belong to 西域长史府 while Hotan ([79.92, 37.11]) and Kashgar ([75.99, 39.47]) stay in western 西域诸国`
         );
       }
+      for (const sk of ['s_ming_c', 's_ming_c2']) {
+        assert(
+          hasPolAt(sk, '清', 111.65, 40.82) &&
+            hasPolAt(sk, '清', 109.5, 39.8) &&
+            !hasPolAt(sk, '清', 116.4, 39.9) &&
+            !hasPolAt(sk, '清', 109.73, 38.29),
+          `${sk}: Southern Mongolia / Hohhot ([111.65, 40.82]) and Ordos ([109.5, 39.8]) must belong to 清 while Beijing and Yulin stay outside 清`
+        );
+      }
+      assert(
+        hasPolAt('s_qing_a00', '清', 111.65, 40.82) &&
+          hasPolAt('s_qing_a00', '清', 109.5, 39.8) &&
+          !hasPolAt('s_qing_a00', '清', 104.8, 39.0) &&
+          !hasPolAt('s_qing_a00', '大顺', 104.8, 39.0) &&
+          !hasPolAt('s_qing_a00', '大顺', 109.5, 39.8) &&
+          !hasPolAt('s_qing_a00', '大顺', 111.65, 40.82) &&
+          hasPolAt('s_qing_a00', '大顺', 109.73, 38.29) &&
+          hasPolAt('s_qing_a00', '大顺', 106.23, 38.49) &&
+          hasPolAt('s_qing_a00', '大顺', 102.64, 37.93),
+        's_qing_a00 (1644 CE): Ordos and Hohhot must belong to 清, Alxa/Tengger bay ([104.8, 39.0]) stays outside 清 and 大顺, and 大顺 stays south of the Ming Great Wall (Yulin, Ningxia, Wuwei)'
+      );
       assert(
         hasPolAt('s_tang_a1b', '吐谷浑', 99.82, 36.85) &&
           hasPolAt('s_tang_a1b', '吐蕃', 97.5, 34.8) &&
