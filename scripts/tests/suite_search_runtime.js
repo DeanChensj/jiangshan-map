@@ -1754,6 +1754,92 @@ async function runSearchRuntimeSuite(ctx) {
                 qCtrl._zh('国子监生'),
                 `Era poster must use Ming Hanlin seal system (${loc})`
               );
+              if (loc === 'zh') {
+                const posterCode = fs.readFileSync(path.join(JS_DIR, 'quiz_poster.js'), 'utf8');
+                assert(
+                  posterCode.includes("deanchen.me/jiangshan-map/?quiz=era"),
+                  'Era poster must advertise ?quiz=era share URL'
+                );
+                const eraMatch = posterCode.match(/const QR_MATRIX_ERA = \[([\s\S]*?)\];/);
+                assert(eraMatch, 'QR_MATRIX_ERA must be defined in js/quiz_poster.js');
+                const qrRows = (eraMatch[1].match(/'([01]{29})'/g) || []).map((s) => s.slice(1, -1));
+                assert.strictEqual(qrRows.length, 29, 'QR_MATRIX_ERA must be 29x29');
+                const gfMul = (a, b) => {
+                  let r = 0;
+                  for (let i = 7; i >= 0; i--) {
+                    r = (r << 1) ^ ((r >> 7) * 0x11d);
+                    if ((b >> i) & 1) r ^= a;
+                  }
+                  return r;
+                };
+                const gfPow = (e) => {
+                  let r = 1;
+                  for (let i = 0; i < e; i++) r = gfMul(r, 2);
+                  return r;
+                };
+                const g = qrRows.map((r) => Array.from(r, Number));
+                const f1Coords = [[8,0],[8,1],[8,2],[8,3],[8,4],[8,5],[8,7],[8,8],[7,8],[5,8],[4,8],[3,8],[2,8],[1,8],[0,8]];
+                let fb = 0;
+                for (const [r, c] of f1Coords) fb = (fb << 1) | g[r][c];
+                const fUn = fb ^ 0x5412;
+                let rem = fUn;
+                for (let i = 14; i >= 10; i--) if ((rem >> i) & 1) rem ^= 0x537 << (i - 10);
+                assert.strictEqual(rem, 0, 'QR_MATRIX_ERA BCH format must verify');
+                const maskIdx = (fUn >> 10) & 7;
+                const maskFn = [
+                  (r, c) => (r + c) % 2 === 0,
+                  (r, c) => r % 2 === 0,
+                  (r, c) => c % 3 === 0,
+                  (r, c) => (r + c) % 3 === 0,
+                  (r, c) => (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0,
+                  (r, c) => ((r * c) % 2) + ((r * c) % 3) === 0,
+                  (r, c) => (((r * c) % 2) + ((r * c) % 3)) % 2 === 0,
+                  (r, c) => (((r + c) % 2) + ((r * c) % 3)) % 2 === 0,
+                ][maskIdx];
+                const isFunc = Array.from({ length: 29 }, () => new Array(29).fill(false));
+                for (const [r0, c0] of [[0,0],[0,22],[22,0]]) {
+                  for (let dr = -1; dr <= 7; dr++) for (let dc = -1; dc <= 7; dc++) {
+                    if (r0 + dr >= 0 && r0 + dr < 29 && c0 + dc >= 0 && c0 + dc < 29) isFunc[r0 + dr][c0 + dc] = true;
+                  }
+                }
+                for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++) isFunc[22 + dr][22 + dc] = true;
+                for (let i = 0; i < 29; i++) { isFunc[6][i] = true; isFunc[i][6] = true; }
+                for (const [r, c] of f1Coords) isFunc[r][c] = true;
+                for (const [r, c] of [[28,8],[27,8],[26,8],[25,8],[24,8],[23,8],[22,8],[8,21],[8,22],[8,23],[8,24],[8,25],[8,26],[8,27],[8,28]]) isFunc[r][c] = true;
+                isFunc[21][8] = true;
+                const bits = [];
+                for (let right = 28; right >= 1; right -= 2) {
+                  if (right === 6) right = 5;
+                  const up = ((right + 1) & 2) === 0;
+                  for (let v = 0; v < 29; v++) {
+                    const r = up ? 28 - v : v;
+                    for (let j = 0; j < 2; j++) {
+                      const c = right - j;
+                      if (!isFunc[r][c]) bits.push(g[r][c] ^ (maskFn(r, c) ? 1 : 0));
+                    }
+                  }
+                }
+                const cws = [];
+                for (let i = 0; i < 560; i += 8) {
+                  let val = 0;
+                  for (let j = 0; j < 8; j++) val = (val << 1) | bits[i + j];
+                  cws.push(val);
+                }
+                for (let sIdx = 0; sIdx < 15; sIdx++) {
+                  const a = gfPow(sIdx);
+                  let syn = 0;
+                  for (const b of cws) syn = gfMul(syn, a) ^ b;
+                  assert.strictEqual(syn, 0, `QR_MATRIX_ERA RS syndrome ${sIdx} must be zero`);
+                }
+                const msgLen = ((cws[0] & 0xf) << 4) | ((cws[1] >> 4) & 0xf);
+                const msgBytes = [];
+                for (let i = 0; i < msgLen; i++) msgBytes.push(((cws[1 + i] & 0xf) << 4) | ((cws[2 + i] >> 4) & 0xf));
+                assert.strictEqual(
+                  Buffer.from(msgBytes).toString('utf8'),
+                  'https://deanchen.me/jiangshan-map/?quiz=era',
+                  'QR_MATRIX_ERA must decode to ?quiz=era URL'
+                );
+              }
 
               // Verify recap pill click clears _preChallengeView and calls stopChallenge(false) before jumpToYear
               {

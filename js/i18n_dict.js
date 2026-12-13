@@ -70,7 +70,7 @@ window.EN_LOCALE = {
     "era_verdict_far": "Off by a few eras.",
     "era_poster_kicker": "Era Guess",
     "era_poster_cta": "How sharp is your historical eye?",
-    "era_poster_sub": "Scan to play Jiangshan Atlas Map Quizzes",
+    "era_poster_sub": "Scan to play the 5-round Era Guess Quiz",
     "era_title_850": "Hanlin Academician · Master of Eras",
     "era_title_650": "Hanlin Compiler · Sharp Eye for Eras",
     "era_title_400": "Hanlin Archivist · Well-Versed in History",

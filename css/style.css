@@ -6162,10 +6162,10 @@ html[lang="en"] #act-toggle-pane .tp-label {
   .era-mobile-bubble {
     display: inline-flex;
     align-items: center;
+    gap: 5px;
     min-width: 0;
     max-width: 100%;
     overflow: hidden;
-    text-overflow: ellipsis;
     padding: 4px 9px;
     border-radius: 6px;
     background: var(--text-main);
@@ -6175,6 +6175,22 @@ html[lang="en"] #act-toggle-pane .tp-label {
     font-weight: 600;
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
     white-space: nowrap;
+  }
+  .era-mob-main {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .era-mob-prec {
+    flex-shrink: 0;
+    padding: 0.5px 5px;
+    border-radius: 4px;
+    background: rgba(181, 69, 47, 0.92);
+    color: #fffaf0;
+    font-family: var(--sans-stack);
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1.45;
   }
   .era-mobile-bubble.is-precision {
     border: 1px solid rgba(181, 69, 47, 0.75);

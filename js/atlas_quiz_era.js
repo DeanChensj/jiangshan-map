@@ -790,7 +790,7 @@
           `  <span class="era-year-val">${escHtml(guessYearLbl)}</span>` +
           `  <span class="era-dyn-pill" style="--band-tint:${escHtml(guessDynTint)}">${escHtml(guessDynLbl)}</span>` +
           `</div>`
-        : `<div class="era-mobile-bubble">${escHtml(bubbleText)}</div>` +
+        : `<div class="era-mobile-bubble"><span class="era-mob-main">${escHtml(bubbleText)}</span><span class="era-mob-prec is-hidden"></span></div>` +
           `<div class="era-nudge-group" role="group" aria-label="${escHtml(isEn ? 'Adjust year' : '微调年份')}">` +
           `<button type="button" class="era-nudge-btn" data-delta="-10" aria-label="-10">-10</button>` +
           (isNarrow
@@ -950,17 +950,17 @@
         : this._zh(this.formatYear(guessYear));
       const baseBubbleText = guessDynLbl ? `${yearLbl} · ${guessDynLbl}` : yearLbl;
       const precisionTier = !q.answered ? q._precisionTier || 0 : 0;
-      const precisionTag =
+      const precBadge =
         precisionTier === 2
           ? isEn
-            ? ' · Ultra'
-            : this._zh(' · 超精调')
+            ? 'Ultra'
+            : this._zh('超精调')
           : precisionTier === 1
             ? isEn
-              ? ' · Fine'
-              : this._zh(' · 精调')
+              ? 'Fine'
+              : this._zh('精调')
             : '';
-      const bubbleText = `${baseBubbleText}${precisionTag}`;
+      const bubbleText = precBadge ? `${baseBubbleText} · ${precBadge}` : baseBubbleText;
 
       const floatBubble = dock.querySelector('.era-float-bubble');
       if (floatBubble && !q.answered) {
@@ -973,7 +973,29 @@
       }
       const mobBubble = dock.querySelector('.era-mobile-bubble');
       if (mobBubble) {
-        mobBubble.textContent = bubbleText;
+        const mobMain =
+          typeof mobBubble.querySelector === 'function'
+            ? mobBubble.querySelector('.era-mob-main')
+            : null;
+        const mobPrec =
+          typeof mobBubble.querySelector === 'function'
+            ? mobBubble.querySelector('.era-mob-prec')
+            : null;
+        if (mobMain && mobPrec) {
+          const compactYear =
+            isNarrow && precisionTier > 0 && !isEn
+              ? this._zh(formatYearShort(this, guessYear))
+              : yearLbl;
+          const compactDyn =
+            isNarrow && precisionTier > 0 && isEn && guessDyn
+              ? EN_BAND_SHORT[guessDyn.key] || guessDynLbl
+              : guessDynLbl;
+          mobMain.textContent = compactDyn ? `${compactYear} · ${compactDyn}` : compactYear;
+          mobPrec.textContent = precBadge;
+          mobPrec.classList.toggle('is-hidden', !precBadge);
+        } else {
+          mobBubble.textContent = bubbleText;
+        }
         if (mobBubble.classList && typeof mobBubble.classList.toggle === 'function') {
           mobBubble.classList.toggle('is-precision', precisionTier > 0);
         }
