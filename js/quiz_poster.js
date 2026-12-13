@@ -9,6 +9,7 @@
   const POSTER_W = 750;
   const POSTER_H = 1000;
   const SHARE_URL_DISPLAY = 'deanchen.me/jiangshan-map/?quiz=locate';
+  const SHARE_URL_ERA_DISPLAY = 'deanchen.me/jiangshan-map/?quiz=era';
   const TERRAIN_ASSET_PATH = 'assets/terrain_relief_mobile.webp';
   const POSTER_RIVER_NAMES = new Set([
     'Jinsha',
@@ -49,6 +50,39 @@
     '10111010101001100101000111001',
     '10000010100101111101101100010',
     '11111110110011011110100110011',
+  ];
+
+  // ISO-18004 Version 3-L (29x29) encoding https://deanchen.me/jiangshan-map/?quiz=era
+  const QR_MATRIX_ERA = [
+    '11111110110000101011101111111',
+    '10000010000000001100001000001',
+    '10111010100111101011001011101',
+    '10111010110101111101001011101',
+    '10111010111101111001001011101',
+    '10000010010011000111001000001',
+    '11111110101010101010101111111',
+    '00000000010100011101100000000',
+    '11110010100000110110010011101',
+    '01100101110001100011111110001',
+    '11110111100001101010000110110',
+    '10110001100111010010110110001',
+    '00011010110101000101000001100',
+    '00110001001101010111101000111',
+    '10110111010011101101100100111',
+    '00001001010010110000110010010',
+    '11111011010101001010110111010',
+    '01001100000011010100100101110',
+    '10001110000110111010100110100',
+    '00111100011010000100010000100',
+    '01010111100110101110111111100',
+    '00000000100010101010100011111',
+    '11111110010111101101101011010',
+    '10000010000001000010100011010',
+    '10111010000011100100111110111',
+    '10111010110110111000010111001',
+    '10111010110101000110100100101',
+    '10000010100100111010101011010',
+    '11111110111000110000101000010',
   ];
 
   // 46-point RDP-simplified outer ring of 蒙古人民共和国 from s_roc_d so the poster
@@ -995,7 +1029,7 @@
     sanguo: '三国',
     xijin: '晋',
     dongjin: '晋',
-    nanbei: '北',
+    nanbei: '南北',
     sui: '隋',
     tang: '唐',
     wudai: '五',
@@ -1030,7 +1064,7 @@
     const rw = mw - padX * 2;
     const segs =
       ctrl && typeof ctrl._getEraScaleSegments === 'function'
-        ? ctrl._getEraScaleSegments()
+        ? ctrl._getEraScaleSegments(84)
         : [];
 
     // 1. Unified 17-dynasty ribbon
@@ -1064,13 +1098,18 @@
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.font = `600 12px ${SERIF}`;
-        let lbl = en
-          ? formatDynEn(ctrl, seg.dynasty)
-          : zhText(ctrl, seg.dynasty.badge || seg.dynasty.title || '');
-        if (!en && sw < 28 && seg.dynasty && POSTER_ERA_SHORT_ZH[seg.dynasty.key]) {
-          lbl = zhText(ctrl, POSTER_ERA_SHORT_ZH[seg.dynasty.key]);
+        const rawBadge = zhText(ctrl, seg.dynasty.badge || seg.dynasty.title || '');
+        if (!en && sw < 28 && rawBadge.length === 2) {
+          ctx.font = `600 10.5px ${SERIF}`;
+          ctx.fillText(rawBadge[0], sx + sw * 0.5, ribY + ribH * 0.31, sw - 2);
+          ctx.fillText(rawBadge[1], sx + sw * 0.5, ribY + ribH * 0.71, sw - 2);
+        } else {
+          let lbl = en ? formatDynEn(ctrl, seg.dynasty) : rawBadge;
+          if (!en && sw < 28 && seg.dynasty && POSTER_ERA_SHORT_ZH[seg.dynasty.key]) {
+            lbl = zhText(ctrl, POSTER_ERA_SHORT_ZH[seg.dynasty.key]);
+          }
+          ctx.fillText(lbl, sx + sw * 0.5, ribY + ribH * 0.5, sw - 4);
         }
-        ctx.fillText(lbl, sx + sw * 0.5, ribY + ribH * 0.5, sw - 4);
         ctx.restore();
       }
     }
@@ -1081,10 +1120,19 @@
     ctx.stroke();
 
     const yearToX = (yr) => {
-      if (ctrl && typeof ctrl._eraYearToPct === 'function') {
-        return rx + (ctrl._eraYearToPct(yr) / 100) * rw;
+      const y = Math.max(-403, Math.min(1949, Number(yr) || 0));
+      if (segs.length) {
+        for (let i = 0; i < segs.length; i++) {
+          const seg = segs[i];
+          if (y <= seg.toYear || i === segs.length - 1) {
+            const span = Math.max(1, seg.toYear - seg.fromYear);
+            const frac = Math.max(0, Math.min(1, (y - seg.fromYear) / span));
+            const pct = seg.startPct + frac * (seg.endPct - seg.startPct);
+            return rx + (pct / 100) * rw;
+          }
+        }
       }
-      return rx + ((Math.max(-403, Math.min(1949, yr)) + 403) / 2352) * rw;
+      return rx + ((y + 403) / 2352) * rw;
     };
 
     // Boundary ticks beneath ribbon
@@ -1453,7 +1501,7 @@
 
   function drawFooterQR(ctx, ctrl, data) {
     const divY = 828;
-    const en = data.en;
+    const isEra = data.variant === 'era';
 
     ctx.save();
     ctx.setLineDash([4, 4]);
@@ -1470,7 +1518,7 @@
     ctx.fillStyle = '#2b2622';
     ctx.font = `700 20px ${SERIF}`;
     ctx.fillText(
-      data.variant === 'era'
+      isEra
         ? uiLabel(ctrl, 'era_poster_cta', '测测你的历史断代眼力？')
         : uiLabel(ctrl, 'quiz_poster_cta', '测测你在古代能当几品官？'),
       48,
@@ -1481,8 +1529,8 @@
     ctx.fillStyle = '#5d554c';
     ctx.font = `400 14px ${SANS}`;
     ctx.fillText(
-      data.variant === 'era'
-        ? uiLabel(ctrl, 'era_poster_sub', '扫码体验《江山时序》舆图小试')
+      isEra
+        ? uiLabel(ctrl, 'era_poster_sub', '扫码开启五题看图断代小试')
         : uiLabel(ctrl, 'quiz_poster_sub', '扫码开启五题古地名寻址小试'),
       48,
       divY + 76,
@@ -1491,7 +1539,7 @@
 
     ctx.fillStyle = '#8d847a';
     ctx.font = `500 12.5px ${MONO}`;
-    ctx.fillText(SHARE_URL_DISPLAY, 48, divY + 104);
+    ctx.fillText(isEra ? SHARE_URL_ERA_DISPLAY : SHARE_URL_DISPLAY, 48, divY + 104);
 
     const qx = 601;
     const qy = divY + 18;
@@ -1505,9 +1553,10 @@
     ctx.lineWidth = 1;
     ctx.stroke();
 
+    const qrMatrix = isEra ? QR_MATRIX_ERA : QR_MATRIX;
     ctx.fillStyle = '#2b2622';
-    for (let r = 0; r < QR_MATRIX.length; r++) {
-      const rowStr = QR_MATRIX[r];
+    for (let r = 0; r < qrMatrix.length; r++) {
+      const rowStr = qrMatrix[r];
       for (let c = 0; c < rowStr.length; c++) {
         if (rowStr[c] === '1') {
           ctx.fillRect(qx + qPad + c * cell, qy + qPad + r * cell, cell, cell);
