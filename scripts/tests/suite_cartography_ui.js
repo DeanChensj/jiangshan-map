@@ -3865,7 +3865,8 @@ async function runCartographyUiSuite(ctx) {
         hasPrefPt('s_yuan', '亦集乃路', 101.14, 41.76) &&
         hasPrefPt('s_yuan', '播州宣慰司', 106.93, 27.72) &&
         hasPrefPt('s_yuan', '泉州路', 118.681, 24.871) &&
-        hasPrefPt('s_yuan', '汀州路', 117.02, 25.08),
+        hasPrefPt('s_yuan', '汀州路', 116.36, 25.84) &&
+        hasPrefPt('s_yuan', '漳州路', 117.02, 25.08),
       's_yuan_a and s_yuan prefectures must reflect pre-1301 vs post-1301 circuit renamings and cover frontier circuits'
     );
 

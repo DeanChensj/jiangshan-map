@@ -1383,7 +1383,7 @@ async function runTraceGenealogySuite(ctx) {
     ['nansong', ['汀州', '南剑州'], ['汀州（龙岩）', '南剑州（尤溪）']],
     ['yuan', ['汀州路', '延平路'], ['汀州路（龙岩）']],
     ['ming', ['汀州府', '延平府'], ['汀州府（龙岩）', '沙县（永安）']],
-    ['qing', ['延平府', '龙岩州'], ['永安（沙县）']],
+    ['qing', ['延平府', '龙岩州', '汀州府'], ['永安（沙县）']],
   ]) {
     const names = new Set((dynasties.find((d) => d.key === dKey).settlements || []).map((s) => s.ancient));
     for (const ep of expectedPrefs) {
@@ -3116,6 +3116,101 @@ async function runTraceGenealogySuite(ctx) {
         );
       }
     }
+  }
+
+  // 23aa. Regression guard: Weifang vs Linzi/Qingzhou, neighboring-city override, and Changting (汀州) vs Longyan (新罗/龙岩州)
+  {
+    const rocWf = rocDyn.settlements.find((s) => s.ancient === '潍坊');
+    const prcWf = prcDyn.settlements.find((s) => s.ancient === '潍坊');
+    assert(
+      rocWf &&
+        prcWf &&
+        ctrl.projector.greatCircleKm(rocWf.coord, [119.16, 36.71]) < 5 &&
+        ctrl.projector.greatCircleKm(prcWf.coord, [119.16, 36.71]) < 5 &&
+        ctrl.projector.greatCircleKm(prcWf.coord, [118.48, 36.68]) > 50,
+      'ROC and PRC Weifang must be located at Weifang downtown (~[119.16, 36.71]), >50 km east of Qingzhou'
+    );
+
+    for (const [label, lng, lat, expectMod] of [
+      ['临淄', 118.351, 36.821, '淄博'],
+      ['邺城', 114.351, 36.321, '邯郸·临漳'],
+      ['钟离', 117.56, 32.87, '滁州·凤阳'],
+    ]) {
+      const prcHit = ctrl._resolveEraPlaceAt(lng, lat, prcDyn, null, null, undefined, 2026);
+      assert(
+        prcHit.near && prcHit.near.s && prcHit.near.s.ancient === expectMod,
+        `PRC trace for ${label} must resolve modern city to "${expectMod}", got ${prcHit.near && prcHit.near.s && prcHit.near.s.ancient}`
+      );
+    }
+
+    const tingHit = ctrl.resolvePlace('汀州', 1927);
+    const longyanHit = ctrl.resolvePlace('龙岩', 1927);
+    assert(
+      tingHit &&
+        longyanHit &&
+        ctrl.projector.greatCircleKm(tingHit.coord, [116.36, 25.84]) < 5 &&
+        ctrl.projector.greatCircleKm(longyanHit.coord, [117.02, 25.08]) < 5 &&
+        ctrl.projector.greatCircleKm(tingHit.coord, longyanHit.coord) > 90,
+      'Searching 汀州 (Changting) and 龙岩 (Xinluo) must resolve to separate sites >90 km apart'
+    );
+
+    for (const [dk, ancName] of [
+      ['tang', '汀州'],
+      ['beisong', '汀州'],
+      ['nansong', '汀州'],
+      ['yuan', '汀州路'],
+      ['ming', '汀州府'],
+      ['qing', '汀州府'],
+    ]) {
+      const st = (dynasties.find((d) => d.key === dk).settlements || []).find((s) => s.ancient === ancName);
+      assert(
+        st &&
+          ctrl.projector.greatCircleKm(st.coord, [116.36, 25.84]) < 5 &&
+          st.modern === '龙岩·长汀',
+        `${dk} ${ancName} must be placed at Changting [116.36, 25.84] with modern="龙岩·长汀"`
+      );
+    }
+
+    if (!FAST_MODE) {
+      for (const [dk, sk, yr, changtingPref, longyanPref] of [
+        ['beisong', 's_beisong_b0', 1076, '汀州', '漳州'],
+        ['nansong', 's_nansong_b', 1165, '汀州', '漳州'],
+        ['yuan', 's_yuan_a', 1300, '汀州路', '漳州路'],
+        ['ming', 's_ming_a', 1500, '汀州府', '漳州府'],
+        ['qing', 's_qing_a', 1750, '汀州府', '龙岩州'],
+      ]) {
+        const dyn = dynasties.find((d) => d.key === dk);
+        const ctHit = ctrl._resolveEraPlaceAt(116.36, 25.84, dyn, snapshots[sk], null, undefined, yr);
+        const lyHit = ctrl._resolveEraPlaceAt(117.02, 25.08, dyn, snapshots[sk], null, undefined, yr);
+        assert(
+          ctHit.prefObjs.some((p) => p.title === changtingPref) &&
+            lyHit.prefObjs.some((p) => p.title === longyanPref),
+          `${sk}: Changting must fall in ${changtingPref} and Longyan in ${longyanPref}`
+        );
+      }
+
+      const qzBanner = ctrl._resolvePlaceLoreBanner(118.48, 36.68, null, '潍坊·青州', null);
+      assert(
+        qzBanner &&
+          qzBanner.badge === '城池形胜' &&
+          !qzBanner.tag.includes('临淄') &&
+          !qzBanner.desc.includes('稷下学宫'),
+        `Qingzhou lore banner must not be hijacked by Zibo/Linzi CITY_LORE, got ${JSON.stringify(qzBanner)}`
+      );
+      const wfBanner = ctrl._resolvePlaceLoreBanner(119.16, 36.71, null, '潍坊', null);
+      assert(
+        wfBanner && !wfBanner.desc.includes('齐郡·齐郡'),
+        `Weifang lore banner must deduplicate identical region/prefecture titles, got ${JSON.stringify(wfBanner)}`
+      );
+    }
+
+    const qingLongyan = (dynasties.find((d) => d.key === 'qing').settlements || []).find(
+      (s) => s.ancient === '龙岩州'
+    );
+    assert(
+      qingLongyan && qingLongyan.appear === 1734,
+      'Qing 龙岩州 must carry appear: 1734 (Yongzheng 12)'
+    );
   }
 
 }
