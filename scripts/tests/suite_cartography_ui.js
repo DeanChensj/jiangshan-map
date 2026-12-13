@@ -588,8 +588,12 @@ async function runCartographyUiSuite(ctx) {
       );
       for (const sk of ['s_sanguo_221', 's_sanguo_a', 's_sanguo', 's_sanguo_b', 's_sanguo_c', 's_xijin_a', 's_xijin', 's_xijin_a2', 's_xijin_b']) {
         assert(
-          hasPolAt(sk, '西域长史府', 89.9, 40.5) && hasPolAt(sk, '西域长史府', 89.19, 42.95),
-          `${sk}: Loulan ([89.9, 40.5]) and Turpan ([89.19, 42.95]) must belong to 西域长史府`
+          hasPolAt(sk, '西域长史府', 89.9, 40.5) &&
+            hasPolAt(sk, '西域长史府', 89.19, 42.95) &&
+            hasPolAt(sk, '西域长史府', 82.96, 41.72) &&
+            !hasPolAt(sk, '西域长史府', 79.92, 37.11) &&
+            !hasPolAt(sk, '西域长史府', 75.99, 39.47),
+          `${sk}: Loulan ([89.9, 40.5]), Turpan ([89.19, 42.95]), and Kucha ([82.96, 41.72]) must belong to 西域长史府 while Hotan ([79.92, 37.11]) and Kashgar ([75.99, 39.47]) stay in western 西域诸国`
         );
       }
       assert(

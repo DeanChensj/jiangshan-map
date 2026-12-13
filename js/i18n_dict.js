@@ -394,7 +394,7 @@ window.EN_LOCALE = {
       "Chang'an · Jingkou"
     ],
     "xijin:316": [
-      "Han general Liu Yao takes Chang'an and Emperor Min, ending Western Jin as the north splits",
+      "Liu Yao takes Chang'an, ending Western Jin; Former Liang keeps the Western Regions Chief Clerk",
       "Chang'an"
     ],
     "dongjin:317": [
@@ -410,7 +410,7 @@ window.EN_LOCALE = {
       "Wuchang · Jiankang"
     ],
     "dongjin:327": [
-      "Zhang Jun of Former Liang ousts Wuji Colonel Zhao Zhen and founds Gaochang Commandery",
+      "Zhang Jun ousts Zhao Zhen, founds Gaochang Commandery & keeps the Chief Clerk at Loulan",
       "Gaochang (Turpan)"
     ],
     "dongjin:328": [
@@ -1086,8 +1086,8 @@ window.EN_LOCALE = {
       "Hanzhong · Maicheng"
     ],
     "sanguo:222": [
-      "Battle of Yiling: marching east to avenge Guan Yu, Liu Bei is routed by Lu Xun’s fire attack",
-      "Yiling (Yichang)"
+      "Yiling: Lu Xun routs Liu Bei; Cao Wei pacifies Hexi & restores Chief Clerkship",
+      "Yiling (Yichang) · Loulan"
     ],
     "sanguo:225": [
       "Zhuge Liang subdues Meng Huo in Nanzhong, securing Shu Han's southern rear",
@@ -5152,7 +5152,7 @@ window.EN_LOCALE = {
     "36 — 42 · 光武平蜀后：卢芳降附与交趾二征起兵（40—42）": "36–42 CE · Post-Shu Unification: Lu Fang Surrenders & Jiaozhi Rebellion Breaks Out (40–42)",
     "43 — 48 · 马援南征交趾：平定二征之乱，立铜柱定东汉极南疆界": "43–48 CE · Ma Yuan Pacifies Jiaozhi: Bronze Pillars Mark the Southernmost Han Frontier",
     "220 — 221 · 曹丕代汉称帝：曹魏受禅建立，刘备据益州、孙权据荆扬，辽东公孙氏割据": "220–221 CE · Cao Pi Founds Cao Wei: Wei replaces Han while Liu Bei holds Yizhou, Sun Quan holds Jing-Yang, and Gongsun holds Liaodong",
-    "221 — 228 · 刘备成都称帝建蜀汉：曹魏、蜀汉称帝对峙，孙权据荆扬称吴王，辽东公孙氏割据": "221–228 CE · Liu Bei Founds Shu Han: Cao Wei and Shu Han rival as empires while Sun Quan rules Jing-Yang as King of Wu",
+    "221 — 228 · 蜀汉建国与曹魏复通西域：刘备成都称帝，曹魏平河西并于222年置戊己校尉与西域长史，孙权据荆扬称吴王": "221–228 CE · Shu Han Founded & Cao Wei Reopens Western Regions: Liu Bei Crowned in Chengdu; Cao Wei Pacifies Hexi & Restores Chief Clerkship in 222",
     "229 — 237 · 三国鼎立定型：孙权称帝建吴并迁都建业，曹魏、蜀汉、孙吴三分天下，辽东公孙氏割据": "229–237 CE · Three Kingdoms Complete: Sun Quan proclaims Eastern Wu and moves capital to Jianye alongside Cao Wei, Shu Han & Gongsun Liaodong",
     "238 — 263 · 司马懿平辽东与三国鼎立：曹魏灭公孙渊收复辽东乐浪，与蜀吴三分天下": "238–263 CE · Sima Yi Pacifies Liaodong & Three Kingdoms Tripartite Balance",
     "吐谷浑": "Tuyuhun",

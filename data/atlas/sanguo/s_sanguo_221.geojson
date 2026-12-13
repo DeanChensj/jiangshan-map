@@ -2,7 +2,7 @@
   "type": "FeatureCollection",
   "license": "Approximate historical boundaries for illustration, not surveyed borders. When reusing, credit Jiangshan Atlas (https://github.com/DeanChensj/jiangshan-map) and the sources in data/atlas/README.md. Prefecture-level (郡/州/府) boundaries derive from CHGIS V6 and the Hartwell China Historical GIS: academic, non-commercial use only; do not redistribute; not licensed under GPL-3.0.",
   "snapshot": {
-    "caption": "221 — 228 · 刘备成都称帝建蜀汉：曹魏、蜀汉称帝对峙，孙权据荆扬称吴王，辽东公孙氏割据",
+    "caption": "221 — 228 · 蜀汉建国与曹魏复通西域：刘备成都称帝，曹魏平河西并于222年置戊己校尉与西域长史，孙权据荆扬称吴王",
     "note": "州郡政区：魏蜀吴州郡政区",
     "prefRef": "s_sanguo_a",
     "regionRef": "s_sanguo_a",
@@ -27,7 +27,8 @@
       "s_sanguo_a/鲜卑",
       "s_sanguo_a/西域长史府",
       "s_donghan_a/乌孙",
-      "s_sanguo_a/夷洲"
+      "s_sanguo_a/夷洲",
+      "s_sanguo_a/西域诸国"
     ]
   },
   "features": []
