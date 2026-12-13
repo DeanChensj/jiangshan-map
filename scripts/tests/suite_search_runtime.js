@@ -1659,21 +1659,43 @@ async function runSearchRuntimeSuite(ctx) {
                   'Era challenge must update #challenge-mode-title'
                 );
 
-                // Verify wheel nudge and vertical-pull precision scrubbing on #era-ruler-track
+                // Verify wheel nudge, vertical-pull precision scrubbing, first-drag pull hint, and press-and-hold nudge
                 const dockEl = getQuizEl('era-quiz-dock');
                 const trackListeners = new Map();
+                const nudgeListeners = new Map();
                 const mobBubbleStub = makeQuizEl('div');
                 const floatBubbleStub = makeQuizEl('div');
+                const pullHintStub = makeQuizEl('div');
+                pullHintStub.classList.add('is-hidden');
+                const nudgeBtnStub = makeQuizEl('button');
+                nudgeBtnStub.dataset = { delta: '-10' };
+                nudgeBtnStub.addEventListener = (type, fn) => nudgeListeners.set(type, fn);
                 const trackStub = makeQuizEl('div');
                 trackStub.getBoundingClientRect = () => ({ left: 100, top: 700, width: 400, height: 34 });
                 trackStub.addEventListener = (type, fn) => trackListeners.set(type, fn);
                 const origDockQS = dockEl.querySelector;
+                const origDockQSA = dockEl.querySelectorAll;
                 dockEl.querySelector = (sel) => {
                   if (sel === '#era-ruler-track') return trackStub;
                   if (sel === '.era-mobile-bubble') return mobBubbleStub;
                   if (sel === '.era-float-bubble') return floatBubbleStub;
+                  if (sel === '.era-pull-hint') return pullHintStub;
                   return null;
                 };
+                dockEl.querySelectorAll = (sel) => {
+                  if (sel === '.era-nudge-btn') return [nudgeBtnStub];
+                  return [];
+                };
+                const savedEraStorage = sandbox.localStorage;
+                const savedEraWidth = sandbox.window.innerWidth;
+                const eraMemStore = new Map();
+                sandbox.localStorage = {
+                  getItem: (k) => (eraMemStore.has(k) ? eraMemStore.get(k) : null),
+                  setItem: (k, v) => eraMemStore.set(k, String(v)),
+                };
+                qCtrl._eraPullHintSeen = undefined;
+                qCtrl._eraPullHintDragCount = 0;
+
                 qCtrl._renderEraDock();
                 const wheelFn = trackListeners.get('wheel');
                 assert.strictEqual(typeof wheelFn, 'function', 'Era ruler must bind wheel nudge handler');
@@ -1701,13 +1723,62 @@ async function runSearchRuntimeSuite(ctx) {
                 const pDown = trackListeners.get('pointerdown');
                 const pMove = trackListeners.get('pointermove');
                 const pUp = trackListeners.get('pointerup');
+
+                // Desktop width (> 900px) must neither show .era-pull-hint nor burn the 2-drag cap
+                sandbox.window.innerWidth = 1280;
                 pDown({ clientX: 300, clientY: 715, cancelable: true, pointerId: 1, preventDefault: () => {} });
+                assert.strictEqual(
+                  pullHintStub.classList.contains('is-hidden'),
+                  true,
+                  'Desktop width must keep .era-pull-hint hidden'
+                );
+                pMove({ clientX: 340, clientY: 715 });
+                pUp();
+                assert.strictEqual(
+                  eraMemStore.has('jiangshan_seen_era_pull_hint'),
+                  false,
+                  'Desktop drag must not persist jiangshan_seen_era_pull_hint'
+                );
+
+                // Mobile width (<= 900px): 2 quick taps (0px move) must not burn the 2-drag hint cap
+                sandbox.window.innerWidth = 375;
+                for (let tap = 0; tap < 2; tap++) {
+                  pDown({ clientX: 300, clientY: 715, cancelable: true, pointerId: 2 + tap, preventDefault: () => {} });
+                  assert.strictEqual(
+                    pullHintStub.classList.contains('is-hidden'),
+                    false,
+                    'Mobile pointerdown before seen must reveal .era-pull-hint'
+                  );
+                  pUp();
+                }
+                assert.strictEqual(
+                  eraMemStore.has('jiangshan_seen_era_pull_hint'),
+                  false,
+                  'Quick taps (<12px move) must not mark pull hint seen'
+                );
+
+                pDown({ clientX: 300, clientY: 715, cancelable: true, pointerId: 5, preventDefault: () => {} });
+                assert.strictEqual(
+                  pullHintStub.classList.contains('is-hidden'),
+                  false,
+                  'First real mobile drag on era ruler must reveal .era-pull-hint'
+                );
                 const directStartYr = qCtrl.challenge.guessYear;
                 const directAt340 = qCtrl._eraPctToYear(((340 - 100) / 400) * 100);
                 // Pull 45px above track top (fine 1/4x scrubbing) while moving +40px horizontally
                 pMove({ clientX: 340, clientY: 655 });
                 const fineYr = qCtrl.challenge.guessYear;
                 assert.strictEqual(trackStub.dataset.precision, 'fine', 'Pulling 45px up must enter fine scrubbing tier');
+                assert.strictEqual(
+                  pullHintStub.classList.contains('is-hidden'),
+                  true,
+                  'Entering fine scrubbing must hide .era-pull-hint and mark it seen'
+                );
+                assert.strictEqual(
+                  eraMemStore.get('jiangshan_seen_era_pull_hint'),
+                  '1',
+                  'Entering fine scrubbing must persist pull hint dismissal in localStorage'
+                );
                 assert(
                   fineYr > directStartYr && fineYr < directAt340,
                   `Fine scrubbing must move slower than direct 1:1 (start=${directStartYr}, fine=${fineYr}, direct340=${directAt340})`
@@ -1716,7 +1787,73 @@ async function runSearchRuntimeSuite(ctx) {
                 pUp();
                 assert.strictEqual(trackStub.dataset.precision, undefined, 'pointerup must clear precision dataset');
                 assert.strictEqual(qCtrl.challenge._precisionTier, 0, 'pointerup must clear _precisionTier');
-                dockEl.querySelector = origDockQS;
+
+                pDown({ clientX: 300, clientY: 715, cancelable: true, pointerId: 6, preventDefault: () => {} });
+                assert.strictEqual(
+                  pullHintStub.classList.contains('is-hidden'),
+                  true,
+                  'Subsequent pointerdown must keep .era-pull-hint hidden after seen'
+                );
+                pUp();
+
+                // Verify press-and-hold repeat on .era-nudge-btn
+                const savedTimers = {
+                  setTimeout: sandbox.setTimeout,
+                  clearTimeout: sandbox.clearTimeout,
+                  setInterval: sandbox.setInterval,
+                  clearInterval: sandbox.clearInterval,
+                };
+                let fakeTimerSeq = 1;
+                const fakeTimeouts = new Map();
+                const fakeIntervals = new Map();
+                sandbox.setTimeout = (fn) => {
+                  const id = fakeTimerSeq++;
+                  fakeTimeouts.set(id, fn);
+                  return id;
+                };
+                sandbox.clearTimeout = (id) => fakeTimeouts.delete(id);
+                sandbox.setInterval = (fn) => {
+                  const id = fakeTimerSeq++;
+                  fakeIntervals.set(id, fn);
+                  return id;
+                };
+                sandbox.clearInterval = (id) => fakeIntervals.delete(id);
+                try {
+                  qCtrl.challenge.guessYear = 800;
+                  // Quick tap (no hold timer fired): onclick shifts once by -10
+                  nudgeListeners.get('pointerdown')({ button: 0, pointerId: 10 });
+                  nudgeListeners.get('pointerup')();
+                  assert.strictEqual(fakeTimeouts.size, 0, 'pointerup before 350ms must cancel hold timeout');
+                  nudgeBtnStub.onclick();
+                  assert.strictEqual(qCtrl.challenge.guessYear, 790, 'Quick tap must shift -10 once');
+
+                  // Long press >= 350ms: fires hold delay + 2 repeat ticks, suppresses trailing click
+                  nudgeListeners.get('pointerdown')({ button: 0, pointerId: 11 });
+                  assert.strictEqual(fakeTimeouts.size, 1, 'pointerdown must schedule hold delay timer');
+                  const delayFn = Array.from(fakeTimeouts.values())[0];
+                  fakeTimeouts.clear();
+                  delayFn();
+                  assert.strictEqual(nudgeBtnStub.classList.contains('is-holding'), true, 'Hold must add .is-holding');
+                  assert.strictEqual(qCtrl.challenge.guessYear, 780, 'Initial hold trigger must shift -10');
+                  assert.strictEqual(fakeIntervals.size, 1, 'Hold must start repeat interval');
+                  const repeatFn = Array.from(fakeIntervals.values())[0];
+                  repeatFn();
+                  repeatFn();
+                  assert.strictEqual(qCtrl.challenge.guessYear, 760, 'Repeat interval ticks must shift -10 continuously');
+                  nudgeListeners.get('pointerup')();
+                  assert.strictEqual(fakeIntervals.size, 0, 'pointerup must clear repeat interval');
+                  assert.strictEqual(nudgeBtnStub.classList.contains('is-holding'), false, 'pointerup must clear .is-holding');
+                  nudgeBtnStub.onclick();
+                  assert.strictEqual(qCtrl.challenge.guessYear, 760, 'Trailing click after hold repeat must be suppressed');
+                  nudgeBtnStub.onclick();
+                  assert.strictEqual(qCtrl.challenge.guessYear, 750, 'Next normal click after suppression must work');
+                } finally {
+                  Object.assign(sandbox, savedTimers);
+                  sandbox.localStorage = savedEraStorage;
+                  sandbox.window.innerWidth = savedEraWidth;
+                  dockEl.querySelector = origDockQS;
+                  dockEl.querySelectorAll = origDockQSA;
+                }
               }
 
               assert.strictEqual(
@@ -4304,11 +4441,19 @@ async function runSearchRuntimeSuite(ctx) {
           cssSrc.includes('box-shadow: inset 3px 0 0 var(--vermilion)'),
         'css/style.css must differentiate #milestone-list li hover from .is-current (#299)'
       );
+      assert(
+        /#milestone-list li\.polity-empty\s*\{[^}]*pointer-events:\s*none/s.test(cssSrc),
+        'css/style.css must disable pointer-events on #milestone-list li.polity-empty'
+      );
       const appSrc = fs.readFileSync(path.join(ROOT, 'js', 'app.js'), 'utf8');
       assert(
         appSrc.includes('this._suppressChronicleAutoScroll = true') &&
           appSrc.includes('const suppressCenterScroll = Boolean(this._suppressChronicleAutoScroll)'),
         'js/app.js must suppress forced center-scrolling when clicking a visible item in #milestone-list (#299)'
+      );
+      assert(
+        !appSrc.includes("li.className = 'polity-empty';\n          li.innerHTML = `<span class=\"ev-yr\">—</span>"),
+        'js/app.js must render polity-empty as plain text without an event-row dash span'
       );
     }
 
@@ -6350,6 +6495,7 @@ async function runSearchRuntimeSuite(ctx) {
     };
     let shouldFailLazy = true;
     let recoveredGenArgs = null;
+    let retryAttempts = 0;
     const offCtrl = Object.assign(Object.create(OfflineClass.prototype), {
       locale: 'zh',
       activeCustomRoute: null,
@@ -6359,6 +6505,7 @@ async function runSearchRuntimeSuite(ctx) {
       _syncMobileOverlayState: () => {},
       _lazyAssetUrl: (relPath, key) => `${relPath}?v=${key}`,
       _loadScriptOnce() {
+        retryAttempts++;
         if (!shouldFailLazy) {
           OfflineClass.prototype.openGenealogyAt = function (lng, lat, label, opts) {
             recoveredGenArgs = [lng, lat, label, opts];
@@ -6381,17 +6528,34 @@ async function runSearchRuntimeSuite(ctx) {
     );
     assert.strictEqual(onlineListeners.size, 1, 'Offline failure must register one online auto-recovery listener');
 
+    // Clicking #act-retry-lazy must disable the button, show 重试中…, and guard double clicks
+    const retryClicks = retryBtnNode._listeners.click || [];
+    assert.strictEqual(retryClicks.length, 1, '#act-retry-lazy must bind a single click handler');
+    const attemptsBeforeClick = retryAttempts;
+    retryBtnNode.disabled = false;
+    retryClicks[0]({ stopPropagation: () => {} });
+    assert.strictEqual(retryBtnNode.disabled, true, '#act-retry-lazy must disable immediately on click');
+    assert.strictEqual(retryBtnNode.textContent, '重试中…', '#act-retry-lazy must show 重试中… while loading');
+    assert.strictEqual(retryAttempts, attemptsBeforeClick + 1, 'First click must invoke retryFn once');
+    retryClicks[0]({ stopPropagation: () => {} });
+    assert.strictEqual(retryAttempts, attemptsBeforeClick + 1, 'Second click while disabled must not re-trigger retryFn');
+    await Promise.resolve();
+
     offCtrl.closeGenealogyCard();
     assert.strictEqual(onlineListeners.size, 0, 'closeGenealogyCard must clear pending online auto-retry listener');
     assert(removedCount >= 1, 'closeGenealogyCard must remove the online listener from window');
 
     await offCtrl._openGenealogy(108.94, 34.26, '长安');
     assert.strictEqual(onlineListeners.size, 1);
+    retryBtnNode.disabled = false;
+    retryBtnNode.textContent = '重试';
     shouldFailLazy = false;
     for (const fn of Array.from(onlineListeners)) {
       onlineListeners.delete(fn);
       await fn();
     }
+    assert.strictEqual(retryBtnNode.disabled, true, 'Online auto-retry must also disable #act-retry-lazy');
+    assert.strictEqual(retryBtnNode.textContent, '重试中…', 'Online auto-retry must update #act-retry-lazy to 重试中…');
     assert.deepStrictEqual(
       JSON.parse(JSON.stringify(recoveredGenArgs)),
       [108.94, 34.26, '长安', {}],

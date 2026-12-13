@@ -1974,6 +1974,12 @@ html.deeplink-boot #inp-year {
   border-color: var(--vermilion);
 }
 
+.gen-filter-pill:disabled {
+  opacity: 0.6;
+  cursor: default;
+  pointer-events: none;
+}
+
 .genealogy-list {
   list-style: none;
   margin: 0;
@@ -3407,7 +3413,8 @@ html[lang="en"] #gesture-guide {
   flex-shrink: 0;
 }
 
-.era-mobile-bubble {
+.era-mobile-bubble,
+.era-pull-hint {
   display: none;
 }
 
@@ -3467,6 +3474,10 @@ html[lang="en"] #gesture-guide {
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
   transition: background 0.12s ease, color 0.12s ease;
 }
 
@@ -3476,6 +3487,12 @@ html[lang="en"] #gesture-guide {
 
 .era-nudge-btn:hover {
   background: rgba(181, 69, 47, 0.1);
+  color: var(--vermilion);
+}
+
+.era-nudge-btn.is-holding,
+.era-nudge-btn:active {
+  background: rgba(181, 69, 47, 0.16);
   color: var(--vermilion);
 }
 
@@ -5382,8 +5399,16 @@ html[lang="en"] .genealogy-list li {
 }
 
 #milestone-list li.polity-empty {
+  display: block;
+  padding: 6px 2px;
+  background: transparent;
+  border-color: transparent;
   cursor: default;
-  color: var(--text-secondary);
+  pointer-events: none;
+  user-select: none;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.5;
 }
 
 /* #2 Scrubber Intra-Dynasty Phase Ticks & Event Micro-Dots */
@@ -6175,6 +6200,29 @@ html[lang="en"] #act-toggle-pane .tp-label {
     font-weight: 600;
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
     white-space: nowrap;
+  }
+  .era-pull-hint {
+    display: inline-flex;
+    align-items: center;
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 8px);
+    transform: translateX(-50%);
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(43, 38, 34, 0.86);
+    color: #f8f3e8;
+    font-family: var(--sans-stack);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+    pointer-events: none;
+    box-shadow: 0 2px 8px rgba(43, 38, 34, 0.22);
+    z-index: 6;
+  }
+  .era-pull-hint.is-hidden {
+    display: none;
   }
   .era-mob-main {
     min-width: 0;
