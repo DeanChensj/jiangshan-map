@@ -3213,6 +3213,75 @@ async function runTraceGenealogySuite(ctx) {
     );
   }
 
+  // 23ab. Regression guard: 30 PRC municipal downtowns sit inside expected provinces, separated from subordinate county seats, with zero pre-modern PRC mismatches
+  {
+    const expectedPrcProvs = [
+      ['赤峰', '内蒙古'], ['锡林郭勒', '内蒙古'], ['阿里', '西藏'], ['日喀则', '西藏'],
+      ['抚顺', '辽宁'], ['忻州', '山西'], ['定西', '甘肃'], ['烟台', '山东'],
+      ['通化', '吉林'], ['牡丹江', '黑龙江'], ['绵阳', '四川'], ['湛江', '广东'],
+      ['南平', '福建'], ['济宁', '山东'], ['驻马店', '河南'], ['伊犁', '新疆'],
+      ['茂名', '广东'], ['张家口', '河北'], ['周口', '河南'], ['运城', '山西'],
+      ['北海', '广西'], ['淮南', '安徽'], ['宝鸡', '陕西'], ['江门', '广东'],
+      ['吴忠', '宁夏'], ['马鞍山', '安徽'], ['三亚', '海南'], ['红河', '云南'],
+      ['黄山', '安徽'], ['葫芦岛', '辽宁'],
+    ];
+    for (const [city, provPrefix] of expectedPrcProvs) {
+      const st = prcDyn.settlements.find((s) => s.ancient === city);
+      assert(st, `Missing PRC settlement ${city}`);
+      const loc = ctrl._resolveModernLocationAt(st.coord[0], st.coord[1]);
+      assert(
+        loc.inModernChina && loc.modernTitle.includes(provPrefix),
+        `PRC ${city} at ${JSON.stringify(st.coord)} must lie inside ${provPrefix}, got ${JSON.stringify(loc)}`
+      );
+    }
+
+    const sepChecks = [
+      ['赤峰', 'wudai', '上京临潢府', 150],
+      ['锡林郭勒', 'yuan', '上都', 150],
+      ['阿里', 'tang', '象雄', 120],
+      ['日喀则', 'yuan', '萨迦', 80],
+      ['烟台', 'tang', '登州', 60],
+      ['济宁', 'zhanguo', '曲阜', 35],
+      ['三亚', 'qing', '崖州', 30],
+      ['抚顺', 'ming', '赫图阿拉', 60],
+    ];
+    for (const [prcCity, dk, ancCity, minKm] of sepChecks) {
+      const pSt = prcDyn.settlements.find((s) => s.ancient === prcCity);
+      const aSt = (dynasties.find((d) => d.key === dk).settlements || []).find((s) => s.ancient === ancCity);
+      assert(pSt && aSt, `Missing pair ${prcCity} / ${dk}:${ancCity}`);
+      const dKm = ctrl.projector.greatCircleKm(pSt.coord, aSt.coord);
+      assert(
+        dKm > minKm,
+        `Expected PRC ${prcCity} and ${dk}:${ancCity} to be >${minKm} km apart, got ${dKm.toFixed(1)} km`
+      );
+    }
+
+    for (const d of dynasties) {
+      if (d.key === 'roc' || d.key === 'prc') continue;
+      for (const s of d.settlements || []) {
+        if (!s.modern || !s.coord) continue;
+        const prcHit = ctrl._resolveEraPlaceAt(s.coord[0], s.coord[1], prcDyn, null, null, undefined, 2026);
+        const modRoot = s.modern.split(/[·/、]/)[0].trim();
+        const gotAnc = prcHit.near && prcHit.near.s && prcHit.near.s.ancient;
+        assert(
+          !gotAnc || s.modern.includes(gotAnc) || gotAnc.includes(modRoot),
+          `${d.key}:${s.ancient} (modern="${s.modern}") mismatched PRC city "${gotAnc}"`
+        );
+      }
+    }
+
+    const lingzhouHit = ctrl.resolvePlace('灵州', 2026);
+    assert(
+      lingzhouHit && lingzhouHit.modern === '宁夏银川灵武',
+      `灵州 must resolve to 宁夏银川灵武, got ${JSON.stringify(lingzhouHit)}`
+    );
+    const dengzhouHit = ctrl.resolvePlace('登州', 2026);
+    assert(
+      dengzhouHit && dengzhouHit.modern === '山东烟台蓬莱',
+      `登州 must resolve to 山东烟台蓬莱, got ${JSON.stringify(dengzhouHit)}`
+    );
+  }
+
 }
 
 module.exports = { runTraceGenealogySuite };
