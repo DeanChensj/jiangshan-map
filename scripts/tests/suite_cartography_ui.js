@@ -617,6 +617,28 @@ async function runCartographyUiSuite(ctx) {
           hasPolAt('s_qing_a00', '大顺', 102.64, 37.93),
         's_qing_a00 (1644 CE): Ordos and Hohhot must belong to 清, Alxa/Tengger bay ([104.8, 39.0]) stays outside 清 and 大顺, and 大顺 stays south of the Ming Great Wall (Yulin, Ningxia, Wuwei)'
       );
+      for (const sk of ['s_ming_b0', 's_ming_b', 's_ming_1616', 's_ming_c0', 's_ming_c', 's_ming_c2']) {
+        assert(
+          hasPolAt(sk, '明', 116.4, 39.9) &&
+            hasPolAt(sk, '明', 119.75, 40.0) &&
+            !hasPolAt(sk, '明', 117.93, 40.97) &&
+            !hasPolAt(sk, '明', 120.45, 41.57),
+          `${sk}: Beijing and Shanhaiguan stay in 明 while Chengde ([117.93, 40.97]) and Chaoyang ([120.45, 41.57]) stay north of the Jizhen Great Wall outside 明`
+        );
+      }
+      assert(
+        hasPolAt('s_ming_c', '清', 117.93, 40.97) &&
+          hasPolAt('s_ming_c', '明', 120.72, 40.62) &&
+          hasPolAt('s_ming_c', '明', 121.13, 41.12),
+        's_ming_c (1636-1642 CE): Chengde belongs to 清 while Ningyuan and Jinzhou stay in 明'
+      );
+      assert(
+        hasPolAt('s_ming_c2', '清', 117.93, 40.97) &&
+          hasPolAt('s_ming_c2', '清', 121.13, 41.12) &&
+          hasPolAt('s_ming_c2', '清', 121.13, 41.02) &&
+          hasPolAt('s_ming_c2', '明', 120.72, 40.62),
+        's_ming_c2 (1643 CE, post-Songjin): Chengde, Jinzhou, and Songshan belong to 清 while Ningyuan remains in 明'
+      );
       assert(
         hasPolAt('s_tang_a1b', '吐谷浑', 99.82, 36.85) &&
           hasPolAt('s_tang_a1b', '吐蕃', 97.5, 34.8) &&
