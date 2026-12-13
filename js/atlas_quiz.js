@@ -25,6 +25,13 @@
     return 0;
   }
 
+  function stripClean(s) {
+    return String(s || '')
+      .replace(/（[^）]+）|\([^)]+\)/g, '')
+      .replace(/\s{2,}/g, ' ')
+      .trim();
+  }
+
   function syncShareControls(ctrl, showShare) {
     const shareBtn = ctrl._id('act-share-quiz');
     const nextBtn = ctrl._id('act-next-round');
@@ -697,6 +704,349 @@
       this._syncChallengeMobileDock();
     }
 
+    _formatModernGuessAnchor(lng, lat, modernLoc) {
+      if (!modernLoc || !modernLoc.modernTitle) return null;
+
+      const rawTitle = modernLoc.modernTitle;
+      if (!modernLoc.inModernChina) {
+        const en = stripClean(this.trTerm(rawTitle));
+        return {
+          fullZh: rawTitle,
+          cityOnlyZh: '',
+          fullEn: en,
+          cityOnlyEn: '',
+          provZh: rawTitle,
+          provEn: en,
+          bestCityKm: Infinity,
+        };
+      }
+
+      const provZh = rawTitle.replace(/(?:壮族|回族|维吾尔)?自治区$|省$|市$|特别行政区$/, '');
+      const provEn = stripClean(this.trTerm(rawTitle));
+
+      const prcDyn = (this.dynasties || []).find((d) => d && d.key === 'prc');
+      const hasResolver = typeof this._resolveModernLocationAt === 'function';
+      let bestCity = null;
+      let bestKm = 160;
+      for (const s of (prcDyn && prcDyn.settlements) || []) {
+        if (!s || !Array.isArray(s.coord)) continue;
+        const dKm = this.projector.greatCircleKm([lng, lat], s.coord);
+        if (dKm >= bestKm) continue;
+        if (hasResolver && this._resolveModernLocationAt(s.coord[0], s.coord[1]).modernTitle !== rawTitle) {
+          continue;
+        }
+        bestKm = dKm;
+        bestCity = s;
+      }
+
+      if (bestCity) {
+        const cityZh = stripClean(bestCity.ancient);
+        const cityEn = stripClean(bestCity.ancientEn || this.trModernCity(cityZh));
+        if (cityZh === provZh) {
+          return {
+            fullZh: provZh,
+            cityOnlyZh: '',
+            fullEn: provEn,
+            cityOnlyEn: '',
+            provZh,
+            provEn,
+            bestCityKm: bestKm,
+          };
+        }
+        if (bestKm <= 45) {
+          return {
+            fullZh: `${provZh}${cityZh}`,
+            cityOnlyZh: cityZh,
+            fullEn: `${cityEn}, ${provEn}`,
+            cityOnlyEn: cityEn,
+            provZh,
+            provEn,
+            bestCityKm: bestKm,
+          };
+        }
+        return {
+          fullZh: `${provZh}${cityZh}一带`,
+          cityOnlyZh: `${cityZh}一带`,
+          fullEn: `near ${cityEn}, ${provEn}`,
+          cityOnlyEn: `near ${cityEn}`,
+          provZh,
+          provEn,
+          bestCityKm: bestKm,
+        };
+      }
+
+      const provObj = (this.provinces || []).find((p) => p && p.title === rawTitle);
+      if (provObj && Array.isArray(provObj.rings)) {
+        if (!provObj._bbox) {
+          let minX = Infinity;
+          let maxX = -Infinity;
+          let minY = Infinity;
+          let maxY = -Infinity;
+          for (const poly of provObj.rings) {
+            for (const ring of poly || []) {
+              for (const pt of ring || []) {
+                if (pt[0] < minX) minX = pt[0];
+                if (pt[0] > maxX) maxX = pt[0];
+                if (pt[1] < minY) minY = pt[1];
+                if (pt[1] > maxY) maxY = pt[1];
+              }
+            }
+          }
+          provObj._bbox = [minX, maxX, minY, maxY];
+        }
+        const [minLng, maxLng, minLat, maxLat] = provObj._bbox;
+        if (maxLng - minLng >= 5.5 || maxLat - minLat >= 4.5) {
+          const fx = (lng - minLng) / Math.max(0.1, maxLng - minLng);
+          const fy = (lat - minLat) / Math.max(0.1, maxLat - minLat);
+          const ew = fx < 0.36 ? 'W' : fx > 0.64 ? 'E' : '';
+          const ns = fy < 0.36 ? 'S' : fy > 0.64 ? 'N' : '';
+          const DIR_MAP = {
+            N: ['北部', 'northern'],
+            S: ['南部', 'southern'],
+            E: ['东部', 'eastern'],
+            W: ['西部', 'western'],
+            NE: ['东北部', 'northeastern'],
+            NW: ['西北部', 'northwestern'],
+            SE: ['东南部', 'southeastern'],
+            SW: ['西南部', 'southwestern'],
+            '': ['中部', 'central'],
+          };
+          const [dirZh, dirEn] = DIR_MAP[ns + ew];
+          return {
+            fullZh: `${provZh}${dirZh}`,
+            cityOnlyZh: dirZh,
+            fullEn: `${dirEn} ${provEn}`,
+            cityOnlyEn: dirEn,
+            provZh,
+            provEn,
+            isDir: true,
+            bestCityKm: Infinity,
+          };
+        }
+      }
+
+      return {
+        fullZh: provZh,
+        cityOnlyZh: '',
+        fullEn: provEn,
+        cityOnlyEn: '',
+        provZh,
+        provEn,
+        bestCityKm: Infinity,
+      };
+    }
+
+    _describeLocateGuess(guessGeo, cur, answerKm) {
+      if (!Array.isArray(guessGeo) || guessGeo.length < 2 || !cur || !cur.settlement) return null;
+      if ((Number(answerKm) || 0) <= 30) return null;
+
+      const [lng, lat] = guessGeo;
+      const year = this.year;
+      const dyn = cur.dynasty;
+      const isEn = this.locale === 'en';
+      const snap =
+        this.lastRenderedSnap ||
+        (this.snapshots && typeof this._resolveSnapKey === 'function'
+          ? this.snapshots[this._resolveSnapKey(dyn, year)]
+          : null);
+
+      const ansCoord = cur.settlement.coord;
+      const rawAnsAnc =
+        typeof this._settlementAncient === 'function'
+          ? this._settlementAncient(cur.settlement, year)
+          : cur.settlement.ancient;
+      const ansAncCore = stripClean(
+        this.locale === 'zh-tw' && typeof this._toHans === 'function'
+          ? this._toHans(rawAnsAnc)
+          : rawAnsAnc
+      );
+      const isSameAsAnswer = (coord, ancName) => {
+        if (ansCoord && this.projector.greatCircleKm(coord, ansCoord) < 25) return true;
+        const normAnc = stripClean(
+          this.locale === 'zh-tw' && typeof this._toHans === 'function'
+            ? this._toHans(ancName)
+            : ancName
+        );
+        return Boolean(normAnc && ansAncCore && normAnc === ansAncCore);
+      };
+      const isActiveAtYear = (item) =>
+        (item.appear === undefined || year >= item.appear) &&
+        (item.vanish === undefined || year < item.vanish);
+
+      // Tier 1: Nearest active ancient settlement or strategic pass within 95 km
+      let bestHit = null;
+      let bestKm = 95;
+      for (const s of (dyn && dyn.settlements) || []) {
+        if (!s || !Array.isArray(s.coord) || !isActiveAtYear(s)) continue;
+        const rawAnc =
+          typeof this._settlementAncient === 'function' ? this._settlementAncient(s, year) : s.ancient;
+        if (isSameAsAnswer(s.coord, rawAnc)) continue;
+        const dKm = this.projector.greatCircleKm(guessGeo, s.coord);
+        if (
+          dKm <= 25 &&
+          lng >= 118.5 &&
+          lng <= 120.2 &&
+          ((lat <= 32.24 && s.coord[1] >= 32.28) || (lat >= 32.28 && s.coord[1] <= 32.24))
+        ) {
+          continue;
+        }
+        if (dKm < bestKm) {
+          bestKm = dKm;
+          bestHit = { kind: 'settlement', item: s, rawAnc };
+        }
+      }
+      for (const p of HistoricalAtlasController.STRATEGIC_PASSES || []) {
+        if (!p || !Array.isArray(p.coord) || !isActiveAtYear(p)) continue;
+        const passNameZh = this._passName(p, year, 'zh');
+        if (isSameAsAnswer(p.coord, passNameZh)) continue;
+        const dKm = this.projector.greatCircleKm(guessGeo, p.coord);
+        if (dKm < bestKm) {
+          bestKm = dKm;
+          bestHit = { kind: 'pass', item: p, rawAnc: passNameZh };
+        }
+      }
+
+      // Resolve historical admin / polity & modern anchor for Tier-2 and arbitration
+      const modernLoc =
+        typeof this._resolveModernLocationAt === 'function'
+          ? this._resolveModernLocationAt(lng, lat)
+          : { modernTitle: '', inModernChina: false };
+      const eraPlace =
+        typeof this._resolveEraPlaceAt === 'function'
+          ? this._resolveEraPlaceAt(lng, lat, dyn, snap, modernLoc, undefined, year)
+          : null;
+      const polity = eraPlace
+        ? eraPlace.polity
+        : snap && typeof this._polityAt === 'function'
+          ? (this._polityAt(lng, lat, snap) || {}).title || null
+          : null;
+      const reg = (eraPlace && eraPlace.regionObjs && eraPlace.regionObjs[0]) || null;
+      const pref = (eraPlace && eraPlace.prefObjs && eraPlace.prefObjs[0]) || null;
+      const mod = this._formatModernGuessAnchor(lng, lat, modernLoc);
+
+      const canUseTier1 =
+        bestHit &&
+        (bestKm <= 45 || (!pref && !(mod && mod.bestCityKm <= 45 && mod.bestCityKm + 15 < bestKm)));
+
+      if (canUseTier1) {
+        let ancZh = '';
+        let ancEn = '';
+        let modZh = '';
+        let modEn = '';
+        if (bestHit.kind === 'pass') {
+          const p = bestHit.item;
+          ancZh = stripClean(bestHit.rawAnc);
+          ancEn = stripClean(this._passName(p, year, 'en'));
+          modZh = p.modernZh || '';
+          modEn = p.modernEn || (modZh ? this.trModernCity(modZh) : '');
+        } else {
+          const s = bestHit.item;
+          ancZh = stripClean(bestHit.rawAnc);
+          const isModDyn = dyn && (dyn.key === 'roc' || dyn.key === 'prc');
+          ancEn = stripClean(
+            s.ancientEn || (isModDyn ? this.trModernCity(ancZh) : this.trTerm(ancZh))
+          );
+          modZh = s.modern || '';
+          modEn = s.modernEn || (modZh ? this.trModernCity(modZh) : '');
+        }
+        modZh = modZh
+          .replace(/（([^）]+)）|\(([^)]+)\)/g, '·$1$2')
+          .replace(/·+/g, '·')
+          .replace(/^·|·$/g, '');
+        modEn = modEn
+          .replace(/\s*\(([^)]+)\)/g, ', $1')
+          .replace(/\s{2,}/g, ' ')
+          .trim();
+        if (isEn) {
+          const sameEn =
+            ancEn &&
+            modEn &&
+            ancEn.replace(/\s+/g, '').toLowerCase() === modEn.replace(/\s+/g, '').toLowerCase();
+          return `${bestKm > 25 ? 'near ' : ''}${ancEn}${modEn && !sameEn ? ` (${modEn})` : ''}`;
+        }
+        return this._zh(
+          `${bestKm > 25 ? '近' : ''}${ancZh}${modZh && modZh !== ancZh ? `（今${modZh}）` : ''}`
+        );
+      }
+
+      // Suppress redundant self-echo when clicking near a bullseye target's own modern city
+      if (
+        (Number(answerKm) || 0) <= 80 &&
+        !pref &&
+        mod &&
+        mod.cityOnlyZh &&
+        !mod.isDir &&
+        cur.settlement.modern &&
+        String(cur.settlement.modern).includes(mod.cityOnlyZh.replace(/一带$/, ''))
+      ) {
+        return null;
+      }
+
+      // Tier 2: Historical admin (prefecture / circuit) or polity + fine-grained modern anchor
+      const appendModernZh = (baseZh) => {
+        if (!mod) return baseZh;
+        if (baseZh.includes(mod.provZh)) {
+          if (mod.isDir) {
+            return baseZh === mod.provZh ? mod.fullZh : `${baseZh}（${mod.fullZh}）`;
+          }
+          return mod.cityOnlyZh ? `${baseZh}（今${mod.cityOnlyZh}）` : baseZh;
+        }
+        return `${baseZh}（今${mod.fullZh}）`;
+      };
+      const appendModernEn = (baseEn) => {
+        if (!mod) return baseEn;
+        const provRe = mod.provEn
+          ? new RegExp(`\\b${mod.provEn.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i')
+          : null;
+        if (provRe && provRe.test(baseEn)) {
+          if (mod.isDir) {
+            return baseEn.toLowerCase() === mod.provEn.toLowerCase()
+              ? mod.fullEn
+              : `${baseEn} (${mod.fullEn})`;
+          }
+          return mod.cityOnlyEn ? `${baseEn} (${mod.cityOnlyEn})` : baseEn;
+        }
+        return `${baseEn} (${mod.fullEn})`;
+      };
+
+      if (reg || pref) {
+        if (isEn) {
+          const admEn =
+            reg && pref && reg.title !== pref.title
+              ? `${stripClean(this.trTerm(reg.title))} · ${stripClean(this.trTerm(pref.title))}`
+              : stripClean(this.trTerm((pref || reg).title));
+          return appendModernEn(admEn);
+        }
+        const admZh =
+          reg && pref && reg.title !== pref.title ? `${reg.title}·${pref.title}` : (pref || reg).title;
+        return this._zh(appendModernZh(admZh));
+      }
+      if (polity) {
+        if (isEn) {
+          const polEn = stripClean(this.trTerm(polity));
+          return appendModernEn(`${polEn} territory`);
+        }
+        return this._zh(appendModernZh(`${polity}境内`));
+      }
+      if (mod) {
+        if (isEn) return `modern ${mod.fullEn}`;
+        if (!modernLoc.inModernChina) return this._zh(`今${mod.fullZh}境内`);
+        return this._zh(mod.fullZh === mod.provZh ? `今${mod.fullZh}境` : `今${mod.fullZh}`);
+      }
+      const isMaritime =
+        (lng >= 117 && lat <= 41) ||
+        (lng >= 106 && lat <= 22) ||
+        lng >= 127 ||
+        (lat <= 22 && lng <= 100);
+      return isMaritime
+        ? isEn
+          ? 'Offshore'
+          : this._zh('海域')
+        : isEn
+          ? 'Outside realms'
+          : this._zh('境外');
+    }
+
     _renderChallengeAnsweredVerdict() {
       const q = this.challenge;
       if (!q || !q.answered || q.index >= q.deck.length) return;
@@ -729,10 +1079,18 @@
                 ? this.uiStr('verdict_25', '稍有点远。')
                 : this.uiStr('verdict_0', '偏离较远。');
 
-      this._id('challenge-verdict').innerHTML =
+      const mainVerdictHtml =
         this.locale === 'en'
           ? `${comment} Off by <b>${km} km</b> (+${pts} pts) · Answer: ${escHtml(ansAncEn)} (${escHtml(ansModEn)})`
           : `${comment} 偏差 <b>${km} 公里</b>（+${pts} 分）· 答案：${escHtml(cur.settlement.ancient)}（今${escHtml(cur.settlement.modern)}）`;
+      const guessGeo = q.history && q.history[q.index] ? q.history[q.index].guess : null;
+      const guessLabel = this._describeLocateGuess(guessGeo, cur, km);
+      const guessPrefix = this.locale === 'en' ? 'Your pin: ' : this._zh('你的落点：');
+      const guessHtml = guessLabel
+        ? `<span class="challenge-guess-place"><span class="quiz-guess-dot" aria-hidden="true"></span><span>${guessPrefix}${escHtml(guessLabel)}</span></span>`
+        : '';
+      this._id('challenge-verdict').innerHTML =
+        `<span class="challenge-verdict-main">${mainVerdictHtml}</span>${guessHtml}`;
 
       this._id('act-next-round').classList.add('is-hidden');
       this._setQuizChip(

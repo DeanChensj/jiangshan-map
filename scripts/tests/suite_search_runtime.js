@@ -2102,6 +2102,175 @@ async function runSearchRuntimeSuite(ctx) {
               `Quiz round for "${s.ancient}" (${pick.dynasty.key}) vanishes in ${s.vanish} but opens on ${qCtrl.year}`
             );
           }
+
+          // Pinpoint Quiz reverse-lookup ("你的落点") across settlement, polity/region, sea, and bullseye
+          qCtrl.provinces = provinces;
+          const tangChangan = tangDyn.settlements.find((s) => s.ancient === '长安');
+          assert(tangChangan, 'Expected Tang Chang\'an settlement for quiz reverse-lookup test');
+          qCtrl.locale = 'zh';
+          qCtrl.startChallenge();
+          qCtrl.challenge.deck = [{ dynasty: tangDyn, settlement: tangChangan, tier: 0 }];
+          qCtrl.challenge.index = 0;
+          qCtrl.presentChallengeRound();
+
+          // 1. Clicking Luoyang on a Chang'an question -> shows Luoyang in zh, en, zh-tw
+          const [lyX, lyY] = qCtrl.projector.toScreen(112.45, 34.62);
+          qCtrl._evaluateLocateClick(lyX, lyY);
+          const verdictHtmlZh = getQuizEl('challenge-verdict').innerHTML;
+          assert(
+            verdictHtmlZh.includes('你的落点：') && verdictHtmlZh.includes('洛阳'),
+            `Expected ZH guess place to mention 洛阳, got: ${verdictHtmlZh}`
+          );
+          qCtrl.locale = 'en';
+          qCtrl._renderChallengeAnsweredVerdict();
+          const verdictHtmlEn = getQuizEl('challenge-verdict').innerHTML;
+          assert(
+            verdictHtmlEn.includes('Your pin:') && verdictHtmlEn.includes('Luoyang'),
+            `Expected EN guess place to mention Luoyang, got: ${verdictHtmlEn}`
+          );
+          qCtrl.locale = 'zh-tw';
+          qCtrl._renderChallengeAnsweredVerdict();
+          const verdictHtmlTw = getQuizEl('challenge-verdict').innerHTML;
+          assert(
+            verdictHtmlTw.includes('你的落點：') && verdictHtmlTw.includes('洛陽'),
+            `Expected ZH-TW guess place to mention 洛陽, got: ${verdictHtmlTw}`
+          );
+
+          // 2. Clicking deep inside Tibetan Plateau far from settlements -> polity + compass sub-region
+          qCtrl.locale = 'zh';
+          qCtrl.challenge.answered = false;
+          const [tibetX, tibetY] = qCtrl.projector.toScreen(85.0, 32.0);
+          qCtrl._evaluateLocateClick(tibetX, tibetY);
+          const tibetVerdictZh = getQuizEl('challenge-verdict').innerHTML;
+          assert(
+            tibetVerdictZh.includes('吐蕃境内（今西藏西部）'),
+            `Expected Western Tibet click to resolve 吐蕃境内（今西藏西部）, got: ${tibetVerdictZh}`
+          );
+          qCtrl.locale = 'en';
+          qCtrl._renderChallengeAnsweredVerdict();
+          const tibetVerdictEn = getQuizEl('challenge-verdict').innerHTML;
+          assert(
+            tibetVerdictEn.includes('Tibetan Empire territory (western Tibet)'),
+            `Expected Western Tibet EN click to resolve western Tibet, got: ${tibetVerdictEn}`
+          );
+
+          // 2b. Clicking Nagqu in northern Tibet -> polity + modern prefecture-level city
+          qCtrl.locale = 'zh';
+          qCtrl.challenge.answered = false;
+          const [nagquX, nagquY] = qCtrl.projector.toScreen(92.1, 31.5);
+          qCtrl._evaluateLocateClick(nagquX, nagquY);
+          assert(
+            getQuizEl('challenge-verdict').innerHTML.includes('吐蕃境内（今西藏那曲）'),
+            `Expected Nagqu click to resolve 吐蕃境内（今西藏那曲）, got: ${getQuizEl('challenge-verdict').innerHTML}`
+          );
+          qCtrl.locale = 'en';
+          qCtrl._renderChallengeAnsweredVerdict();
+          assert(
+            getQuizEl('challenge-verdict').innerHTML.includes('Tibetan Empire territory (Nagqu, Tibet)'),
+            `Expected Nagqu EN click to resolve Nagqu, Tibet, got: ${getQuizEl('challenge-verdict').innerHTML}`
+          );
+
+          // 2c. Mainland circuit·prefecture + modern city (Hubei Enshi in Tang)
+          qCtrl.locale = 'zh';
+          qCtrl.challenge.answered = false;
+          const [enshiX, enshiY] = qCtrl.projector.toScreen(109.5, 30.3);
+          qCtrl._evaluateLocateClick(enshiX, enshiY);
+          const enshiVerdict = getQuizEl('challenge-verdict').innerHTML;
+          assert(
+            enshiVerdict.includes('黔中道') && enshiVerdict.includes('恩施'),
+            `Expected Enshi click to resolve 黔中道 and 恩施, got: ${enshiVerdict}`
+          );
+
+          // 2d. Neighbor country deduplication & zero nested parens (Kyoto & Pyongyang in Tang)
+          qCtrl.locale = 'zh';
+          qCtrl.challenge.answered = false;
+          const [kyotoX, kyotoY] = qCtrl.projector.toScreen(135.7, 35.0);
+          qCtrl._evaluateLocateClick(kyotoX, kyotoY);
+          const kyotoVerdict = getQuizEl('challenge-verdict').innerHTML;
+          assert(
+            kyotoVerdict.includes('日本') && !kyotoVerdict.includes('（今日本）'),
+            `Expected Kyoto click not to duplicate （今日本）, got: ${kyotoVerdict}`
+          );
+          qCtrl.locale = 'en';
+          qCtrl.challenge.answered = false;
+          const [pyX, pyY] = qCtrl.projector.toScreen(125.7, 39.0);
+          qCtrl._evaluateLocateClick(pyX, pyY);
+          const pyGuessText = qCtrl._describeLocateGuess(
+            [125.7, 39.0],
+            qCtrl.challenge.deck[0],
+            1500
+          );
+          assert(
+            pyGuessText.includes('Silla territory (Korea)') && !pyGuessText.includes('(('),
+            `Expected Pyongyang EN guess without nested parens, got: ${pyGuessText}`
+          );
+
+          // 2e. Clicking right on Weinan [109.54, 34.26] (56 km E of Chang'an) -> 渭南, not across-mountain 商州
+          qCtrl.locale = 'zh';
+          qCtrl.challenge.answered = false;
+          const [wnX, wnY] = qCtrl.projector.toScreen(109.54, 34.26);
+          qCtrl._evaluateLocateClick(wnX, wnY);
+          const wnVerdict = getQuizEl('challenge-verdict').innerHTML;
+          assert(
+            wnVerdict.includes('渭南') && !wnVerdict.includes('商州'),
+            `Expected Weinan click to resolve 渭南 instead of across-mountain 商州, got: ${wnVerdict}`
+          );
+
+          // 2f. Western Han Lelang [125.7, 39.0] -> flat parens without nesting, EN without double spaces
+          const xihanDynTest = dynasties.find((d) => d.key === 'xihan');
+          const lelangPick = { dynasty: xihanDynTest, settlement: xihanDynTest.settlements[0], tier: 0 };
+          qCtrl.year = xihanDynTest.focusYear;
+          qCtrl.locale = 'zh';
+          const lelangZh = qCtrl._describeLocateGuess([125.3, 39.0], lelangPick, 900);
+          qCtrl.locale = 'en';
+          const lelangEn = qCtrl._describeLocateGuess([125.3, 39.0], lelangPick, 900);
+          assert(
+            lelangZh.includes('平壤·朝鲜') && !/（[^）]*（/.test(lelangZh),
+            `Expected flattened ZH paren for Lelang, got: ${lelangZh}`
+          );
+          assert(
+            lelangEn.includes('Pyongyang, Korea') && !lelangEn.includes('  ') && !/\([^)]*\(/.test(lelangEn),
+            `Expected flattened EN paren for Lelang, got: ${lelangEn}`
+          );
+
+          // 3. Clicking open sea -> 海域 / Offshore; inland outside realms -> 境外 / Outside realms
+          qCtrl.year = 741;
+          qCtrl.locale = 'zh';
+          qCtrl.challenge.answered = false;
+          const [seaX, seaY] = qCtrl.projector.toScreen(132.0, 24.0);
+          qCtrl._evaluateLocateClick(seaX, seaY);
+          assert(
+            getQuizEl('challenge-verdict').innerHTML.includes('你的落点：海域<'),
+            `Expected offshore ZH fallback 海域, got: ${getQuizEl('challenge-verdict').innerHTML}`
+          );
+          qCtrl.locale = 'en';
+          qCtrl._renderChallengeAnsweredVerdict();
+          assert(
+            getQuizEl('challenge-verdict').innerHTML.includes('Your pin: Offshore<'),
+            `Expected offshore EN fallback Offshore, got: ${getQuizEl('challenge-verdict').innerHTML}`
+          );
+          const suiDynTest = dynasties.find((d) => d.key === 'sui');
+          const suiPick = { dynasty: suiDynTest, settlement: suiDynTest.settlements[0], tier: 0 };
+          qCtrl.year = suiDynTest.focusYear;
+          qCtrl.locale = 'zh';
+          const inlandZh = qCtrl._describeLocateGuess([98.0, 51.0], suiPick, 1800);
+          qCtrl.locale = 'en';
+          const inlandEn = qCtrl._describeLocateGuess([98.0, 51.0], suiPick, 1800);
+          assert.strictEqual(inlandZh, '境外', `Expected inland outside-realms ZH fallback 境外, got: ${inlandZh}`);
+          assert.strictEqual(inlandEn, 'Outside realms', `Expected inland outside-realms EN fallback, got: ${inlandEn}`);
+
+          // 4. Bullseye click (<= 30 km) -> omit redundant guess place line
+          qCtrl.year = 741;
+          qCtrl.locale = 'zh';
+          qCtrl.challenge.answered = false;
+          const [caX, caY] = qCtrl.projector.toScreen(...tangChangan.coord);
+          qCtrl._evaluateLocateClick(caX, caY);
+          assert.strictEqual(
+            getQuizEl('challenge-verdict').innerHTML.includes('challenge-guess-place'),
+            false,
+            `Expected bullseye click not to render .challenge-guess-place, got: ${getQuizEl('challenge-verdict').innerHTML}`
+          );
+
           qCtrl.stopChallenge();
         }
         assert.strictEqual(ctrl.trTerm('南郑'), 'Nanzheng');
