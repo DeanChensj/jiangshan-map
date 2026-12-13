@@ -2072,7 +2072,7 @@ window.DYNASTY_DATA = [
       {"ancient":"高州府","modern":"茂名·高州","coord":[110.85,21.92],"tier":2,"remark":"高雷阳道治所，粤西文教与军政首府"},
       {"ancient":"梧州府","modern":"梧州","coord":[111.28,23.48],"tier":2,"remark":"西江航运总汇，光绪二十三年辟梧州为通商口岸"},
       {"ancient":"崖州","modern":"三亚","coord":[109.18,18.36],"tier":2,"remark":"光绪三十一年升崖州直隶州，统领海南岛南部四县"},
-      {"ancient":"平凉府","modern":"平凉","coord":[106.67,35.54],"tier":2,"remark":"甘省东路重镇，左宗棠西征平定陕甘回乱驻节于此"},
+      {"ancient":"平凉府","modern":"平凉","coord":[106.67,35.54],"tier":2,"remark":"甘省东路重镇，同治陕甘战事间左宗棠西征驻节于此"},
       {"ancient":"庆阳府","modern":"庆阳","coord":[107.64,35.71],"tier":2,"remark":"陇东粮仓与边防要冲"},
       {"ancient":"永昌府","modern":"保山","coord":[99.16,25.11],"tier":2,"remark":"迤西道重镇，滇缅商道咽喉"},
       {"ancient":"临安府","modern":"红河·建水","coord":[102.83,23.62],"tier":2,"remark":"滇南首府，个旧锡矿兴起与滇越铁路支线枢纽"},

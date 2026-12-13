@@ -907,7 +907,9 @@
     {"id":"tang:744c","dynastyKey":"tang","year":744,"coord":[121.55,29.87],"site":"明州（宁波）","siteEn":"Mingzhou (Ningbo)","zh":"鉴真东渡遇风漂至浙东，驻留明州阿育王寺讲律传戒","en":"Shipwrecked off Zhejiang on an early voyage, Jianzhen stays at Ayuwang Temple in Mingzhou teaching Vinaya"},
     {"id":"tang:867","dynastyKey":"tang","year":867,"coord":[108.94,34.27],"site":"长安","siteEn":"Chang'an","zh":"归义军节度使张议潮入朝长安，唐懿宗授右神武统军并赐第","en":"Guiyi commander Zhang Yichao travels to Chang'an in tribute and is honored as Imperial Guard General"},
     {"id":"yuan:1359b","dynastyKey":"yuan","year":1359,"coord":[115.99,29.71],"site":"江州（九江）","siteEn":"Jiangzhou (Jiujiang)","zh":"陈友谅攻克龙兴、江州，自称汉王并迁天完都城于江州","en":"Chen Youliang captures Longxing and Jiangzhou, styling himself King of Han and moving the court there"},
-    {"id":"qing:1644b","dynastyKey":"qing","year":1644,"coord":[116.4,39.9],"site":"北京","siteEn":"Beijing","zh":"摄政王多尔衮迎顺治帝入主北京紫禁城，清朝正式定鼎中原","en":"Prince Regent Dorgon escorts the Shunzhi Emperor into Beijing's Forbidden City to establish Qing rule"}
+    {"id":"qing:1644b","dynastyKey":"qing","year":1644,"coord":[116.4,39.9],"site":"北京","siteEn":"Beijing","zh":"摄政王多尔衮迎顺治帝入主北京紫禁城，清朝正式定鼎中原","en":"Prince Regent Dorgon escorts the Shunzhi Emperor into Beijing's Forbidden City to establish Qing rule"},
+    {"id":"qing:1855c","dynastyKey":"qing","year":1855,"coord":[115.78,33.87],"site":"亳州 · 雉河集","siteEn":"Bozhou & Zhiheji","zh":"咸丰五年张乐行等捻军首领于亳州雉河集会盟，转战皖豫鲁苏十余年","en":"Nian leaders led by Zhang Lexing ally at Zhiheji near Bozhou, campaigning across North China for a decade"},
+    {"id":"qing:1862b","dynastyKey":"qing","year":1862,"coord":[109.51,34.5],"site":"渭南 · 关中","siteEn":"Weinan, Guanzhong","zh":"同治元年陕甘回民起义于关中渭南爆发，战事波及陕甘十余年","en":"The Shaanxi–Gansu Hui uprising erupts around Weinan, engulfing the northwest for over a decade"}
   ],
   "HISTORICAL_JOURNEYS": [
     {
