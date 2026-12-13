@@ -11,7 +11,7 @@
  *
  *   milestone:<dynasty>:<year>       DYNASTY_DATA[].milestones (year is unique per dynasty)
  *   event:<id>                       ATLAS_LORE_DATA.PLACE_LANDMARK_EVENTS[].id
- *   journey:<key>:<year>             ATLAS_LORE_DATA.HISTORICAL_JOURNEYS[].stops (-2, -3 for repeated years)
+ *   journey:<key>:<year>             curated journey / standalone person stops (-2, -3 for repeated years)
  *   person:<key>                     ATLAS_LORE_DATA.PERSON_PROFILES
  *
  * A reference is { w, loc?, note?, url? }, where w is a work id from data/sources/works.json.
@@ -86,18 +86,24 @@ function loadRecords() {
     }
     add(`event:${e.id}`, { kind: 'event', dynasty: e.dynastyKey, label: `${e.site} · ${e.zh}` });
   }
-  for (const j of L.HISTORICAL_JOURNEYS) {
+  const addJourneyStops = (key, name, dynasty, stops) => {
     const stop = numbered();
-    for (const s of j.stops) {
-      add(`journey:${j.key}:${stop(s.year)}`, {
+    for (const s of stops) {
+      add(`journey:${key}:${stop(s.year)}`, {
         kind: 'journey',
-        dynasty: j.dynastyKey,
-        label: `${j.shortZh} · ${s.ancientZh}`,
+        dynasty,
+        label: `${name} · ${s.ancientZh}`,
       });
     }
+  };
+  for (const j of L.HISTORICAL_JOURNEYS) {
+    addJourneyStops(j.key, j.shortZh, j.dynastyKey, j.stops);
   }
   for (const p of Object.values(L.PERSON_PROFILES)) {
     add(`person:${p.key}`, { kind: 'person', dynasty: p.dynastyKey, label: p.zh });
+    if (!p.isStory && !p.isRelic && !p.journeyKey && Array.isArray(p.stops)) {
+      addJourneyStops(p.key, p.zh, p.dynastyKey, p.stops);
+    }
   }
   return recs;
 }
