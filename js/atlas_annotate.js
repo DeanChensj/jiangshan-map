@@ -1,7 +1,7 @@
 /**
  * Desktop Map Annotation Module (桌面标注 · 画笔与标记)
  * Lazy-loaded on demand when opening the desktop annotation toolbar.
- * Anchors freehand brush strokes, unlabeled markers (sandtable flag / flat parchment pin),
+ * Anchors freehand brush strokes, unlabeled markers (sandtable swallowtail flag),
  * and parchment-slip labels in SVG geographic coordinates
  * so annotations stay aligned across zoom, pan, and dynasty switches.
  * Zero external dependencies, XSS-safe DOM creation, no emojis.
@@ -13,27 +13,6 @@
     { id: 'vermilion', hex: '#b5452f', en: 'Vermilion', zh: '朱砂' },
     { id: 'indigo', hex: '#2c5d7c', en: 'Indigo', zh: '靛青' },
     { id: 'ink', hex: '#2c2620', en: 'Ink', zh: '徽墨' },
-  ];
-
-  const MARKER_STYLES = [
-    {
-      id: 'flag',
-      track: 'annot-marker-flag',
-      en: 'Flag',
-      zh: '小旗',
-      subEn: 'Sandtable pennant',
-      subZh: '沙盘燕尾小旗',
-      svg: '<circle cx="4.2" cy="13" r="1.4" fill="currentColor"/><line x1="4.2" y1="11.6" x2="4.2" y2="2.5" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/><path d="M4.8 3l8 1.9-2.2 1.6 2.2 1.7-8 1.1z" fill="currentColor" fill-opacity="0.24" stroke="currentColor" stroke-width="1.15" stroke-linejoin="round"/>',
-    },
-    {
-      id: 'drop',
-      track: 'annot-marker-drop',
-      en: 'Pin',
-      zh: '图钉',
-      subEn: 'Flat parchment pin',
-      subZh: '扁平宣纸图钉',
-      svg: '<path d="M8 14.2C5.2 11.1 3.6 8.5 3.6 6.2a4.4 4.4 0 1 1 8.8 0c0 2.3-1.6 4.9-4.4 8z" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"/><circle cx="8" cy="6.2" r="1.5" fill="currentColor"/>',
-    },
   ];
 
   const TOOL_DEFS = [
@@ -60,10 +39,9 @@
       track: 'annot-tool-marker',
       en: 'Mark',
       zh: '标记',
-      hasCaret: true,
-      tipEn: 'Drop marker (choose Flag or Pin; drag to move)',
-      tipZh: '落点标记（可选小旗或图钉，可按住拖动）',
-      svg: MARKER_STYLES[0].svg,
+      tipEn: 'Drop flag marker (drag to move)',
+      tipZh: '落点标旗（可按住拖动）',
+      svg: '<circle cx="4.2" cy="13" r="1.4" fill="currentColor"/><line x1="4.2" y1="11.6" x2="4.2" y2="2.5" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/><path d="M4.8 3l8 1.9-2.2 1.6 2.2 1.7-8 1.1z" fill="currentColor" fill-opacity="0.24" stroke="currentColor" stroke-width="1.15" stroke-linejoin="round"/>',
     },
   ];
 
@@ -119,7 +97,6 @@
         this._annot = {
           open: false,
           tool: 'pan',
-          markerStyle: 'flag',
           color: INKS[0].hex,
           items: [],
           seq: 0,
@@ -131,7 +108,6 @@
           editingIsNew: false,
           prevLabel: '',
           barEl: null,
-          markerMenuEl: null,
           editorEl: null,
           inputEl: null,
           keysBound: false,
@@ -166,47 +142,6 @@
       ];
     }
 
-    _closeMarkerMenu() {
-      const st = this._ensureAnnotState();
-      if (st.markerMenuEl) {
-        st.markerMenuEl.classList.add('is-hidden');
-      }
-      if (st.barEl) {
-        const mBtn = st.barEl.querySelector('[data-annot-tool="pin"]');
-        if (mBtn) mBtn.setAttribute('aria-expanded', 'false');
-      }
-    }
-
-    _openMarkerMenu() {
-      this._ensureAnnotateDom();
-      const st = this._ensureAnnotState();
-      if (!st.markerMenuEl || !st.barEl || !this.viewportFrame) return;
-      const mBtn = st.barEl.querySelector('[data-annot-tool="pin"]');
-      if (!mBtn) return;
-
-      st.markerMenuEl.classList.remove('is-hidden');
-      mBtn.setAttribute('aria-expanded', 'true');
-      const vfRect = this.viewportFrame.getBoundingClientRect();
-      const btnRect = mBtn.getBoundingClientRect();
-      const menuW = st.markerMenuEl.offsetWidth || 156;
-      const left = Math.max(
-        10,
-        Math.min(vfRect.width - menuW - 10, btnRect.left - vfRect.left)
-      );
-      const top = Math.round(btnRect.bottom - vfRect.top + 6);
-      st.markerMenuEl.style.left = `${Math.round(left)}px`;
-      st.markerMenuEl.style.top = `${top}px`;
-    }
-
-    _toggleMarkerMenu() {
-      const st = this._ensureAnnotState();
-      if (st.markerMenuEl && !st.markerMenuEl.classList.contains('is-hidden')) {
-        this._closeMarkerMenu();
-      } else {
-        this._openMarkerMenu();
-      }
-    }
-
     _ensureAnnotateDom() {
       const st = this._ensureAnnotState();
       if (!this.viewportFrame) this.viewportFrame = this._id('viewport-frame');
@@ -223,10 +158,6 @@
           btn.type = 'button';
           btn.dataset.annotTool = def.id;
           if (def.track) btn.dataset.track = def.track;
-          if (def.hasCaret) {
-            btn.setAttribute('aria-haspopup', 'menu');
-            btn.setAttribute('aria-expanded', 'false');
-          }
           const ico = createSvgEl('svg', {
             class: 'btn-svg',
             viewBox: '0 0 16 16',
@@ -238,20 +169,8 @@
           btn.appendChild(ico);
           const lbl = createEl('span', 'annot-btn-lbl');
           btn.appendChild(lbl);
-          if (def.hasCaret) {
-            btn.appendChild(createEl('span', 'annot-caret', '▾'));
-          }
           btn.addEventListener('click', (e) => {
             e.stopPropagation();
-            if (def.id === 'pin') {
-              if (st.tool !== 'pin') {
-                this.setAnnotateTool('pin');
-                this._openMarkerMenu();
-              } else {
-                this._toggleMarkerMenu();
-              }
-              return;
-            }
             this.setAnnotateTool(def.id);
           });
           toolGroup.appendChild(btn);
@@ -342,50 +261,6 @@
         st.barEl = bar;
       }
 
-      if (!st.markerMenuEl && this.viewportFrame) {
-        const menu = createEl('div', 'is-hidden');
-        menu.id = 'annotate-marker-menu';
-        menu.setAttribute('role', 'menu');
-
-        for (const ms of MARKER_STYLES) {
-          const opt = createEl('button', 'annot-marker-opt');
-          opt.type = 'button';
-          opt.setAttribute('role', 'menuitemradio');
-          opt.dataset.markerStyle = ms.id;
-          opt.dataset.track = ms.track;
-
-          const ico = createSvgEl('svg', {
-            class: 'btn-svg',
-            viewBox: '0 0 16 16',
-            width: '14',
-            height: '14',
-            'aria-hidden': 'true',
-          });
-          ico.innerHTML = ms.svg;
-          opt.appendChild(ico);
-
-          const textWrap = createEl('span', 'annot-opt-text');
-          textWrap.appendChild(createEl('span', 'annot-opt-title'));
-          textWrap.appendChild(createEl('span', 'annot-opt-sub'));
-          opt.appendChild(textWrap);
-          opt.appendChild(createEl('span', 'annot-opt-check', '✓'));
-
-          opt.addEventListener('click', (e) => {
-            e.stopPropagation();
-            st.markerStyle = ms.id;
-            st.tool = 'pin';
-            this._closeMarkerMenu();
-            this._syncAnnotToolCursor();
-            this._updateAnnotateUi();
-          });
-          menu.appendChild(opt);
-        }
-
-        menu.addEventListener('pointerdown', (e) => e.stopPropagation());
-        this.viewportFrame.appendChild(menu);
-        st.markerMenuEl = menu;
-      }
-
       if (!st.editorEl && this.viewportFrame) {
         const ed = createEl('form', 'is-hidden');
         ed.id = 'annotate-pin-editor';
@@ -445,14 +320,6 @@
       if (!st.keysBound && typeof window !== 'undefined') {
         st.keysBound = true;
         document.addEventListener('pointerdown', (e) => {
-          if (
-            st.markerMenuEl &&
-            !st.markerMenuEl.classList.contains('is-hidden') &&
-            !st.markerMenuEl.contains(e.target) &&
-            !(e.target && e.target.closest && e.target.closest('[data-annot-tool="pin"]'))
-          ) {
-            this._closeMarkerMenu();
-          }
           if (st._openingEvent === e) {
             st._openingEvent = null;
             return;
@@ -490,12 +357,6 @@
               return;
             }
             if (e.key === 'Escape') {
-              if (st.markerMenuEl && !st.markerMenuEl.classList.contains('is-hidden')) {
-                e.preventDefault();
-                e.stopPropagation();
-                this._closeMarkerMenu();
-                return;
-              }
               if (st.editorEl && !st.editorEl.classList.contains('is-hidden')) {
                 e.preventDefault();
                 e.stopPropagation();
@@ -549,30 +410,7 @@
         btn.title = this._annotText(def.tipEn, def.tipZh);
         const lbl = btn.querySelector('.annot-btn-lbl');
         if (lbl) lbl.textContent = this._annotText(def.en, def.zh);
-        if (def.id === 'pin') {
-          const ico = btn.querySelector('.btn-svg');
-          const styleDef = MARKER_STYLES.find((m) => m.id === st.markerStyle) || MARKER_STYLES[0];
-          if (ico) ico.innerHTML = styleDef.svg;
-        }
       });
-
-      if (st.markerMenuEl) {
-        st.markerMenuEl.setAttribute(
-          'aria-label',
-          this._annotText('Choose marker icon', '选择标记样式')
-        );
-        MARKER_STYLES.forEach((ms) => {
-          const opt = st.markerMenuEl.querySelector(`[data-marker-style="${ms.id}"]`);
-          if (!opt) return;
-          const selected = st.markerStyle === ms.id;
-          opt.classList.toggle('is-selected', selected);
-          opt.setAttribute('aria-checked', selected ? 'true' : 'false');
-          const t = opt.querySelector('.annot-opt-title');
-          const s = opt.querySelector('.annot-opt-sub');
-          if (t) t.textContent = this._annotText(ms.en, ms.zh);
-          if (s) s.textContent = this._annotText(ms.subEn, ms.subZh);
-        });
-      }
 
       INKS.forEach((ink) => {
         const sw = st.barEl.querySelector(`[data-annot-color="${ink.hex}"]`);
@@ -664,7 +502,6 @@
     closeAnnotateBar() {
       const st = this._ensureAnnotState();
       this._cancelActiveAnnotGesture();
-      this._closeMarkerMenu();
       this._commitItemEditor(true);
       st.open = false;
       st.spacePan = false;
@@ -679,7 +516,6 @@
       const st = this._ensureAnnotState();
       if (tool !== 'pan' && tool !== 'pen' && tool !== 'pin') return;
       this._cancelActiveAnnotGesture();
-      if (tool !== 'pin') this._closeMarkerMenu();
       this._commitItemEditor(true);
       st.tool = tool;
       st.spacePan = false;
@@ -707,7 +543,6 @@
     clearAnnotations() {
       const st = this._ensureAnnotState();
       this._cancelActiveAnnotGesture();
-      this._closeMarkerMenu();
       this._hideItemEditor();
       for (const item of st.items) {
         if (item.el && item.el.parentNode) {
@@ -726,39 +561,7 @@
       const c = item.color;
 
       if (!text) {
-        if (item.markerStyle === 'drop') {
-          // Option B: Flat matte parchment teardrop pin
-          createSvgEl(
-            'circle',
-            { class: 'annot-pin-hit', cx: 0, cy: -10, r: 14, fill: 'transparent' },
-            item.el
-          );
-          createSvgEl(
-            'ellipse',
-            { cx: 0, cy: 0.3, rx: 3.4, ry: 1.2, fill: c, 'fill-opacity': '0.22' },
-            item.el
-          );
-          createSvgEl(
-            'path',
-            {
-              class: 'annot-pin-drop',
-              d: 'M 0 -0.6 C -4.6 -5.4 -7.4 -9.4 -7.4 -13.2 A 7.4 7.4 0 1 1 7.4 -13.2 C 7.4 -9.4 4.6 -5.4 0 -0.6 Z',
-              fill: c,
-              stroke: '#faf6ed',
-              'stroke-width': '1.35',
-              'stroke-linejoin': 'round',
-            },
-            item.el
-          );
-          createSvgEl(
-            'circle',
-            { cx: 0, cy: -13.2, r: 2.6, fill: '#faf6ed' },
-            item.el
-          );
-          return;
-        }
-
-        // Option A: Sandtable swallowtail flag on concentric ground dot
+        // Sandtable swallowtail flag on concentric ground dot
         createSvgEl(
           'circle',
           { class: 'annot-pin-hit', cx: 5, cy: -10, r: 15, fill: 'transparent' },
@@ -924,7 +727,6 @@
       const item = {
         id,
         type: 'pin',
-        markerStyle: st.markerStyle,
         color,
         sx,
         sy,
@@ -1029,7 +831,6 @@
         if (hitEl && hitEl.dataset && hitEl.dataset.annotId) {
           const item = st.items.find((it) => it.id === hitEl.dataset.annotId);
           if (item) {
-            this._closeMarkerMenu();
             const [grabX, grabY] = this._clientToSvgPoint(e.clientX, e.clientY);
             st.dragging = {
               pointerId: e.pointerId,
@@ -1053,7 +854,6 @@
       if (!st.open || st.tool === 'pan' || st.spacePan) return false;
 
       this._ensureAnnotateDom();
-      this._closeMarkerMenu();
       if (!this.grpAnnotations) return false;
 
       if (this.hoverTip) {
