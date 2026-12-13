@@ -15,6 +15,9 @@
   const ERA_HINT_PENALTY = 5;
   const ERA_ROUND_MAX = 20;
   const ERA_DEFAULT_GUESS = 600;
+  const ERA_NUDGE_HOLD_DELAY_MS = 350;
+  const ERA_NUDGE_REPEAT_MS = 85;
+  const ERA_PULL_HINT_STORAGE_KEY = 'jiangshan_seen_era_pull_hint';
   const ERA_BLIND_PALETTE_RGB = [
     [193, 99, 76],
     [75, 139, 107],
@@ -453,6 +456,46 @@
       return prePrc[0] || null;
     }
 
+    _clearEraNudgeHold() {
+      if (this._eraNudgeDelayTimer) {
+        clearTimeout(this._eraNudgeDelayTimer);
+        this._eraNudgeDelayTimer = null;
+      }
+      if (this._eraNudgeRepeatTimer) {
+        clearInterval(this._eraNudgeRepeatTimer);
+        this._eraNudgeRepeatTimer = null;
+      }
+      if (
+        this._eraNudgeActiveBtn &&
+        this._eraNudgeActiveBtn.classList &&
+        typeof this._eraNudgeActiveBtn.classList.remove === 'function'
+      ) {
+        this._eraNudgeActiveBtn.classList.remove('is-holding');
+      }
+      this._eraNudgeActiveBtn = null;
+    }
+
+    _hasSeenEraPullHint() {
+      if (this._eraPullHintSeen !== undefined) return this._eraPullHintSeen;
+      let seen = false;
+      try {
+        if (typeof localStorage !== 'undefined' && localStorage) {
+          seen = localStorage.getItem(ERA_PULL_HINT_STORAGE_KEY) === '1';
+        }
+      } catch (_) {}
+      this._eraPullHintSeen = seen;
+      return seen;
+    }
+
+    _markEraPullHintSeen() {
+      this._eraPullHintSeen = true;
+      try {
+        if (typeof localStorage !== 'undefined' && localStorage) {
+          localStorage.setItem(ERA_PULL_HINT_STORAGE_KEY, '1');
+        }
+      } catch (_) {}
+    }
+
     _shiftEraGuessYear(delta) {
       const q = this.challenge;
       if (!q || q.variant !== 'era' || q.answered || q.finished) return;
@@ -472,6 +515,7 @@
     }
 
     startEraChallenge(opts = {}) {
+      this._clearEraNudgeHold();
       this._recordGestureClick();
       this.stopAutoplay();
       if (typeof this._closeMobileYearEditor === 'function') this._closeMobileYearEditor();
@@ -658,6 +702,7 @@
     }
 
     _renderEraDock() {
+      this._clearEraNudgeHold();
       const dock = this._id('era-quiz-dock');
       if (!dock) return;
       const q = this.challenge;
@@ -801,6 +846,11 @@
           `</div>`;
 
       dock.innerHTML =
+        (answered
+          ? ''
+          : `<div class="era-pull-hint is-hidden" aria-hidden="true">${escHtml(
+              isEn ? 'Drag up for fine' : this._zh('上拉精调')
+            )}</div>`) +
         `<div class="era-dock-scrubber">` +
         `  ${floatBubbleHtml}` +
         `  <div class="era-ruler-wrap${answered ? ' is-locked' : ''}" id="era-ruler-track" role="slider" tabindex="0" aria-valuemin="${ERA_MIN_YEAR}" aria-valuemax="${ERA_MAX_YEAR}" aria-valuenow="${guessYear}" aria-label="${escHtml(this.uiStr('era_ruler_aria', '历史断代年份尺'))}">` +
@@ -836,9 +886,84 @@
 
         if (typeof dock.querySelectorAll === 'function') {
           for (const btn of dock.querySelectorAll('.era-nudge-btn')) {
-            btn.onclick = () => this._shiftEraGuessYear(Number(btn.dataset.delta || 0));
+            const delta = Number(btn.dataset.delta || 0);
+            let didRepeat = false;
+            let suppressClickUntil = 0;
+            btn.onclick = () => {
+              if (didRepeat || (suppressClickUntil && Date.now() < suppressClickUntil)) {
+                didRepeat = false;
+                suppressClickUntil = 0;
+                return;
+              }
+              this._shiftEraGuessYear(delta);
+            };
+            if (typeof btn.addEventListener === 'function') {
+              btn.addEventListener('contextmenu', (e) => {
+                if (e && e.cancelable && typeof e.preventDefault === 'function') {
+                  e.preventDefault();
+                }
+              });
+              btn.addEventListener('pointerdown', (e) => {
+                const curQ = this.challenge;
+                if (!curQ || curQ.variant !== 'era' || curQ.answered || curQ.finished) return;
+                if (typeof e.button === 'number' && e.button !== 0) return;
+                this._clearEraNudgeHold();
+                didRepeat = false;
+                suppressClickUntil = 0;
+                if (typeof btn.setPointerCapture === 'function' && e.pointerId !== undefined) {
+                  try {
+                    btn.setPointerCapture(e.pointerId);
+                  } catch (_) {}
+                }
+                this._eraNudgeActiveBtn = btn;
+                this._eraNudgeDelayTimer = setTimeout(() => {
+                  this._eraNudgeDelayTimer = null;
+                  const activeQ = this.challenge;
+                  if (
+                    !activeQ ||
+                    activeQ.variant !== 'era' ||
+                    activeQ.answered ||
+                    activeQ.finished
+                  ) {
+                    this._clearEraNudgeHold();
+                    return;
+                  }
+                  didRepeat = true;
+                  if (btn.classList && typeof btn.classList.add === 'function') {
+                    btn.classList.add('is-holding');
+                  }
+                  this._shiftEraGuessYear(delta);
+                  this._eraNudgeRepeatTimer = setInterval(() => {
+                    const tickQ = this.challenge;
+                    if (!tickQ || tickQ.variant !== 'era' || tickQ.answered || tickQ.finished) {
+                      this._clearEraNudgeHold();
+                      return;
+                    }
+                    this._shiftEraGuessYear(delta);
+                  }, ERA_NUDGE_REPEAT_MS);
+                }, ERA_NUDGE_HOLD_DELAY_MS);
+              });
+              const stopHold = () => {
+                if (didRepeat) {
+                  didRepeat = false;
+                  suppressClickUntil = Date.now() + 400;
+                }
+                this._clearEraNudgeHold();
+              };
+              btn.addEventListener('pointerup', stopHold);
+              btn.addEventListener('pointercancel', stopHold);
+              btn.addEventListener('lostpointercapture', stopHold);
+              btn.addEventListener('pointerleave', stopHold);
+            }
           }
         }
+
+        const pullHintEl = dock.querySelector('.era-pull-hint');
+        const setPullHintVisible = (visible) => {
+          if (pullHintEl && pullHintEl.classList && typeof pullHintEl.classList.toggle === 'function') {
+            pullHintEl.classList.toggle('is-hidden', !visible);
+          }
+        };
 
         const track = dock.querySelector('#era-ruler-track');
         if (track && !answered) {
@@ -850,6 +975,9 @@
             else delete track.dataset.precision;
           };
           let dragging = false;
+          let startX = 0;
+          let movedPx = 0;
+          let hintShownThisDrag = false;
           let lastX = 0;
           let virtualPct = guessPct;
           let enteredFine = false;
@@ -860,12 +988,19 @@
             if (!rect || rect.width <= 0) return;
             if (e.cancelable) e.preventDefault();
             dragging = true;
+            startX = e.clientX;
+            movedPx = 0;
+            hintShownThisDrag = false;
             lastX = e.clientX;
             virtualPct = clampPct(((e.clientX - rect.left) / rect.width) * 100);
             enteredFine = false;
             q._precisionTier = 0;
             setPrecisionAttr(0);
             track.classList.add('is-dragging');
+            if (this._getEraDockTier() <= 1 && !this._hasSeenEraPullHint()) {
+              hintShownThisDrag = true;
+              setPullHintVisible(true);
+            }
             if (typeof track.setPointerCapture === 'function') {
               try {
                 track.setPointerCapture(e.pointerId);
@@ -878,11 +1013,14 @@
             if (!dragging || q.answered || q.finished) return;
             const rect = track.getBoundingClientRect();
             if (!rect || rect.width <= 0) return;
+            movedPx = Math.max(movedPx, Math.abs(e.clientX - startX));
             const pullUp = Math.max(0, rect.top - e.clientY);
             const tier = pullUp >= 84 ? 2 : pullUp >= 32 ? 1 : 0;
             const dxPct = ((e.clientX - lastX) / rect.width) * 100;
             if (tier > 0) {
               enteredFine = true;
+              this._markEraPullHintSeen();
+              setPullHintVisible(false);
               const rate = tier === 2 ? 0.1 : 0.25;
               virtualPct = clampPct(virtualPct + dxPct * rate);
             } else if (enteredFine) {
@@ -902,6 +1040,14 @@
             enteredFine = false;
             q._precisionTier = 0;
             setPrecisionAttr(0);
+            setPullHintVisible(false);
+            if (hintShownThisDrag && movedPx >= 12 && !this._hasSeenEraPullHint()) {
+              this._eraPullHintDragCount = (this._eraPullHintDragCount || 0) + 1;
+              if (this._eraPullHintDragCount >= 2) {
+                this._markEraPullHintSeen();
+              }
+            }
+            hintShownThisDrag = false;
             track.classList.remove('is-dragging');
             this._updateEraDockNeedleOnly();
           };
@@ -1012,6 +1158,7 @@
     }
 
     _evaluateEraGuess() {
+      this._clearEraNudgeHold();
       const q = this.challenge;
       if (!q || q.variant !== 'era' || q.answered || q.index >= q.deck.length) return;
       q._precisionTier = 0;
@@ -1162,6 +1309,7 @@
     }
 
     _finishEraChallenge() {
+      this._clearEraNudgeHold();
       const q = this.challenge;
       if (!q || q.variant !== 'era') return;
       q.finished = true;

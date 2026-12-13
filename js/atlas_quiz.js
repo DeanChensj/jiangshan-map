@@ -319,6 +319,7 @@
     }
 
     stopChallenge(keepPaneState = false) {
+      if (typeof this._clearEraNudgeHold === 'function') this._clearEraNudgeHold();
       this.challenge = null;
       syncShareControls(this, false);
       this._syncChallengeMobileDock();

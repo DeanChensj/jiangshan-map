@@ -1237,6 +1237,21 @@
         footEl.classList.add('is-hidden');
       }
       const subEl = this._id('genealogy-sub');
+      let retrying = false;
+      const triggerRetry = () => {
+        if (retrying) return;
+        retrying = true;
+        const btn = this._id('act-retry-lazy');
+        if (btn) {
+          btn.disabled = true;
+          if (typeof btn.setAttribute === 'function') {
+            btn.setAttribute('aria-busy', 'true');
+          }
+          btn.textContent = isEn ? 'Retrying…' : this._zh('重试中…');
+        }
+        this._clearLazyRetryListener();
+        return retryFn();
+      };
       if (subEl) {
         const msg = isEn
           ? 'Network offline. Reconnect or retry loading.'
@@ -1249,8 +1264,8 @@
         if (retryBtn) {
           retryBtn.addEventListener('click', (e) => {
             e.stopPropagation();
-            this._clearLazyRetryListener();
-            retryFn();
+            if (retryBtn.disabled) return;
+            triggerRetry();
           });
         }
       }
@@ -1259,10 +1274,7 @@
       if (vf) vf.classList.add('has-active-genealogy');
       this._syncMobileOverlayState();
       if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
-        const onOnline = () => {
-          this._clearLazyRetryListener();
-          return retryFn();
-        };
+        const onOnline = () => triggerRetry();
         this._lazyRetryHandler = onOnline;
         window.addEventListener('online', onOnline, { once: true });
       }
@@ -6649,11 +6661,10 @@
         if (!events.length) {
           const li = document.createElement('li');
           li.className = 'polity-empty';
-          li.innerHTML = `<span class="ev-yr">—</span><span>${
-            en
-              ? 'No dedicated chronicle entries yet; drag the timeline to watch its territory change.'
-              : this._zh('暂无专属编年条目，可拖动时间轴查看其疆域演变。')
-          }</span>`;
+          if (typeof li.setAttribute === 'function') li.setAttribute('aria-disabled', 'true');
+          li.textContent = en
+            ? 'No dedicated chronicle entries yet; drag the timeline to watch its territory change.'
+            : this._zh('暂无专属编年条目，可拖动时间轴查看其疆域演变。');
           ul.appendChild(li);
         }
       }
