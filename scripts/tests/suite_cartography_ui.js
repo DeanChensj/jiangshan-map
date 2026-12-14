@@ -2032,6 +2032,87 @@ async function runCartographyUiSuite(ctx) {
     assert.strictEqual(cameraPanCalls, 0, 'Pure-territory stepping must not auto-pan camera');
     assert.strictEqual(balloonOpenCalls, 0, 'Pure-territory stepping must not open milestone balloon');
 
+    // Chronicle clicks under hidden #chk-milestones must also suppress #milestone-balloon while keeping activeMilestone
+    {
+      const m755 = tang.milestones.find((m) => m.year === 755);
+      const balloonClasses = new Set(['is-hidden']);
+      const vfClasses = new Set();
+      const savedBalloon = ctrl.milestoneBalloon;
+      const savedLocale = ctrl.locale;
+      const savedId = ctrl._id;
+      const savedUpdateStates = ctrl._updateMilestoneStates;
+      const savedMeasure = ctrl._measureMilestoneBalloonSize;
+      const savedSyncPeek = ctrl._syncMobileChroniclePeek;
+      const savedViewport = {
+        classList: {
+          add: (c) => vfClasses.add(c),
+          remove: (c) => vfClasses.delete(c),
+          contains: (c) => vfClasses.has(c),
+        },
+      };
+      ctrl._id = (id) => (id === 'viewport-frame' ? savedViewport : savedId.call(ctrl, id));
+      ctrl._updateMilestoneStates = () => {};
+      ctrl._measureMilestoneBalloonSize = () => {};
+      ctrl._syncMobileChroniclePeek = () => {};
+      ctrl.milestoneBalloon = {
+        innerHTML: '',
+        classList: {
+          add: (...cs) => cs.forEach((c) => balloonClasses.add(c)),
+          remove: (...cs) => cs.forEach((c) => balloonClasses.delete(c)),
+          contains: (c) => balloonClasses.has(c),
+        },
+        querySelector: () => null,
+      };
+      try {
+        hiddenFlag = true;
+        balloonClasses.delete('is-hidden');
+        vfClasses.add('has-open-milestone-balloon');
+        ctrl.year = 755;
+        ctrl.dynastyIdx = dynasties.indexOf(tang);
+        savedOpenBalloon.call(ctrl, tang, m755, { fromChronicle: true });
+        assert(
+          balloonClasses.has('is-hidden') && !vfClasses.has('has-open-milestone-balloon'),
+          'Chronicle click when #chk-milestones is hidden must keep #milestone-balloon hidden'
+        );
+        assert(
+          ctrl.activeMilestone && ctrl.activeMilestone.milestone === m755,
+          'Chronicle click when #chk-milestones is hidden must still select activeMilestone for list highlight and source'
+        );
+
+        hiddenFlag = false;
+        ctrl.locale = 'zh';
+        savedOpenBalloon.call(ctrl, tang, m755, { fromChronicle: true });
+        assert(
+          !balloonClasses.has('is-hidden') && vfClasses.has('has-open-milestone-balloon'),
+          'Chronicle click when #chk-milestones is visible must open #milestone-balloon'
+        );
+        assert(
+          ctrl.milestoneBalloon.innerHTML.includes('图层 → 重大事件'),
+          'Zh close button tooltip must mention 图层 → 重大事件'
+        );
+        ctrl.locale = 'en';
+        savedOpenBalloon.call(ctrl, tang, m755, { fromChronicle: true });
+        assert(
+          ctrl.milestoneBalloon.innerHTML.includes('Layers → Events'),
+          'En close button tooltip must mention Layers → Events'
+        );
+      } finally {
+        ctrl.milestoneBalloon = savedBalloon;
+        ctrl.locale = savedLocale;
+        ctrl._id = savedId;
+        ctrl._updateMilestoneStates = savedUpdateStates;
+        ctrl._measureMilestoneBalloonSize = savedMeasure;
+        ctrl._syncMobileChroniclePeek = savedSyncPeek;
+        hiddenFlag = true;
+      }
+      assert(
+        appCode.includes('fromChronicle: true') &&
+          appCode.includes('if (!milestonesHidden) {\n            this._frameMilestoneAnchors(') &&
+          appCode.includes('if (!milestonesHidden && ev.coord) this._panToward('),
+        'js/app.js must route chronicle list clicks through fromChronicle and guard framing/panning with !milestonesHidden'
+      );
+    }
+
     visited.length = 0;
     ctrl.year = ctrl.minYear;
     ctrl.startAutoplay();
