@@ -1933,8 +1933,8 @@ window.EN_LOCALE = {
       "Emperor Wen abolishes corporal punishment and land taxes, ushering in the Rule of Wen and Jing",
       "Chang'an"
     ],
-    "xihan:-25": [
-      "Protector-General Duan Huizong pacifies strife in Wusun and stabilizes the Pamir states",
+    "xihan:-11": [
+      "Envoy Duan Huizong enters Wusun to quell strife and slay Fanqiu, stabilizing the Western Regions",
       "Chigu (Issyk-Kul)"
     ],
     "xihan:24": [
