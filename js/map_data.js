@@ -156,7 +156,7 @@ window.DYNASTY_DATA = [
       {"ancient":"晋阳","modern":"太原","coord":[112.551,37.871],"tier":2,"remark":"太原郡治","aliases":["太原","晋阳（太原）"]},
       {"ancient":"安邑","modern":"运城·夏县","coord":[111.221,35.141],"tier":2,"remark":"河东郡治","aliases":["河东","安邑（河东）"]},
       {"ancient":"九原","modern":"包头","coord":[109.841,40.661],"tier":2,"appear":-215,"remark":"九原郡治"},
-      {"ancient":"肤施","modern":"榆林·绥德","coord":[110.261,37.501],"tier":2,"remark":"上郡治所","aliases":["上郡","肤施（上郡）"]},
+      {"ancient":"肤施","modern":"榆林","coord":[109.781,38.051],"tier":2,"remark":"上郡治所","aliases":["上郡","肤施（上郡）"]},
       {"ancient":"南郑","modern":"汉中","coord":[107.021,33.071],"tier":2,"remark":"汉中郡治","aliases":["汉中","南郑（汉中）"]},
       {"ancient":"江州","modern":"重庆","coord":[106.551,29.561],"tier":2,"remark":"巴郡治所","aliases":["巴郡","江州（巴郡）"]},
       {"ancient":"寿春","modern":"淮南·寿县","coord":[116.781,32.581],"tier":2,"remark":"九江郡治","aliases":["九江","寿春（九江）"]},
