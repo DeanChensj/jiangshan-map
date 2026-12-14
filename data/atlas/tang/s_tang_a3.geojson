@@ -8,7 +8,7 @@
     "polities": [
       "s_tang_a2/唐",
       "s_tang_a2b/安西都护府",
-      "昆陵 · 濛池都护府",
+      "昆陵、濛池都护府",
       "安北都护府",
       "s_tang_a1b/吐谷浑",
       "s_tang_a1b/吐蕃",
@@ -55,9 +55,9 @@
   "features": [
     {
       "type": "Feature",
-      "id": "昆陵 · 濛池都护府",
+      "id": "昆陵、濛池都护府",
       "properties": {
-        "title": "昆陵 · 濛池都护府",
+        "title": "昆陵、濛池都护府",
         "tint": "#c6952b",
         "role": "protectorate",
         "anchor": [82.5, 45]

@@ -1105,7 +1105,7 @@ async function runTraceGenealogySuite(ctx) {
     '印度',
     '不丹',
     '尼泊尔',
-    '克什米尔 · 拉达克',
+    '克什米尔、拉达克',
     '莫卧儿帝国',
     '锡克（拉合尔）',
     '阿富汗',
@@ -1170,7 +1170,7 @@ async function runTraceGenealogySuite(ctx) {
   for (const sk of ['s_ming_a', 's_ming_a2']) {
     const mingPol = (snapshots[sk].polities || []).find((p) => p.title === '明');
     const hamiPol = (snapshots[sk].polities || []).find((p) => p.title === '哈密卫');
-    const mongolPol = (snapshots[sk].polities || []).find((p) => p.title === '蒙古诸部 · 东察合台');
+    const mongolPol = (snapshots[sk].polities || []).find((p) => p.title === '蒙古诸部、东察合台');
     assert(
       hamiPol &&
         hamiPol.role === 'protectorate' &&
@@ -1192,7 +1192,7 @@ async function runTraceGenealogySuite(ctx) {
     );
     assert(
       mongolPol && !pointInShape(93.511, 42.821, mongolPol.shape),
-      `${sk}: 蒙古诸部 · 东察合台 must not overlap Hami ([93.511, 42.821])`
+      `${sk}: 蒙古诸部、东察合台 must not overlap Hami ([93.511, 42.821])`
     );
   }
 
