@@ -182,7 +182,7 @@ window.EN_LOCALE = {
     "roc": {
       "name": "Republic of China",
       "short": "ROC",
-      "capital": "Beijing → Nanjing",
+      "capital": "Beijing → Nanjing (Wartime: Chongqing)",
       "desc": "The 1911 Xinhai Revolution ended two millennia of imperial rule and founded the Republic in 1912, followed by the Beiyang Warlord Era, the Northern Expedition, the fourteen-year War of Resistance against Japan and the retrocession of Taiwan (1945), and the Civil War (1946–1949)."
     },
     "prc": {
@@ -974,7 +974,7 @@ window.EN_LOCALE = {
       "Shenyang"
     ],
     "roc:1937": [
-      "Marco Polo Bridge Incident sparks total war; after Shanghai the government moves to Chongqing",
+      "Marco Polo Bridge sparks total war; Shanghai & Nanjing fall, government moves to Chongqing",
       "Lugou Bridge · Shanghai · Chongqing"
     ],
     "roc:1940": [
@@ -2198,7 +2198,7 @@ window.EN_LOCALE = {
       "Jingyang"
     ],
     "qin:-213": [
-      "First Emperor decrees the Burning of Books on Li Si advice, executing scholars next year",
+      "First Emperor decrees the Burning of Books on Li Si's advice, executing scholars next year",
       "Xianyang"
     ],
     "qin:-203": [
@@ -4693,6 +4693,22 @@ window.EN_LOCALE = {
     "937年段思平建大理国": "Duan Siping founded Dali Kingdom (937 CE)",
     "三川郡治": "Seat of Sanchuan Commandery",
     "三次长沙会战": "Site of the Battles of Changsha",
+    "抗战时期四次长沙会战（前三次大捷）": "Site of four wartime Battles of Changsha (first three victories)",
+    "布山": "Bushan",
+    "布山（桂林）": "Bushan (Guilin)",
+    "桂林郡治": "Seat of Guilin Commandery",
+    "桂平": "Guiping",
+    "吴县": "Wu County",
+    "吴中": "Wuzhong",
+    "陈县": "Chenxian",
+    "陈郡": "Chen Commandery",
+    "陈县（张楚）": "Chenxian (Zhangchu)",
+    "陈胜张楚政权都城": "Capital of Chen Sheng's Zhangchu regime",
+    "西楚霸王项羽都城": "Capital of Hegemon-King Xiang Yu's Western Chu",
+    "曹魏扬州治所，淮南三叛中心": "Seat of Cao Wei's Yangzhou and center of the Three Rebellions in Shouchun",
+    "1926年底至1927年国民政府迁驻武汉；1938年武汉会战": "Nationalist Government seat (late 1926–1927); 1938 Battle of Wuhan",
+    "1929年由奉天改称沈阳；1931年九一八事变": "Renamed Shenyang from Fengtian in 1929; site of the 1931 Mukden Incident",
+    "北京→南京（抗战陪都重庆）": "Beijing → Nanjing (Wartime: Chongqing)",
     "上郡治所": "Seat of Shang Commandery",
     "东吴水军重镇": "Eastern Wu naval stronghold",
     "东扬州治所": "Seat of Dongyang Province",
