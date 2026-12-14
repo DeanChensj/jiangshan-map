@@ -75,44 +75,86 @@ ${JSON.stringify(jsonLdObj, null, 2)}
 </head>`;
 }
 
+const LOCALE_BTN_SVG =
+  '<svg class="btn-svg" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="currentColor"><path d="M18.5 10l4.4 11h-2.155l-1.201-3h-4.09l-1.199 3h-2.154L16.5 10h2zM10 2v2h6v2h-1.968a18.222 18.222 0 0 1-3.62 6.301 14.864 14.864 0 0 0 2.336 1.707l-.751 1.878A17.015 17.015 0 0 1 9 13.725a16.676 16.676 0 0 1-6.201 3.548l-.536-1.929a14.7 14.7 0 0 0 5.327-3.042A18.078 18.078 0 0 1 4.767 8h2.24A16.032 16.032 0 0 0 9 10.877a16.165 16.165 0 0 0 2.91-4.876L2 6V4h6V2h2zm7.5 10.885L16.253 16h2.492L17.5 12.885z"/></svg>';
+
+const GITHUB_MARK_SVG =
+  '<svg class="btn-svg" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>';
+
+function renderLocaleOptionItem(locale, label, { selected = false, href = '', htmlLang = '' } = {}) {
+  const cls = `locale-pop-item${selected ? ' is-selected' : ''}`;
+  const inner = `<span class="locale-pop-name">${escHtml(label)}</span><span class="locale-pop-check" aria-hidden="true">✓</span>`;
+  if (href) {
+    const langAttr = htmlLang ? ` lang="${escHtml(htmlLang)}"` : '';
+    return `        <a class="${cls}" role="menuitemradio" data-locale="${escHtml(locale)}" aria-checked="${selected ? 'true' : 'false'}" href="${escHtml(href)}"${langAttr}>${inner}</a>`;
+  }
+  return `        <button class="${cls}" type="button" role="menuitemradio" data-locale="${escHtml(locale)}" aria-checked="${selected ? 'true' : 'false'}">${inner}</button>`;
+}
+
 function renderTopHeader({ activeNav = '', lang = 'zh', mapBase = '../', langSwitchHref = '' } = {}) {
   const mapHref = escHtml(buildMapHref('', { lang, base: mapBase }));
-  if (lang === 'en') {
-    const zhHref = escHtml(langSwitchHref || 'about.html');
-    return `  <header class="top-bar">
-    <div class="top-bar-inner">
-      <a class="brand-link" href="${mapHref}">
+  const isEn = lang === 'en';
+  const localeTitle = isEn ? 'Switch language' : '切换语言 / Switch language';
+  const ghTitle = isEn ? 'Star DeanChensj/jiangshan-map on GitHub' : '在 GitHub 上为「江山时序」点亮 Star';
+  const brandHtml = isEn
+    ? `      <a class="brand-link" href="${mapHref}">
         <span class="seal-badge">江山时序</span>
         <span>Jiangshan Atlas</span>
-      </a>
-      <nav class="top-nav" aria-label="Site navigation">
+      </a>`
+    : `      <a class="brand-link" href="${mapHref}">
+        <span class="seal-badge">江山时序</span>
+        <span>历史舆图图志</span>
+      </a>`;
+  const navHtml = isEn
+    ? `      <nav class="top-nav" aria-label="Site navigation">
         <a href="${mapHref}">Interactive Map</a>
         <a href="index.html">Monographs</a>
         <a href="about-en.html"${activeNav === 'about' ? ' class="is-current"' : ''}>About</a>
-        <a href="https://github.com/DeanChensj/jiangshan-map" target="_blank" rel="noopener noreferrer">GitHub</a>
-        <a class="lang-switch-link" href="${zhHref}" lang="zh-CN" title="阅读中文版">中文</a>
-      </nav>
-    </div>
-  </header>`;
-  }
-  const enSwitchHtml = langSwitchHref
-    ? `\n        <a class="lang-switch-link no-hant" href="${escHtml(langSwitchHref)}" lang="en" title="Read in English">EN</a>`
-    : '';
-  return `  <header class="top-bar">
-    <div class="top-bar-inner">
-      <a class="brand-link" href="${mapHref}">
-        <span class="seal-badge">江山时序</span>
-        <span>历史舆图图志</span>
-      </a>
-      <nav class="top-nav" aria-label="专题图志导航">
+      </nav>`
+    : `      <nav class="top-nav" aria-label="专题图志导航">
         <a href="${mapHref}">交互舆图</a>
         <a href="index.html"${activeNav === 'index' ? ' class="is-current"' : ''}>图志总览</a>
         <a href="persons.html"${activeNav === 'persons' ? ' class="is-current"' : ''}>人物志</a>
         <a href="places.html"${activeNav === 'places' ? ' class="is-current"' : ''}>地区志</a>
         <a href="about.html"${activeNav === 'about' ? ' class="is-current"' : ''}>关于</a>
-        <a href="https://github.com/DeanChensj/jiangshan-map" target="_blank" rel="noopener noreferrer">GitHub</a>${enSwitchHtml}
-        <button id="act-topic-hant" class="hant-toggle-btn no-hant" type="button" aria-pressed="false" title="切換為繁體中文">繁</button>
-      </nav>
+      </nav>`;
+
+  const popoverItems = [];
+  if (isEn) {
+    const zhBase = langSwitchHref || 'about.html';
+    const sep = zhBase.includes('?') ? '&' : '?';
+    popoverItems.push(
+      renderLocaleOptionItem('zh', '简体中文', { href: `${zhBase}${sep}lang=zh`, htmlLang: 'zh-CN' }),
+      renderLocaleOptionItem('zh-tw', '繁體中文', { href: `${zhBase}${sep}lang=zh-tw`, htmlLang: 'zh-Hant' }),
+      renderLocaleOptionItem('en', 'English', { selected: true })
+    );
+  } else {
+    popoverItems.push(
+      renderLocaleOptionItem('zh', '简体中文', { selected: true }),
+      renderLocaleOptionItem('zh-tw', '繁體中文')
+    );
+    if (langSwitchHref) {
+      popoverItems.push(renderLocaleOptionItem('en', 'English', { href: langSwitchHref, htmlLang: 'en' }));
+    }
+  }
+
+  return `  <header class="top-bar">
+    <div class="top-bar-inner">
+${brandHtml}
+${navHtml}
+      <div class="top-actions no-hant">
+        <button id="act-topic-locale" class="top-action-btn locale-menu-btn" type="button" aria-expanded="false" aria-controls="topic-locale-popover" aria-haspopup="menu" title="${escHtml(localeTitle)}" aria-label="${escHtml(localeTitle)}">
+          ${LOCALE_BTN_SVG}
+        </button>
+        <a class="top-action-btn github-star-btn" href="https://github.com/DeanChensj/jiangshan-map" target="_blank" rel="noopener noreferrer" title="${escHtml(ghTitle)}" aria-label="Star on GitHub">
+          ${GITHUB_MARK_SVG}
+          <span class="star-mark" aria-hidden="true">★</span>
+          <span>Star</span>
+        </a>
+      </div>
+      <div id="topic-locale-popover" class="locale-popover is-hidden no-hant" role="menu" aria-label="${escHtml(localeTitle)}">
+${popoverItems.join('\n')}
+      </div>
     </div>
   </header>`;
 }
@@ -162,19 +204,6 @@ function renderTableFilterBar(tableId, placeholderZh, totalCount, { force = fals
           <input class="table-filter-input" type="search" data-filter-table="${escHtml(tableId)}" placeholder="${escHtml(placeholderZh)}" aria-label="${escHtml(placeholderZh)}" />
           <button class="table-filter-clear is-hidden" type="button" data-filter-clear="${escHtml(tableId)}">清除</button>
           <span class="table-filter-count" data-filter-count="${escHtml(tableId)}">共 ${totalCount} 项</span>
-        </div>`;
-}
-
-function renderFilterPresetChips(tableId, presets) {
-  if (!Array.isArray(presets) || !presets.length) return '';
-  const btns = presets
-    .map(
-      (pr, idx) =>
-        `<button type="button" class="filter-preset-btn${idx === 0 ? ' is-active' : ''}" data-filter-preset-table="${escHtml(tableId)}" data-filter-preset-val="${escHtml(pr.value)}">${escHtml(pr.label)}</button>`
-    )
-    .join('\n          ');
-  return `        <div class="filter-preset-row">
-          ${btns}
         </div>`;
 }
 
@@ -324,7 +353,6 @@ module.exports = {
   renderTocSidebar,
   renderEmbedMapSection,
   renderTableFilterBar,
-  renderFilterPresetChips,
   renderPersonBioCard,
   renderGroupedSourcesSection,
   renderRelatedStrip,

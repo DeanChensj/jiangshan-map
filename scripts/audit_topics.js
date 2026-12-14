@@ -242,6 +242,10 @@ function auditAllTopics(outputs = generateAllOutputs()) {
       fail(f, 'Contains pruned UI clutter (.kicker/.stop-badge or crawler footer links)');
     }
 
+    if (!html.includes('id="act-topic-locale"') || !html.includes('id="topic-locale-popover"')) {
+      fail(f, 'Missing unified locale dropdown (#act-topic-locale / #topic-locale-popover)');
+    }
+
     const tocMatch = html.match(/<aside class="topic-toc"[\s\S]*?<\/aside>/);
     if (tocMatch) {
       const tocLinks = tocMatch[0].match(/class="toc-link/g) || [];
@@ -462,7 +466,10 @@ function auditAllTopics(outputs = generateAllOutputs()) {
           fail(f, `Missing standalone person link person-${p.key}.html in persons.html`);
         }
       }
-      const rows = parseTableRows((html.match(/<table id="tbl-persons"[\s\S]*?<\/table>/) || [''])[0]);
+      if (!html.includes('<aside class="topic-toc"')) {
+        fail(f, 'Missing unified .topic-toc sidebar in persons.html');
+      }
+      const rows = parseTableRows((html.match(/<table id="tbl-persons-curated"[\s\S]*?<\/table>/) || [''])[0]);
       for (const p of standalonePersons.filter((profile) => profile.isRelic)) {
         const row = rows.find(([label]) => label && label.includes(`href="person-${p.key}.html"`));
         const sites = dedupeConsecutive(ctrl._collectPersonEvents(p).map((ev) => ev.siteZh).filter(Boolean));
@@ -574,6 +581,9 @@ function auditAllTopics(outputs = generateAllOutputs()) {
     }
 
     if (f === 'places.html') {
+      if (!html.includes('<aside class="topic-toc"')) {
+        fail(f, 'Missing unified .topic-toc sidebar in places.html');
+      }
       for (const pl of placesCatalog || []) {
         if (!html.includes(`place-${pl.slug}.html`)) {
           fail(f, `Missing core place link place-${pl.slug}.html in places.html`);
