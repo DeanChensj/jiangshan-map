@@ -29,7 +29,10 @@
   "event:qing:1877b": [{ "w": "qingshigao", "loc": "卷23 德宗本纪一；卷413 列传二百 曾国荃传 光绪初年山西大旱赈务", "url": "https://zh.wikisource.org/wiki/清史稿/卷413" }],
   "event:qing:1878b": [{ "w": "qingshigao", "loc": "卷149 交通志一 铁路 光绪四年开平煤矿及唐胥铁路" }],
   "event:qing:1887": [{ "w": "qingshigao", "loc": "卷71 志四十六 地理十八 台湾 台湾府 光绪十三年移设桥孜图" }],
+  "event:qing:1890": [{ "w": "qingshigao", "loc": "卷437 列传二百二十四 张之洞传 光绪十六年督鄂建汉阳铁厂", "url": "https://zh.wikisource.org/wiki/清史稿/卷437" }],
   "event:qing:1894": [{ "w": "qingshigao", "loc": "卷23 德宗本纪一 光绪二十年九月日军渡鸭绿江陷九连城、安东" }],
+  "event:qing:1895c": [{ "w": "qingshigao", "loc": "卷132 志一百七 兵三 防军陆军 光绪二十一年袁世凯小站练新建陆军", "url": "https://zh.wikisource.org/wiki/清史稿/卷132" }],
+  "event:qing:1900b": [{ "w": "qingshigao", "loc": "卷413 列传二百 刘坤一传；卷437 列传二百二十四 张之洞传 光绪二十六年议定东南互保", "url": "https://zh.wikisource.org/wiki/清史稿/卷413" }],
   "event:qing:1907": [{ "w": "qingshigao", "loc": "卷24 德宗本纪二 光绪三十三年改东三省行省；卷55 地理志二 奉天", "url": "https://zh.wikisource.org/wiki/清史稿/卷24" }],
   "event:qing:1910": [{ "w": "wuliande", "loc": "1910年12月—1911年4月 哈尔滨傅家甸肺鼠疫防疫实录" }, { "w": "qingshigao", "loc": "卷25 宣统本纪 宣统二年冬东三省疫作" }],
   "milestone:qing:1652": [{ "w": "qingshigao", "loc": "卷5 本纪五 世祖二 顺治九年七月李定国陷桂林、孔有德自焚死；十一月尼堪战殁于衡州", "url": "https://zh.wikisource.org/wiki/清史稿/卷5" }],
@@ -40,5 +43,7 @@
   "milestone:qing:1776": [{ "w": "qingshigao", "loc": "卷14 高宗本纪五 乾隆四十一年二月；卷318 阿桂传", "url": "https://zh.wikisource.org/wiki/清史稿/卷14" }],
   "milestone:qing:1791": [{ "w": "chengweiyuan_xu", "loc": "乾隆五十六年（1791）辛亥萃文书屋木活字本程伟元序" }],
   "milestone:qing:1853": [{ "w": "qingshigao", "loc": "卷20 文宗本纪 咸丰三年二月乙酉 太平军克江宁", "url": "https://zh.wikisource.org/wiki/清史稿/卷20" }],
-  "milestone:qing:1872": [{ "w": "qingshigao", "loc": "卷149 交通志四 轮船 同治十一年；卷411 李鸿章传", "url": "https://zh.wikisource.org/wiki/清史稿/卷149" }]
+  "milestone:qing:1872": [{ "w": "qingshigao", "loc": "卷149 交通志四 轮船 同治十一年；卷411 李鸿章传", "url": "https://zh.wikisource.org/wiki/清史稿/卷149" }],
+  "milestone:qing:1902": [{ "w": "qingshigao", "loc": "卷24 德宗本纪二 光绪二十七年至二十八年袁世凯署理并实授直隶总督兼北洋大臣", "url": "https://zh.wikisource.org/wiki/清史稿/卷24" }, { "w": "qingshigao", "loc": "卷132 志一百七 兵三 防军陆军 编练北洋新军", "url": "https://zh.wikisource.org/wiki/清史稿/卷132" }],
+  "milestone:qing:1904": [{ "w": "qingshigao", "loc": "卷24 德宗本纪二 光绪三十年日俄构兵于辽东，清廷宣布局外中立", "url": "https://zh.wikisource.org/wiki/清史稿/卷24" }]
 }

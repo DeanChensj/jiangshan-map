@@ -954,7 +954,7 @@ window.EN_LOCALE = {
       "Wuchang"
     ],
     "roc:1912": [
-      "Sun Yat-sen founds the Republic of China in Nanjing; Puyi abdicates, ending imperial rule",
+      "Sun Yat-sen founds the Republic; Yuan Shikai brokers Puyi's abdication and becomes President",
       "Nanjing · Beijing"
     ],
     "roc:1913": [
@@ -968,6 +968,10 @@ window.EN_LOCALE = {
     "roc:1928": [
       "NRA completes the Northern Expedition; Zhang Xueliang's Flag Replacement nominally unifies China",
       "Nanjing"
+    ],
+    "roc:1930": [
+      "Central Plains War: Chiang defeats Yan & Feng; Zhang Xueliang intervenes, thinning Manchuria",
+      "Zhengzhou · Shangqiu"
     ],
     "roc:1931": [
       "Mukden Incident (Sept 18): Kwantung Army seizes Shenyang and occupies Manchuria",
@@ -1765,6 +1769,14 @@ window.EN_LOCALE = {
       "Yikuang and Li Hongzhang sign the Boxer Protocol with 11 powers (450M-tael indemnity)",
       "Beijing"
     ],
+    "qing:1902": [
+      "In Late Qing reforms, Yuan Shikai takes charge of Beiyang and builds the Six Divisions",
+      "Tianjin · Baoding"
+    ],
+    "qing:1904": [
+      "Russo-Japanese War in Manchuria; Japan seizes Lushun, Dalian & the South Manchuria Railway",
+      "Lushun · Shenyang"
+    ],
     "xihan:-8": [
       "Emperor Cheng establishes Three Excellencies; Wang Mang becomes Grand Marshal",
       "Chang'an"
@@ -1844,6 +1856,10 @@ window.EN_LOCALE = {
     "roc:1946": [
       "Nationalist Government recognizes the Outer Mongolian referendum, detaching Outer Mongolia",
       "Kulun (Ulaanbaatar)"
+    ],
+    "roc:1947": [
+      "After peace talks collapse into full civil war, Liu–Deng forces thrust into the Dabie Mountains",
+      "Dabie Mountains"
     ],
     "xihan:-91": [
       "Witchcraft Crisis: Jiang Chong frames Prince Liu Ju to suicide; Sima Qian finishes the Shiji",
