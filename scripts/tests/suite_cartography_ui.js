@@ -722,7 +722,7 @@ async function runCartographyUiSuite(ctx) {
         );
       }
       // 2) Southern Xiongnu Tributary (南匈奴, 48-214 CE) in Meiji ([111.05, 39.85]) & Wuyuan ([108.27, 41.10]), excluding Lingzhou ([106.28, 38.09])
-      for (const sk of ['s_donghan_b2', 's_donghan_c', 's_donghan', 's_donghan_d1', 's_donghan_d2', 's_donghan_d', 's_donghan_e0', 's_donghan_e1']) {
+      for (const sk of ['s_donghan_b2', 's_donghan_c', 's_donghan', 's_donghan_d1', 's_donghan_d2', 's_donghan_200', 's_donghan_d', 's_donghan_e0', 's_donghan_e1']) {
         assert(
           hasPolAt(sk, '南匈奴', 111.05, 39.85) &&
             hasPolAt(sk, '南匈奴', 108.27, 41.10) &&
@@ -730,6 +730,16 @@ async function runCartographyUiSuite(ctx) {
           `${sk}: Meiji & Wuyuan must belong to 南匈奴 while Lingzhou stays in Central/Hexi administration`
         );
       }
+      // 2b) Battle of Guandu (200-203 CE, s_donghan_200) vs Ye capture (204-207 CE, s_donghan_d)
+      assert(
+        hasPolAt('s_donghan_200', '曹操', 114.001, 34.751) &&
+          hasPolAt('s_donghan_200', '曹操', 116.78, 32.58) &&
+          hasPolAt('s_donghan_200', '袁绍', 114.391, 36.101) &&
+          !hasPolAt('s_donghan_200', '曹操', 114.391, 36.101) &&
+          hasPolAt('s_donghan_200', '孙权', 119.451, 32.201) &&
+          hasPolAt('s_donghan_d', '曹操', 114.391, 36.101),
+        's_donghan_200 (200-203 CE) must keep Ye under Yuan Shao across the Yellow River while Cao Cao holds Guandu & Shouchun and Sun Quan holds Jiangdong, then pass Ye to Cao Cao in s_donghan_d (204-207 CE)'
+      );
       // 3) Riyue Mountain — Linqiang divide & Wang Mang Xihai Commandery (西海郡, 8-23 CE)
       assert(
         hasPolAt('s_xihan_d', '新朝', 100.99, 36.90) && hasPolAt('s_xihan_d', '新朝', 99.85, 36.85),
