@@ -1646,8 +1646,10 @@ async function runSearchRuntimeSuite(ctx) {
                   styleCss.includes('.quiz-popover {') &&
                     styleCss.includes('.is-era-challenge:not(.is-challenge-answered) .polity-shape:not(.neighbor):nth-of-type(6n+1)') &&
                     styleCss.includes('#viewport-frame.is-era-challenge[data-era-shift="1"]') &&
+                    styleCss.includes('.era-ruler-viewport') &&
+                    styleCss.includes('.era-year-stepper') &&
                     styleCss.includes('touch-action: none;'),
-                  'css/style.css must style .quiz-popover, rotated blind-map palette, and touch-action: none'
+                  'css/style.css must style .quiz-popover, rotated blind-map palette, unified ruler viewport, stepper, and touch-action: none'
                 );
                 assert(
                   /^[0-5]$/.test(String(getQuizEl('viewport-frame').dataset.eraShift || '')),
@@ -1659,197 +1661,308 @@ async function runSearchRuntimeSuite(ctx) {
                   'Era challenge must update #challenge-mode-title'
                 );
 
-                // Verify wheel nudge, vertical-pull precision scrubbing, first-drag pull hint, and press-and-hold nudge
+                // Verify unified ruler (wheel zoom, dblclick reset, touch hold zoom), direct year input
+                // (desktop #inp-era-year + mobile #era-mobile-year-editor), and keyboard arrow nudge
                 const dockEl = getQuizEl('era-quiz-dock');
-                const trackListeners = new Map();
-                const nudgeListeners = new Map();
-                const mobBubbleStub = makeQuizEl('div');
-                const floatBubbleStub = makeQuizEl('div');
-                const pullHintStub = makeQuizEl('div');
-                pullHintStub.classList.add('is-hidden');
-                const nudgeBtnStub = makeQuizEl('button');
-                nudgeBtnStub.dataset = { delta: '-10' };
-                nudgeBtnStub.addEventListener = (type, fn) => nudgeListeners.set(type, fn);
-                const trackStub = makeQuizEl('div');
+                const bindStub = (el) => {
+                  const listeners = new Map();
+                  el._listeners = listeners;
+                  el.addEventListener = (type, fn) => {
+                    if (!listeners.has(type)) listeners.set(type, []);
+                    listeners.get(type).push(fn);
+                  };
+                  el.dispatch = (type, ev = {}) => {
+                    for (const fn of listeners.get(type) || []) fn(ev);
+                  };
+                  return el;
+                };
+                const scrubberBoxStub = bindStub(makeQuizEl('div'));
+                const viewportStub = bindStub(makeQuizEl('div'));
+                viewportStub.clientWidth = 400;
+                viewportStub.scrollLeft = 0;
+                viewportStub.getBoundingClientRect = () => ({ left: 100, top: 700, width: 400, height: 34 });
+                const contentStub = makeQuizEl('div');
+                contentStub.clientWidth = 400;
+                const trackStub = bindStub(makeQuizEl('div'));
                 trackStub.getBoundingClientRect = () => ({ left: 100, top: 700, width: 400, height: 34 });
-                trackStub.addEventListener = (type, fn) => trackListeners.set(type, fn);
+                const ticksStub = makeQuizEl('div');
+                const mobBubbleStub = makeQuizEl('button');
+                const mobMainStub = makeQuizEl('span');
+                mobBubbleStub.querySelector = (s) => (s === '.era-mob-main' ? mobMainStub : null);
+                const floatBubbleStub = makeQuizEl('div');
+                floatBubbleStub.offsetWidth = 140;
+                const needleStub = makeQuizEl('div');
+                const yearInputStub = bindStub(makeQuizEl('input'));
+                const mobFormStub = bindStub(makeQuizEl('form'));
+                mobFormStub.classList.add('is-hidden');
+                const mobEraBtnStub = makeQuizEl('button');
+                const mobUnitStub = makeQuizEl('span');
+                const mobGoBtnStub = makeQuizEl('button');
+                const mobCloseBtnStub = makeQuizEl('button');
+                const mobInpStub = bindStub(makeQuizEl('input'));
+                mobInpStub.focus = () => { mobInpStub._focused = true; };
+                mobInpStub.select = () => { mobInpStub._selected = true; };
+                mobInpStub.blur = () => { mobInpStub._focused = false; };
+                yearInputStub.blur = () => { yearInputStub._focused = false; };
+
                 const origDockQS = dockEl.querySelector;
                 const origDockQSA = dockEl.querySelectorAll;
+                const submitBtnStub = makeQuizEl('button');
+                submitBtnStub.click = () => {
+                  if (typeof submitBtnStub.onclick === 'function') submitBtnStub.onclick();
+                };
                 dockEl.querySelector = (sel) => {
+                  if (sel === '.era-dock-scrubber') return scrubberBoxStub;
+                  if (sel === '#era-ruler-viewport') return viewportStub;
+                  if (sel === '#era-ruler-content') return contentStub;
                   if (sel === '#era-ruler-track') return trackStub;
+                  if (sel === '.era-ruler-ticks') return ticksStub;
                   if (sel === '.era-mobile-bubble') return mobBubbleStub;
                   if (sel === '.era-float-bubble') return floatBubbleStub;
-                  if (sel === '.era-pull-hint') return pullHintStub;
+                  if (sel === '.era-guess-needle') return needleStub;
+                  if (sel === '#inp-era-year') return yearInputStub;
+                  if (sel === '#act-era-year-edit') return mobBubbleStub;
+                  if (sel === '#era-mobile-year-editor') return mobFormStub;
+                  if (sel === '#act-era-mobile-era') return mobEraBtnStub;
+                  if (sel === '#txt-era-mobile-year-suffix') return mobUnitStub;
+                  if (sel === '#act-era-mobile-year-go') return mobGoBtnStub;
+                  if (sel === '#act-era-mobile-year-close') return mobCloseBtnStub;
+                  if (sel === '#inp-era-mobile-year') return mobInpStub;
+                  if (sel === '#act-era-dock-submit') return submitBtnStub;
                   return null;
                 };
-                dockEl.querySelectorAll = (sel) => {
-                  if (sel === '.era-nudge-btn') return [nudgeBtnStub];
-                  return [];
-                };
-                const savedEraStorage = sandbox.localStorage;
+                dockEl.querySelectorAll = () => [];
                 const savedEraWidth = sandbox.window.innerWidth;
-                const eraMemStore = new Map();
-                sandbox.localStorage = {
-                  getItem: (k) => (eraMemStore.has(k) ? eraMemStore.get(k) : null),
-                  setItem: (k, v) => eraMemStore.set(k, String(v)),
-                };
-                qCtrl._eraPullHintSeen = undefined;
-                qCtrl._eraPullHintDragCount = 0;
-
-                qCtrl._renderEraDock();
-                const wheelFn = trackListeners.get('wheel');
-                assert.strictEqual(typeof wheelFn, 'function', 'Era ruler must bind wheel nudge handler');
-                let prevented = false;
-                let stopped = false;
-                const baseYr = qCtrl.challenge.guessYear;
-                wheelFn({
-                  deltaY: 30,
-                  deltaX: 0,
-                  shiftKey: false,
-                  preventDefault: () => { prevented = true; },
-                  stopPropagation: () => { stopped = true; },
-                });
-                assert(prevented && stopped, 'Era ruler wheel handler must block map zoom');
-                assert.strictEqual(qCtrl.challenge.guessYear, baseYr + 5, 'Wheel down must nudge +5 years');
-                wheelFn({
-                  deltaY: -30,
-                  deltaX: 0,
-                  shiftKey: true,
-                  preventDefault: () => {},
-                  stopPropagation: () => {},
-                });
-                assert.strictEqual(qCtrl.challenge.guessYear, baseYr + 4, 'Shift+Wheel up must nudge -1 year');
-
-                const pDown = trackListeners.get('pointerdown');
-                const pMove = trackListeners.get('pointermove');
-                const pUp = trackListeners.get('pointerup');
-
-                // Desktop width (> 900px) must neither show .era-pull-hint nor burn the 2-drag cap
-                sandbox.window.innerWidth = 1280;
-                pDown({ clientX: 300, clientY: 715, cancelable: true, pointerId: 1, preventDefault: () => {} });
-                assert.strictEqual(
-                  pullHintStub.classList.contains('is-hidden'),
-                  true,
-                  'Desktop width must keep .era-pull-hint hidden'
-                );
-                pMove({ clientX: 340, clientY: 715 });
-                pUp();
-                assert.strictEqual(
-                  eraMemStore.has('jiangshan_seen_era_pull_hint'),
-                  false,
-                  'Desktop drag must not persist jiangshan_seen_era_pull_hint'
-                );
-
-                // Mobile width (<= 900px): 2 quick taps (0px move) must not burn the 2-drag hint cap
-                sandbox.window.innerWidth = 375;
-                for (let tap = 0; tap < 2; tap++) {
-                  pDown({ clientX: 300, clientY: 715, cancelable: true, pointerId: 2 + tap, preventDefault: () => {} });
-                  assert.strictEqual(
-                    pullHintStub.classList.contains('is-hidden'),
-                    false,
-                    'Mobile pointerdown before seen must reveal .era-pull-hint'
-                  );
-                  pUp();
-                }
-                assert.strictEqual(
-                  eraMemStore.has('jiangshan_seen_era_pull_hint'),
-                  false,
-                  'Quick taps (<12px move) must not mark pull hint seen'
-                );
-
-                pDown({ clientX: 300, clientY: 715, cancelable: true, pointerId: 5, preventDefault: () => {} });
-                assert.strictEqual(
-                  pullHintStub.classList.contains('is-hidden'),
-                  false,
-                  'First real mobile drag on era ruler must reveal .era-pull-hint'
-                );
-                const directStartYr = qCtrl.challenge.guessYear;
-                const directAt340 = qCtrl._eraPctToYear(((340 - 100) / 400) * 100);
-                // Pull 45px above track top (fine 1/4x scrubbing) while moving +40px horizontally
-                pMove({ clientX: 340, clientY: 655 });
-                const fineYr = qCtrl.challenge.guessYear;
-                assert.strictEqual(trackStub.dataset.precision, 'fine', 'Pulling 45px up must enter fine scrubbing tier');
-                assert.strictEqual(
-                  pullHintStub.classList.contains('is-hidden'),
-                  true,
-                  'Entering fine scrubbing must hide .era-pull-hint and mark it seen'
-                );
-                assert.strictEqual(
-                  eraMemStore.get('jiangshan_seen_era_pull_hint'),
-                  '1',
-                  'Entering fine scrubbing must persist pull hint dismissal in localStorage'
-                );
-                assert(
-                  fineYr > directStartYr && fineYr < directAt340,
-                  `Fine scrubbing must move slower than direct 1:1 (start=${directStartYr}, fine=${fineYr}, direct340=${directAt340})`
-                );
-                assert(mobBubbleStub.textContent.includes('精调'), 'Mobile bubble must show precision tag');
-                pUp();
-                assert.strictEqual(trackStub.dataset.precision, undefined, 'pointerup must clear precision dataset');
-                assert.strictEqual(qCtrl.challenge._precisionTier, 0, 'pointerup must clear _precisionTier');
-
-                pDown({ clientX: 300, clientY: 715, cancelable: true, pointerId: 6, preventDefault: () => {} });
-                assert.strictEqual(
-                  pullHintStub.classList.contains('is-hidden'),
-                  true,
-                  'Subsequent pointerdown must keep .era-pull-hint hidden after seen'
-                );
-                pUp();
-
-                // Verify press-and-hold repeat on .era-nudge-btn
                 const savedTimers = {
                   setTimeout: sandbox.setTimeout,
                   clearTimeout: sandbox.clearTimeout,
-                  setInterval: sandbox.setInterval,
-                  clearInterval: sandbox.clearInterval,
                 };
                 let fakeTimerSeq = 1;
                 const fakeTimeouts = new Map();
-                const fakeIntervals = new Map();
                 sandbox.setTimeout = (fn) => {
                   const id = fakeTimerSeq++;
                   fakeTimeouts.set(id, fn);
                   return id;
                 };
                 sandbox.clearTimeout = (id) => fakeTimeouts.delete(id);
-                sandbox.setInterval = (fn) => {
-                  const id = fakeTimerSeq++;
-                  fakeIntervals.set(id, fn);
-                  return id;
-                };
-                sandbox.clearInterval = (id) => fakeIntervals.delete(id);
                 try {
-                  qCtrl.challenge.guessYear = 800;
-                  // Quick tap (no hold timer fired): onclick shifts once by -10
-                  nudgeListeners.get('pointerdown')({ button: 0, pointerId: 10 });
-                  nudgeListeners.get('pointerup')();
-                  assert.strictEqual(fakeTimeouts.size, 0, 'pointerup before 350ms must cancel hold timeout');
-                  nudgeBtnStub.onclick();
-                  assert.strictEqual(qCtrl.challenge.guessYear, 790, 'Quick tap must shift -10 once');
+                  // 1) Desktop layout verification: renders .era-year-stepper with #inp-era-year and zero .era-nudge-btn
+                  sandbox.window.innerWidth = 1280;
+                  qCtrl._renderEraDock();
+                  const desktopHtml = dockEl.innerHTML;
+                  assert(
+                    desktopHtml.includes('class="era-year-stepper"') &&
+                      desktopHtml.includes('id="inp-era-year"') &&
+                      !desktopHtml.includes('era-nudge-btn') &&
+                      !desktopHtml.includes('data-delta="-10"') &&
+                      !desktopHtml.includes('data-delta="10"') &&
+                      !desktopHtml.includes('era-pull-hint'),
+                    'Desktop Era dock must render .era-year-stepper with #inp-era-year and zero .era-nudge-btn or pull hint'
+                  );
 
-                  // Long press >= 350ms: fires hold delay + 2 repeat ticks, suppresses trailing click
-                  nudgeListeners.get('pointerdown')({ button: 0, pointerId: 11 });
-                  assert.strictEqual(fakeTimeouts.size, 1, 'pointerdown must schedule hold delay timer');
-                  const delayFn = Array.from(fakeTimeouts.values())[0];
+                  // 2) Desktop #inp-era-year direct entry, zero-skip, clamping, Enter/Escape & keydown guard
+                  yearInputStub.value = '755';
+                  yearInputStub.dispatch('input');
+                  assert.strictEqual(qCtrl.challenge.guessYear, 755, 'Typing 755 in #inp-era-year must update guessYear live');
+
+                  yearInputStub.value = '-221';
+                  yearInputStub.dispatch('input');
+                  assert.strictEqual(qCtrl.challenge.guessYear, -221, 'Typing -221 in #inp-era-year must set BCE year');
+
+                  yearInputStub.value = '0';
+                  yearInputStub.dispatch('change');
+                  assert.notStrictEqual(qCtrl.challenge.guessYear, 0, 'Year 0 must be skipped in #inp-era-year');
+
+                  yearInputStub.value = '-999';
+                  yearInputStub.dispatch('change');
+                  assert.strictEqual(qCtrl.challenge.guessYear, -403, 'Out-of-range BCE must clamp to -403');
+
+                  yearInputStub.value = '2050';
+                  yearInputStub.dispatch('change');
+                  assert.strictEqual(qCtrl.challenge.guessYear, 1949, 'Out-of-range CE must clamp to 1949');
+
+                  let enterPrevented = false;
+                  let enterStopped = false;
+                  yearInputStub.value = '1127';
+                  yearInputStub.dispatch('keydown', {
+                    key: 'Enter',
+                    preventDefault: () => { enterPrevented = true; },
+                    stopPropagation: () => { enterStopped = true; },
+                  });
+                  assert(enterPrevented && enterStopped, 'Enter in #inp-era-year must prevent default and stop propagation');
+                  assert.strictEqual(qCtrl.challenge.guessYear, 1127, 'Enter in #inp-era-year must commit typed year');
+                  assert.strictEqual(qCtrl.challenge.answered, false, 'Enter in #inp-era-year must not submit round');
+
+                  yearInputStub.value = '999';
+                  yearInputStub.dispatch('keydown', {
+                    key: 'Escape',
+                    preventDefault: () => {},
+                    stopPropagation: () => {},
+                  });
+                  assert.strictEqual(qCtrl.challenge.guessYear, 1127, 'Escape in #inp-era-year must keep prior guessYear');
+                  assert.strictEqual(yearInputStub.value, '1127', 'Escape must revert input display value');
+
+                  assert.strictEqual(
+                    qCtrl._handleEraQuizKeydown({ key: 'Enter', target: { tagName: 'INPUT' }, preventDefault: () => {} }),
+                    false,
+                    '_handleEraQuizKeydown must ignore Enter coming from INPUT'
+                  );
+
+                  // 3) Desktop wheel zoom + dblclick reset (blocks map zoom)
+                  let prevented = false;
+                  let stopped = false;
+                  scrubberBoxStub.dispatch('wheel', {
+                    deltaY: -180,
+                    deltaX: 0,
+                    deltaMode: 0,
+                    clientX: 300,
+                    shiftKey: false,
+                    preventDefault: () => { prevented = true; },
+                    stopPropagation: () => { stopped = true; },
+                  });
+                  assert(prevented && stopped, 'Era ruler wheel handler must block map zoom');
+                  assert(
+                    qCtrl.challenge._rulerView.end - qCtrl.challenge._rulerView.start < 1,
+                    'Wheel up on Era ruler must zoom _rulerView span below 1'
+                  );
+                  assert(
+                    viewportStub.classList.contains('is-zoomed'),
+                    'Wheel zoom must add .is-zoomed on #era-ruler-viewport'
+                  );
+                  scrubberBoxStub.dispatch('dblclick');
+                  assert.strictEqual(
+                    qCtrl.challenge._rulerView.start,
+                    0,
+                    'Double-click on Era ruler must reset _rulerView.start to 0'
+                  );
+                  assert.strictEqual(
+                    qCtrl.challenge._rulerView.end,
+                    1,
+                    'Double-click on Era ruler must reset _rulerView.end to 1'
+                  );
+                  assert.strictEqual(
+                    viewportStub.classList.contains('is-zoomed'),
+                    false,
+                    'Double-click reset must remove .is-zoomed'
+                  );
+
+                  // 4) Mobile touch hold-to-zoom (350ms) + release reset + no nudge buttons
+                  sandbox.window.innerWidth = 375;
+                  qCtrl._renderEraDock();
+                  assert(
+                    dockEl.innerHTML.includes('id="act-era-year-edit"') &&
+                      dockEl.innerHTML.includes('id="era-mobile-year-editor"') &&
+                      !dockEl.innerHTML.includes('era-nudge-btn'),
+                    'Mobile Era dock must render #act-era-year-edit + #era-mobile-year-editor without .era-nudge-btn'
+                  );
                   fakeTimeouts.clear();
-                  delayFn();
-                  assert.strictEqual(nudgeBtnStub.classList.contains('is-holding'), true, 'Hold must add .is-holding');
-                  assert.strictEqual(qCtrl.challenge.guessYear, 780, 'Initial hold trigger must shift -10');
-                  assert.strictEqual(fakeIntervals.size, 1, 'Hold must start repeat interval');
-                  const repeatFn = Array.from(fakeIntervals.values())[0];
-                  repeatFn();
-                  repeatFn();
-                  assert.strictEqual(qCtrl.challenge.guessYear, 760, 'Repeat interval ticks must shift -10 continuously');
-                  nudgeListeners.get('pointerup')();
-                  assert.strictEqual(fakeIntervals.size, 0, 'pointerup must clear repeat interval');
-                  assert.strictEqual(nudgeBtnStub.classList.contains('is-holding'), false, 'pointerup must clear .is-holding');
-                  nudgeBtnStub.onclick();
-                  assert.strictEqual(qCtrl.challenge.guessYear, 760, 'Trailing click after hold repeat must be suppressed');
-                  nudgeBtnStub.onclick();
-                  assert.strictEqual(qCtrl.challenge.guessYear, 750, 'Next normal click after suppression must work');
+                  trackStub.dispatch('pointerdown', {
+                    pointerType: 'touch',
+                    clientX: 300,
+                    clientY: 715,
+                    cancelable: true,
+                    pointerId: 5,
+                    preventDefault: () => {},
+                  });
+                  assert.strictEqual(fakeTimeouts.size, 1, 'Touch pointerdown must schedule 350ms hold-zoom timer');
+                  const holdZoomFn = Array.from(fakeTimeouts.values())[0];
+                  fakeTimeouts.clear();
+                  holdZoomFn();
+                  assert(
+                    qCtrl.challenge._rulerView.end - qCtrl.challenge._rulerView.start < 0.2,
+                    'Touch hold 350ms must zoom Era ruler ~8x'
+                  );
+                  assert(
+                    viewportStub.classList.contains('is-hold-zoom') && mobBubbleStub.classList.contains('is-hold-zoom'),
+                    'Touch hold zoom must mark viewport & mobile bubble with .is-hold-zoom'
+                  );
+                  trackStub.dispatch('pointerup', { pointerType: 'touch', pointerId: 5 });
+                  assert.strictEqual(
+                    qCtrl.challenge._rulerView.start,
+                    0,
+                    'Touch pointerup after hold-zoom must restore _rulerView.start to 0'
+                  );
+                  assert.strictEqual(
+                    qCtrl.challenge._rulerView.end,
+                    1,
+                    'Touch pointerup after hold-zoom must restore _rulerView.end to 1'
+                  );
+                  assert.strictEqual(
+                    viewportStub.classList.contains('is-hold-zoom'),
+                    false,
+                    'Touch pointerup must clear .is-hold-zoom'
+                  );
+
+                  // 5) Mobile inline year editor (#act-era-year-edit -> BCE toggle + submit + Escape dismiss)
+                  qCtrl._setEraGuessYear(618);
+                  mobBubbleStub.onclick();
+                  assert.strictEqual(
+                    dockEl.classList.contains('is-era-mobile-year-editing'),
+                    true,
+                    'Clicking #act-era-year-edit must open mobile year editor'
+                  );
+                  assert.strictEqual(
+                    qCtrl._dismissTopOverlay(),
+                    true,
+                    '_dismissTopOverlay must consume Escape when mobile year editor is open'
+                  );
+                  assert.strictEqual(
+                    dockEl.classList.contains('is-era-mobile-year-editing'),
+                    false,
+                    '_dismissTopOverlay must close #era-mobile-year-editor'
+                  );
+                  assert(qCtrl.challenge, '_dismissTopOverlay must keep Era challenge open after closing mobile year editor');
+                  mobBubbleStub.onclick();
+                  assert.strictEqual(mobInpStub.value, '618');
+                  assert.strictEqual(mobEraBtnStub.textContent, '公元');
+                  mobEraBtnStub.onclick();
+                  assert.strictEqual(mobEraBtnStub.textContent, '公元前', 'Clicking era toggle must switch to BCE');
+                  mobInpStub.value = '202';
+                  mobFormStub.dispatch('submit', { preventDefault: () => {} });
+                  assert.strictEqual(qCtrl.challenge.guessYear, -202, 'Submitting mobile editor with BCE+202 must set -202');
+                  assert.strictEqual(
+                    dockEl.classList.contains('is-era-mobile-year-editing'),
+                    false,
+                    'Submitting mobile year editor must close editor'
+                  );
+
+                  // 5b) Tablet layout (vw = 768) renders #act-era-year-edit + full band labels
+                  sandbox.window.innerWidth = 768;
+                  qCtrl._renderEraDock();
+                  const tabletHtml = dockEl.innerHTML;
+                  assert(
+                    tabletHtml.includes('id="act-era-year-edit"') &&
+                      tabletHtml.includes('id="era-mobile-year-editor"') &&
+                      !tabletHtml.includes('class="era-year-stepper"') &&
+                      tabletHtml.includes('>战国<'),
+                    'Tablet Era dock (768px) must render #act-era-year-edit + #era-mobile-year-editor with non-narrow band labels'
+                  );
+
+                  // 6) Keyboard ArrowLeft/ArrowRight ±1 / Shift ±10 & post-answer Enter shortcut
+                  qCtrl.challenge.guessYear = 800;
+                  assert.strictEqual(
+                    qCtrl._handleEraQuizKeydown({ key: 'ArrowRight', shiftKey: false, preventDefault: () => {} }),
+                    true
+                  );
+                  assert.strictEqual(qCtrl.challenge.guessYear, 801, 'ArrowRight must shift +1 year');
+                  assert.strictEqual(
+                    qCtrl._handleEraQuizKeydown({ key: 'ArrowLeft', shiftKey: true, preventDefault: () => {} }),
+                    true
+                  );
+                  assert.strictEqual(qCtrl.challenge.guessYear, 791, 'Shift+ArrowLeft must shift -10 years');
+
+                  let submitClicked = false;
+                  submitBtnStub.onclick = () => { submitClicked = true; };
+                  qCtrl.challenge.answered = true;
+                  assert.strictEqual(
+                    qCtrl._handleEraQuizKeydown({ key: 'Enter', preventDefault: () => {} }),
+                    true,
+                    '_handleEraQuizKeydown Enter after answering must advance via #act-era-dock-submit'
+                  );
+                  assert.strictEqual(submitClicked, true, 'Post-answer Enter must click #act-era-dock-submit');
+                  qCtrl.challenge.answered = false;
                 } finally {
                   Object.assign(sandbox, savedTimers);
-                  sandbox.localStorage = savedEraStorage;
                   sandbox.window.innerWidth = savedEraWidth;
                   dockEl.querySelector = origDockQS;
                   dockEl.querySelectorAll = origDockQSA;
@@ -1880,9 +1993,12 @@ async function runSearchRuntimeSuite(ctx) {
                 `Hint box must show after clicking hint (${loc})`
               );
 
+              qCtrl._setEraRulerView(0.2, 0.45);
               qCtrl.challenge.guessYear = qCtrl.challenge.deck[0].focusYear;
               qCtrl._evaluateEraGuess();
               assert.strictEqual(qCtrl.challenge.answered, true);
+              assert.strictEqual(qCtrl.challenge._rulerView.start, 0, `_evaluateEraGuess must reset _rulerView.start (${loc})`);
+              assert.strictEqual(qCtrl.challenge._rulerView.end, 1, `_evaluateEraGuess must reset _rulerView.end (${loc})`);
               assert.strictEqual(qCtrl.challenge.lastPts, 15, `Exact hit with hint must score 15 (${loc})`);
               assert.strictEqual(
                 getQuizEl('viewport-frame').classList.contains('is-challenge-answered'),

@@ -326,7 +326,8 @@
     }
 
     stopChallenge(keepPaneState = false) {
-      if (typeof this._clearEraNudgeHold === 'function') this._clearEraNudgeHold();
+      if (typeof this._clearEraRulerHold === 'function') this._clearEraRulerHold();
+      if (typeof this._closeEraMobileYearEditor === 'function') this._closeEraMobileYearEditor();
       this.challenge = null;
       syncShareControls(this, false);
       this._syncChallengeMobileDock();

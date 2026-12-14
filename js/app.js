@@ -11560,6 +11560,7 @@
     _dismissTopOverlay() {
       if (this._closeFeedbackModal && this._closeFeedbackModal()) return true;
       if (this._closeMobileYearEditor && this._closeMobileYearEditor()) return true;
+      if (this._closeEraMobileYearEditor && this._closeEraMobileYearEditor()) return true;
       if (this._closeLocalePopover && this._closeLocalePopover()) return true;
       if (this._closeMorePopover && this._closeMorePopover()) return true;
       if (this._closeQuizPopover && this._closeQuizPopover()) return true;
@@ -13631,6 +13632,8 @@
                   : 3;
             if (this._eraDockLastTier !== tierNow) {
               this._renderEraDock();
+            } else if (typeof this._setEraRulerView === 'function' && this.challenge._rulerView) {
+              this._setEraRulerView(this.challenge._rulerView.start, this.challenge._rulerView.end);
             }
           }
         }
