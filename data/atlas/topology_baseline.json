@@ -144,5 +144,6 @@
   "s_wudai_955": { "overlap": 5, "gap": 76 },
   "s_nansong_e0": { "overlap": 0, "gap": 1 },
   "s_nansong_f": { "overlap": 2, "gap": 4 },
-  "s_donghan_a0": { "overlap": 0, "gap": 1 }
+  "s_donghan_a0": { "overlap": 0, "gap": 1 },
+  "s_qin_206": { "overlap": 3, "gap": 151 }
 }

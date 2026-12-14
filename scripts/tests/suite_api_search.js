@@ -1822,7 +1822,7 @@ async function runApiSearchSuite(ctx) {
       `s_zhanguo_a (-403 BCE) must not split State of Yue with post-222 BCE Qin commandery ${anachronistic}`
     );
   }
-  for (const qinSnapKey of ['s_zhanguo_e5', 's_zhanguo_e6', 's_qin_a', 's_qin_b', 's_qin', 's_qin_c', 's_qin_d', 's_qin_chuhan']) {
+  for (const qinSnapKey of ['s_zhanguo_e5', 's_zhanguo_e6', 's_qin_a', 's_qin_b', 's_qin', 's_qin_c', 's_qin_d', 's_qin_206', 's_qin_chuhan']) {
     const qSnap = snapshots[qinSnapKey];
     for (const cmdTitle of ['泗水郡', '东海郡', '鄣郡', '会稽郡']) {
       assert(
@@ -1843,6 +1843,8 @@ async function runApiSearchSuite(ctx) {
     }
   }
   const xihanDyn = dynasties.find((d) => d.key === 'xihan');
+  assert.strictEqual(ctrl._resolveSnapKey(qinDyn, -206), 's_qin_206', 'Qin at -206 BCE must resolve to s_qin_206');
+  assert.strictEqual(ctrl._resolveSnapKey(qinDyn, -205), 's_qin_chuhan', 'Qin at -205 BCE must resolve to s_qin_chuhan');
   assert.strictEqual(ctrl._resolveSnapKey(qinDyn, -204), 's_qin_chuhan', 'Qin at -204 BCE must resolve to s_qin_chuhan');
   assert(
     snapshots.s_qin_chuhan.polities.some((p) => p.title === '汉（刘邦）') &&

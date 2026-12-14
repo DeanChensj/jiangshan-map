@@ -3633,7 +3633,7 @@ async function runCartographyUiSuite(ctx) {
       's_qin_a must keep Fushi (Shangjun), Yunzhong, and Longxi inside Qin while Jiuyuan (Hetao) stays in Xiongnu until Meng Tian (-215 BCE, s_qin_b)'
     );
 
-    // 2. 楚汉之争 (s_qin_chuhan, -206..-202 BCE): 三川郡、颍川郡、东郡、上郡、陇西 in 汉（刘邦）; 云中 in 赵 · 代; 九原 in 匈奴
+    // 2. 楚汉之争 (s_qin_chuhan, -205..-202 BCE): 三川郡、颍川郡、东郡、上郡、陇西 in 汉（刘邦）; 云中 in 赵 · 代; 九原 in 匈奴
     assert(
       hasPt('s_qin_chuhan', '汉（刘邦）', 112.451, 34.621) &&
         hasPt('s_qin_chuhan', '汉（刘邦）', 113.38, 34.79) &&
@@ -3647,6 +3647,18 @@ async function runCartographyUiSuite(ctx) {
         hasPt('s_qin_chuhan', '闽越', 120.66, 28.01) &&
         hasPt('s_qin_chuhan', '南越', 105.851, 21.031),
       's_qin_chuhan must cover Sanchuan (Luoyang, Xingyang), Yingchuan (Yangzhai), Dongjun (Daliang, Puyang), Shangjun (Fushi), Longxi, Yunzhong, Jiuyuan, Dongou, and Jiaozhi'
+    );
+
+    // 2b. 戏下分封 (s_qin_206, -206 BCE): Han confined to Ba-Shu-Hanzhong, Guanzhong in 三秦, Central Plains in 诸侯
+    assert(
+      hasPt('s_qin_206', '汉（刘邦）', 107.02, 33.07) &&
+        hasPt('s_qin_206', '汉（刘邦）', 104.07, 30.67) &&
+        hasPt('s_qin_206', '三秦', 108.71, 34.33) &&
+        !hasPt('s_qin_206', '汉（刘邦）', 108.71, 34.33) &&
+        hasPt('s_qin_206', '诸侯', 112.451, 34.621) &&
+        hasPt('s_qin_206', '三齐', 118.35, 36.82) &&
+        hasPt('s_qin_206', '常山 · 代', 114.48, 36.61),
+      's_qin_206 (-206 BCE) must confine Han to Ba-Shu-Hanzhong, map Guanzhong as Three Qins, Central Plains as Feudal Kings, Qi as Three Qis, and Zhao-Dai as Changshan & Dai'
     );
 
     // 3. 西汉初 (s_xihan_a -202..-175 BCE; s_xihan_a2 -174..-128 BCE) & 汉武帝北伐南征: 河南地 (朔方) in 匈奴 until -127 BCE; 河西前174归匈奴
