@@ -1539,6 +1539,71 @@ async function runSearchRuntimeSuite(ctx) {
               assert(Math.abs(rt - testY) <= 1, `Piecewise scale roundtrip drifted at ${testY}: got ${rt}`);
             }
 
+            // Reveal compares distinct snapshots in the existing viewport, not in the score state.
+            {
+              qCtrl.locale = 'zh';
+              qCtrl.year = 1080;
+              qCtrl.dynastyIdx = dynasties.findIndex((d) => d.key === 'beisong');
+              qCtrl.startChallenge({ variant: 'era', preferCurrentDynasty: true });
+              const q = qCtrl.challenge;
+              const verdict = getQuizEl('challenge-verdict');
+              const views = ['guess', 'answer'].map((view) => {
+                const button = makeQuizEl('button');
+                button.dataset.eraMapView = view;
+                return button;
+              });
+              const originalQuery = verdict.querySelectorAll;
+              verdict.querySelectorAll = (selector) => selector === '[data-era-map-view]' ? views : [];
+              try {
+                assert.strictEqual(qCtrl._eraRevealMapYears(q), null, 'Do not compare before confirming');
+                qCtrl.camera = { x: 50, y: 90, w: 500, h: 350, zoom: 2 };
+                const camera = { ...qCtrl.camera };
+                q.guessYear = 1104;
+                qCtrl._evaluateEraGuess();
+                assert.strictEqual(q.history[0].errYears, 1);
+                assert.strictEqual(q.history[0].pts, 20, 'Comparison must not alter scoring for near misses');
+                assert(verdict.innerHTML.includes('data-era-map-view="answer" aria-controls="atlas-svg" aria-pressed="true"'));
+                const history = JSON.stringify(q.history);
+                const score = q.score;
+                assert.strictEqual(qCtrl.year, 1088, 'Reveal starts on the answer map');
+                views[0].onclick();
+                assert.strictEqual(qCtrl.year, 1104, 'Guess view uses the exact submitted year');
+                assert.strictEqual(views[0].getAttribute('aria-pressed'), 'true');
+                assert.strictEqual(views[1].getAttribute('aria-pressed'), 'false');
+                views[1].onclick();
+                assert.strictEqual(qCtrl.year, 1088, 'Answer view restores the phase representative year');
+                assert.strictEqual(views[1].getAttribute('aria-pressed'), 'true');
+                assert.deepStrictEqual(qCtrl.camera, camera);
+                assert.strictEqual(q.score, score);
+                assert.strictEqual(q.index, 0);
+                assert.strictEqual(JSON.stringify(q.history), history);
+                views[0].onclick();
+                q.index++;
+                qCtrl.presentEraRound();
+                assert.strictEqual(q.revealMapView, 'answer', 'Next round starts without comparison state');
+                assert.strictEqual(qCtrl._eraRevealMapYears(q), null);
+                assert(!verdict.innerHTML.includes('data-era-map-view'), 'Next round clears old comparison UI');
+                assert.strictEqual(qCtrl.year, q.deck[1].focusYear);
+
+                // A freshly loaded results view must not stay on the player's guess.
+                q.index = q.deck.length - 1;
+                qCtrl.presentEraRound();
+                const finalRound = q.deck[q.index];
+                q.guessYear = finalRound.dynasty.key === 'zhanguo' ? 1644 : -403;
+                qCtrl._evaluateEraGuess();
+                views[0].onclick();
+                assert.strictEqual(qCtrl.year, q.guessYear);
+                q.index++;
+                qCtrl._finishEraChallenge();
+                assert.strictEqual(qCtrl.year, finalRound.focusYear);
+                assert(!verdict.innerHTML.includes('data-era-map-view'), 'Finish screen has no compare control');
+              } finally {
+                if (originalQuery) verdict.querySelectorAll = originalQuery;
+                else delete verdict.querySelectorAll;
+                qCtrl.stopChallenge();
+              }
+            }
+
             for (const loc of ['zh', 'zh-tw', 'en']) {
               qCtrl.locale = loc;
               qCtrl.year = 755;
@@ -1884,6 +1949,10 @@ async function runSearchRuntimeSuite(ctx) {
               qCtrl._evaluateEraGuess();
               assert.strictEqual(qCtrl.challenge.answered, true);
               assert.strictEqual(qCtrl.challenge.lastPts, 15, `Exact hit with hint must score 15 (${loc})`);
+              assert(
+                !getQuizEl('challenge-verdict').innerHTML.includes('data-era-map-view'),
+                `Same-phase answers should not offer a map comparison (${loc})`
+              );
               assert.strictEqual(
                 getQuizEl('viewport-frame').classList.contains('is-challenge-answered'),
                 true,
