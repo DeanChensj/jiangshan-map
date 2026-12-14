@@ -2969,7 +2969,7 @@ async function runSearchRuntimeSuite(ctx) {
           ['南宋（闽广行朝）', 'nansong', true],
           ['中华民国', 'roc', true],
           ['唐（李渊）', 'sui', false],
-          ['汉（刘邦）', 'qin', false],
+          ['汉', 'qin', false],
           ['更始', 'xihan', false],
           ['南汉', 'beisong', false],
           ['魏', 'sanguo', false],
@@ -4352,7 +4352,8 @@ async function runSearchRuntimeSuite(ctx) {
     assert.strictEqual(ctrl._resolveSnapKey(qinDyn, -210), 's_qin', 'Qin at -210 BCE must resolve to s_qin');
     assert.strictEqual(ctrl._resolveSnapKey(qinDyn, -209), 's_qin_c', 'Qin at -209 BCE must resolve to s_qin_c');
     assert.strictEqual(ctrl._resolveSnapKey(qinDyn, -207), 's_qin_d', 'Qin at -207 BCE must resolve to s_qin_d');
-    assert.strictEqual(ctrl._resolveSnapKey(qinDyn, -206), 's_qin_chuhan', 'Qin at -206 BCE must resolve to s_qin_chuhan');
+    assert.strictEqual(ctrl._resolveSnapKey(qinDyn, -206), 's_qin_206', 'Qin at -206 BCE must resolve to s_qin_206');
+    assert.strictEqual(ctrl._resolveSnapKey(qinDyn, -205), 's_qin_chuhan', 'Qin at -205 BCE must resolve to s_qin_chuhan');
     const nansongDyn = dynasties.find((d) => d.key === 'nansong');
     for (const [yr, expectedSnap] of [
       [1234, 's_nansong_e0'],

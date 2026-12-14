@@ -188,6 +188,7 @@ window.DYNASTY_DATA = [
       {"until":-209,"snap":"s_qin"},
       {"until":-207,"snap":"s_qin_c"},
       {"until":-206,"snap":"s_qin_d"},
+      {"until":-205,"snap":"s_qin_206"},
       {"until":-202,"snap":"s_qin_chuhan"}
     ]
   },
