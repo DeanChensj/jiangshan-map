@@ -5251,7 +5251,6 @@ window.EN_LOCALE = {
     "张掖郡": "Zhangye Commandery",
     "酒泉郡": "Jiuquan Commandery",
     "敦煌郡": "Dunhuang Commandery",
-    "汉（刘邦）": "Han (Liu Bang)",
     "三秦": "Three Qins",
     "三齐": "Three Qis",
     "常山 · 代": "Changshan & Dai",

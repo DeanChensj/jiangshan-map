@@ -2969,7 +2969,7 @@ async function runSearchRuntimeSuite(ctx) {
           ['南宋（闽广行朝）', 'nansong', true],
           ['中华民国', 'roc', true],
           ['唐（李渊）', 'sui', false],
-          ['汉（刘邦）', 'qin', false],
+          ['汉', 'qin', false],
           ['更始', 'xihan', false],
           ['南汉', 'beisong', false],
           ['魏', 'sanguo', false],

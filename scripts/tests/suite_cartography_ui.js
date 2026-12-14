@@ -3633,15 +3633,15 @@ async function runCartographyUiSuite(ctx) {
       's_qin_a must keep Fushi (Shangjun), Yunzhong, and Longxi inside Qin while Jiuyuan (Hetao) stays in Xiongnu until Meng Tian (-215 BCE, s_qin_b)'
     );
 
-    // 2. 楚汉之争 (s_qin_chuhan, -205..-202 BCE): 三川郡、颍川郡、东郡、上郡、陇西 in 汉（刘邦）; 云中 in 赵 · 代; 九原 in 匈奴
+    // 2. 楚汉之争 (s_qin_chuhan, -205..-202 BCE): 三川郡、颍川郡、东郡、上郡、陇西 in 汉; 云中 in 赵 · 代; 九原 in 匈奴
     assert(
-      hasPt('s_qin_chuhan', '汉（刘邦）', 112.451, 34.621) &&
-        hasPt('s_qin_chuhan', '汉（刘邦）', 113.38, 34.79) &&
-        hasPt('s_qin_chuhan', '汉（刘邦）', 113.471, 34.151) &&
-        hasPt('s_qin_chuhan', '汉（刘邦）', 114.311, 34.801) &&
-        hasPt('s_qin_chuhan', '汉（刘邦）', 115.03, 35.76) &&
-        hasPt('s_qin_chuhan', '汉（刘邦）', 110.261, 37.501) &&
-        hasPt('s_qin_chuhan', '汉（刘邦）', 103.861, 35.381) &&
+      hasPt('s_qin_chuhan', '汉', 112.451, 34.621) &&
+        hasPt('s_qin_chuhan', '汉', 113.38, 34.79) &&
+        hasPt('s_qin_chuhan', '汉', 113.471, 34.151) &&
+        hasPt('s_qin_chuhan', '汉', 114.311, 34.801) &&
+        hasPt('s_qin_chuhan', '汉', 115.03, 35.76) &&
+        hasPt('s_qin_chuhan', '汉', 110.261, 37.501) &&
+        hasPt('s_qin_chuhan', '汉', 103.861, 35.381) &&
         hasPt('s_qin_chuhan', '赵 · 代', 111.19, 40.27) &&
         hasPt('s_qin_chuhan', '匈奴', 109.841, 40.661) &&
         hasPt('s_qin_chuhan', '闽越', 120.66, 28.01) &&
@@ -3651,10 +3651,10 @@ async function runCartographyUiSuite(ctx) {
 
     // 2b. 戏下分封 (s_qin_206, -206 BCE): Han confined to Ba-Shu-Hanzhong, Guanzhong in 三秦, Central Plains in 诸侯
     assert(
-      hasPt('s_qin_206', '汉（刘邦）', 107.02, 33.07) &&
-        hasPt('s_qin_206', '汉（刘邦）', 104.07, 30.67) &&
+      hasPt('s_qin_206', '汉', 107.02, 33.07) &&
+        hasPt('s_qin_206', '汉', 104.07, 30.67) &&
         hasPt('s_qin_206', '三秦', 108.71, 34.33) &&
-        !hasPt('s_qin_206', '汉（刘邦）', 108.71, 34.33) &&
+        !hasPt('s_qin_206', '汉', 108.71, 34.33) &&
         hasPt('s_qin_206', '诸侯', 112.451, 34.621) &&
         hasPt('s_qin_206', '三齐', 118.35, 36.82) &&
         hasPt('s_qin_206', '常山 · 代', 114.48, 36.61),

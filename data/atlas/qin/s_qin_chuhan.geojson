@@ -7,7 +7,7 @@
     "prefRef": "s_qin",
     "regionRef": "s_qin",
     "polities": [
-      "汉（刘邦）",
+      "汉",
       "西楚",
       "s_qin_c/赵 · 代",
       "s_qin_c/齐",
@@ -123,9 +123,9 @@
   "features": [
     {
       "type": "Feature",
-      "id": "汉（刘邦）",
+      "id": "汉",
       "properties": {
-        "title": "汉（刘邦）",
+        "title": "汉",
         "role": "main",
         "tint": "#b5452f",
         "anchor": [108.2, 32.5]

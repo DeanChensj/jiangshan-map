@@ -1847,7 +1847,7 @@ async function runApiSearchSuite(ctx) {
   assert.strictEqual(ctrl._resolveSnapKey(qinDyn, -205), 's_qin_chuhan', 'Qin at -205 BCE must resolve to s_qin_chuhan');
   assert.strictEqual(ctrl._resolveSnapKey(qinDyn, -204), 's_qin_chuhan', 'Qin at -204 BCE must resolve to s_qin_chuhan');
   assert(
-    snapshots.s_qin_chuhan.polities.some((p) => p.title === '汉（刘邦）') &&
+    snapshots.s_qin_chuhan.polities.some((p) => p.title === '汉') &&
       snapshots.s_qin_chuhan.polities.some((p) => p.title === '西楚'),
     's_qin_chuhan must map both Han (Liu Bang) and Western Chu (Xiang Yu)'
   );
