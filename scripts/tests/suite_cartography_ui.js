@@ -708,7 +708,7 @@ async function runCartographyUiSuite(ctx) {
         ['s_donghan_c', '东汉', '北匈奴'],
         ['s_donghan', '东汉', '鲜卑'],
         ['s_donghan_d1', '马腾', '鲜卑'],
-        ['s_donghan_d2', '马腾 · 韩遂', '鲜卑'],
+        ['s_donghan_d2', '马腾、韩遂', '鲜卑'],
         ['s_donghan_e1', '曹操', '鲜卑'],
       ]) {
         assert(
@@ -832,7 +832,7 @@ async function runCartographyUiSuite(ctx) {
       }
       // De-provincialize modern Gansu Mazongshan ([96.80, 41.80]) & modern Minqin-Tengger spike ([103.90, 39.30]) across Han–Five Dynasties + Ming
       const deProvCoreSet = new Set([
-        '汉', '新朝', '隗嚣', '窦融', '东汉', '马腾', '马腾 · 韩遂', '曹操',
+        '汉', '新朝', '隗嚣', '窦融', '东汉', '马腾', '马腾、韩遂', '曹操',
         '魏', '晋', '汉赵', '前赵', '后赵', '前凉', '前秦', '后凉', '西凉', '北凉',
         '北魏', '西魏', '北周', '隋', '凉（李轨）', '唐', '武周', '吐蕃', '归义军',
         '沙州归义军', '甘州回鹘', '凉州（六谷部）', '明', '哈密卫', '大顺',
@@ -1487,7 +1487,7 @@ async function runCartographyUiSuite(ctx) {
       [{ lng: 123.171, lat: 41.271, year: 229 }, '公孙氏（辽东）'], // Xiangping 229-237 (before 237 Yan title)
       [{ lng: 113.261, lat: 23.131, year: 200 }, '士燮'], // Panyu (Jiaozhou) 189-210
       [{ lng: 113.261, lat: 23.131, year: 211 }, '孙权'], // Panyu submits to Sun Quan 211
-      [{ lng: 103.82, lat: 36.06, year: 208 }, '马腾 · 韩遂'], // Guanlong before Tong Pass
+      [{ lng: 103.82, lat: 36.06, year: 208 }, '马腾、韩遂'], // Guanlong before Tong Pass
       [{ lng: 103.82, lat: 36.06, year: 211 }, '曹操'], // Guanlong after Tong Pass (211)
       [{ lng: 107.021, lat: 33.071, year: 200 }, '张鲁'], // Nanzheng (Hanzhong) 196-214
       [{ lng: 107.021, lat: 33.071, year: 215 }, '曹操'], // Hanzhong taken by Cao Cao (215)
@@ -3633,7 +3633,7 @@ async function runCartographyUiSuite(ctx) {
       's_qin_a must keep Fushi (Shangjun), Yunzhong, and Longxi inside Qin while Jiuyuan (Hetao) stays in Xiongnu until Meng Tian (-215 BCE, s_qin_b)'
     );
 
-    // 2. 楚汉之争 (s_qin_chuhan, -205..-202 BCE): 三川郡、颍川郡、东郡、上郡、陇西 in 汉; 云中 in 赵 · 代; 九原 in 匈奴
+    // 2. 楚汉之争 (s_qin_chuhan, -205..-202 BCE): 三川郡、颍川郡、东郡、上郡、陇西 in 汉; 云中 in 赵、代; 九原 in 匈奴
     assert(
       hasPt('s_qin_chuhan', '汉', 112.451, 34.621) &&
         hasPt('s_qin_chuhan', '汉', 113.38, 34.79) &&
@@ -3642,7 +3642,7 @@ async function runCartographyUiSuite(ctx) {
         hasPt('s_qin_chuhan', '汉', 115.03, 35.76) &&
         hasPt('s_qin_chuhan', '汉', 110.261, 37.501) &&
         hasPt('s_qin_chuhan', '汉', 103.861, 35.381) &&
-        hasPt('s_qin_chuhan', '赵 · 代', 111.19, 40.27) &&
+        hasPt('s_qin_chuhan', '赵、代', 111.19, 40.27) &&
         hasPt('s_qin_chuhan', '匈奴', 109.841, 40.661) &&
         hasPt('s_qin_chuhan', '闽越', 120.66, 28.01) &&
         hasPt('s_qin_chuhan', '南越', 105.851, 21.031),
@@ -3657,7 +3657,7 @@ async function runCartographyUiSuite(ctx) {
         !hasPt('s_qin_206', '汉', 108.71, 34.33) &&
         hasPt('s_qin_206', '诸侯', 112.451, 34.621) &&
         hasPt('s_qin_206', '三齐', 118.35, 36.82) &&
-        hasPt('s_qin_206', '常山 · 代', 114.48, 36.61),
+        hasPt('s_qin_206', '常山、代', 114.48, 36.61),
       's_qin_206 (-206 BCE) must confine Han to Ba-Shu-Hanzhong, map Guanzhong as Three Qins, Central Plains as Feudal Kings, Qi as Three Qis, and Zhao-Dai as Changshan & Dai'
     );
 
@@ -3684,10 +3684,10 @@ async function runCartographyUiSuite(ctx) {
         hasPt('s_xihan_b3a', '汉', 111.28, 23.48) &&
         hasPt('s_xihan_b3a', '闽越', 119.3, 26.08) &&
         !hasPt('s_xihan_b3a', '汉', 109.577, 19.521) &&
-        hasPt('s_xihan_b3a', '西南夷（滇 · 夜郎）', 102.751, 24.671) &&
+        hasPt('s_xihan_b3a', '西南夷（滇、夜郎）', 102.751, 24.671) &&
         hasPt('s_xihan_b3b', '汉', 119.3, 26.08) &&
         hasPt('s_xihan_b3b', '汉', 109.577, 19.521) &&
-        hasPt('s_xihan_b3b', '西南夷（滇 · 夜郎）', 102.751, 24.671) &&
+        hasPt('s_xihan_b3b', '西南夷（滇、夜郎）', 102.751, 24.671) &&
         hasPt('s_xihan_b3', '汉', 102.751, 24.671) &&
         hasPt('s_xihan_b3', '汉', 102.26, 27.89),
       '4-stage Western Han expansion (-111 Nanyue -> -110 Minyue & Hainan -> -109 Southwest Yi/Yizhou -> -108 Wiman Joseon) must match milestones'

@@ -11,7 +11,7 @@
       "三秦",
       "诸侯",
       "s_qin_chuhan/西楚",
-      "常山 · 代",
+      "常山、代",
       "三齐",
       "s_qin_c/燕",
       "s_qin_d/南越",
@@ -2459,9 +2459,9 @@
     },
     {
       "type": "Feature",
-      "id": "常山 · 代",
+      "id": "常山、代",
       "properties": {
-        "title": "常山 · 代",
+        "title": "常山、代",
         "role": "rival",
         "tint": "#8a5a8c",
         "anchor": [114.2, 38.2]

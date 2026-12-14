@@ -24,7 +24,7 @@
       "s_qing_a00/锡兰",
       "s_qing_a00/康提",
       "s_qing_a00/楚科奇",
-      "喀尔喀蒙古 · 准噶尔",
+      "喀尔喀蒙古、准噶尔",
       "s_qing_a00/沙皇俄国",
       "s_qing_a00/朝鲜",
       "s_ming_a/诺盖汗国",
@@ -3113,9 +3113,9 @@
     },
     {
       "type": "Feature",
-      "id": "喀尔喀蒙古 · 准噶尔",
+      "id": "喀尔喀蒙古、准噶尔",
       "properties": {
-        "title": "喀尔喀蒙古 · 准噶尔",
+        "title": "喀尔喀蒙古、准噶尔",
         "tint": null,
         "role": "neighbor",
         "anchor": [103.42, 47.71]

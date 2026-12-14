@@ -6,7 +6,7 @@
     "note": "州郡政区：唐代道州与边疆都护政区",
     "prefRef": "s_tang_a",
     "polities": [
-      "唐 · 岐",
+      "唐、岐",
       "宣武（朱温）",
       "河东（李克用）",
       "西川（王建）",
@@ -66,9 +66,9 @@
   "features": [
     {
       "type": "Feature",
-      "id": "唐 · 岐",
+      "id": "唐、岐",
       "properties": {
-        "title": "唐 · 岐",
+        "title": "唐、岐",
         "role": "main",
         "tint": "#c6952b",
         "anchor": [108.4, 35.2]

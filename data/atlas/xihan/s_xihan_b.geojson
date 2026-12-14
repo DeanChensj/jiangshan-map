@@ -16,7 +16,7 @@
       "三韩",
       "马斯喀特",
       "s_qin/阿拉干",
-      "夫余 · 秽貊",
+      "夫余、秽貊",
       "s_xihan_b3a/象雄",
       "s_xihan_b3a/西羌",
       "s_xihan_b3a/西域诸国",
@@ -4068,9 +4068,9 @@
     },
     {
       "type": "Feature",
-      "id": "夫余 · 秽貊",
+      "id": "夫余、秽貊",
       "properties": {
-        "title": "夫余 · 秽貊",
+        "title": "夫余、秽貊",
         "tint": null,
         "role": "neighbor",
         "anchor": [126.47, 40.02]

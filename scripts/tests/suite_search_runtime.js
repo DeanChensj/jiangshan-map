@@ -3145,8 +3145,8 @@ async function runSearchRuntimeSuite(ctx) {
           for (const [sid, snap] of Object.entries(snapshots)) {
             for (const pol of snap.polities || []) {
               assert(
-                !/[\/、]/.test(pol.title || ''),
-                `Polity title "${pol.title}" in ${sid} must not contain / or 、`
+                !/\//.test(pol.title || ''),
+                `Polity title "${pol.title}" in ${sid} must not contain /`
               );
             }
           }
@@ -3158,8 +3158,8 @@ async function runSearchRuntimeSuite(ctx) {
           assert(
             enLocale.dict['外蒙古（自治 · 苏控）'] &&
               enLocale.dict['西海等四郡'] &&
-              (enLocale.dict['西域都护（伊吾 · 南道）'] || '').includes('Yiwu'),
-            'EN dict must cover 外蒙古（自治 · 苏控）, 西海等四郡, and Yiwu in 西域都护（伊吾 · 南道）'
+              (enLocale.dict['西域都护（伊吾、南道）'] || '').includes('Yiwu'),
+            'EN dict must cover 外蒙古（自治 · 苏控）, 西海等四郡, and Yiwu in 西域都护（伊吾、南道）'
           );
           for (const [title, yr, forbiddenRegex] of [
             ['吴（杜伏威）', 620, /李渊|瓦岗/],

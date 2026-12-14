@@ -12,7 +12,7 @@
       "s_donghan_d1/袁术",
       "袁绍",
       "s_donghan_d1/公孙氏（辽东）",
-      "马腾 · 韩遂",
+      "马腾、韩遂",
       "张鲁",
       "s_donghan_d1/刘表",
       "刘璋",
@@ -1073,9 +1073,9 @@
     },
     {
       "type": "Feature",
-      "id": "马腾 · 韩遂",
+      "id": "马腾、韩遂",
       "properties": {
-        "title": "马腾 · 韩遂",
+        "title": "马腾、韩遂",
         "tint": "#6b7d47",
         "anchor": [104.5, 36.8],
         "role": "main"
