@@ -37,6 +37,7 @@
     'act-poster-close',
     'act-feedback-close',
     'act-mobile-year-close',
+    'act-era-mobile-year-close',
     'c.sg-close',
     'c.band-cell',
     'act-challenge',

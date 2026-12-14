@@ -2970,7 +2970,7 @@ html[lang="en"] #gesture-guide {
 
 #viewport-frame.has-active-challenge.is-era-challenge:not(.is-challenge-finished) #map-key,
 #viewport-frame.has-active-challenge.is-era-challenge:not(.is-challenge-finished) #canvas-br-dock {
-  bottom: 96px;
+  bottom: 108px;
 }
 
 #scrubber-dock.is-era-hidden {
@@ -3360,7 +3360,7 @@ html[lang="en"] #gesture-guide {
   width: 100%;
   background: rgba(243, 238, 228, 0.96);
   border-top: 1px solid var(--hairline);
-  padding: 27px 20px 10px;
+  padding: 26px 20px 8px;
   box-shadow: 0 -4px 18px rgba(43, 38, 34, 0.08);
   backdrop-filter: blur(8px);
   display: flex;
@@ -3379,6 +3379,7 @@ html[lang="en"] #gesture-guide {
 .era-float-bubble {
   position: absolute;
   top: -25px;
+  left: 0;
   transform: translateX(-50%);
   background: var(--text-main);
   color: #f8f3e8;
@@ -3391,23 +3392,18 @@ html[lang="en"] #gesture-guide {
   pointer-events: none;
   box-shadow: 0 2px 7px rgba(0, 0, 0, 0.22);
   z-index: 5;
-  transition: left 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .era-float-bubble::after {
   content: '';
   position: absolute;
-  left: 50%;
+  left: var(--arrow-left, 50%);
   bottom: -4px;
   transform: translateX(-50%);
   border: 4px solid transparent;
   border-top-color: var(--text-main);
   border-bottom: 0;
-}
-
-.era-float-bubble.is-precision {
-  border: 1px solid rgba(181, 69, 47, 0.65);
-  box-shadow: 0 2px 10px rgba(181, 69, 47, 0.26);
 }
 
 .era-float-bubble.is-revealed {
@@ -3423,11 +3419,48 @@ html[lang="en"] #gesture-guide {
   display: none;
 }
 
+.era-ruler-viewport {
+  position: relative;
+}
+
+.era-ruler-viewport.is-zoomed {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.era-ruler-viewport::-webkit-scrollbar {
+  display: none;
+}
+
+@media (pointer: fine) and (min-width: 901px) {
+  .era-ruler-viewport.is-zoomed {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(139, 108, 76, 0.34) transparent;
+  }
+  .era-ruler-viewport.is-zoomed::-webkit-scrollbar {
+    display: block;
+    height: 5px;
+  }
+  .era-ruler-viewport.is-zoomed::-webkit-scrollbar-thumb {
+    background: rgba(139, 108, 76, 0.34);
+    border-radius: 999px;
+  }
+}
+
+.era-ruler-content {
+  position: relative;
+  min-width: 100%;
+  padding-top: 10px;
+  overflow-x: clip;
+}
+
 .era-ruler-wrap:has(.era-guess-needle) {
   outline: none;
 }
 
-.era-dock-scrubber:has(.is-dragging) .era-float-bubble {
+.era-dock-scrubber:has(.is-dragging) .era-float-bubble,
+.era-dock-scrubber:has(.is-zoomed) .era-float-bubble {
   transition: none;
 }
 
@@ -3439,7 +3472,7 @@ html[lang="en"] #gesture-guide {
 }
 
 .era-mobile-bubble,
-.era-pull-hint {
+.era-mobile-year-editor {
   display: none;
 }
 
@@ -3479,46 +3512,54 @@ html[lang="en"] #gesture-guide {
   background: var(--band-tint, #8a7c6c);
 }
 
-.era-nudge-group {
+.era-year-stepper {
   display: inline-flex;
   align-items: center;
   border-radius: 999px;
   border: 1px solid var(--hairline);
-  background: rgba(255, 255, 255, 0.88);
+  background: rgba(255, 255, 255, 0.92);
   box-shadow: 0 1px 4px rgba(43, 38, 34, 0.08);
-  overflow: hidden;
+  padding: 2px 9px;
+  flex-shrink: 0;
+  transition: border-color 0.14s ease, box-shadow 0.14s ease;
 }
 
-.era-nudge-btn {
-  padding: 5px 9px;
+.era-year-stepper:focus-within {
+  border-color: rgba(181, 69, 47, 0.55);
+  box-shadow: 0 0 0 2px rgba(181, 69, 47, 0.12);
+}
+
+.era-year-input {
+  width: 48px;
   border: none;
-  border-right: 1px solid rgba(43, 38, 34, 0.1);
+  outline: none;
   background: transparent;
-  color: var(--text-secondary);
-  font-size: 11.5px;
-  font-weight: 600;
+  color: var(--text-main);
+  font-family: var(--serif-stack);
+  font-size: 13px;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
-  cursor: pointer;
-  touch-action: none;
+  text-align: center;
+  padding: 3px 2px;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.era-year-input:focus {
+  color: var(--vermilion);
+}
+
+.era-year-input::-webkit-inner-spin-button,
+.era-year-input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.era-year-unit {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin: 0 1px;
   user-select: none;
-  -webkit-user-select: none;
-  -webkit-touch-callout: none;
-  transition: background 0.12s ease, color 0.12s ease;
-}
-
-.era-nudge-btn:last-child {
-  border-right: none;
-}
-
-.era-nudge-btn:hover {
-  background: rgba(181, 69, 47, 0.1);
-  color: var(--vermilion);
-}
-
-.era-nudge-btn.is-holding,
-.era-nudge-btn:active {
-  background: rgba(181, 69, 47, 0.16);
-  color: var(--vermilion);
 }
 
 .era-submit-btn {
@@ -3642,8 +3683,8 @@ html[lang="en"] #gesture-guide {
 
 .era-guess-needle {
   position: absolute;
-  top: -6px;
-  bottom: -6px;
+  top: -5px;
+  bottom: -5px;
   width: 4px;
   transform: translateX(-50%);
   background: var(--text-main);
@@ -3654,12 +3695,35 @@ html[lang="en"] #gesture-guide {
   transition: left 0.14s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+.era-guess-needle:not(.is-locked)::before {
+  content: '';
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  width: 12px;
+  height: 12px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: var(--text-main);
+  border: 2px solid #f6f1e6;
+  box-shadow: 0 1.5px 4px rgba(0, 0, 0, 0.28);
+  transition: background 0.14s ease, transform 0.14s ease;
+}
+
+.era-ruler-wrap:not(.is-locked):hover .era-guess-needle:not(.is-locked)::before,
+.era-ruler-wrap.is-dragging .era-guess-needle:not(.is-locked)::before,
+.era-ruler-viewport.is-hold-zoom .era-guess-needle:not(.is-locked)::before {
+  background: var(--vermilion);
+  transform: translateX(-50%) scale(1.1);
+}
+
 .era-guess-needle.is-locked {
   background: #b8322a;
   box-shadow: 0 0 0 2px #fffaf0, 0 2px 6px rgba(0, 0, 0, 0.32);
 }
 
-.era-ruler-wrap.is-dragging .era-guess-needle {
+.era-ruler-wrap.is-dragging .era-guess-needle,
+.era-ruler-viewport.is-zoomed .era-guess-needle {
   transition: none;
 }
 
@@ -3677,6 +3741,16 @@ html[lang="en"] #gesture-guide {
   color: var(--text-muted);
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
+}
+
+.era-tick.is-hidden-tick {
+  visibility: hidden;
+}
+
+.era-ruler-viewport.is-zoomed .era-tick.is-zoom-tick {
+  color: #6b5e50;
+  font-weight: 600;
+  font-size: 9.5px;
 }
 
 .era-tick.is-start {
@@ -6189,8 +6263,9 @@ html[lang="en"] #act-toggle-pane .tp-label {
     top: 8px;
     bottom: auto;
   }
-  #viewport-frame.has-active-challenge.is-era-challenge #canvas-br-dock {
-    bottom: 116px;
+  #viewport-frame.has-active-challenge.is-era-challenge:not(.is-challenge-finished) #map-key,
+  #viewport-frame.has-active-challenge.is-era-challenge:not(.is-challenge-finished) #canvas-br-dock {
+    bottom: 126px;
   }
   #viewport-frame.has-active-challenge.is-era-challenge.is-challenge-finished #canvas-br-dock {
     bottom: 64px;
@@ -6219,7 +6294,8 @@ html[lang="en"] #act-toggle-pane .tp-label {
     min-width: 0;
     max-width: 100%;
     overflow: hidden;
-    padding: 4px 9px;
+    padding: 4px 8px 4px 9px;
+    border: 1px solid rgba(255, 250, 240, 0.18);
     border-radius: 6px;
     background: var(--text-main);
     color: #f8f3e8;
@@ -6228,58 +6304,63 @@ html[lang="en"] #act-toggle-pane .tp-label {
     font-weight: 600;
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
     white-space: nowrap;
+    cursor: pointer;
   }
-  .era-pull-hint {
-    display: inline-flex;
-    align-items: center;
-    position: absolute;
-    left: 50%;
-    bottom: calc(100% + 8px);
-    transform: translateX(-50%);
-    padding: 3px 10px;
-    border-radius: 999px;
-    background: rgba(43, 38, 34, 0.86);
-    color: #f8f3e8;
-    font-family: var(--sans-stack);
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.03em;
-    white-space: nowrap;
-    pointer-events: none;
-    box-shadow: 0 2px 8px rgba(43, 38, 34, 0.22);
-    z-index: 6;
+  .era-mobile-bubble .bubble-edit-ico {
+    display: block;
+    flex-shrink: 0;
+    opacity: 0.82;
   }
-  .era-pull-hint.is-hidden {
-    display: none;
+  .era-mobile-bubble.is-hold-zoom {
+    border-color: rgba(181, 69, 47, 0.78);
+    box-shadow: 0 2px 8px rgba(181, 69, 47, 0.28);
   }
   .era-mob-main {
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .era-mob-prec {
-    flex-shrink: 0;
-    padding: 0.5px 5px;
-    border-radius: 4px;
-    background: rgba(181, 69, 47, 0.92);
-    color: #fffaf0;
-    font-family: var(--sans-stack);
-    font-size: 10px;
-    font-weight: 700;
-    line-height: 1.45;
+  #era-quiz-dock.is-era-mobile-year-editing .era-dock-actions {
+    opacity: 0;
+    pointer-events: none;
   }
-  .era-mobile-bubble.is-precision {
-    border: 1px solid rgba(181, 69, 47, 0.75);
-    box-shadow: 0 2px 8px rgba(181, 69, 47, 0.28);
+  .era-mobile-year-editor:not(.is-hidden) {
+    position: absolute;
+    top: 8px;
+    left: 14px;
+    right: 14px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 5px;
+    border-radius: 8px;
+    background: rgba(251, 248, 241, 0.98);
+    border: 1px solid rgba(181, 69, 47, 0.42);
+    box-shadow: 0 2px 10px rgba(43, 38, 34, 0.14);
+    z-index: 15;
+    box-sizing: border-box;
+  }
+  #inp-era-mobile-year {
+    width: 100%;
+    min-width: 0;
+    height: 22px;
+    padding: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-family: var(--serif-stack);
+    font-size: 16px;
+    line-height: 22px;
+    font-weight: 700;
+    color: #2b2622;
+    font-variant-numeric: tabular-nums;
   }
   .era-guess-summary {
     min-width: 0;
     overflow: hidden;
     padding: 3px 9px;
     gap: 5px;
-  }
-  .era-nudge-group {
-    flex-shrink: 0;
   }
   .era-band-lbl {
     font-size: 10.5px;
@@ -6291,6 +6372,14 @@ html[lang="en"] #act-toggle-pane .tp-label {
 }
 
 @media (max-width: 900px) and (max-height: 500px) {
+  #viewport-frame.has-active-challenge.is-era-challenge:not(.is-challenge-finished) #map-key,
+  #viewport-frame.has-active-challenge.is-era-challenge:not(.is-challenge-finished) #canvas-br-dock {
+    bottom: 108px;
+  }
+  .era-mobile-year-editor:not(.is-hidden) {
+    top: 5px;
+    height: 28px;
+  }
   #viewport-frame.is-era-challenge #challenge-card {
     right: auto;
     width: min(390px, calc(100% - 16px));
@@ -6349,11 +6438,6 @@ html[lang="en"] #act-toggle-pane .tp-label {
   .era-hint-btn {
     min-height: 28px;
     padding: 4px 11px;
-  }
-  .era-nudge-btn {
-    min-height: 30px;
-    padding: 5px 10px;
-    font-size: 11.5px;
   }
   .era-submit-btn {
     min-height: 32px;
