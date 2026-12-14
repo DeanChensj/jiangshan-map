@@ -593,6 +593,7 @@
       q.finished = false;
       q.hintUsed = false;
       q.guessYear = ERA_DEFAULT_GUESS;
+      q.revealMapView = 'answer';
 
       this.grpChallenge.innerHTML = '';
       const vf = this._id('viewport-frame');
@@ -632,6 +633,7 @@
 
       this.grpSettlements.classList.remove('is-hidden');
       if (this.grpMilestones) this.grpMilestones.classList.add('is-hidden');
+      this._id('challenge-verdict').innerHTML = '';
       this._id('challenge-result').classList.add('is-hidden');
       const nextBtn = this._id('act-next-round');
       if (nextBtn) {
@@ -1200,6 +1202,35 @@
       this._syncDocumentSeoMeta();
     }
 
+    _eraRevealMapYears(q) {
+      if (!q || q.variant !== 'era' || !q.answered || q.finished) return null;
+      const cur = q.deck[q.index];
+      const entry = q.history && q.history[q.index];
+      if (!cur || !entry || entry.errYears === 0 || !Number.isFinite(entry.guessYear)) return null;
+
+      const guess = entry.guessYear;
+      const answer = this._clampYearToDynasty(cur.dynasty, cur.focusYear);
+      const guessDyn = this.dynasties[this._findDynastyIndex(guess)];
+      const answerDyn = this.dynasties[this._findDynastyIndex(answer)];
+      if (
+        guessDyn === answerDyn &&
+        this._resolveSnapKey(guessDyn, guess) === this._resolveSnapKey(answerDyn, answer)
+      ) return null;
+      return { guess, answer };
+    }
+
+    _setEraRevealMapView(view, buttons) {
+      const q = this.challenge;
+      const years = this._eraRevealMapYears(q);
+      if (!years || (view !== 'guess' && view !== 'answer') || q.revealMapView === view) return;
+      q.revealMapView = view;
+      // Use the atlas' snapshot renderer without touching the camera or saved answer.
+      this.jumpToYear(years[view], { revealScrubber: false });
+      for (const btn of buttons) {
+        btn.setAttribute('aria-pressed', String(btn.dataset.eraMapView === view));
+      }
+    }
+
     _renderEraAnsweredVerdict() {
       const q = this.challenge;
       if (!q || q.variant !== 'era' || !q.answered || q.index >= q.deck.length) return;
@@ -1254,12 +1285,30 @@
 
       const verdictEl = this._id('challenge-verdict');
       if (verdictEl) {
+        const mapYears = this._eraRevealMapYears(q);
+        const mapView = q.revealMapView === 'guess' ? 'guess' : 'answer';
+        const mapCompareHtml = mapYears
+          ? `<div class="era-map-compare" role="group" aria-label="${escHtml(isEn ? 'Compare maps' : this._zh('地图对照'))}">` +
+            `<button type="button" data-era-map-view="guess" aria-controls="atlas-svg" aria-pressed="${mapView === 'guess'}">${escHtml(
+              isEn ? `Guess · ${formatYearShort(this, mapYears.guess)}` : this._zh(`我猜 · ${formatYearShort(this, mapYears.guess)}`)
+            )}</button>` +
+            `<button type="button" data-era-map-view="answer" aria-controls="atlas-svg" aria-pressed="${mapView === 'answer'}">${escHtml(
+              isEn ? 'Answer span' : this._zh('正确时段')
+            )}</button></div>`
+          : '';
         verdictEl.innerHTML =
           `<div class="era-verdict-row">${scoreBadge}<span class="era-verdict-headline">${escHtml(comment)} ${dirLbl}</span>${hintBadge}</div>` +
           `<div class="era-answer-meta">${escHtml(
             isEn ? `${spanLbl} · ${eraLbl}` : `${spanLbl} · ${eraLbl}`
           )}</div>` +
+          mapCompareHtml +
           (rawOverview ? `<div class="era-answer-note">${escHtml(rawOverview)}</div>` : '');
+        if (mapYears && typeof verdictEl.querySelectorAll === 'function') {
+          const buttons = verdictEl.querySelectorAll('[data-era-map-view]');
+          for (const btn of buttons) {
+            btn.onclick = () => this._setEraRevealMapView(btn.dataset.eraMapView, buttons);
+          }
+        }
       }
 
       const nextBtn = this._id('act-next-round');
@@ -1312,6 +1361,13 @@
       this._clearEraNudgeHold();
       const q = this.challenge;
       if (!q || q.variant !== 'era') return;
+      if (q.revealMapView === 'guess') {
+        const last = q.history && q.history[q.history.length - 1];
+        if (last) {
+          this.jumpToYear(this._clampYearToDynasty(last.dynasty, last.focusYear), { revealScrubber: false });
+        }
+        q.revealMapView = 'answer';
+      }
       q.finished = true;
       const vf = this._id('viewport-frame');
       if (vf) vf.classList.add('is-challenge-finished');
