@@ -3167,7 +3167,7 @@ async function runSearchRuntimeSuite(ctx) {
             ['凉（李轨）', 618, /李渊/],
             ['晋系（阎锡山）', 1925, /直皖战争|直奉战争/],
             ['新疆（杨增新）', 1925, /北伐/],
-            ['川滇黔军阀（刘湘 · 唐继尧）', 1925, /北伐/],
+            ['川滇黔军阀（刘湘、唐继尧）', 1925, /北伐/],
           ]) {
             const uEvs = ctrl._polityEvents(ctrl._resolvePolity(title, yr));
             assert(
