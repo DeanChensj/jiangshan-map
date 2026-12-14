@@ -7,7 +7,7 @@
     "prefRef": "s_tang_a",
     "polities": [
       "唐",
-      "漠北羁縻府州（薛延陀）",
+      "薛延陀",
       "s_tang_a0/吐谷浑",
       "s_tang_a0/吐蕃",
       "s_tang_a0/六诏",
@@ -2094,9 +2094,9 @@
     },
     {
       "type": "Feature",
-      "id": "漠北羁縻府州（薛延陀）",
+      "id": "薛延陀",
       "properties": {
-        "title": "漠北羁縻府州（薛延陀）",
+        "title": "薛延陀",
         "tint": "#c6952b",
         "role": "protectorate",
         "anchor": [106.5, 45.8]
