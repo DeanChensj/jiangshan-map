@@ -444,6 +444,7 @@ window.DYNASTY_DATA = [
       {"until":196,"snap":"s_donghan_d1"},
       {"until":198,"snap":"s_donghan_d2"},
       {"until":200,"snap":"s_donghan_198"},
+      {"until":204,"snap":"s_donghan_200"},
       {"until":208,"snap":"s_donghan_d"},
       {"until":211,"snap":"s_donghan_e0"},
       {"until":214,"snap":"s_donghan_e1"},
