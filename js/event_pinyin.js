@@ -231,7 +231,7 @@ window.ATLAS_EVENT_PINYIN = {
       ["beiweimurongbaiyaojinquliusonghuaibeisizhou","nanbeifenjienanyihuaishui","beiweimurongbaiyaojinquliusonghuaibeisizhounanbeifenjienanyihuaishui","dongyang","qingzhou"],
       ["liusongguiyangwangzixunyangjubingbijiankang","xiaodaochengshouxintingpingpanzhizhangjinjunyuchaozheng","liusongguiyangwangzixunyangjubingbijiankangxiaodaochengshouxintingpingpanzhizhangjinjunyuchaozheng","xunyang","jiankang"],
       ["xiaodaochengjifeishasonghoufeidihou","posongshundishanweijiannanqi","nanchaosongwang","xiaodaochengjifeishasonghoufeidihouposongshundishanweijiannanqinanchaosongwang","jiankang"],
-      ["beiweifengtaihouyuxiaowendibanxingjuntianzhiyusanzhangzhi","diandingtianzhigenji","beiweifengtaihouyuxiaowendibanxingjuntianzhiyusanzhangzhidiandingtianzhigenji","pingcheng","datong"],
+      ["beiweifengtaihouyuxiaowendibanjuntianzhao","tuixingjuntianzhi","ciniantuixingsanzhangzhi","dingminhuji","beiweifengtaihouyuxiaowendibanjuntianzhaotuixingjuntianzhiciniantuixingsanzhangzhidingminhuji","pingcheng","datong"],
       ["beiweixiaowendiqianduluoyang","tuixinghanhuagaige","beiweixiaowendiqianduluoyangtuixinghanhuagaige","luoyang"],
       ["qimingdiyudonghunhoudazhugaowuzisunjichaochen","yongzhoucishixiaoyanyuxiangyangqibing","qimingdiyudonghunhoudazhugaowuzisunjichaochenyongzhoucishixiaoyanyuxiangyangqibing","jiankang","xiangyang"],
       ["xiaoyanshuaijunshunjiangdongxiagongkejiankang","poqihedishanweijianliang","kaiqitianjianzhizhi","xiaoyanshuaijunshunjiangdongxiagongkejiankangpoqihedishanweijianliangkaiqitianjianzhizhi","jiankang"],
