@@ -1702,7 +1702,7 @@ window.EN_LOCALE = {
       "Liuzhong (Gaochang)"
     ],
     "nanbei:485": [
-      "Northern Wei issues the Equal-Field edict; it adopts the Three-Elders System the next year",
+      "Empress Dowager Feng and Emperor Xiaowen issue Equal-Field edict; Three-Elders follows in 486",
       "Pingcheng (Datong)"
     ],
     "nanbei:523": [
