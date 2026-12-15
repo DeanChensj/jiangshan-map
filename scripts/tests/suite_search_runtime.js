@@ -5017,7 +5017,7 @@ async function runSearchRuntimeSuite(ctx) {
             const changzhou = suggest('sushi', 1101);
             assert.strictEqual(huangzhou.map((p) => p.key).join(','), 'shenkuo,simaguang,xuxiake',
               'Huangzhou recommendations should prioritize 1080 candidates and retain a cross-era choice');
-            assert.strictEqual(changzhou.map((p) => p.key).join(','), 'liqingzhao,songhuizong,xuxiake',
+            assert.strictEqual(changzhou.map((p) => p.key).join(','), 'wanyanaguda,liqingzhao,xuxiake',
               'A different selected stop should use its own year');
             assert(!suggest('sushi', 1080, ['shenkuo']).some((p) => p.key === 'shenkuo'));
             const bce = suggest('liubang', -206);
@@ -5475,18 +5475,18 @@ async function runSearchRuntimeSuite(ctx) {
             'Mixed 3-person comparison must skip partial Gantt chart and show all three date spans in compact text'
           );
 
-          // 3. Adhoc monarch fallback (Liu Bang × 汉明帝): adhoc monarch must show explicit fallback label instead of bare name
-          const adhocMonarch = ctrl._resolvePersonProfile('汉明帝');
+          // 3. Adhoc monarch fallback (Liu Bang × 汉和帝): adhoc monarch must show explicit fallback label instead of bare name
+          const adhocMonarch = ctrl._resolvePersonProfile('汉和帝');
           assert(
             adhocMonarch && String(adhocMonarch.key || '').startsWith('adhoc_'),
-            'Expected 汉明帝 to resolve as an adhoc_ monarch profile'
+            'Expected 汉和帝 to resolve as an adhoc_ monarch profile'
           );
-          ctrl.openPersonChronicle(['liubang', '汉明帝'], -1);
+          ctrl.openPersonChronicle(['liubang', '汉和帝'], -1);
           assert(
             !fakeLore.innerHTML.includes('mp-span-chart') &&
               !fakeLore.innerHTML.includes('mp-span-overlap') &&
               fakeLore.innerHTML.includes('前256—前195') &&
-              fakeLore.innerHTML.includes('汉明帝') &&
+              fakeLore.innerHTML.includes('汉和帝') &&
               fakeLore.innerHTML.includes('（？—？）'),
             'Adhoc monarch comparison must exclude synthetic reign window and show explicit （？—？） fallback'
           );
