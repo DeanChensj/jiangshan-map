@@ -19,63 +19,19 @@ async function runQuizSuite(ctx) {
     enLocale,
     indexHtml,
     tangDyn,
+    createMockElement,
+    createMockEvent,
   } = ctx;
   const origLocale = ctrl.locale;
   try {
   {
-    const makeQuizEl = (tag = 'div') => {
-      const attrs = new Map();
-      const classes = new Set();
-      const children = [];
-      let html = '';
-      return {
-        tagName: tag.toUpperCase(),
-        textContent: '',
-        disabled: false,
+    const makeQuizEl = (tag = 'div') =>
+      createMockElement(tag, {
         checked: true,
         onclick: null,
-        style: {},
-        dataset: {},
-        children,
-        childNodes: [],
-        get innerHTML() { return html; },
-        set innerHTML(v) { html = String(v); if (v === '') children.length = 0; },
-        classList: {
-          add: (...cs) => cs.forEach((c) => classes.add(c)),
-          remove: (...cs) => cs.forEach((c) => classes.delete(c)),
-          toggle: (c, force) => {
-            const on = force === undefined ? !classes.has(c) : Boolean(force);
-            if (on) classes.add(c); else classes.delete(c);
-            return on;
-          },
-          contains: (c) => classes.has(c),
-        },
-        setAttribute: (k, v) => {
-          attrs.set(k, String(v));
-          if (k === 'class') {
-            classes.clear();
-            String(v).split(/\s+/).filter(Boolean).forEach((c) => classes.add(c));
-          }
-        },
-        getAttribute: (k) => (attrs.has(k) ? attrs.get(k) : null),
-        appendChild: (ch) => { children.push(ch); return ch; },
         getBoundingClientRect: () => ({ left: 10, top: 10, right: 90, bottom: 30, width: 800, height: 600 }),
         getComputedTextLength: () => 44,
-        querySelector: function (sel) {
-          for (const ch of children) {
-            const match = sel.startsWith('text.')
-              ? ch.tagName === 'TEXT' && ch.classList.contains(sel.slice(5))
-              : sel.startsWith('.')
-                ? ch.classList.contains(sel.slice(1))
-                : ch.tagName === sel.toUpperCase();
-            if (match) return ch;
-            const sub = ch.querySelector && ch.querySelector(sel);
-            if (sub) return sub;
-          }
-          return null;
-        },
-      };
-    };
+      });
     const quizEls = new Map();
     const getQuizEl = (id) => {
       if (!quizEls.has(id)) quizEls.set(id, makeQuizEl('div'));
@@ -400,15 +356,8 @@ async function runQuizSuite(ctx) {
           // (desktop #inp-era-year + mobile #era-mobile-year-editor), and keyboard arrow nudge
           const dockEl = getQuizEl('era-quiz-dock');
           const bindStub = (el) => {
-            const listeners = new Map();
-            el._listeners = listeners;
-            el.addEventListener = (type, fn) => {
-              if (!listeners.has(type)) listeners.set(type, []);
-              listeners.get(type).push(fn);
-            };
-            el.dispatch = (type, ev = {}) => {
-              for (const fn of listeners.get(type) || []) fn(ev);
-            };
+            el.dispatch = (type, ev = {}) =>
+              el.dispatchEvent(createMockEvent({ type, ...ev }));
             return el;
           };
           const scrubberBoxStub = bindStub(makeQuizEl('div'));
@@ -435,17 +384,10 @@ async function runQuizSuite(ctx) {
           const mobGoBtnStub = makeQuizEl('button');
           const mobCloseBtnStub = makeQuizEl('button');
           const mobInpStub = bindStub(makeQuizEl('input'));
-          mobInpStub.focus = () => { mobInpStub._focused = true; };
-          mobInpStub.select = () => { mobInpStub._selected = true; };
-          mobInpStub.blur = () => { mobInpStub._focused = false; };
-          yearInputStub.blur = () => { yearInputStub._focused = false; };
 
           const origDockQS = dockEl.querySelector;
           const origDockQSA = dockEl.querySelectorAll;
           const submitBtnStub = makeQuizEl('button');
-          submitBtnStub.click = () => {
-            if (typeof submitBtnStub.onclick === 'function') submitBtnStub.onclick();
-          };
           dockEl.querySelector = (sel) => {
             if (sel === '.era-dock-scrubber') return scrubberBoxStub;
             if (sel === '#era-ruler-viewport') return viewportStub;
@@ -538,7 +480,7 @@ async function runQuizSuite(ctx) {
             assert.strictEqual(yearInputStub.value, '1127', 'Escape must revert input display value');
 
             assert.strictEqual(
-              qCtrl._handleEraQuizKeydown({ key: 'Enter', target: { tagName: 'INPUT' }, preventDefault: () => {} }),
+              qCtrl._handleEraQuizKeydown(createMockEvent({ key: 'Enter', target: { tagName: 'INPUT' } })),
               false,
               '_handleEraQuizKeydown must ignore Enter coming from INPUT'
             );
@@ -597,7 +539,6 @@ async function runQuizSuite(ctx) {
               clientY: 715,
               cancelable: true,
               pointerId: 5,
-              preventDefault: () => {},
             });
             assert.strictEqual(fakeTimeouts.size, 1, 'Touch pointerdown must schedule 350ms hold-zoom timer');
             const holdZoomFn = Array.from(fakeTimeouts.values())[0];
@@ -653,7 +594,7 @@ async function runQuizSuite(ctx) {
             mobEraBtnStub.onclick();
             assert.strictEqual(mobEraBtnStub.textContent, '公元前', 'Clicking era toggle must switch to BCE');
             mobInpStub.value = '202';
-            mobFormStub.dispatch('submit', { preventDefault: () => {} });
+            mobFormStub.dispatch('submit');
             assert.strictEqual(qCtrl.challenge.guessYear, -202, 'Submitting mobile editor with BCE+202 must set -202');
             assert.strictEqual(
               dockEl.classList.contains('is-era-mobile-year-editing'),
@@ -676,12 +617,12 @@ async function runQuizSuite(ctx) {
             // 6) Keyboard ArrowLeft/ArrowRight ±1 / Shift ±10 & post-answer Enter shortcut
             qCtrl.challenge.guessYear = 800;
             assert.strictEqual(
-              qCtrl._handleEraQuizKeydown({ key: 'ArrowRight', shiftKey: false, preventDefault: () => {} }),
+              qCtrl._handleEraQuizKeydown(createMockEvent({ key: 'ArrowRight', shiftKey: false })),
               true
             );
             assert.strictEqual(qCtrl.challenge.guessYear, 801, 'ArrowRight must shift +1 year');
             assert.strictEqual(
-              qCtrl._handleEraQuizKeydown({ key: 'ArrowLeft', shiftKey: true, preventDefault: () => {} }),
+              qCtrl._handleEraQuizKeydown(createMockEvent({ key: 'ArrowLeft', shiftKey: true })),
               true
             );
             assert.strictEqual(qCtrl.challenge.guessYear, 791, 'Shift+ArrowLeft must shift -10 years');
@@ -690,7 +631,7 @@ async function runQuizSuite(ctx) {
             submitBtnStub.onclick = () => { submitClicked = true; };
             qCtrl.challenge.answered = true;
             assert.strictEqual(
-              qCtrl._handleEraQuizKeydown({ key: 'Enter', preventDefault: () => {} }),
+              qCtrl._handleEraQuizKeydown(createMockEvent({ key: 'Enter' })),
               true,
               '_handleEraQuizKeydown Enter after answering must advance via #act-era-dock-submit'
             );
@@ -862,6 +803,7 @@ async function runQuizSuite(ctx) {
           }];
           const pillStub = { dataset: {}, onclick: null };
           const recapEl = getQuizEl('challenge-era-recap');
+          const origRecapQSA = recapEl.querySelectorAll;
           recapEl.querySelectorAll = () => {
             pillStub.dataset.year = recapEl.innerHTML.match(/class="era-recap-pill" data-year="(-?\d+)"/)?.[1];
             return [pillStub];
@@ -898,7 +840,7 @@ async function runQuizSuite(ctx) {
           );
           qCtrl.stopChallenge = origStop;
           qCtrl.jumpToYear = origJump;
-          delete recapEl.querySelectorAll;
+          recapEl.querySelectorAll = origRecapQSA;
         }
 
         qCtrl.stopChallenge();
