@@ -2747,9 +2747,53 @@ async function runSearchRuntimeSuite(ctx) {
                 try {
                   const zhRender = sandbox.window.JiangshanQuizPoster.render(qCtrl, { includeTerrain: false });
                   assert.strictEqual(zhRender.data.isDaily, true);
+                  qCtrl.locale = 'zh-tw';
+                  const twRender = sandbox.window.JiangshanQuizPoster.render(qCtrl, { includeTerrain: false });
+                  assert.strictEqual(twRender.data.isDaily, true);
                   qCtrl.locale = 'en';
                   const enRender = sandbox.window.JiangshanQuizPoster.render(qCtrl, { includeTerrain: false });
                   assert.strictEqual(enRender.data.isDaily, true);
+
+                  // Clustered vs wide-spread Locate Free Play framing smoke checks
+                  const savedChallenge = qCtrl.challenge;
+                  const mkLocateStub = (coords) => ({
+                    variant: 'locate',
+                    finished: true,
+                    score: 96,
+                    isDaily: false,
+                    dailyDate: '',
+                    deck: coords.map((coord, i) => ({
+                      dynasty: savedChallenge.deck[0].dynasty,
+                      settlement: { ancient: `城${i + 1}`, ancientEn: `City ${i + 1}`, coord },
+                    })),
+                    history: coords.map((coord, i) => ({
+                      dynasty: savedChallenge.deck[0].dynasty,
+                      settlement: { ancient: `城${i + 1}`, ancientEn: `City ${i + 1}`, coord },
+                      guess: [coord[0] + 0.12, coord[1] + 0.08],
+                      km: 14,
+                      pts: i === 0 ? 20 : 19,
+                    })),
+                  });
+                  qCtrl.locale = 'zh';
+                  qCtrl.challenge = mkLocateStub([
+                    [114.3, 34.8],
+                    [118.8, 32.1],
+                    [116.4, 39.9],
+                    [120.2, 30.3],
+                    [113.6, 34.7],
+                  ]);
+                  const clusteredRender = sandbox.window.JiangshanQuizPoster.render(qCtrl, { includeTerrain: false });
+                  assert.strictEqual(clusteredRender.data.items.length, 5);
+                  qCtrl.challenge = mkLocateStub([
+                    [75.9, 39.5],
+                    [126.6, 45.8],
+                    [113.3, 23.1],
+                    [104.1, 30.7],
+                    [118.8, 32.1],
+                  ]);
+                  const wideRender = sandbox.window.JiangshanQuizPoster.render(qCtrl, { includeTerrain: false });
+                  assert.strictEqual(wideRender.data.items.length, 5);
+                  qCtrl.challenge = savedChallenge;
                 } finally {
                   qCtrl.locale = 'zh';
                   if (hasDoc) sandbox.document = savedDoc;
@@ -2985,6 +3029,17 @@ async function runSearchRuntimeSuite(ctx) {
               }
               qCtrl.locale = 'zh';
               qCtrl._finishEraChallenge();
+              const eraPoster = sandbox.window.JiangshanQuizPoster.buildPosterData(qCtrl);
+              assert.strictEqual(
+                eraPoster.best && eraPoster.best.idx,
+                2,
+                `Era best must prefer full-point Q2 (+20) over hint-penalized Q1 (+15), got idx=${eraPoster.best && eraPoster.best.idx}`
+              );
+              assert.strictEqual(
+                eraPoster.best && eraPoster.best.pts,
+                20,
+                `Era best must have pts=20, got ${eraPoster.best && eraPoster.best.pts}`
+              );
 
               // Dual-tab anti-cheat for Era: an unrecorded stale second tab must demote to Free Play on finish
               delete qCtrl.challenge._dailyRecorded;
