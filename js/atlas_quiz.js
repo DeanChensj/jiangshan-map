@@ -11,11 +11,49 @@
   let escHtml = null;
   const DEG_TO_RAD = Math.PI / 180;
   const QUIZ_ROUND_MAX = 20;
+  const DAILY_STORAGE_KEY = 'jiangshan_daily_quiz_v1';
   const QUIZ_SCORE_RINGS = [
     [400, 10],
     [200, 16],
     [80, 20],
   ];
+
+  function getBeijingDateKey(nowMs = Date.now()) {
+    return new Date(nowMs + 8 * 3600 * 1000).toISOString().slice(0, 10);
+  }
+
+  function getPrevBeijingDateKey(dateKey) {
+    return new Date(Date.parse(`${dateKey}T12:00:00Z`) - 86400000).toISOString().slice(0, 10);
+  }
+
+  function hashSeed32(str) {
+    let h = 0x811c9dc5;
+    const s = String(str || '');
+    for (let i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 0x01000193);
+    }
+    return h >>> 0;
+  }
+
+  function createSeededRng(seedStr) {
+    let a = hashSeed32(seedStr) || 1;
+    return () => {
+      a = (a + 0x6d2b79f5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function formatDailyDateDot(dateKey) {
+    return String(dateKey || '').replace(/-/g, '.');
+  }
+
+  function formatDailyDateShort(dateKey) {
+    const s = String(dateKey || '');
+    return s.length >= 10 ? `${s.slice(5, 7)}.${s.slice(8, 10)}` : s;
+  }
 
   function scoreLocateKm(km) {
     if (km <= 80) return 20;
@@ -34,10 +72,26 @@
 
   function syncShareControls(ctrl, showShare) {
     const shareBtn = ctrl._id('act-share-quiz');
+    const copyBtn = ctrl._id('act-copy-quiz-text');
     const nextBtn = ctrl._id('act-next-round');
     if (shareBtn && shareBtn.classList) {
       shareBtn.classList.toggle('is-hidden', !showShare);
       if (!showShare) shareBtn.onclick = null;
+    }
+    if (copyBtn && copyBtn.classList) {
+      copyBtn.classList.toggle('is-hidden', !showShare);
+      if (!showShare) {
+        copyBtn.onclick = null;
+        if (copyBtn._copyTimer) {
+          clearTimeout(copyBtn._copyTimer);
+          copyBtn._copyTimer = null;
+        }
+      }
+    }
+    const copyMobBtn = ctrl._id('act-quiz-mobile-copy');
+    if (copyMobBtn && !showShare && copyMobBtn._copyTimer) {
+      clearTimeout(copyMobBtn._copyTimer);
+      copyMobBtn._copyTimer = null;
     }
     if (nextBtn && nextBtn.classList) {
       nextBtn.classList.toggle('accent', !showShare);
@@ -114,7 +168,210 @@
     // (capitals, passes, cities with a city chronicle), 2 places with recorded
     // events, then 1 prefecture known only by a remark. A short tier is topped
     // up from the next one so the round always has 5 questions.
-    _buildChallengeDeck(preferCurrentDynasty = false) {
+    _getDailyDateKey() {
+      return this._dailyDateOverride || getBeijingDateKey();
+    }
+
+    _getPrevDailyDateKey(dateKey) {
+      return getPrevBeijingDateKey(dateKey || this._getDailyDateKey());
+    }
+
+    _createDailyRng(seedStr) {
+      return createSeededRng(seedStr);
+    }
+
+    _readDailyStore() {
+      try {
+        if (typeof localStorage === 'undefined' || !localStorage) return {};
+        const raw = localStorage.getItem(DAILY_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : null;
+        return parsed && typeof parsed === 'object' ? parsed : {};
+      } catch (_) {
+        return {};
+      }
+    }
+
+    _writeDailyStore(store) {
+      try {
+        if (typeof localStorage === 'undefined' || !localStorage) return false;
+        localStorage.setItem(DAILY_STORAGE_KEY, JSON.stringify(store));
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    _readDailyRecord(variant, dateKey) {
+      const store = this._readDailyStore();
+      const entry = store && store[variant];
+      if (entry && entry.done && entry.done.date === dateKey) return entry.done;
+      return null;
+    }
+
+    _readDailyProgress(variant, dateKey) {
+      const store = this._readDailyStore();
+      const entry = store && store[variant];
+      if (entry && entry.progress && entry.progress.date === dateKey) return entry.progress;
+      return null;
+    }
+
+    _saveDailyProgress(variant, dateKey, progress) {
+      if (!dateKey) return;
+      const store = this._readDailyStore();
+      const entry = store[variant] && typeof store[variant] === 'object' ? store[variant] : {};
+      entry.progress = { date: dateKey, ...progress };
+      store[variant] = entry;
+      this._writeDailyStore(store);
+    }
+
+    _clearDailyProgress(variant) {
+      const store = this._readDailyStore();
+      if (store[variant] && store[variant].progress) {
+        delete store[variant].progress;
+        this._writeDailyStore(store);
+      }
+    }
+
+    _recordDailyFinish(variant, dateKey, summary) {
+      if (!dateKey) return null;
+      const store = this._readDailyStore();
+      const entry = store[variant] && typeof store[variant] === 'object' ? store[variant] : {};
+      delete entry.progress;
+      if (!entry.done || entry.done.date !== dateKey) {
+        entry.done = { date: dateKey, ...summary };
+        const prevDate = this._getPrevDailyDateKey(dateKey);
+        const prevStreak = entry.streak && typeof entry.streak === 'object' ? entry.streak : null;
+        const count =
+          prevStreak && prevStreak.lastDate === prevDate
+            ? (Number(prevStreak.count) || 0) + 1
+            : 1;
+        entry.streak = { lastDate: dateKey, count };
+      }
+      store[variant] = entry;
+      this._writeDailyStore(store);
+      if (typeof this._syncQuizPopoverDailySubtitles === 'function') {
+        this._syncQuizPopoverDailySubtitles();
+      }
+      return entry.done;
+    }
+
+    _formatQuizShareText() {
+      const q = this.challenge;
+      if (!q || !q.finished) return '';
+      const isEra = q.variant === 'era';
+      const isEn = this.locale === 'en';
+      const total = q.deck.length * QUIZ_ROUND_MAX;
+      const hist = Array.isArray(q.history) ? q.history.filter(Boolean) : [];
+      const rankFull = isEra
+        ? q.score >= 85
+          ? this.uiStr('era_title_850', '翰林学士 · 贯通古今')
+          : q.score >= 65
+            ? this.uiStr('era_title_650', '翰林编修 · 谙熟兴替')
+            : q.score >= 40
+              ? this.uiStr('era_title_400', '翰林检讨 · 略识历代')
+              : this.uiStr('era_title_0', '国子监生 · 不妨多览史志')
+        : q.score >= 85
+          ? this.uiStr('title_850', '太史令 · 舆图大家')
+          : q.score >= 65
+            ? this.uiStr('title_650', '职方郎中 · 熟稔疆理')
+            : q.score >= 40
+              ? this.uiStr('title_400', '州郡从事 · 略通古今')
+              : this.uiStr('title_0', '江湖行客 · 不妨多逛逛时间轴');
+      const rankShort = rankFull.split(' · ')[0].trim();
+      const dots = hist
+        .map((e) => {
+          const pts = Number(e.pts) || 0;
+          return pts >= 16 ? '●' : pts >= 8 ? '◐' : '○';
+        })
+        .join(' ');
+      const url = `https://deanchen.me/jiangshan-map/?quiz=${isEra ? 'era' : 'locate'}`;
+      if (isEn) {
+        const modeLbl = isEra ? 'Era Guess' : 'Pinpoint';
+        const head =
+          q.isDaily && q.dailyDate
+            ? `Jiangshan Atlas · Daily (${formatDailyDateDot(q.dailyDate)})`
+            : 'Jiangshan Atlas · Quiz';
+        const metric = isEra
+          ? `mean ${Math.round(hist.reduce((a, e) => a + (Number(e.errYears) || 0), 0) / Math.max(1, hist.length))} yr`
+          : `mean ${Math.round(hist.reduce((a, e) => a + (Number(e.km) || 0), 0) / Math.max(1, hist.length))} km`;
+        return `${head}\n${modeLbl} ${q.score} / ${total} · ${rankShort} (${metric})\n${dots}\n${url}`;
+      }
+      const modeZh = isEra ? '看图断代' : '舆图寻址';
+      const headZh =
+        q.isDaily && q.dailyDate
+          ? `江山时序 · 今日同卷（${formatDailyDateDot(q.dailyDate)}）`
+          : '江山时序 · 舆图小试';
+      const metricZh = isEra
+        ? `均差 ${Math.round(hist.reduce((a, e) => a + (Number(e.errYears) || 0), 0) / Math.max(1, hist.length))} 年`
+        : `均差 ${Math.round(hist.reduce((a, e) => a + (Number(e.km) || 0), 0) / Math.max(1, hist.length))} km`;
+      return this._zh(`${headZh}\n${modeZh} ${q.score} / ${total} · ${rankShort}（${metricZh}）\n${dots}\n${url}`);
+    }
+
+    _copyQuizShareText(btnEl) {
+      const text = this._formatQuizShareText();
+      if (!text) return Promise.resolve(false);
+      const flashCopied = () => {
+        if (!btnEl) return;
+        btnEl.textContent = this.locale === 'en' ? 'Copied' : this._zh('已复制');
+        if (btnEl._copyTimer) clearTimeout(btnEl._copyTimer);
+        btnEl._copyTimer = setTimeout(() => {
+          btnEl._copyTimer = null;
+          btnEl.textContent =
+            this.locale === 'en'
+              ? btnEl.id === 'act-poster-copy-text'
+                ? 'Copy Score Text'
+                : 'Copy Score'
+              : this._zh(btnEl.id === 'act-poster-copy-text' ? '复制文字战绩' : '复制战绩');
+        }, 1800);
+      };
+      const copyViaTextarea = () => {
+        if (
+          typeof document === 'undefined' ||
+          !document.body ||
+          typeof document.createElement !== 'function'
+        ) {
+          return false;
+        }
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          const ok = typeof document.execCommand === 'function' && document.execCommand('copy');
+          ta.remove();
+          if (ok) flashCopied();
+          return Boolean(ok);
+        } catch (_) {
+          return false;
+        }
+      };
+      if (
+        typeof navigator !== 'undefined' &&
+        navigator.clipboard &&
+        typeof navigator.clipboard.writeText === 'function'
+      ) {
+        return navigator.clipboard
+          .writeText(text)
+          .then(() => {
+            flashCopied();
+            return true;
+          })
+          .catch(() => copyViaTextarea());
+      }
+      return Promise.resolve(copyViaTextarea());
+    }
+
+    _buildChallengeDeck(optsOrBool = false) {
+      const opts =
+        optsOrBool && typeof optsOrBool === 'object'
+          ? optsOrBool
+          : { preferCurrentDynasty: Boolean(optsOrBool) };
+      const preferCurrentDynasty = Boolean(opts.preferCurrentDynasty);
+      const rand = typeof opts.rng === 'function' ? opts.rng : Math.random;
+      const excludeUids = opts.excludeUids instanceof Set ? opts.excludeUids : null;
+
       const ROUND = [2, 2, 1];
       const hasEn = this._hasEnDict();
       const loreLoaded =
@@ -140,7 +397,12 @@
               this._collectPlaceEventsForDynasty(d, s.coord[0], s.coord[1], { s, km: 0 }).length > 0;
             if (!s.isCapital && !s.remark && !hasEvents) continue;
             const tier = s.isCapital || famousCity(s.coord) ? 0 : hasEvents ? 1 : 2;
-            baseTiers[tier].push({ dynasty: d, settlement: s, tier });
+            baseTiers[tier].push({
+              dynasty: d,
+              settlement: s,
+              tier,
+              stableUid: `${d.key}:${s.ancient}`,
+            });
           }
         }
         for (const p of HistoricalAtlasController.STRATEGIC_PASSES) {
@@ -152,6 +414,7 @@
           baseTiers[0].push({
             dynasty: d,
             tier: 0,
+            stableUid: `pass:${p.key}`,
             settlement: {
               ancient: this._passName(p, focusY, 'zh'),
               ancientEn: this._passName(p, focusY, 'en'),
@@ -177,9 +440,10 @@
       const tiers = this._challengeBaseTiers.map((arr) => arr.slice());
       const chosen = [];
       const seen = new Set();
-      const tryAdd = (pick) => {
-        const uid = `${pick.dynasty.key}:${pick.settlement.ancient}`;
+      const tryAdd = (pick, ignoreExclude = false) => {
+        const uid = pick.stableUid || `${pick.dynasty.key}:${pick.settlement.ancient}`;
         if (seen.has(uid)) return false;
+        if (!ignoreExclude && excludeUids && excludeUids.has(uid)) return false;
         const tooClose = chosen.some(
           (c) => this.projector.greatCircleKm(c.settlement.coord, pick.settlement.coord) < 35
         );
@@ -206,12 +470,32 @@
         quota += size;
         for (let k = t; k < tiers.length && chosen.length < quota; k++) {
           const src = tiers[k];
+          const deferred = [];
           while (chosen.length < quota && src.length) {
-            tryAdd(src.splice(Math.floor(Math.random() * src.length), 1)[0]);
+            const pick = src.splice(Math.floor(rand() * src.length), 1)[0];
+            if (!tryAdd(pick, false) && excludeUids && excludeUids.has(pick.stableUid)) {
+              deferred.push(pick);
+            }
+          }
+          while (chosen.length < quota && deferred.length) {
+            tryAdd(deferred.shift(), true);
           }
         }
       });
       return chosen;
+    }
+
+    _buildDailyLocateDeck(dateKey) {
+      const key = dateKey || this._getDailyDateKey();
+      const prevKey = this._getPrevDailyDateKey(key);
+      const prevDeck = this._buildChallengeDeck({ rng: createSeededRng(`locate:${prevKey}`) });
+      const excludeUids = new Set(
+        prevDeck.map((p) => p.stableUid || `${p.dynasty.key}:${p.settlement.ancient}`)
+      );
+      return this._buildChallengeDeck({
+        rng: createSeededRng(`locate:${key}`),
+        excludeUids,
+      });
     }
 
     _syncChallengeScrubberState(locked) {
@@ -242,6 +526,40 @@
           : isEn
             ? 'Pinpoint'
             : this._zh('舆图寻址');
+      }
+      this._syncChallengeModeVisuals();
+    }
+
+    _syncChallengeModeVisuals() {
+      const card = this._id('challenge-card');
+      const tag = this._id('challenge-mode-tag');
+      const q = this.challenge;
+      if (!q) {
+        if (card && card.classList) {
+          card.classList.remove('is-daily-challenge', 'is-free-challenge');
+        }
+        if (tag && tag.classList) {
+          tag.classList.add('is-hidden');
+          tag.classList.remove('is-daily', 'is-free');
+        }
+        return;
+      }
+      const isDaily = Boolean(q.isDaily);
+      if (card && card.classList) {
+        card.classList.toggle('is-daily-challenge', isDaily);
+        card.classList.toggle('is-free-challenge', !isDaily);
+      }
+      if (tag && tag.classList) {
+        tag.classList.remove('is-hidden');
+        tag.classList.toggle('is-daily', isDaily);
+        tag.classList.toggle('is-free', !isDaily);
+        tag.textContent = isDaily
+          ? this.locale === 'en'
+            ? `Daily · ${formatDailyDateShort(q.dailyDate)}`
+            : this._zh(`今日同卷 · ${formatDailyDateShort(q.dailyDate)}`)
+          : this.locale === 'en'
+            ? 'Free Play'
+            : this._zh('自由练习');
       }
     }
 
@@ -296,13 +614,54 @@
       if (!this.challenge) {
         this._preChallengeView = { year: this.year, camera: { ...this.camera } };
       }
+      const preferCur = Boolean(opts && opts.preferCurrentDynasty);
+      const freePractice = Boolean(opts && opts.freePractice);
+      const todayKey = this._getDailyDateKey();
+      const isDaily =
+        !preferCur && !freePractice && !this._readDailyRecord('locate', todayKey);
+      const deck = isDaily
+        ? this._buildDailyLocateDeck(todayKey)
+        : this._buildChallengeDeck(preferCur);
+      let startIndex = 0;
+      let startScore = 0;
+      const startHistory = [];
+      if (isDaily) {
+        const saved = this._readDailyProgress('locate', todayKey);
+        if (
+          saved &&
+          Array.isArray(saved.history) &&
+          Number.isInteger(saved.index) &&
+          saved.index > 0 &&
+          saved.index <= deck.length &&
+          saved.history.length >= saved.index &&
+          saved.history.slice(0, saved.index).every(Boolean)
+        ) {
+          startIndex = saved.index;
+          startScore = Number(saved.score) || 0;
+          for (let i = 0; i < startIndex; i++) {
+            const e = saved.history[i];
+            const pick = deck[i];
+            if (e && pick) {
+              startHistory[i] = {
+                dynasty: pick.dynasty,
+                settlement: pick.settlement,
+                guess: e.guess,
+                km: e.km,
+                pts: e.pts,
+              };
+            }
+          }
+        }
+      }
       this.challenge = {
         variant: 'locate',
-        deck: this._buildChallengeDeck(Boolean(opts && opts.preferCurrentDynasty)),
-        history: [],
-        index: 0,
-        score: 0,
+        deck,
+        history: startHistory,
+        index: startIndex,
+        score: startScore,
         answered: false,
+        isDaily,
+        dailyDate: isDaily ? todayKey : '',
       };
       this._syncImmersivePaneState();
       this._id('challenge-card').classList.remove('is-hidden');
@@ -315,10 +674,22 @@
       if (this.grpMilestones) this.grpMilestones.classList.add('is-hidden');
       this._id('act-next-round').onclick = null;
       this._syncChallengeMobileDock();
-      this.presentChallengeRound();
+      if (startIndex >= deck.length) {
+        const lastRound = deck[deck.length - 1];
+        if (lastRound && lastRound.dynasty) {
+          const lastYear =
+            lastRound.settlement && lastRound.settlement.focusYear !== undefined
+              ? lastRound.settlement.focusYear
+              : lastRound.dynasty.focusYear;
+          this.jumpToYear(this._clampYearToDynasty(lastRound.dynasty, lastYear));
+        }
+        this._finishChallenge();
+      } else {
+        this.presentChallengeRound();
+      }
       if (typeof this._isLoreDetailLoaded === 'function' && !this._isLoreDetailLoaded()) {
         this._ensureLoreDetail().then(() => {
-          if (this.challenge && !this.challenge.answered) {
+          if (this.challenge && !this.challenge.answered && !this.challenge.finished) {
             this._renderChallengeQuestionText();
           }
         });
@@ -330,6 +701,7 @@
       if (typeof this._closeEraMobileYearEditor === 'function') this._closeEraMobileYearEditor();
       this.challenge = null;
       syncShareControls(this, false);
+      this._syncChallengeModeVisuals();
       this._syncChallengeMobileDock();
       if (
         typeof window !== 'undefined' &&
@@ -397,10 +769,11 @@
       const q = this.challenge;
       if (!q || q.index >= q.deck.length) return;
       const cur = q.deck[q.index];
+      this._syncChallengeModeVisuals();
       this._id('challenge-step').textContent =
         this.locale === 'en'
           ? `Q ${q.index + 1} / ${q.deck.length}`
-          : `第 ${q.index + 1} / ${q.deck.length} 题`;
+          : this._zh(`第 ${q.index + 1} / ${q.deck.length} 题`);
       this._id('challenge-points').textContent = `${this.uiStr('quiz_score', '得分')} ${q.score}`;
 
       const displayAncientZh = this._stripPromptParenthetical(cur.settlement.ancient);
@@ -524,8 +897,18 @@
         if (finishRow) {
           finishRow.classList.remove('is-hidden');
           const againBtn = this._id('act-quiz-mobile-again');
+          const copyMobBtn = this._id('act-quiz-mobile-copy');
           const shareMobBtn = this._id('act-quiz-mobile-share');
-          if (againBtn) againBtn.textContent = this.uiStr('quiz_again', '再来一局');
+          if (againBtn) {
+            againBtn.textContent = q.isDaily
+              ? this.locale === 'en'
+                ? 'Free Play'
+                : this._zh('自由练习')
+              : this.uiStr('quiz_again', '再来一局');
+          }
+          if (copyMobBtn && !copyMobBtn._copyTimer) {
+            copyMobBtn.textContent = this.locale === 'en' ? 'Copy Score' : this._zh('复制战绩');
+          }
           if (shareMobBtn) {
             shareMobBtn.textContent = this._quizPosterLoading
               ? this.uiStr('quiz_poster_loading', '绘图中…')
@@ -1222,6 +1605,13 @@
         km,
         pts,
       };
+      if (q.isDaily && q.dailyDate) {
+        this._saveDailyProgress('locate', q.dailyDate, {
+          index: q.index + 1,
+          score: q.score,
+          history: q.history.map((e) => (e ? { guess: e.guess, km: e.km, pts: e.pts } : null)),
+        });
+      }
 
       const [ax, ay] = this.projector.toScreen(
         cur.settlement.coord[0],
@@ -1368,15 +1758,37 @@
               ? this.uiStr('title_400', '州郡从事 · 略通古今')
               : this.uiStr('title_0', '江湖行客 · 不妨多逛逛时间轴');
 
+      const hist = Array.isArray(q.history) ? q.history.filter((e) => e && e.settlement) : [];
+      const avgKm = hist.length
+        ? Math.round(hist.reduce((acc, e) => acc + (Number(e.km) || 0), 0) / hist.length)
+        : 0;
+      if (q.isDaily && q.dailyDate && !q._dailyRecorded) {
+        if (this._readDailyRecord('locate', q.dailyDate)) {
+          q.isDaily = false;
+          q.dailyDate = '';
+        } else {
+          this._recordDailyFinish('locate', q.dailyDate, {
+            score: q.score,
+            avgKm,
+            pts: hist.map((e) => e.pts),
+          });
+          q._dailyRecorded = true;
+        }
+      }
+
+      this._syncChallengeModeVisuals();
       this._id('challenge-step').textContent =
-        this.locale === 'en'
-          ? `Q ${q.deck.length} / ${q.deck.length}`
-          : `第 ${q.deck.length} / ${q.deck.length} 题`;
+        this.locale === 'en' ? 'Complete' : this._zh('已完赛');
       this._id('challenge-points').textContent = `${this.uiStr('quiz_score', '得分')} ${q.score}`;
-      this._id('challenge-question').innerHTML =
-        this.locale === 'en'
-          ? `Challenge complete! Total score <b>${q.score} / ${total}</b> — Rank: <b>${escHtml(rank)}</b>`
-          : `挑战结束！总分 <b>${q.score} / ${total}</b> —— 封号：<b>「${escHtml(rank)}」</b>`;
+      this._id('challenge-question').innerHTML = q.isDaily
+        ? this.locale === 'en'
+          ? `Daily complete! Total score <b>${q.score} / ${total}</b> — Rank: <b>${escHtml(rank)}</b>`
+          : `今日同卷完赛！总分 <b>${q.score} / ${total}</b> —— 封号：<b>「${escHtml(rank)}」</b>`
+        : this.locale === 'en'
+          ? `Free play complete! Total score <b>${q.score} / ${total}</b> — Rank: <b>${escHtml(rank)}</b>`
+          : `自由练习结束！总分 <b>${q.score} / ${total}</b> —— 封号：<b>「${escHtml(rank)}」</b>`;
+      const resultEl = this._id('challenge-result');
+      if (resultEl && resultEl.classList) resultEl.classList.remove('is-hidden');
       const againMsg = escHtml(this._formatChallengeFinishSummary());
       const starCta = escHtml(
         this.uiStr('quiz_star_cta', '喜欢这个小挑战？去 GitHub 点颗 ★ Star')
@@ -1384,6 +1796,11 @@
       this._id('challenge-verdict').innerHTML =
         `<span class="challenge-finish-verdict"><span>${againMsg}</span>` +
         `<a class="challenge-star-link" href="https://github.com/DeanChensj/jiangshan-map" target="_blank" rel="noopener noreferrer">${starCta}</a></span>`;
+      const copyBtn = this._id('act-copy-quiz-text');
+      if (copyBtn) {
+        copyBtn.textContent = this.locale === 'en' ? 'Copy Score' : this._zh('复制战绩');
+        copyBtn.onclick = () => this._copyQuizShareText(copyBtn);
+      }
       const shareBtn = this._id('act-share-quiz');
       if (shareBtn) {
         shareBtn.textContent = this.uiStr('quiz_share_btn', '生成战绩藏书票');
@@ -1391,12 +1808,16 @@
       }
       const nextBtn = this._id('act-next-round');
       nextBtn.classList.remove('is-hidden');
-      nextBtn.textContent = this.uiStr('quiz_again', '再来一局');
+      nextBtn.textContent = q.isDaily
+        ? this.locale === 'en'
+          ? 'Free Play'
+          : this._zh('自由练习')
+        : this.uiStr('quiz_again', '再来一局');
       syncShareControls(this, true);
       this._syncChallengeMobileDock();
       nextBtn.onclick = () => {
         nextBtn.onclick = null;
-        this.startChallenge();
+        this.startChallenge({ freePractice: true });
       };
       if (this.locale === 'zh-tw') this._applyZhHantDom(this._id('challenge-card'));
       if (

@@ -925,10 +925,13 @@
       this._clearCorridor();
       if (typeof this.closeAnnotateBar === 'function') this.closeAnnotateBar();
       const needEra = Boolean(opts && opts.variant === 'era');
+      const needLore =
+        !needEra && typeof this._isLoreDetailLoaded === 'function' && !this._isLoreDetailLoaded();
       if (
         this._isQuizLoaded() &&
         this._isGenealogyLoaded() &&
-        (!needEra || this._isEraQuizLoaded())
+        (!needEra || this._isEraQuizLoaded()) &&
+        !needLore
       ) {
         this.startChallenge(opts);
         return Promise.resolve(true);
@@ -937,9 +940,10 @@
       this._openingChallenge = true;
       const loads = [this._ensureQuiz(), this._ensureGenealogy()];
       if (needEra) loads.push(this._ensureEraQuiz());
+      if (needLore) loads.push(this._ensureLoreDetail().catch(() => false));
       this._challengeReadyPromise = Promise.all(loads).then(
-        ([quizOk, genOk, eraOk]) => {
-          const ok = Boolean(quizOk && genOk && (!needEra || eraOk));
+        ([quizOk, genOk, extraOk]) => {
+          const ok = Boolean(quizOk && genOk && (!needEra || extraOk));
           this._openingChallenge = false;
           if (ok && !this.challenge && typeof this.startChallenge === 'function') {
             this.startChallenge(opts);
@@ -2632,6 +2636,9 @@
               ? 'Pinpoint'
               : this._zh('舆图寻址');
         }
+        if (typeof this._syncChallengeModeVisuals === 'function') {
+          this._syncChallengeModeVisuals();
+        }
       }
       const quizLocaleText = [
         ['lbl-quiz-locate', 'Pinpoint', '舆图寻址'],
@@ -2643,6 +2650,7 @@
         const el = this._id(id);
         if (el) el.textContent = this.locale === 'en' ? enTxt : this._zh(zhTxt);
       }
+      this._syncQuizPopoverDailySubtitles();
       const searchInp = this._id('inp-map-search');
       const searchBox = this._id('map-search-box');
       if (searchInp) {
@@ -11458,6 +11466,68 @@
       }
     }
 
+    _syncQuizPopoverDailySubtitles() {
+      let store = {};
+      try {
+        if (typeof localStorage !== 'undefined' && localStorage) {
+          store = JSON.parse(localStorage.getItem('jiangshan_daily_quiz_v1') || '{}') || {};
+        }
+      } catch (_) {}
+      const today =
+        this._dailyDateOverride ||
+        new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10);
+      const mmdd = today.length >= 10 ? `${today.slice(5, 7)}.${today.slice(8, 10)}` : today;
+      const isEn = this.locale === 'en';
+      const doneCount = ['locate', 'era'].filter(
+        (v) => store[v] && store[v].done && store[v].done.date === today
+      ).length;
+      const headNode = this._id('txt-quiz-daily-head');
+      if (headNode) {
+        headNode.textContent = isEn ? `Daily · ${mmdd}` : this._zh(`今日同卷 · ${mmdd}`);
+        headNode.classList.toggle('is-all-done', doneCount === 2);
+      }
+      const metaNode = this._id('txt-quiz-daily-meta');
+      if (metaNode) {
+        metaNode.textContent = isEn ? 'Same 5 Qs' : this._zh('全网同 5 题');
+      }
+      for (const [subId, badgeId, variant, enBase, zhBase] of [
+        ['sub-quiz-locate', 'badge-quiz-locate', 'locate', 'Locate ancient cities', '点图辨古地名'],
+        ['sub-quiz-era', 'badge-quiz-era', 'era', 'Guess dynasty & year', '盲图猜朝代年份'],
+      ]) {
+        const sub = this._id(subId);
+        const badge = this._id(badgeId);
+        const done = store[variant] && store[variant].done;
+        const prog = store[variant] && store[variant].progress;
+        let subTxt;
+        let badgeTxt;
+        let badgeCls;
+        if (done && done.date === today) {
+          const s = Number(done.score) || 0;
+          subTxt = isEn ? 'Free play · Random 5' : this._zh('自由练习 · 随机 5 题');
+          badgeTxt = isEn ? `Today ${s}` : this._zh(`今日 ${s}分`);
+          badgeCls = 'quiz-pop-badge is-done';
+        } else if (prog && prog.date === today && Number.isInteger(prog.index) && prog.index > 0) {
+          if (prog.index >= 5) {
+            subTxt = isEn ? 'All 5 done' : this._zh('5 题已答完');
+            badgeTxt = isEn ? 'Result' : this._zh('看成绩');
+          } else {
+            subTxt = isEn ? `${prog.index}/5 done` : this._zh(`已答 ${prog.index}/5`);
+            badgeTxt = isEn ? `Q${prog.index + 1}/5` : this._zh(`续答 ${prog.index + 1}/5`);
+          }
+          badgeCls = 'quiz-pop-badge is-resume';
+        } else {
+          subTxt = isEn ? enBase : this._zh(zhBase);
+          badgeTxt = isEn ? 'Daily' : this._zh('今日同卷');
+          badgeCls = 'quiz-pop-badge is-open';
+        }
+        if (sub) sub.textContent = subTxt;
+        if (badge) {
+          badge.textContent = badgeTxt;
+          badge.className = badgeCls;
+        }
+      }
+    }
+
     _closeQuizPopover() {
       const quizPopover = this._id('quiz-popover');
       const chalBtn = this._id('act-challenge');
@@ -11491,7 +11561,7 @@
       const btnRect = chalBtn.getBoundingClientRect();
       const barRect = navBar.getBoundingClientRect();
       if (!barRect.width) return;
-      const popWidth = Math.min(228, Math.max(180, barRect.width - 16));
+      const popWidth = Math.min(256, Math.max(180, barRect.width - 16));
       const leftPx = Math.max(8, Math.min(barRect.width - popWidth - 8, btnRect.left - barRect.left));
       quizPopover.style.left = `${Math.round(leftPx)}px`;
       quizPopover.style.right = 'auto';
@@ -12067,6 +12137,7 @@
           } else if (quizPopover) {
             const willOpen = quizPopover.classList.contains('is-hidden');
             if (willOpen) {
+              this._syncQuizPopoverDailySubtitles();
               quizPopover.classList.remove('is-hidden');
               this._positionQuizPopover();
               chalBtn.classList.add('is-menu-open');
@@ -12082,9 +12153,9 @@
         });
       }
       if (quizPopover && chalBtn) {
-        for (const [btnId, variant] of [
-          ['act-quiz-locate', 'locate'],
-          ['act-quiz-era', 'era'],
+        for (const [btnId, opts] of [
+          ['act-quiz-locate', { variant: 'locate' }],
+          ['act-quiz-era', { variant: 'era' }],
         ]) {
           const itemBtn = this._id(btnId);
           if (itemBtn) {
@@ -12093,7 +12164,7 @@
               this._closeQuizPopover();
               this.stopAutoplay();
               if (typeof this.clearCustomRoute === 'function') this.clearCustomRoute();
-              this._openChallenge({ variant });
+              this._openChallenge(opts);
             });
           }
         }
@@ -12495,6 +12566,12 @@
         quizMobileAgain.addEventListener('click', () => {
           const nextBtn = this._id('act-next-round');
           if (nextBtn) nextBtn.click();
+        });
+      }
+      const quizMobileCopy = this._id('act-quiz-mobile-copy');
+      if (quizMobileCopy) {
+        quizMobileCopy.addEventListener('click', () => {
+          if (typeof this._copyQuizShareText === 'function') this._copyQuizShareText(quizMobileCopy);
         });
       }
       const quizMobileShare = this._id('act-quiz-mobile-share');
