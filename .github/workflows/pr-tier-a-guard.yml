@@ -1,0 +1,40 @@
+name: Tier-A PR Auto-Guard
+
+on:
+  pull_request_target:
+    types: [opened]
+
+concurrency:
+  group: pr-tier-a-guard-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+  models: read
+
+jobs:
+  tier-a-guard:
+    name: Screen External PR for Tier-A Spam & Policy
+    if: >-
+      github.event.pull_request.draft == false &&
+      github.event.pull_request.head.repo.full_name != github.repository &&
+      !contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.pull_request.author_association)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout base repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Run Tier-A PR Guard
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_MODELS_MODEL: openai/gpt-4o-mini
+          DRY_RUN: 'false'
+        run: node scripts/pr_tier_a_guard.js
