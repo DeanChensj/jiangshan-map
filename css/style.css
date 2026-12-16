@@ -174,18 +174,80 @@ h2 {
   position: absolute;
   top: calc(100% + 6px);
   left: 12px;
-  width: 228px;
+  width: 256px;
   max-width: calc(100vw - 16px);
   background: rgba(251, 248, 241, 0.98);
   border: 1px solid rgba(181, 69, 47, 0.32);
   border-radius: 12px;
   box-shadow: 0 12px 30px rgba(43, 38, 34, 0.18);
-  padding: 6px;
+  padding: 8px;
   z-index: 50;
   backdrop-filter: blur(8px);
   display: flex;
   flex-direction: column;
+  gap: 0;
+}
+
+.quiz-pop-section {
+  display: flex;
+  flex-direction: column;
   gap: 2px;
+}
+
+.quiz-pop-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 6px 3px;
+}
+
+.quiz-pop-daily-title {
+  font-family: var(--serif-stack);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--vermilion);
+  letter-spacing: 0.04em;
+}
+
+.quiz-pop-daily-title.is-all-done {
+  color: var(--text-muted);
+}
+
+.quiz-pop-daily-meta {
+  font-size: 10.5px;
+  color: var(--text-muted);
+}
+
+.quiz-pop-item {
+  align-items: center;
+  padding: 7px 8px;
+}
+
+.quiz-pop-badge {
+  flex: 0 0 auto;
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  padding: 2.5px 7px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+
+.quiz-pop-badge.is-open {
+  background: var(--vermilion);
+  color: #faf6ed;
+}
+
+.quiz-pop-badge.is-resume {
+  background: rgba(181, 69, 47, 0.1);
+  color: var(--vermilion);
+  border: 1px solid rgba(181, 69, 47, 0.4);
+}
+
+.quiz-pop-badge.is-done {
+  background: rgba(43, 38, 34, 0.08);
+  color: var(--text-main);
 }
 
 .layers-popover {
@@ -3013,12 +3075,45 @@ html[lang="en"] #gesture-guide {
   margin-right: 2px;
 }
 
+#challenge-card.is-daily-challenge {
+  border-top: 2.5px solid var(--vermilion);
+}
+
+.challenge-mode-tag {
+  display: inline-flex;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.25;
+  padding: 1.5px 7px;
+  border-radius: 4px;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.challenge-mode-tag.is-daily {
+  background: var(--vermilion);
+  color: #faf6ed;
+}
+
+.challenge-mode-tag.is-free {
+  background: rgba(43, 38, 34, 0.07);
+  color: var(--text-muted);
+  border: 1px solid rgba(43, 38, 34, 0.15);
+  font-weight: 600;
+}
+
 .pill-badge {
   background: rgba(181, 69, 47, 0.12);
   color: var(--vermilion);
   font-weight: 600;
   padding: 2px 8px;
   border-radius: 999px;
+}
+
+#challenge-card.is-free-challenge .pill-badge {
+  background: rgba(43, 38, 34, 0.06);
+  color: var(--text-secondary);
 }
 
 .score-readout {
@@ -6414,6 +6509,13 @@ html[lang="en"] #act-toggle-pane .tp-label {
     gap: 5px;
     font-size: 11px;
   }
+  .challenge-mode-tag {
+    font-size: 10px;
+    padding: 1.5px 5.5px;
+  }
+  .challenge-top .pill-badge {
+    padding: 1.5px 6px;
+  }
   #era-quiz-dock {
     padding: 8px 14px calc(9px + env(safe-area-inset-bottom, 0px));
   }
@@ -6557,16 +6659,19 @@ html[lang="en"] #act-toggle-pane .tp-label {
   .challenge-mobile-finish-actions:not(.is-hidden) {
     pointer-events: auto;
     display: flex;
-    gap: 10px;
-    width: min(332px, 100%);
+    gap: 7px;
+    width: min(352px, 100%);
     justify-content: center;
   }
-  .challenge-mobile-again {
-    flex: 1 1 0%;
+  .challenge-mobile-again,
+  .challenge-mobile-copy {
+    flex: 1 1 auto;
     min-height: 40px;
+    padding: 0 10px;
+    white-space: nowrap;
     justify-content: center;
     border-radius: 999px;
-    font-size: 13.5px;
+    font-size: 13px;
     font-weight: 600;
     background: rgba(250, 246, 237, 0.96);
     border: 1px solid rgba(181, 69, 47, 0.34);
@@ -6574,14 +6679,21 @@ html[lang="en"] #act-toggle-pane .tp-label {
     box-shadow: 0 4px 14px rgba(43, 38, 34, 0.14);
   }
   .challenge-mobile-share {
-    flex: 1.35 1 0%;
+    flex: 1.3 1 auto;
     min-height: 40px;
+    padding: 0 11px;
+    white-space: nowrap;
     justify-content: center;
     border-radius: 999px;
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 700;
-    letter-spacing: 0.03em;
+    letter-spacing: 0.02em;
     box-shadow: 0 6px 18px rgba(181, 69, 47, 0.3);
+  }
+  html[lang="en"] .challenge-mobile-finish-actions .action-btn {
+    font-size: 12px;
+    padding: 0 9px;
+    letter-spacing: 0;
   }
   #journey-card,
   #journey-card.is-custom-route {
