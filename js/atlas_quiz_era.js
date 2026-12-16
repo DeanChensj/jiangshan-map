@@ -807,6 +807,7 @@
     }
 
     startEraChallenge(opts = {}) {
+      if (typeof this._bindQuizControls === 'function') this._bindQuizControls();
       this._clearEraRulerHold();
       this._recordGestureClick();
       this.stopAutoplay();

@@ -2622,35 +2622,24 @@
               ? 'Person Chronicle · Key Life Milestones'
               : '点人溯事 · 生平大事记'
         : this.uiStr('trace_kicker', '点地溯源 · 古今政区沿革');
-      if (typeof this._syncQuizModeTabs === 'function') {
-        this._syncQuizModeTabs();
-      } else {
-        const modeTitle = this._id('challenge-mode-title');
-        if (modeTitle) {
-          const isEra = Boolean(this.challenge && this.challenge.variant === 'era');
-          modeTitle.textContent = isEra
-            ? this.locale === 'en'
-              ? 'Era Guess'
-              : this._zh('看图断代')
-            : this.locale === 'en'
-              ? 'Pinpoint'
-              : this._zh('舆图寻址');
-        }
-        if (typeof this._syncChallengeModeVisuals === 'function') {
-          this._syncChallengeModeVisuals();
-        }
-      }
+      if (typeof this._syncQuizModeTabs === 'function') this._syncQuizModeTabs();
       const quizLocaleText = [
         ['lbl-quiz-locate', 'Pinpoint', '舆图寻址'],
-        ['sub-quiz-locate', 'Locate ancient cities on the map', '点图辨古地名'],
+        ['sub-quiz-locate', 'Locate ancient cities', '点图辨古地名'],
         ['lbl-quiz-era', 'Era Guess', '看图断代'],
-        ['sub-quiz-era', 'Guess dynasty & year from a blind map', '盲图猜朝代年份'],
+        ['sub-quiz-era', 'Guess dynasty & year', '盲图猜朝代年份'],
+        ['txt-quiz-daily-head', 'Daily', '今日同卷'],
+        ['txt-quiz-daily-meta', 'Same 5 Qs', '全网同 5 题'],
+        ['badge-quiz-locate', 'Daily', '今日同卷'],
+        ['badge-quiz-era', 'Daily', '今日同卷'],
       ];
       for (const [id, enTxt, zhTxt] of quizLocaleText) {
         const el = this._id(id);
         if (el) el.textContent = this.locale === 'en' ? enTxt : this._zh(zhTxt);
       }
-      this._syncQuizPopoverDailySubtitles();
+      if (typeof this._syncQuizPopoverDailySubtitles === 'function') {
+        this._syncQuizPopoverDailySubtitles();
+      }
       const searchInp = this._id('inp-map-search');
       const searchBox = this._id('map-search-box');
       if (searchInp) {
@@ -11466,68 +11455,6 @@
       }
     }
 
-    _syncQuizPopoverDailySubtitles() {
-      let store = {};
-      try {
-        if (typeof localStorage !== 'undefined' && localStorage) {
-          store = JSON.parse(localStorage.getItem('jiangshan_daily_quiz_v1') || '{}') || {};
-        }
-      } catch (_) {}
-      const today =
-        this._dailyDateOverride ||
-        new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10);
-      const mmdd = today.length >= 10 ? `${today.slice(5, 7)}.${today.slice(8, 10)}` : today;
-      const isEn = this.locale === 'en';
-      const doneCount = ['locate', 'era'].filter(
-        (v) => store[v] && store[v].done && store[v].done.date === today
-      ).length;
-      const headNode = this._id('txt-quiz-daily-head');
-      if (headNode) {
-        headNode.textContent = isEn ? `Daily · ${mmdd}` : this._zh(`今日同卷 · ${mmdd}`);
-        headNode.classList.toggle('is-all-done', doneCount === 2);
-      }
-      const metaNode = this._id('txt-quiz-daily-meta');
-      if (metaNode) {
-        metaNode.textContent = isEn ? 'Same 5 Qs' : this._zh('全网同 5 题');
-      }
-      for (const [subId, badgeId, variant, enBase, zhBase] of [
-        ['sub-quiz-locate', 'badge-quiz-locate', 'locate', 'Locate ancient cities', '点图辨古地名'],
-        ['sub-quiz-era', 'badge-quiz-era', 'era', 'Guess dynasty & year', '盲图猜朝代年份'],
-      ]) {
-        const sub = this._id(subId);
-        const badge = this._id(badgeId);
-        const done = store[variant] && store[variant].done;
-        const prog = store[variant] && store[variant].progress;
-        let subTxt;
-        let badgeTxt;
-        let badgeCls;
-        if (done && done.date === today) {
-          const s = Number(done.score) || 0;
-          subTxt = isEn ? 'Free play · Random 5' : this._zh('自由练习 · 随机 5 题');
-          badgeTxt = isEn ? `Today ${s}` : this._zh(`今日 ${s}分`);
-          badgeCls = 'quiz-pop-badge is-done';
-        } else if (prog && prog.date === today && Number.isInteger(prog.index) && prog.index > 0) {
-          if (prog.index >= 5) {
-            subTxt = isEn ? 'All 5 done' : this._zh('5 题已答完');
-            badgeTxt = isEn ? 'Result' : this._zh('看成绩');
-          } else {
-            subTxt = isEn ? `${prog.index}/5 done` : this._zh(`已答 ${prog.index}/5`);
-            badgeTxt = isEn ? `Q${prog.index + 1}/5` : this._zh(`续答 ${prog.index + 1}/5`);
-          }
-          badgeCls = 'quiz-pop-badge is-resume';
-        } else {
-          subTxt = isEn ? enBase : this._zh(zhBase);
-          badgeTxt = isEn ? 'Daily' : this._zh('今日同卷');
-          badgeCls = 'quiz-pop-badge is-open';
-        }
-        if (sub) sub.textContent = subTxt;
-        if (badge) {
-          badge.textContent = badgeTxt;
-          badge.className = badgeCls;
-        }
-      }
-    }
-
     _closeQuizPopover() {
       const quizPopover = this._id('quiz-popover');
       const chalBtn = this._id('act-challenge');
@@ -12137,7 +12064,15 @@
           } else if (quizPopover) {
             const willOpen = quizPopover.classList.contains('is-hidden');
             if (willOpen) {
-              this._syncQuizPopoverDailySubtitles();
+              if (typeof this._syncQuizPopoverDailySubtitles === 'function') {
+                this._syncQuizPopoverDailySubtitles();
+              } else {
+                this._ensureQuiz().then(() => {
+                  if (typeof this._syncQuizPopoverDailySubtitles === 'function') {
+                    this._syncQuizPopoverDailySubtitles();
+                  }
+                });
+              }
               quizPopover.classList.remove('is-hidden');
               this._positionQuizPopover();
               chalBtn.classList.add('is-menu-open');
@@ -12523,65 +12458,6 @@
       this._id('act-close-genealogy').addEventListener('click', () => {
         this.closeGenealogyCard();
       });
-
-      this._id('act-close-challenge').addEventListener('click', () => this.stopChallenge());
-      this._id('act-next-round').addEventListener('click', () => {
-        if (!this.challenge || this._id('act-next-round').onclick) return;
-        if (this.challenge.variant === 'era') {
-          if (!this.challenge.answered) {
-            if (typeof this._evaluateEraGuess === 'function') this._evaluateEraGuess();
-            return;
-          }
-          this.challenge.index++;
-          if (this.challenge.index >= this.challenge.deck.length) {
-            if (typeof this._finishEraChallenge === 'function') this._finishEraChallenge();
-          } else if (typeof this.presentEraRound === 'function') {
-            this.presentEraRound();
-          }
-          return;
-        }
-        if (this.challenge.pendingGuess && !this.challenge.answered) {
-          this._evaluateLocateClick(
-            this.challenge.pendingGuess[0],
-            this.challenge.pendingGuess[1]
-          );
-          return;
-        }
-        this.challenge.index++;
-        if (this.challenge.index >= this.challenge.deck.length) {
-          this._finishChallenge();
-        } else {
-          this.presentChallengeRound();
-        }
-      });
-      const quizMobileCta = this._id('act-quiz-mobile-cta');
-      if (quizMobileCta) {
-        quizMobileCta.addEventListener('click', () => {
-          const nextBtn = this._id('act-next-round');
-          if (nextBtn) nextBtn.click();
-        });
-      }
-      const quizMobileAgain = this._id('act-quiz-mobile-again');
-      if (quizMobileAgain) {
-        quizMobileAgain.addEventListener('click', () => {
-          const nextBtn = this._id('act-next-round');
-          if (nextBtn) nextBtn.click();
-        });
-      }
-      const quizMobileCopy = this._id('act-quiz-mobile-copy');
-      if (quizMobileCopy) {
-        quizMobileCopy.addEventListener('click', () => {
-          if (typeof this._copyQuizShareText === 'function') this._copyQuizShareText(quizMobileCopy);
-        });
-      }
-      const quizMobileShare = this._id('act-quiz-mobile-share');
-      if (quizMobileShare) {
-        quizMobileShare.addEventListener('click', () => {
-          const shareBtn = this._id('act-share-quiz');
-          if (shareBtn && typeof shareBtn.onclick === 'function') shareBtn.click();
-          else if (typeof this._openQuizPoster === 'function') this._openQuizPoster();
-        });
-      }
 
       const musicBtn = this._id('act-music');
       if (musicBtn) {
