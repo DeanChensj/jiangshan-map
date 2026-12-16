@@ -1867,14 +1867,15 @@
         hist[0]
       );
       const bestErr = Math.round(Number(best.errYears) || 0);
+      const bestYear = this._clampYearToDynasty(best.dynasty, best.focusYear);
       if (this.locale === 'en') {
         const dynEn = this.dynastyName(best.dynasty);
-        const yrEn = formatYearShort(this, best.focusYear);
+        const yrEn = formatYearShort(this, bestYear);
         const tag = bestErr === 0 ? 'Exact Span' : 'Closest';
         return `Mean error ${avgErr} yr · ${tag} ${dynEn} (${yrEn}, ${bestErr} yr) — Scorecard poster ready.`;
       }
       const dynZh = this._zh(this.dynastyBadge(best.dynasty));
-      const yrZh = formatYearShort(this, best.focusYear);
+      const yrZh = formatYearShort(this, bestYear);
       const tagZh = bestErr === 0 ? '正中当期' : '最佳';
       return this._zh(
         `均差 ${avgErr} 年 · ${tagZh} ${dynZh}（${yrZh} · ${bestErr} 年）—— 已备好你的断代藏书票`

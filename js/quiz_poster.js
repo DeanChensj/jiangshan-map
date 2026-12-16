@@ -304,6 +304,7 @@
         const entry = history[i];
         if (!entry || !entry.dynasty) continue;
         const d = entry.dynasty;
+        const focusYear = Number(entry.focusYear) || d.focusYear || d.fromYear;
         items.push({
           idx: i + 1,
           dynKey: d.key || '',
@@ -311,7 +312,7 @@
           dynEn: formatDynEn(ctrl, d),
           startYear: Number(entry.startYear) || d.fromYear,
           endYear: Number(entry.endYear) || d.toYear,
-          focusYear: Number(entry.focusYear) || d.focusYear || d.fromYear,
+          focusYear: ctrl._clampYearToDynasty(d, focusYear),
           guessYear: Number(entry.guessYear) || 0,
           errYears: Math.round(Number(entry.errYears) || 0),
           dir: Number(entry.dir) || 0,
