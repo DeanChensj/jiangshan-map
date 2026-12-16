@@ -1538,6 +1538,31 @@ async function runSearchRuntimeSuite(ctx) {
               const rt = qCtrl._eraPctToYear(pct);
               assert(Math.abs(rt - testY) <= 1, `Piecewise scale roundtrip drifted at ${testY}: got ${rt}`);
             }
+            assert.strictEqual(
+              qCtrl._eraDynastyAtYear(316) && qCtrl._eraDynastyAtYear(316).key,
+              'xijin',
+              '_eraDynastyAtYear(316) must resolve to Western Jin (xijin), not Warring States'
+            );
+            assert.strictEqual(
+              qCtrl._eraDynastyAtYear(317) && qCtrl._eraDynastyAtYear(317).key,
+              'dongjin',
+              '_eraDynastyAtYear(317) must resolve to Eastern Jin (dongjin)'
+            );
+            assert.strictEqual(
+              qCtrl._eraDynastyAtYear(1949) && qCtrl._eraDynastyAtYear(1949).key,
+              'roc',
+              '_eraDynastyAtYear(1949) must resolve to Republic of China (roc)'
+            );
+            for (let testY = -403; testY <= 1948; testY++) {
+              if (testY === 0) continue;
+              const eraDyn = qCtrl._eraDynastyAtYear(testY);
+              const expectedDyn = dynasties[qCtrl._findDynastyIndex(testY)];
+              assert.strictEqual(
+                eraDyn && eraDyn.key,
+                expectedDyn && expectedDyn.key,
+                `_eraDynastyAtYear(${testY}) drifted from _findDynastyIndex`
+              );
+            }
 
             for (const loc of ['zh', 'zh-tw', 'en']) {
               qCtrl.locale = loc;

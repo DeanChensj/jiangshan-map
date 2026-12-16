@@ -454,11 +454,8 @@
     _eraDynastyAtYear(year) {
       const y = Math.max(ERA_MIN_YEAR, Math.min(ERA_MAX_YEAR, Math.round(Number(year) || 0)));
       const prePrc = (this.dynasties || []).filter((d) => d && d.key !== 'prc');
-      for (let i = 0; i < prePrc.length; i++) {
-        const d = prePrc[i];
-        if (y < d.toYear || i === prePrc.length - 1) {
-          if (y >= d.fromYear) return d;
-        }
+      for (let i = prePrc.length - 1; i >= 0; i--) {
+        if (y >= prePrc[i].fromYear) return prePrc[i];
       }
       return prePrc[0] || null;
     }
