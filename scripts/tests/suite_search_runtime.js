@@ -2142,10 +2142,23 @@ async function runSearchRuntimeSuite(ctx) {
 
               // Verify recap pill click clears _preChallengeView and calls stopChallenge(false) before jumpToYear
               {
-                const pillStub = { dataset: { year: String(qCtrl.challenge.deck[0].focusYear) }, onclick: null };
+                const lateWudai = qCtrl.dynasties.find((d) => d.key === 'wudai');
+                const latePhase = lateWudai.phases.length - 1;
+                const bounds = qCtrl._getEraPhaseBounds(lateWudai, latePhase);
+                const focusYear = Math.round((bounds.startYear + bounds.endYear) / 2);
+                assert.strictEqual(focusYear, 960, `Fixture must straddle the 960 boundary (${loc})`);
+                qCtrl.challenge.history = [{
+                  dynasty: lateWudai, focusYear, ...bounds, errYears: 0, pts: 20,
+                }];
+                const pillStub = { dataset: {}, onclick: null };
                 const recapEl = getQuizEl('challenge-era-recap');
-                recapEl.querySelectorAll = () => [pillStub];
+                recapEl.querySelectorAll = () => {
+                  pillStub.dataset.year = recapEl.innerHTML.match(/class="era-recap-pill" data-year="(-?\d+)"/)?.[1];
+                  return [pillStub];
+                };
                 qCtrl._finishEraChallenge();
+                assert.strictEqual(pillStub.dataset.year, '959', `Recap must target the Five Dynasties map shown in the round (${loc})`);
+                assert.ok(recapEl.innerHTML.includes(loc === 'en' ? '959 CE' : '959年'), `Recap label must match its map link (${loc})`);
                 assert.strictEqual(typeof pillStub.onclick, 'function', `Recap pill must bind onclick (${loc})`);
                 let stopArg = 'unset';
                 let jumpedYr = null;
@@ -2165,8 +2178,8 @@ async function runSearchRuntimeSuite(ctx) {
                 assert.strictEqual(stopArg, false, `Recap pill must call stopChallenge(false) (${loc})`);
                 assert.strictEqual(
                   jumpedYr,
-                  qCtrl.year,
-                  `Recap pill jumpToYear must land on round focusYear (${loc})`
+                  959,
+                  `Recap pill jumpToYear must land on the round's displayed map year (${loc})`
                 );
                 qCtrl.stopChallenge = origStop;
                 qCtrl.jumpToYear = origJump;
