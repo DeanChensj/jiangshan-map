@@ -9414,14 +9414,6 @@ html.has-mirror-banner #atlas-shell {
   cursor: grabbing;
 }
 
-#grp-annotations .annot-pin-num {
-  font-family: var(--serif-stack);
-  font-size: 9.5px;
-  font-weight: 700;
-  fill: #fffaf4;
-  pointer-events: none;
-}
-
 #grp-annotations .annot-pin-label-bg {
   fill: rgba(250, 246, 237, 0.96);
   stroke: rgba(43, 38, 34, 0.24);
