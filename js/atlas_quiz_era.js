@@ -1867,14 +1867,15 @@
         hist[0]
       );
       const bestErr = Math.round(Number(best.errYears) || 0);
+      const bestYear = this._clampYearToDynasty(best.dynasty, best.focusYear);
       if (this.locale === 'en') {
         const dynEn = this.dynastyName(best.dynasty);
-        const yrEn = formatYearShort(this, best.focusYear);
+        const yrEn = formatYearShort(this, bestYear);
         const tag = bestErr === 0 ? 'Exact Span' : 'Closest';
         return `Mean error ${avgErr} yr · ${tag} ${dynEn} (${yrEn}, ${bestErr} yr) — Scorecard poster ready.`;
       }
       const dynZh = this._zh(this.dynastyBadge(best.dynasty));
-      const yrZh = formatYearShort(this, best.focusYear);
+      const yrZh = formatYearShort(this, bestYear);
       const tagZh = bestErr === 0 ? '正中当期' : '最佳';
       return this._zh(
         `均差 ${avgErr} 年 · ${tagZh} ${dynZh}（${yrZh} · ${bestErr} 年）—— 已备好你的断代藏书票`
@@ -1966,7 +1967,8 @@
                 this.locale === 'en'
                   ? EN_BAND_SHORT[e.dynasty.key] || this.dynastyBadge(e.dynasty)
                   : this._zh(this.dynastyBadge(e.dynasty));
-              const yrLbl = formatYearShort(this, e.focusYear);
+              const recapYear = this._clampYearToDynasty(e.dynasty, e.focusYear);
+              const yrLbl = formatYearShort(this, recapYear);
               const errLbl =
                 e.errYears === 0
                   ? this.locale === 'en'
@@ -1978,7 +1980,7 @@
               const tierCls =
                 e.pts >= 17 ? 'is-great' : e.pts >= 10 ? 'is-mid' : 'is-far';
               return (
-                `<button type="button" class="era-recap-pill" data-year="${e.focusYear}" title="${escHtml(
+                `<button type="button" class="era-recap-pill" data-year="${recapYear}" title="${escHtml(
                   this.locale === 'en' ? `Explore ${yrLbl}` : `跳转查看 ${yrLbl}`
                 )}">` +
                 `<span class="era-recap-dot ${tierCls}" aria-hidden="true"></span>` +
