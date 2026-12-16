@@ -9,6 +9,199 @@ const { CONTROLLER_SCRIPTS } = require('../sync_version');
 const ROOT = path.resolve(__dirname, '..', '..');
 const JS_DIR = path.join(ROOT, 'js');
 
+function createMockClassList(initial = []) {
+  const set = new Set(initial);
+  return {
+    add: (...classes) => classes.forEach((c) => { if (c) set.add(c); }),
+    remove: (...classes) => classes.forEach((c) => set.delete(c)),
+    contains: (c) => set.has(c),
+    toggle: (c, force) => {
+      const on = force === undefined ? !set.has(c) : Boolean(force);
+      if (on) set.add(c);
+      else set.delete(c);
+      return on;
+    },
+    toArray: () => Array.from(set),
+  };
+}
+
+function createMockEvent(overrides = {}) {
+  return {
+    defaultPrevented: false,
+    propagationStopped: false,
+    cancelable: true,
+    preventDefault() {
+      this.defaultPrevented = true;
+    },
+    stopPropagation() {
+      this.propagationStopped = true;
+    },
+    ...overrides,
+  };
+}
+
+function matchesMockSelector(el, sel) {
+  if (!el || !sel) return false;
+  const s = String(sel).trim();
+  if (s.startsWith('#')) return el.id === s.slice(1) || el.getAttribute?.('id') === s.slice(1);
+  if (s.startsWith('.')) return Boolean(el.classList && el.classList.contains(s.slice(1)));
+  const dotIdx = s.indexOf('.');
+  if (dotIdx > 0) {
+    return (
+      el.tagName === s.slice(0, dotIdx).toUpperCase() &&
+      Boolean(el.classList && el.classList.contains(s.slice(dotIdx + 1)))
+    );
+  }
+  return el.tagName === s.toUpperCase();
+}
+
+function createMockElement(tag = 'div', overrides = {}) {
+  const attributes = { ...(overrides.attributes || {}) };
+  const classList = overrides.classList || createMockClassList();
+  const children = overrides.children || [];
+  const listeners = overrides.listeners || {};
+  let html = overrides.innerHTML || '';
+  const styleObj = {
+    setProperty(k, v) {
+      this[k] = String(v);
+    },
+    removeProperty(k) {
+      delete this[k];
+    },
+    ...(overrides.style || {}),
+  };
+
+  const el = {
+    tagName: String(tag).toUpperCase(),
+    id: overrides.id || attributes.id || '',
+    classList,
+    dataset: {},
+    attributes,
+    children,
+    childNodes: children,
+    parentNode: null,
+    style: styleObj,
+    textContent: '',
+    value: '',
+    disabled: false,
+    focused: false,
+    selected: false,
+    listeners,
+    get innerHTML() {
+      return html;
+    },
+    set innerHTML(v) {
+      html = String(v);
+      if (html === '') children.length = 0;
+    },
+    addEventListener(type, fn) {
+      (listeners[type] = listeners[type] || []).push(fn);
+    },
+    removeEventListener(type, fn) {
+      if (!listeners[type]) return;
+      listeners[type] = listeners[type].filter((f) => f !== fn);
+    },
+    dispatchEvent(ev) {
+      const eventObj = ev && typeof ev === 'object' ? ev : createMockEvent({ type: ev });
+      const type = eventObj.type;
+      for (const fn of listeners[type] || []) fn.call(el, eventObj);
+      return !eventObj.defaultPrevented;
+    },
+    setAttribute(k, v) {
+      const str = String(v);
+      attributes[k] = str;
+      if (k === 'id') el.id = str;
+      if (k === 'class' && typeof classList.toArray === 'function') {
+        for (const oldCls of classList.toArray()) classList.remove(oldCls);
+        str.split(/\s+/).filter(Boolean).forEach((c) => classList.add(c));
+      }
+    },
+    getAttribute(k) {
+      return Object.prototype.hasOwnProperty.call(attributes, k) ? attributes[k] : null;
+    },
+    removeAttribute(k) {
+      delete attributes[k];
+      if (k === 'id') el.id = '';
+    },
+    appendChild(child) {
+      if (child && typeof child === 'object') child.parentNode = el;
+      children.push(child);
+      return child;
+    },
+    removeChild(child) {
+      const idx = children.indexOf(child);
+      if (idx >= 0) {
+        children.splice(idx, 1);
+        if (child && typeof child === 'object') child.parentNode = null;
+      }
+      return child;
+    },
+    remove() {
+      if (el.parentNode && typeof el.parentNode.removeChild === 'function') {
+        el.parentNode.removeChild(el);
+      }
+    },
+    querySelector(sel) {
+      for (const ch of children) {
+        if (matchesMockSelector(ch, sel)) return ch;
+        const sub = ch && ch.querySelector ? ch.querySelector(sel) : null;
+        if (sub) return sub;
+      }
+      return null;
+    },
+    querySelectorAll(sel) {
+      const out = [];
+      for (const ch of children) {
+        if (matchesMockSelector(ch, sel)) out.push(ch);
+        if (ch && ch.querySelectorAll) out.push(...ch.querySelectorAll(sel));
+      }
+      return out;
+    },
+    closest(sel) {
+      let cur = el;
+      while (cur) {
+        if (matchesMockSelector(cur, sel)) return cur;
+        cur = cur.parentNode || null;
+      }
+      return null;
+    },
+    contains(target) {
+      if (target === el) return true;
+      for (const ch of children) {
+        if (ch === target || (ch && ch.contains && ch.contains(target))) return true;
+      }
+      return false;
+    },
+    getBoundingClientRect: () => ({ left: 0, top: 0, right: 0, bottom: 0, width: 0, height: 0 }),
+    focus() {
+      el.focused = true;
+    },
+    blur() {
+      el.focused = false;
+    },
+    select() {
+      el.selected = true;
+    },
+    click() {
+      if (typeof el.onclick === 'function') el.onclick(createMockEvent({ type: 'click', target: el }));
+      el.dispatchEvent(createMockEvent({ type: 'click', target: el }));
+    },
+    setPointerCapture() {},
+    releasePointerCapture() {},
+  };
+
+  const {
+    attributes: _a,
+    classList: _c,
+    children: _ch,
+    listeners: _l,
+    style: _s,
+    innerHTML: _ih,
+    ...rest
+  } = overrides;
+  return Object.assign(el, rest);
+}
+
 function createValidationContext({ fastMode = false } = {}) {
   const sandbox = { window: {} };
   vm.createContext(sandbox);
@@ -379,6 +572,9 @@ function createValidationContext({ fastMode = false } = {}) {
     collectVertices,
     getCachedPersonEvents,
     ensureHydrated,
+    createMockClassList,
+    createMockEvent,
+    createMockElement,
     stats,
   };
 }
@@ -387,4 +583,7 @@ module.exports = {
   ROOT,
   JS_DIR,
   createValidationContext,
+  createMockClassList,
+  createMockEvent,
+  createMockElement,
 };

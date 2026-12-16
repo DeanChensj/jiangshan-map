@@ -8,7 +8,9 @@
  *   - api         (suite_api_search.js)      : window.atlasAPI, gazetteer, CLI, boundary equivalence & EN dict
  *   - trace       (suite_trace_genealogy.js) : Place genealogy (点地溯源), person chronicle (点人溯事) & landmarks
  *   - cartography (suite_cartography_ui.js)  : Dynastic border accuracy (Zizhi Tongjian / 24 Histories) & timeline UI
- *   - ui          (suite_search_runtime.js)  : Compositor, quick search ranking, i18n, WebMCP, terrain & perf guards
+ *   - ui          (suite_search_runtime.js)  : Compositor, quick search ranking, i18n, WebMCP, cold-boot & audit guards
+ *   - quiz        (suite_quiz.js)            : Pinpoint & Era Guess quiz decks, scoring, daily rounds & posters
+ *   - story       (suite_story_perf.js)      : Polity anchors, terrain tiles, perf invariants, storyline mod & tracking
  */
 'use strict';
 
@@ -19,6 +21,8 @@ const { runApiSearchSuite } = require('./tests/suite_api_search');
 const { runTraceGenealogySuite } = require('./tests/suite_trace_genealogy');
 const { runCartographyUiSuite } = require('./tests/suite_cartography_ui');
 const { runSearchRuntimeSuite } = require('./tests/suite_search_runtime');
+const { runQuizSuite } = require('./tests/suite_quiz');
+const { runStoryPerfSuite } = require('./tests/suite_story_perf');
 
 const SUITES = [
   { key: 'core', fn: runCoreDataSuite },
@@ -26,16 +30,18 @@ const SUITES = [
   { key: 'trace', fn: runTraceGenealogySuite },
   { key: 'cartography', fn: runCartographyUiSuite },
   { key: 'ui', fn: runSearchRuntimeSuite },
+  { key: 'quiz', fn: runQuizSuite },
+  { key: 'story', fn: runStoryPerfSuite },
 ];
 
 const rawArgs = process.argv.slice(2);
 const CLI_ARGS = new Set(rawArgs);
 if (CLI_ARGS.has('--help') || CLI_ARGS.has('-h')) {
   console.log(
-    'Usage: node scripts/validate_atlas.js [--fast | --full] [--suite=<core,api,trace,cartography,ui>]\n' +
+    'Usage: node scripts/validate_atlas.js [--fast | --full] [--suite=<core,api,trace,cartography,ui,quiz,story>]\n' +
       '  --fast, -f        Fast iteration check (~4s): syntax, asset hashes, schemas, i18n, search & UI CUJs\n' +
       '  --full            Full validation (default): includes all 20k+ polygon topology, overlap grids & CLI/MCP subprocesses\n' +
-      '  --suite=<names>   Run only specific suite(s): core, api, trace, cartography, ui (comma-separated)'
+      '  --suite=<names>   Run only specific suite(s): core, api, trace, cartography, ui, quiz, story (comma-separated; ui includes quiz & story)'
   );
   process.exit(0);
 }
@@ -58,6 +64,10 @@ function parseSelectedSuites(args) {
       .map((s) => s.trim().toLowerCase())
       .filter(Boolean)
   );
+  if (requested.has('ui')) {
+    requested.add('quiz');
+    requested.add('story');
+  }
   const matched = SUITES.filter((s) => requested.has(s.key));
   if (matched.length === 0) {
     throw new Error(
