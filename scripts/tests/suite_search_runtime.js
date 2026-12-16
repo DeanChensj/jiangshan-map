@@ -2158,7 +2158,12 @@ async function runSearchRuntimeSuite(ctx) {
                 };
                 qCtrl._finishEraChallenge();
                 assert.strictEqual(pillStub.dataset.year, '959', `Recap must target the Five Dynasties map shown in the round (${loc})`);
-                assert.ok(recapEl.innerHTML.includes(loc === 'en' ? '959 CE' : '959年'), `Recap label must match its map link (${loc})`);
+                const yearLabel = loc === 'en' ? '959 CE' : '959年';
+                assert.ok(recapEl.innerHTML.includes(yearLabel), `Recap label must match its map link (${loc})`);
+                assert.ok(qCtrl._formatEraChallengeFinishSummary().includes(yearLabel), `Finish summary must use the displayed map year (${loc})`);
+                const boundaryPoster = sandbox.window.JiangshanQuizPoster.buildPosterData(qCtrl);
+                assert.strictEqual(boundaryPoster.best.focusYear, 959, `Poster must use the displayed map year (${loc})`);
+                assert.strictEqual(qCtrl.challenge.history[0].focusYear, 960, `Scoring input must stay unchanged (${loc})`);
                 assert.strictEqual(typeof pillStub.onclick, 'function', `Recap pill must bind onclick (${loc})`);
                 let stopArg = 'unset';
                 let jumpedYr = null;
