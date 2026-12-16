@@ -603,6 +603,15 @@ h2 {
   color: var(--text-secondary);
 }
 
+.music-pill-group .music-btn .music-ico-pause,
+.music-pill-group .music-btn.is-active .music-ico-note {
+  display: none;
+}
+
+.music-pill-group .music-btn.is-active .music-ico-pause {
+  display: block;
+}
+
 .music-pill-group .music-btn:hover,
 .music-pill-group .music-next-btn:hover {
   background: #fff;
@@ -611,6 +620,11 @@ h2 {
 
 .music-pill-group .music-btn.is-active {
   background: var(--text-main);
+  color: #fff;
+}
+
+.music-pill-group .music-btn.is-active:hover {
+  background: var(--vermilion);
   color: #fff;
 }
 
@@ -5176,6 +5190,9 @@ html[lang="en"] .genealogy-list li {
     padding: 4px 6.5px;
   }
   .music-pill-group .music-btn {
+    padding: 4px 6.5px;
+  }
+  .music-pill-group .music-next-btn {
     padding: 4px 6.5px;
   }
   .more-menu-btn {

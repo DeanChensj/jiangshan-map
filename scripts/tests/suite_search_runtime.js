@@ -8341,6 +8341,105 @@ async function runSearchRuntimeSuite(ctx) {
       ctrl.activeTraceLabel = prevActiveTraceLabel;
     }
   }
+
+  // Guqin music pause affordance, localized tooltips & audio state-desync guard
+  {
+    assert(
+      indexHtml.includes('id="act-music" class="action-btn subtle music-btn" type="button" aria-pressed="false"') &&
+        indexHtml.includes('music-ico-note') &&
+        indexHtml.includes('music-ico-pause') &&
+        indexHtml.includes('id="act-music-next" class="action-btn subtle music-next-btn is-hidden" type="button"'),
+      'index.html must include note/pause dual icons, type="button", and aria-pressed="false" on #act-music'
+    );
+    assert(
+      cssSrc.includes('.music-pill-group .music-btn.is-active .music-ico-pause') &&
+        cssSrc.includes('.music-pill-group .music-btn.is-active:hover'),
+      'css/style.css must swap to .music-ico-pause and keep hover feedback when .music-btn.is-active'
+    );
+
+    const makeMockEl = () => {
+      const classes = new Set();
+      const attrs = {};
+      return {
+        textContent: '',
+        title: '',
+        classList: {
+          toggle: (cls, force) => {
+            const on = force === undefined ? !classes.has(cls) : Boolean(force);
+            if (on) classes.add(cls);
+            else classes.delete(cls);
+            return on;
+          },
+          contains: (cls) => classes.has(cls),
+        },
+        setAttribute: (k, v) => {
+          attrs[k] = String(v);
+        },
+        getAttribute: (k) => (k in attrs ? attrs[k] : null),
+      };
+    };
+
+    const mockBtn = makeMockEl();
+    const mockLbl = makeMockEl();
+    const mockNext = makeMockEl();
+    mockNext.classList.toggle('is-hidden', true);
+
+    const musicCtrl = Object.assign(Object.create(Object.getPrototypeOf(ctrl)), {
+      locale: 'zh',
+      musicPlaying: false,
+      musicTrackIdx: 0,
+      musicAudio: null,
+      _id: (id) =>
+        id === 'act-music' ? mockBtn : id === 'lbl-music' ? mockLbl : id === 'act-music-next' ? mockNext : null,
+    });
+
+    // Idle states (zh / zh-tw / en)
+    musicCtrl._updateMusicUi();
+    assert.strictEqual(mockBtn.classList.contains('is-active'), false);
+    assert.strictEqual(mockBtn.getAttribute('aria-pressed'), 'false');
+    assert(mockBtn.title.includes('播放') && mockBtn.title.includes('流水'), `Unexpected zh idle title: ${mockBtn.title}`);
+    assert.strictEqual(mockBtn.getAttribute('aria-label'), mockBtn.title);
+    assert.strictEqual(mockNext.classList.contains('is-hidden'), true);
+
+    // Playing states (zh / zh-tw / en)
+    musicCtrl.musicPlaying = true;
+    musicCtrl._updateMusicUi();
+    assert.strictEqual(mockBtn.classList.contains('is-active'), true);
+    assert.strictEqual(mockBtn.getAttribute('aria-pressed'), 'true');
+    assert(mockBtn.title.includes('暂停') && mockBtn.title.includes('流水'), `Unexpected zh playing title: ${mockBtn.title}`);
+    assert.strictEqual(mockBtn.getAttribute('aria-label'), mockBtn.title);
+    assert.strictEqual(mockNext.classList.contains('is-hidden'), false);
+    assert(mockNext.getAttribute('aria-label').includes('切换下一首'));
+
+    musicCtrl.locale = 'zh-tw';
+    musicCtrl._updateMusicUi();
+    assert(mockBtn.title.includes('暫停') && mockBtn.title.includes('流水'), `Unexpected zh-tw playing title: ${mockBtn.title}`);
+    assert.strictEqual(mockBtn.getAttribute('aria-label'), mockBtn.title);
+
+    musicCtrl.locale = 'en';
+    musicCtrl._updateMusicUi();
+    assert(mockBtn.title.includes('Click to pause') && mockBtn.title.includes('Flowing Water'), `Unexpected en playing title: ${mockBtn.title}`);
+    assert.strictEqual(mockBtn.getAttribute('aria-label'), mockBtn.title);
+    assert.strictEqual(mockNext.getAttribute('aria-label'), 'Switch Guqin track');
+
+    musicCtrl.musicPlaying = false;
+    musicCtrl._updateMusicUi();
+    assert(mockBtn.title.includes('Play') && mockBtn.title.includes('Flowing Water'), `Unexpected en idle title: ${mockBtn.title}`);
+
+    // Desync guard: if audio is still unpaused when musicPlaying is false, toggleMusic() must pause it
+    let pausedCalled = false;
+    musicCtrl.musicPlaying = false;
+    musicCtrl.musicAudio = {
+      paused: false,
+      pause() {
+        pausedCalled = true;
+        this.paused = true;
+      },
+    };
+    musicCtrl.toggleMusic();
+    assert.strictEqual(pausedCalled, true, 'toggleMusic() must pause an unpaused audio element even if musicPlaying drifted false');
+    assert.strictEqual(musicCtrl.musicPlaying, false);
+  }
 }
 
 module.exports = { runSearchRuntimeSuite };

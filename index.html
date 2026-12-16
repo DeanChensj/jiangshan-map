@@ -401,13 +401,13 @@
     })();
   </script>
   <title>江山时序 · 中国历史地图时间轴（战国至现代历代疆域、州郡政区与古今地名沿革）</title>
-  <link rel="stylesheet" href="css/style.css?v=35f175c4" />
+  <link rel="stylesheet" href="css/style.css?v=f79f2fbd" />
   <script defer src="js/china_geo_data.js?v=aa50363b"></script>
   <script defer src="js/atlas_boot.js?v=cc9334f7"></script>
   <script defer src="js/map_data.js?v=a8d4fa62"></script>
   <script defer src="js/lore_core.js?v=fd36029b"></script>
   <script defer id="atlas-app-script"
-    src="js/app.js?v=71db8d7f"
+    src="js/app.js?v=85b86e53"
     data-v-hant="2c1b6c8b"
     data-v-snapshots="41592b53"
     data-v-quiz-poster="ee8b105d"
@@ -850,15 +850,19 @@
         </button>
         <span class="toolbar-divider" aria-hidden="true"></span>
         <div class="music-pill-group" role="group" aria-label="古琴雅乐">
-          <button id="act-music" class="action-btn subtle music-btn" title="播放 / 暂停古琴雅乐">
-            <svg class="btn-svg music-svg" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
+          <button id="act-music" class="action-btn subtle music-btn" type="button" aria-pressed="false" title="播放古琴雅乐（《流水》）">
+            <svg class="btn-svg music-svg music-ico-note" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
               <path d="M6 12.2V3.5l7-1.5v8.7" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
               <circle cx="4.3" cy="12.2" r="1.8" fill="none" stroke="currentColor" stroke-width="1.4"/>
               <circle cx="11.3" cy="10.7" r="1.8" fill="none" stroke="currentColor" stroke-width="1.4"/>
             </svg>
+            <svg class="btn-svg music-svg music-ico-pause" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
+              <rect x="3.8" y="3" width="3" height="10" rx="0.8" fill="currentColor"/>
+              <rect x="9.2" y="3" width="3" height="10" rx="0.8" fill="currentColor"/>
+            </svg>
             <span id="lbl-music">雅乐</span>
           </button>
-          <button id="act-music-next" class="action-btn subtle music-next-btn is-hidden" title="切换下一首古琴曲" aria-label="切换下一首古琴曲">
+          <button id="act-music-next" class="action-btn subtle music-next-btn is-hidden" type="button" title="切换下一首古琴曲" aria-label="切换下一首古琴曲">
             <svg class="btn-svg" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
               <polygon points="3.5,3.2 10.2,8 3.5,12.8" fill="currentColor"/>
               <line x1="12.2" y1="3.2" x2="12.2" y2="12.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
