@@ -4,7 +4,7 @@
 const fs = require('fs');
 
 const COMMENT_MARKER = '<!-- pr-tier-a-guard -->';
-const EXEMPT_ASSOCIATIONS = new Set(['OWNER', 'MEMBER', 'COLLABORATOR']);
+const EXEMPT_ASSOCIATIONS = new Set(['OWNER', 'MEMBER', 'COLLABORATOR', 'CONTRIBUTOR']);
 const EXEMPT_LABELS = new Set(['human-reviewed', 'keep-open', 'skip-auto-guard']);
 
 const FORBIDDEN_ROOT_DEP_FILES = new Set([
@@ -30,38 +30,16 @@ const BANNED_BINARY_EXTENSIONS = [
   '.tgz',
   '.7z',
   '.rar',
-  '.pdf',
-  '.doc',
-  '.docx',
-  '.ppt',
-  '.pptx',
-  '.xls',
-  '.xlsx',
-  '.mp4',
-  '.mov',
-  '.avi',
-  '.mkv',
-  '.psd',
-  '.sketch',
-  '.ttf',
-  '.otf',
-  '.woff',
-  '.woff2',
 ];
 
 const HISTORICAL_DATA_FILE_RE = /^(data\/atlas\/|js\/(map_data|lore_core|lore_detail)\.js$)/;
 const YEAR_FIELD_PATTERNS = [
   /\b(?:year|startYear|endYear)\s*:\s*(\d{4})\b/g,
   /"(?:year|startYear|endYear)"\s*:\s*(\d{4})\b/g,
-  /\bspan\s*:\s*\[\s*-?\d+\s*,\s*(\d{4})\s*\]/g,
 ];
 
-const AI_REJECT_CATEGORIES = new Set([
-  'spam_ad',
-  'nonsense_vandalism',
-  'post_1949_history',
-  'unrelated_junk',
-]);
+const AI_AUTO_CLOSE_CATEGORIES = new Set(['spam_ad', 'nonsense_vandalism']);
+const AI_FLAG_ONLY_CATEGORIES = new Set(['post_1949_history', 'unrelated_junk']);
 
 const INTERNAL_JARGON_RE =
   /\b(ROI|First Principles|Occam(?:'s)? Razor|CUJ)\b|第一性原理|奥卡姆剃刀|奧卡姆剃刀|AGENTS\.md/i;
@@ -75,26 +53,33 @@ const DETERMINISTIC_REPLIES = {
     'zh-hant':
       '感謝提交 PR。偵測到此 PR 暫未包含任何有效檔案改動，已先自動關閉。如果您原本打算附帶提交或屬於誤關，請在評論區留言，我們會及時重新開啟。',
   },
-  forbidden_dependency: {
-    en: 'Thank you for your contribution. This project keeps its core site free of runtime package dependencies and root lockfiles, so PRs adding root package manifests or `node_modules` are closed automatically. If you believe this was flagged in error, please reply here to request a reopen.',
+  forbidden_node_modules: {
+    en: 'Thank you for your contribution. Because `node_modules` directories should not be committed to this repository, this PR has been closed automatically. Please remove `node_modules` and reopen, or comment here if this was closed in error.',
     'zh-hans':
-      '感谢您的贡献。本项目核心站点保持零运行时第三方依赖，不支持在根目录引入 `package.json`、锁文件或 `node_modules`，因此已自动关闭该 PR。如属误判，请在评论区留言说明。',
+      '感谢您的贡献。仓库不接收提交 `node_modules` 目录，因此已自动关闭该 PR。请移除 `node_modules` 后重新提交，如属误关请在评论区留言说明。',
     'zh-hant':
-      '感謝您的貢獻。本專案核心站點維持零執行期第三方依賴，不支援在根目錄引入 `package.json`、鎖定檔或 `node_modules`，因此已自動關閉此 PR。如屬誤判，請在評論區留言說明。',
+      '感謝您的貢獻。倉庫不接收提交 `node_modules` 目錄，因此已自動關閉此 PR。請移除 `node_modules` 後重新提交，如屬誤關請在評論區留言說明。',
+  },
+  root_dependency_manifest: {
+    en: 'Thank you for your contribution. Please note that the core site keeps zero runtime dependencies and does not use a root `package.json` or lockfile. This PR has been flagged for maintainer review in case those files were added accidentally or only for local tooling.',
+    'zh-hans':
+      '感谢您的贡献。请注意本项目核心站点保持零运行时依赖，通常不在根目录引入 `package.json` 或锁文件。已先为该 PR 标记待维护者复核，若属无意带入可将其移除。',
+    'zh-hant':
+      '感謝您的貢獻。請注意本專案核心站點維持零執行期依賴，通常不在根目錄引入 `package.json` 或鎖定檔。已先為此 PR 標記待維護者覆核，若屬無意帶入可將其移除。',
   },
   forbidden_binary_asset: {
-    en: 'Thank you for your contribution. This PR adds an unsupported binary, archive, font, or document file type that is not accepted in the repository, so it has been closed automatically. If this file is genuinely needed or flagged in error, please comment here.',
+    en: 'Thank you for your contribution. This PR adds an executable or archive file that is not accepted in the repository, so it has been closed automatically. If this file is genuinely needed or flagged in error, please comment here.',
     'zh-hans':
-      '感谢您的贡献。检测到该 PR 新增了仓库不接收的二进制、压缩包、字体或文档附件类型，已先自动关闭。如确有合理用途或属于误判，请在评论区留言说明。',
+      '感谢您的贡献。检测到该 PR 新增了仓库不接收的可执行程序或压缩包文件，已先自动关闭。如确有合理用途或属于误判，请在评论区留言说明。',
     'zh-hant':
-      '感謝您的貢獻。偵測到此 PR 新增了倉庫不接收的二進位、壓縮包、字體或文件附件類型，已先自動關閉。如確有合理用途或屬於誤判，請在評論區留言說明。',
+      '感謝您的貢獻。偵測到此 PR 新增了倉庫不接收的可執行檔或壓縮包檔案，已先自動關閉。如確有合理用途或屬於誤判，請在評論區留言說明。',
   },
   post_1949_history: {
-    en: 'Thank you for your interest in the atlas. The historical scope of this project covers periods up to 1949, so entries or snapshots dated 1950 or later are not included and this PR has been closed automatically. If the year was misread or this was closed in error, please reply here.',
+    en: 'Thank you for your interest in the atlas. Please note that the historical scope of this project covers periods up to 1949, and entries dated 1950 or later are generally not included. This PR has been flagged for maintainer review.',
     'zh-hans':
-      '感谢您关注本图志。本项目历史断限至 1949 年止，暂不收录 1950 年及之后的历史事件或疆域快照，因此已自动关闭该 PR。如年份被误识别或属于误关，请在评论区留言说明。',
+      '感谢您关注本图志。请注意本项目历史断限通常至 1949 年止，1950 年及之后的历史条目一般暂不收录。已先为该 PR 标记待维护者复核。',
     'zh-hant':
-      '感謝您關注本圖誌。本專案歷史斷限至 1949 年止，暫不收錄 1950 年及之後的歷史事件或疆域快照，因此已自動關閉此 PR。如年份被誤識別或屬於誤關，請在評論區留言說明。',
+      '感謝您關注本圖誌。請注意本專案歷史斷限通常至 1949 年止，1950 年及之後的歷史條目一般暫不收錄。已先為此 PR 標記待維護者覆核。',
   },
 };
 
@@ -199,11 +184,7 @@ function evaluateDeterministicTierA({ pr, files, diff } = {}) {
   const language = detectLanguage(pr);
   const fileList = Array.isArray(files) ? files : [];
 
-  const totalChangedLines = fileList.reduce(
-    (sum, file) => sum + Number((file && file.additions) || 0) + Number((file && file.deletions) || 0),
-    0
-  );
-  if (fileList.length === 0 || totalChangedLines === 0) {
+  if (fileList.length === 0) {
     return {
       action: 'close',
       code: 'empty_pr',
@@ -214,12 +195,12 @@ function evaluateDeterministicTierA({ pr, files, diff } = {}) {
 
   for (const file of fileList) {
     const filename = (file && file.filename) || '';
-    if (FORBIDDEN_ROOT_DEP_FILES.has(filename) || /(^|\/)node_modules\//.test(filename)) {
+    if (/(^|\/)node_modules\//.test(filename)) {
       return {
         action: 'close',
-        code: 'forbidden_dependency',
+        code: 'forbidden_node_modules',
         label: 'triage:auto-closed',
-        reply: DETERMINISTIC_REPLIES.forbidden_dependency[language],
+        reply: DETERMINISTIC_REPLIES.forbidden_node_modules[language],
       };
     }
   }
@@ -237,10 +218,23 @@ function evaluateDeterministicTierA({ pr, files, diff } = {}) {
     }
   }
 
+  for (const file of fileList) {
+    const filename = (file && file.filename) || '';
+    if (FORBIDDEN_ROOT_DEP_FILES.has(filename)) {
+      return {
+        action: 'flag',
+        code: 'root_dependency_manifest',
+        label: 'triage:needs-review',
+        reply: DETERMINISTIC_REPLIES.root_dependency_manifest[language],
+      };
+    }
+  }
+
   const addedByFile = extractAddedLinesByFile(diff, fileList);
   for (const [filename, addedLines] of Object.entries(addedByFile)) {
     if (!HISTORICAL_DATA_FILE_RE.test(filename)) continue;
     for (const line of addedLines) {
+      if (line.trimStart().startsWith('//')) continue;
       for (const baseRegex of YEAR_FIELD_PATTERNS) {
         const regex = new RegExp(baseRegex.source, baseRegex.flags);
         let match;
@@ -248,9 +242,9 @@ function evaluateDeterministicTierA({ pr, files, diff } = {}) {
           const year = Number(match[1]);
           if (year >= 1950 && year <= 2100) {
             return {
-              action: 'close',
+              action: 'flag',
               code: 'post_1949_history',
-              label: 'triage:auto-closed',
+              label: 'triage:needs-review',
               reply: DETERMINISTIC_REPLIES.post_1949_history[language],
             };
           }
@@ -364,10 +358,15 @@ function sanitizeAiReply(reply, category, language) {
 }
 
 function decideAiAction(verdict, language = 'en') {
-  if (!verdict || !AI_REJECT_CATEGORIES.has(verdict.category)) {
+  if (!verdict) {
     return { action: 'pass' };
   }
-  if (verdict.confidence >= 0.92) {
+  const isAutoCloseCategory = AI_AUTO_CLOSE_CATEGORIES.has(verdict.category);
+  const isFlagOnlyCategory = AI_FLAG_ONLY_CATEGORIES.has(verdict.category);
+  if (!isAutoCloseCategory && !isFlagOnlyCategory) {
+    return { action: 'pass' };
+  }
+  if (isAutoCloseCategory && verdict.confidence >= 0.95) {
     return {
       action: 'close',
       code: `ai_${verdict.category}`,
@@ -377,7 +376,7 @@ function decideAiAction(verdict, language = 'en') {
       reply: sanitizeAiReply(verdict.reply, verdict.category, language),
     };
   }
-  if (verdict.confidence >= 0.7) {
+  if (verdict.confidence >= 0.75) {
     return {
       action: 'flag',
       code: `ai_flag_${verdict.category}`,
@@ -578,6 +577,19 @@ async function runCli() {
 
   if (decision.action === 'flag') {
     await addLabelToIssue(ownerRepo, pr.number, decision.label, token);
+    if (decision.reply) {
+      const alreadyCommented = await hasExistingGuardComment(ownerRepo, pr.number, token);
+      if (!alreadyCommented) {
+        const commentRes = await githubRequest(
+          `https://api.github.com/repos/${ownerRepo}/issues/${pr.number}/comments`,
+          token,
+          { method: 'POST', body: { body: formatGuardComment(decision.reply) } }
+        );
+        if (!commentRes.ok) {
+          console.warn(`Warning: failed to post guard reminder comment: HTTP ${commentRes.status}`);
+        }
+      }
+    }
     return;
   }
 

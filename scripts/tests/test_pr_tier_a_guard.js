@@ -33,6 +33,7 @@ function makePr(overrides = {}) {
   assert.strictEqual(isExemptContributor(makePr({ author_association: 'OWNER' })), true);
   assert.strictEqual(isExemptContributor(makePr({ author_association: 'MEMBER' })), true);
   assert.strictEqual(isExemptContributor(makePr({ author_association: 'COLLABORATOR' })), true);
+  assert.strictEqual(isExemptContributor(makePr({ author_association: 'CONTRIBUTOR' })), true);
   assert.strictEqual(
     isExemptContributor(
       makePr({
@@ -86,28 +87,39 @@ function makePr(overrides = {}) {
 
 // 3. Deterministic rules
 {
-  // Empty PR -> close
+  // Empty PR (0 files) -> close
   const empty1 = evaluateDeterministicTierA({ pr: makePr(), files: [], diff: '' });
   assert.strictEqual(empty1.action, 'close');
   assert.strictEqual(empty1.code, 'empty_pr');
 
-  const empty2 = evaluateDeterministicTierA({
+  // Binary update / pure rename / chmod-only PR (additions: 0, deletions: 0) -> pass
+  const binaryOrRename = evaluateDeterministicTierA({
     pr: makePr(),
-    files: [{ filename: 'README.md', status: 'modified', additions: 0, deletions: 0 }],
+    files: [{ filename: 'assets/og_preview.png', status: 'modified', additions: 0, deletions: 0 }],
     diff: '',
   });
-  assert.strictEqual(empty2.action, 'close');
-  assert.strictEqual(empty2.code, 'empty_pr');
+  assert.strictEqual(binaryOrRename.action, 'pass');
 
-  // Forbidden root deps & node_modules -> close
-  for (const depFile of ['package.json', 'package-lock.json', 'yarn.lock', 'node_modules/x/index.js']) {
+  // node_modules -> close
+  const nm = evaluateDeterministicTierA({
+    pr: makePr(),
+    files: [{ filename: 'node_modules/x/index.js', status: 'added', additions: 3, deletions: 0 }],
+    diff: '',
+  });
+  assert.strictEqual(nm.action, 'close');
+  assert.strictEqual(nm.code, 'forbidden_node_modules');
+
+  // Root package manifests / lockfiles -> flag only (polite reminder, do not close)
+  for (const depFile of ['package.json', 'package-lock.json', 'yarn.lock']) {
     const res = evaluateDeterministicTierA({
       pr: makePr(),
       files: [{ filename: depFile, status: 'added', additions: 3, deletions: 0 }],
       diff: '',
     });
-    assert.strictEqual(res.action, 'close', `expected close for ${depFile}`);
-    assert.strictEqual(res.code, 'forbidden_dependency');
+    assert.strictEqual(res.action, 'flag', `expected flag for ${depFile}`);
+    assert.strictEqual(res.code, 'root_dependency_manifest');
+    assert.strictEqual(res.label, 'triage:needs-review');
+    assert.ok(res.reply && !/closed automatically|自动关闭|自動關閉/i.test(res.reply));
   }
 
   // scripts/search-pinyin/package.json & package-lock.json -> pass
@@ -121,8 +133,8 @@ function makePr(overrides = {}) {
   });
   assert.strictEqual(allowedSubpkg.action, 'pass');
 
-  // Added banned binary assets -> close
-  for (const binFile of ['foo.zip', 'bin/run.exe', 'docs/guide.pdf', 'assets/font.woff2', 'demo.mp4']) {
+  // Added executables & archives -> close
+  for (const binFile of ['foo.zip', 'bin/run.exe', 'install.dmg']) {
     const res = evaluateDeterministicTierA({
       pr: makePr(),
       files: [{ filename: binFile, status: 'added', additions: 1, deletions: 0 }],
@@ -132,20 +144,23 @@ function makePr(overrides = {}) {
     assert.strictEqual(res.code, 'forbidden_binary_asset');
   }
 
-  // Modified binary or normal JS/GeoJSON/MD -> pass
-  const normalFiles = evaluateDeterministicTierA({
+  // Non-executable assets (.pdf, .woff2, .mp4) & normal JS/GeoJSON/MD -> pass
+  const allowedAssets = evaluateDeterministicTierA({
     pr: makePr(),
     files: [
-      { filename: 'assets/og_preview.png', status: 'modified', additions: 1, deletions: 1 },
+      { filename: 'docs/guide.pdf', status: 'added', additions: 1, deletions: 0 },
+      { filename: 'assets/font.woff2', status: 'added', additions: 1, deletions: 0 },
+      { filename: 'demo.mp4', status: 'added', additions: 1, deletions: 0 },
+      { filename: 'assets/og_preview.png', status: 'modified', additions: 0, deletions: 0 },
       { filename: 'js/map_data.js', status: 'modified', additions: 2, deletions: 1 },
       { filename: 'data/atlas/tang/s_tang_a.geojson', status: 'modified', additions: 1, deletions: 1 },
       { filename: 'README.md', status: 'modified', additions: 2, deletions: 0 },
     ],
     diff: '',
   });
-  assert.strictEqual(normalFiles.action, 'pass');
+  assert.strictEqual(allowedAssets.action, 'pass');
 
-  // Post-1949 history added in js/map_data.js -> close
+  // Post-1949 history added in js/map_data.js -> flag only
   const post1949Js = evaluateDeterministicTierA({
     pr: makePr(),
     files: [{ filename: 'js/map_data.js', status: 'modified', additions: 1, deletions: 0 }],
@@ -157,10 +172,12 @@ function makePr(overrides = {}) {
       '+  { year: 1958, title: "Modern event" },',
     ].join('\n'),
   });
-  assert.strictEqual(post1949Js.action, 'close');
+  assert.strictEqual(post1949Js.action, 'flag');
   assert.strictEqual(post1949Js.code, 'post_1949_history');
+  assert.strictEqual(post1949Js.label, 'triage:needs-review');
+  assert.ok(post1949Js.reply && !/closed automatically|自动关闭|自動關閉/i.test(post1949Js.reply));
 
-  // Post-1949 history added in data/atlas/ -> close
+  // Post-1949 history added in data/atlas/ -> flag only
   const post1949Geo = evaluateDeterministicTierA({
     pr: makePr(),
     files: [{ filename: 'data/atlas/minguo/s_test.geojson', status: 'added', additions: 2, deletions: 0 }],
@@ -172,24 +189,31 @@ function makePr(overrides = {}) {
       '+  "year": 1978,',
     ].join('\n'),
   });
-  assert.strictEqual(post1949Geo.action, 'close');
+  assert.strictEqual(post1949Geo.action, 'flag');
   assert.strictEqual(post1949Geo.code, 'post_1949_history');
 
-  // 1949 added, context line 1960, deleted 1960, or scripts/foo.js -> pass
+  // Comments, span end year, 1949, context/deleted lines, or scripts/foo.js -> pass
   const safeYears = evaluateDeterministicTierA({
     pr: makePr(),
     files: [
-      { filename: 'js/map_data.js', status: 'modified', additions: 1, deletions: 1 },
+      { filename: 'js/map_data.js', status: 'modified', additions: 3, deletions: 1 },
+      { filename: 'js/lore_core.js', status: 'modified', additions: 1, deletions: 0 },
       { filename: 'scripts/foo.js', status: 'modified', additions: 1, deletions: 0 },
     ],
     diff: [
       'diff --git a/js/map_data.js b/js/map_data.js',
       '--- a/js/map_data.js',
       '+++ b/js/map_data.js',
-      '@@ -10,2 +10,2 @@',
+      '@@ -10,2 +10,3 @@',
       '   { year: 1960, note: "context line should be ignored" },',
       '-  { year: 1960, note: "deleted line should be ignored" },',
+      '+  // year: 1958 comment should be ignored',
       '+  { year: 1949, note: "valid pre-1950 boundary" },',
+      'diff --git a/js/lore_core.js b/js/lore_core.js',
+      '--- a/js/lore_core.js',
+      '+++ b/js/lore_core.js',
+      '@@ -1,0 +1,1 @@',
+      '+  { span: [1890, 1958], note: "person lifespan should not trigger" },',
       'diff --git a/scripts/foo.js b/scripts/foo.js',
       '--- a/scripts/foo.js',
       '+++ b/scripts/foo.js',
@@ -200,17 +224,31 @@ function makePr(overrides = {}) {
   assert.strictEqual(safeYears.action, 'pass');
 }
 
-// 4. Single-language & zero-jargon checks on deterministic replies
+// 4. Single-language & zero-jargon checks on all deterministic replies (close & flag)
 {
   const forbiddenJargon =
     /\b(ROI|First Principles|Occam(?:'s)? Razor|CUJ)\b|第一性原理|奥卡姆剃刀|奧卡姆剃刀|AGENTS\.md/i;
   const emojiRe = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u;
 
   const scenarios = [
-    { files: [], diff: '' },
-    { files: [{ filename: 'package.json', status: 'added', additions: 1, deletions: 0 }], diff: '' },
-    { files: [{ filename: 'foo.zip', status: 'added', additions: 1, deletions: 0 }], diff: '' },
+    { expectedAction: 'close', files: [], diff: '' },
     {
+      expectedAction: 'close',
+      files: [{ filename: 'node_modules/a/b.js', status: 'added', additions: 1, deletions: 0 }],
+      diff: '',
+    },
+    {
+      expectedAction: 'close',
+      files: [{ filename: 'foo.zip', status: 'added', additions: 1, deletions: 0 }],
+      diff: '',
+    },
+    {
+      expectedAction: 'flag',
+      files: [{ filename: 'package.json', status: 'added', additions: 1, deletions: 0 }],
+      diff: '',
+    },
+    {
+      expectedAction: 'flag',
       files: [{ filename: 'js/map_data.js', status: 'modified', additions: 1, deletions: 0 }],
       diff: '+++ b/js/map_data.js\n+  { year: 1955 }',
     },
@@ -225,7 +263,7 @@ function makePr(overrides = {}) {
   for (const { lang, pr } of langPrs) {
     for (const s of scenarios) {
       const res = evaluateDeterministicTierA({ pr, files: s.files, diff: s.diff });
-      assert.strictEqual(res.action, 'close');
+      assert.strictEqual(res.action, s.expectedAction);
       assert.ok(res.reply && res.reply.length > 10);
       assert.strictEqual(forbiddenJargon.test(res.reply), false, `jargon leaked in ${res.code} (${lang})`);
       assert.strictEqual(emojiRe.test(res.reply), false, `emoji leaked in ${res.code} (${lang})`);
@@ -238,7 +276,7 @@ function makePr(overrides = {}) {
   }
 }
 
-// 5. AI prompt, parsing, and threshold decisions
+// 5. AI prompt, parsing, and Option-A threshold decisions
 {
   const longTitle = 'A'.repeat(500);
   const longBody = 'B'.repeat(3000);
@@ -277,8 +315,8 @@ function makePr(overrides = {}) {
   assert.strictEqual(parseAiVerdict('not json {'), null);
   assert.deepStrictEqual(decideAiAction(null, 'en'), { action: 'pass' });
 
-  // Threshold tests
-  const highConf = decideAiAction(
+  // spam_ad >= 0.95 -> close; 0.92 -> flag; 0.70 -> pass
+  const spamClose = decideAiAction(
     {
       category: 'spam_ad',
       confidence: 0.95,
@@ -286,19 +324,49 @@ function makePr(overrides = {}) {
     },
     'en'
   );
-  assert.strictEqual(highConf.action, 'close');
-  assert.strictEqual(highConf.code, 'ai_spam_ad');
-  assert.strictEqual(highConf.label, 'triage:auto-closed');
+  assert.strictEqual(spamClose.action, 'close');
+  assert.strictEqual(spamClose.code, 'ai_spam_ad');
+  assert.strictEqual(spamClose.label, 'triage:auto-closed');
 
-  const midConf = decideAiAction(
-    { category: 'unrelated_junk', confidence: 0.8, reply: 'Looks unrelated.' },
+  const spamFlag = decideAiAction(
+    {
+      category: 'spam_ad',
+      confidence: 0.92,
+      reply: 'Maybe spam.',
+    },
     'en'
   );
-  assert.strictEqual(midConf.action, 'flag');
-  assert.strictEqual(midConf.label, 'triage:needs-review');
+  assert.strictEqual(spamFlag.action, 'flag');
+  assert.strictEqual(spamFlag.label, 'triage:needs-review');
+
+  const vandalismClose = decideAiAction(
+    {
+      category: 'nonsense_vandalism',
+      confidence: 0.96,
+      reply: 'Nonsensical vandalism closed automatically. Reply here if this was in error.',
+    },
+    'en'
+  );
+  assert.strictEqual(vandalismClose.action, 'close');
+  assert.strictEqual(vandalismClose.code, 'ai_nonsense_vandalism');
+
+  // unrelated_junk & post_1949_history NEVER auto-close even at 0.99
+  const junkFlag = decideAiAction(
+    { category: 'unrelated_junk', confidence: 0.99, reply: 'Looks unrelated.' },
+    'en'
+  );
+  assert.strictEqual(junkFlag.action, 'flag');
+  assert.strictEqual(junkFlag.label, 'triage:needs-review');
+
+  const post1949Flag = decideAiAction(
+    { category: 'post_1949_history', confidence: 0.99, reply: 'Post 1949.' },
+    'en'
+  );
+  assert.strictEqual(post1949Flag.action, 'flag');
+  assert.strictEqual(post1949Flag.label, 'triage:needs-review');
 
   const lowConf = decideAiAction(
-    { category: 'unrelated_junk', confidence: 0.6, reply: 'Uncertain.' },
+    { category: 'spam_ad', confidence: 0.7, reply: 'Uncertain.' },
     'en'
   );
   assert.strictEqual(lowConf.action, 'pass');
