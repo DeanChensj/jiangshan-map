@@ -1794,7 +1794,8 @@
                 this.locale === 'en'
                   ? EN_BAND_SHORT[e.dynasty.key] || this.dynastyBadge(e.dynasty)
                   : this._zh(this.dynastyBadge(e.dynasty));
-              const yrLbl = formatYearShort(this, e.focusYear);
+              const recapYear = this._clampYearToDynasty(e.dynasty, e.focusYear);
+              const yrLbl = formatYearShort(this, recapYear);
               const errLbl =
                 e.errYears === 0
                   ? this.locale === 'en'
@@ -1806,7 +1807,7 @@
               const tierCls =
                 e.pts >= 17 ? 'is-great' : e.pts >= 10 ? 'is-mid' : 'is-far';
               return (
-                `<button type="button" class="era-recap-pill" data-year="${e.focusYear}" title="${escHtml(
+                `<button type="button" class="era-recap-pill" data-year="${recapYear}" title="${escHtml(
                   this.locale === 'en' ? `Explore ${yrLbl}` : `跳转查看 ${yrLbl}`
                 )}">` +
                 `<span class="era-recap-dot ${tierCls}" aria-hidden="true"></span>` +
