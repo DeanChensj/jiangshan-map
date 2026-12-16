@@ -323,11 +323,18 @@
         ? Math.round(items.reduce((acc, it) => acc + it.errYears, 0) / items.length)
         : 0;
       const best = items.length
-        ? items.reduce((a, b) => (b.errYears < a.errYears ? b : a), items[0])
+        ? items.reduce(
+            (a, b) => (b.pts > a.pts || (b.pts === a.pts && b.errYears < a.errYears) ? b : a),
+            items[0]
+          )
         : null;
       const worst =
         items.length > 1
-          ? items.reduce((a, b) => (b.errYears > a.errYears ? b : a), items[0])
+          ? items.reduce(
+              (a, b) =>
+                b.errYears > a.errYears || (b.errYears === a.errYears && b.pts < a.pts) ? b : a,
+              items[0]
+            )
           : null;
       return {
         variant: 'era',
@@ -411,8 +418,8 @@
 
   function drawParchmentBase(ctx, W, H, inset) {
     const grad = ctx.createLinearGradient(0, 0, W, H);
-    grad.addColorStop(0, '#f7f2e7');
-    grad.addColorStop(1, '#efe7d8');
+    grad.addColorStop(0, '#f8f3e8');
+    grad.addColorStop(1, '#efe6d5');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, W, H);
 
@@ -425,9 +432,27 @@
       ctx.fillStyle = i % 3 === 0 ? 'rgba(130,108,82,0.032)' : 'rgba(255,252,245,0.22)';
       ctx.fillRect(rand() * W, rand() * H, 1.4, 1.4);
     }
-    ctx.strokeStyle = 'rgba(43,38,34,0.16)';
-    ctx.lineWidth = 1;
-    ctx.strokeRect(inset + 0.5, inset + 0.5, W - inset * 2 - 1, H - inset * 2 - 1);
+
+    // Ex Libris woodblock double-line border + corner blocks
+    ctx.strokeStyle = 'rgba(43, 38, 34, 0.24)';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(inset + 0.75, inset + 0.75, W - inset * 2 - 1.5, H - inset * 2 - 1.5);
+
+    const inner = inset + 5;
+    ctx.strokeStyle = 'rgba(43, 38, 34, 0.14)';
+    ctx.lineWidth = 0.75;
+    ctx.strokeRect(inner + 0.375, inner + 0.375, W - inner * 2 - 0.75, H - inner * 2 - 0.75);
+
+    ctx.strokeStyle = 'rgba(43, 38, 34, 0.20)';
+    ctx.lineWidth = 0.85;
+    for (const [cx, cy] of [
+      [inset, inset],
+      [W - inset - 5, inset],
+      [inset, H - inset - 5],
+      [W - inset - 5, H - inset - 5],
+    ]) {
+      ctx.strokeRect(cx + 0.425, cy + 0.425, 4.15, 4.15);
+    }
   }
 
   function drawHeader(ctx, ctrl, data, yDiv) {
@@ -439,7 +464,7 @@
     ctx.font = en ? `700 24px ${SERIF}` : `400 30px ${calliFont}`;
     const brand = en ? uiLabel(ctrl, 'brand_seal', 'Jiangshan Atlas') : zhText(ctrl, '江山时序');
     const brandTitle = en && brand === '江山时序' ? 'Jiangshan Atlas' : brand;
-    ctx.fillText(brandTitle, 48, 70);
+    ctx.fillText(brandTitle, 48, 65);
     const bw = ctx.measureText(brandTitle).width;
 
     ctx.fillStyle = '#5d554c';
@@ -453,7 +478,7 @@
           ? '·  Locate Quiz'
           : zhText(ctrl, '·  舆图寻址小试'),
       48 + bw + 12,
-      71
+      66
     );
 
     ctx.textAlign = 'right';
@@ -466,7 +491,7 @@
       const pillW = tw + padX * 2;
       const pillH = 26;
       const px = 702 - pillW;
-      const py = 71 - pillH / 2;
+      const py = 66 - pillH / 2;
       ctx.fillStyle = 'rgba(181, 69, 47, 0.10)';
       roundRectPath(ctx, px, py, pillW, pillH, 5);
       ctx.fill();
@@ -475,7 +500,7 @@
       ctx.stroke();
       ctx.fillStyle = '#b5452f';
       ctx.textAlign = 'center';
-      ctx.fillText(badgeTxt, px + pillW / 2, 71.5);
+      ctx.fillText(badgeTxt, px + pillW / 2, 66.5);
     } else {
       ctx.font = `500 13.5px ${SERIF}`;
       ctx.fillStyle = '#8d847a';
@@ -489,7 +514,7 @@
             ? `Free Play · ${data.roundCount} Rounds`
             : zhText(ctrl, `自由练习 · ${roundZh}题定疆理`),
         702,
-        71
+        66
       );
     }
 
@@ -501,17 +526,18 @@
     ctx.stroke();
   }
 
-  function collectLandRings(ctrl) {
-    const rings = [];
-    const pushShape = (shape) => {
+  function collectLandGroups(ctrl) {
+    const chinaRings = [];
+    const neighborRings = [];
+    const pushShape = (shape, target) => {
       if (!shape || !shape.coordinates) return;
       if (shape.type === 'Polygon') {
         if (shape.coordinates[0] && shape.coordinates[0].length >= 3) {
-          rings.push(shape.coordinates[0]);
+          target.push(shape.coordinates[0]);
         }
       } else if (shape.type === 'MultiPolygon') {
         for (const poly of shape.coordinates) {
-          if (poly && poly[0] && poly[0].length >= 3) rings.push(poly[0]);
+          if (poly && poly[0] && poly[0].length >= 3) target.push(poly[0]);
         }
       }
     };
@@ -523,7 +549,7 @@
         const polyList = p.rings;
         if (!Array.isArray(polyList)) continue;
         for (const poly of polyList) {
-          if (poly && poly[0] && poly[0].length >= 3) rings.push(poly[0]);
+          if (poly && poly[0] && poly[0].length >= 3) chinaRings.push(poly[0]);
         }
       }
     }
@@ -531,7 +557,7 @@
     const snaps = ctrl && ctrl.snapshots;
     if (snaps && Array.isArray(snaps.neighbors)) {
       for (const nb of snaps.neighbors) {
-        if (nb && nb.shape) pushShape(nb.shape);
+        if (nb && nb.shape) pushShape(nb.shape, neighborRings);
       }
     }
 
@@ -541,12 +567,16 @@
         ? rocSnap.polities.find((p) => p && p.title === '蒙古人民共和国')
         : null;
     if (mongoliaPol && mongoliaPol.shape) {
-      pushShape(mongoliaPol.shape);
+      pushShape(mongoliaPol.shape, neighborRings);
     } else {
-      rings.push(FALLBACK_MONGOLIA_RING);
+      neighborRings.push(FALLBACK_MONGOLIA_RING);
     }
 
-    return rings;
+    return {
+      chinaRings,
+      neighborRings,
+      allRings: chinaRings.concat(neighborRings),
+    };
   }
 
   function collectPosterRivers(ctrl) {
@@ -563,7 +593,7 @@
     return lines;
   }
 
-  function createProjector(ctrl, mx, my, mw, mh) {
+  function createProjector(ctrl, mx, my, mw, mh, items) {
     const proj = ctrl && ctrl.projector;
     let toSvg;
     if (proj && typeof proj.toScreen === 'function') {
@@ -583,10 +613,57 @@
       ];
     }
 
-    const vx0 = 32;
-    const vy0 = 16;
-    const vw = 944;
-    const vh = 618;
+    const FULL_X0 = 32;
+    const FULL_Y0 = 16;
+    const FULL_W = 944;
+    const FULL_H = 618;
+    let vx0 = FULL_X0;
+    let vy0 = FULL_Y0;
+    let vw = FULL_W;
+    let vh = FULL_H;
+
+    if (Array.isArray(items) && items.length) {
+      let minX = Infinity;
+      let maxX = -Infinity;
+      let minY = Infinity;
+      let maxY = -Infinity;
+      for (const it of items) {
+        if (!it || !Array.isArray(it.ans)) continue;
+        const [ax, ay] = toSvg(it.ans);
+        minX = Math.min(minX, ax);
+        maxX = Math.max(maxX, ax);
+        minY = Math.min(minY, ay);
+        maxY = Math.max(maxY, ay);
+        if (Array.isArray(it.guess)) {
+          const [rawGx, rawGy] = toSvg(it.guess);
+          const gx = Math.max(FULL_X0, Math.min(FULL_X0 + FULL_W, rawGx));
+          const gy = Math.max(FULL_Y0, Math.min(FULL_Y0 + FULL_H, rawGy));
+          minX = Math.min(minX, gx);
+          maxX = Math.max(maxX, gx);
+          minY = Math.min(minY, gy);
+          maxY = Math.max(maxY, gy);
+        }
+      }
+      if (Number.isFinite(minX) && Number.isFinite(minY)) {
+        const aspect = mw / mh;
+        const padX = Math.max(72, (maxX - minX) * 0.24);
+        const padY = Math.max(54, (maxY - minY) * 0.24);
+        const MIN_VW = 430;
+        let w = Math.max(MIN_VW, maxX - minX + padX * 2);
+        let h = Math.max(MIN_VW / aspect, maxY - minY + padY * 2);
+        if (w / h > aspect) h = w / aspect;
+        else w = h * aspect;
+        if (w < FULL_W * 0.82 && h < FULL_H * 0.92) {
+          const cx = (minX + maxX) * 0.5;
+          const cy = (minY + maxY) * 0.5;
+          vx0 = Math.max(FULL_X0, Math.min(FULL_X0 + FULL_W - w, cx - w * 0.5));
+          vy0 = Math.max(FULL_Y0, Math.min(FULL_Y0 + FULL_H - h, cy - h * 0.5));
+          vw = w;
+          vh = h;
+        }
+      }
+    }
+
     const fitScale = Math.min(mw / vw, mh / vh);
     const fitOx = (mw - vw * fitScale) * 0.5 - vx0 * fitScale;
     const fitOy = (mh - vh * fitScale) * 0.5 - vy0 * fitScale;
@@ -650,27 +727,46 @@
 
   function drawHero(ctx, ctrl, data) {
     const en = data.en;
+    ctx.font = `500 16px ${SANS}`;
+    const denom = `/ ${data.maxTotal}`;
+    const denomW = ctx.measureText(denom).width;
+    ctx.font = `700 50px ${SERIF}`;
+    const scoreStr = String(data.total);
+    const scoreNumW = ctx.measureText(scoreStr).width;
+    const scoreLeftX = 702 - denomW - 7 - scoreNumW;
+
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
     ctx.fillStyle = '#2b2622';
-    ctx.font = en ? `700 34px ${SERIF}` : `700 46px ${SERIF}`;
+    ctx.font = en ? `700 32px ${SERIF}` : `700 44px ${SERIF}`;
     const mainTitle = data.rankTitle;
-    if (en) ctx.fillText(mainTitle, 48, 170, 430);
-    else ctx.fillText(mainTitle, 48, 170);
+    const maxTitleW = Math.max(180, scoreLeftX - 110);
+    ctx.fillText(mainTitle, 48, en ? 158 : 162, maxTitleW);
 
-    const titleW = en
-      ? Math.min(ctx.measureText(mainTitle).width, 430)
-      : ctx.measureText(mainTitle).width;
+    const titleW = Math.min(ctx.measureText(mainTitle).width, maxTitleW);
+    let drawnSubW = 0;
     if (data.rankSub) {
       ctx.fillStyle = '#5d554c';
-      ctx.font = en ? `500 16px ${SERIF}` : `500 20px ${SERIF}`;
-      if (en) ctx.fillText(data.rankSub, 48, 194, 430);
-      else ctx.fillText(`·  ${data.rankSub}`, 48 + titleW + 12, 167, Math.max(110, 445 - titleW));
+      ctx.font = en ? `500 15.5px ${SERIF}` : `500 19px ${SERIF}`;
+      if (en) {
+        ctx.fillText(data.rankSub, 48, 182, Math.max(180, scoreLeftX - 64));
+      } else {
+        const subTxt = `·  ${data.rankSub}`;
+        const subMaxW = Math.max(40, scoreLeftX - 66 - (48 + titleW + 12));
+        if (subMaxW >= 48) {
+          drawnSubW = Math.min(ctx.measureText(subTxt).width, subMaxW);
+          ctx.fillText(subTxt, 48 + titleW + 12, 160, subMaxW);
+        }
+      }
     }
 
-    drawSealStamp(ctx, 520, 152, 48, data.sealText);
+    const sealCx = en
+      ? Math.min(scoreLeftX - 34, 48 + titleW + 30)
+      : Math.min(scoreLeftX - 34, 48 + titleW + (drawnSubW ? 12 + drawnSubW : 0) + 32);
+    const sealCy = en ? 148 : 149;
+    drawSealStamp(ctx, sealCx, sealCy, 42, data.sealText);
 
-    const ySum = en ? 218 : 208;
+    const ySum = en ? 206 : 198;
     const roundZh =
       data.roundCount === 5 ? '五' : data.roundCount === 10 ? '十' : String(data.roundCount);
     ctx.font = data.variant === 'era' ? `500 15px ${SANS}` : `500 14px ${SANS}`;
@@ -772,77 +868,131 @@
     ctx.textAlign = 'right';
     ctx.fillStyle = '#8d847a';
     ctx.font = `500 16px ${SANS}`;
-    const denom = `/ ${data.maxTotal}`;
-    const denomW = ctx.measureText(denom).width;
-    ctx.fillText(denom, 702, 178);
+    ctx.fillText(denom, 702, 166);
     ctx.fillStyle = '#b5452f';
     ctx.font = `700 50px ${SERIF}`;
-    ctx.fillText(String(data.total), 702 - denomW - 7, 180);
+    ctx.fillText(scoreStr, 702 - denomW - 7, 168);
   }
 
   function drawMapSection(ctx, ctrl, data, includeTerrain) {
     const en = data.en;
     const mx = 48;
-    const my = 232;
+    const my = 222;
     const mw = 654;
-    const mh = 432;
+    const mh = 408;
 
     ctx.save();
-    roundRectPath(ctx, mx, my, mw, mh, 10);
-    ctx.fillStyle = '#cddbd8';
+    roundRectPath(ctx, mx, my, mw, mh, 3);
+    const seaGrad = ctx.createLinearGradient(mx, my, mx, my + mh);
+    seaGrad.addColorStop(0, '#d5e3de');
+    seaGrad.addColorStop(1, '#c4d7d2');
+    ctx.fillStyle = seaGrad;
     ctx.fill();
     ctx.clip();
 
-    const { fitScale, svgToLocal, projLocal, projBox } = createProjector(ctrl, mx, my, mw, mh);
+    const { fitScale, svgToLocal, projLocal, projBox } = createProjector(
+      ctrl,
+      mx,
+      my,
+      mw,
+      mh,
+      data.items
+    );
     const landCanvas = document.createElement('canvas');
     landCanvas.width = mw;
     landCanvas.height = mh;
     const landCtx = landCanvas.getContext('2d');
 
     if (landCtx) {
-      const rings = collectLandRings(ctrl);
+      const { chinaRings, allRings } = collectLandGroups(ctrl);
+      const traceRings = (c, ringList) => {
+        c.beginPath();
+        for (const ring of ringList) {
+          const pts = ring.map(projLocal);
+          let area = 0;
+          for (let i = 0; i < pts.length - 1; i++) {
+            area += (pts[i + 1][0] - pts[i][0]) * (pts[i + 1][1] + pts[i][1]);
+          }
+          if (area < 0) pts.reverse();
+          for (let i = 0; i < pts.length; i++) {
+            if (i === 0) c.moveTo(pts[i][0], pts[i][1]);
+            else c.lineTo(pts[i][0], pts[i][1]);
+          }
+          c.closePath();
+        }
+      };
+
       landCtx.clearRect(0, 0, mw, mh);
       landCtx.save();
-      landCtx.beginPath();
-      for (const ring of rings) {
-        const pts = ring.map(projLocal);
-        let area = 0;
-        for (let i = 0; i < pts.length - 1; i++) {
-          area += (pts[i + 1][0] - pts[i][0]) * (pts[i + 1][1] + pts[i][1]);
-        }
-        if (area < 0) pts.reverse();
-        for (let i = 0; i < pts.length; i++) {
-          if (i === 0) landCtx.moveTo(pts[i][0], pts[i][1]);
-          else landCtx.lineTo(pts[i][0], pts[i][1]);
-        }
-        landCtx.closePath();
-      }
-      landCtx.fillStyle = '#efe8da';
+
+      // 1. Neutral recessed outer neighbors + solid fill sealing neighbor seams
+      traceRings(landCtx, allRings);
+      landCtx.fillStyle = '#eae3d4';
       landCtx.fill('nonzero');
-      landCtx.strokeStyle = '#efe8da';
-      landCtx.lineWidth = 2.6;
+      landCtx.strokeStyle = '#eae3d4';
+      landCtx.lineWidth = 2.4;
       landCtx.lineJoin = 'round';
       landCtx.stroke();
 
+      // 2. Warm parchment fill on China main stage, sealing all 34 internal province seams
+      if (chinaRings.length) {
+        traceRings(landCtx, chinaRings);
+        landCtx.fillStyle = '#f4ecdc';
+        landCtx.fill('nonzero');
+        landCtx.strokeStyle = '#f4ecdc';
+        landCtx.lineWidth = 2.2;
+        landCtx.lineJoin = 'round';
+        landCtx.stroke();
+      }
+
+      // 3. Soft mountain shading clipped cleanly to land
       if (includeTerrain && terrainCache && terrainCache.complete && terrainCache.naturalWidth > 0) {
         landCtx.globalCompositeOperation = 'source-atop';
-        landCtx.globalAlpha = 0.72;
+        landCtx.globalAlpha = 0.44;
         const [tx0, ty0] = svgToLocal([-80, -40]);
         landCtx.drawImage(terrainCache, tx0, ty0, 1160 * fitScale, 780 * fitScale);
       }
+
+      // 4. Pale antique NW-ochre -> SE-celadon wash clipped to China land (no political lines)
+      if (chinaRings.length) {
+        landCtx.save();
+        landCtx.globalCompositeOperation = 'source-atop';
+        landCtx.globalAlpha = 1;
+        traceRings(landCtx, chinaRings);
+        landCtx.clip('nonzero');
+        const wash = landCtx.createLinearGradient(0, 0, mw, mh);
+        wash.addColorStop(0, 'rgba(218, 196, 154, 0.22)');
+        wash.addColorStop(0.55, 'rgba(222, 214, 184, 0.14)');
+        wash.addColorStop(1, 'rgba(176, 204, 184, 0.22)');
+        landCtx.fillStyle = wash;
+        landCtx.fillRect(0, 0, mw, mh);
+        landCtx.restore();
+      }
+
+      // 5. Pure coastline + antique coastal tide wash ONLY outside land (destination-over)
+      landCtx.globalCompositeOperation = 'destination-over';
+      landCtx.globalAlpha = 1;
+      landCtx.lineJoin = 'round';
+      traceRings(landCtx, allRings);
+      landCtx.strokeStyle = 'rgba(88, 108, 104, 0.42)';
+      landCtx.lineWidth = 2.2;
+      landCtx.stroke();
+      landCtx.strokeStyle = 'rgba(104, 144, 142, 0.18)';
+      landCtx.lineWidth = 5;
+      landCtx.stroke();
+      landCtx.strokeStyle = 'rgba(118, 156, 154, 0.14)';
+      landCtx.lineWidth = 11;
+      landCtx.stroke();
+
       landCtx.restore();
 
-      ctx.save();
-      ctx.shadowColor = 'rgba(72, 92, 94, 0.30)';
-      ctx.shadowBlur = 2.5;
       ctx.drawImage(landCanvas, mx, my);
-      ctx.restore();
     }
 
     // Trunk rivers
     const rivers = collectPosterRivers(ctrl);
-    ctx.strokeStyle = 'rgba(74, 130, 144, 0.68)';
-    ctx.lineWidth = 1.7;
+    ctx.strokeStyle = 'rgba(60, 112, 128, 0.78)';
+    ctx.lineWidth = 1.85;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     for (const line of rivers) {
@@ -855,186 +1005,228 @@
       ctx.stroke();
     }
 
-    // Quiz pins & error lines
-    for (const it of data.items) {
+    // Projected coordinates for pins, error lines, and clean label avoidance
+    const projected = data.items.map((it) => {
       const [gx, gy] = projBox(it.guess);
       const [ax, ay] = projBox(it.ans);
+      return { it, gx, gy, ax, ay };
+    });
 
+    // 1. Dashed vermilion error lines
+    for (const p of projected) {
       ctx.save();
       ctx.setLineDash([4, 3]);
-      ctx.strokeStyle = 'rgba(184, 50, 42, 0.76)';
+      ctx.strokeStyle = 'rgba(181, 69, 47, 0.72)';
       ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.moveTo(gx, gy);
-      ctx.lineTo(ax, ay);
+      ctx.moveTo(p.gx, p.gy);
+      ctx.lineTo(p.ax, p.ay);
       ctx.stroke();
       ctx.restore();
+    }
 
-      ctx.fillStyle = 'rgba(251, 243, 228, 0.88)';
-      ctx.beginPath();
-      ctx.arc(ax, ay, 6.2, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = '#2b2118';
-      ctx.lineWidth = 1.7;
-      ctx.beginPath();
-      ctx.arc(ax, ay, 5.4, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.fillStyle = '#2b2118';
-      ctx.beginPath();
-      ctx.arc(ax, ay, 1.8, 0, Math.PI * 2);
-      ctx.fill();
-
+    // 2. Guess pins (drawn when distinct enough from target badge center)
+    for (const p of projected) {
+      if (Math.hypot(p.gx - p.ax, p.gy - p.ay) < 5) continue;
       ctx.fillStyle = '#b8322a';
-      ctx.strokeStyle = '#fbf3e4';
+      ctx.strokeStyle = '#faf5ea';
       ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.arc(gx, gy, 4.1, 0, Math.PI * 2);
+      ctx.arc(p.gx, p.gy, 3.8, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
     }
 
-    const legW = en ? 222 : 186;
-    const legBox = { x: mx + 12, y: my + mh - 34, w: legW, h: 22 };
-    let bestBox = null;
-
-    // Best pin highlight + callout pill with dynasty
-    if (data.best) {
-      const [bx, by] = projBox(data.best.ans);
-      ctx.strokeStyle = 'rgba(184, 50, 42, 0.48)';
-      ctx.lineWidth = 1.6;
+    // 3. Numbered 1-5 target badges
+    for (const p of projected) {
+      const isBest = data.best && p.it === data.best;
+      const ds = dotStyle(p.it.pts);
+      if (isBest) {
+        ctx.strokeStyle = 'rgba(181, 69, 47, 0.42)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(p.ax, p.ay, 14, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.fillStyle = ds.hollow ? '#fbf7ee' : ds.fill;
+      ctx.strokeStyle = '#fbf7ee';
+      ctx.lineWidth = 1.8;
       ctx.beginPath();
-      ctx.arc(bx, by, 12, 0, Math.PI * 2);
-      ctx.stroke();
-
-      const bestPrefix =
-        data.best.km <= 50
-          ? en
-            ? 'Pinpoint · '
-            : zhText(ctrl, '一针定城 · ')
-          : en
-            ? 'Best · '
-            : zhText(ctrl, '最佳 · ');
-      const bestText = en
-        ? `${bestPrefix}${data.best.dynEn} · ${data.best.ancEn} ${data.best.km} km`
-        : `${bestPrefix}${data.best.dynZh}·${data.best.ancZh} ${data.best.km} km`;
-      ctx.font = `600 12.5px ${SERIF}`;
-      const bw = Math.min(264, ctx.measureText(bestText).width + 18);
-      const bh = 24;
-      const ly = Math.max(my + 10, Math.min(my + mh - bh - 38, by - bh / 2));
-      const rightX = bx + 15;
-      const leftX = bx - bw - 15;
-      let lx = rightX + bw <= mx + mw - 10 ? rightX : leftX;
-      lx = Math.max(mx + 10, Math.min(mx + mw - bw - 10, lx));
-      bestBox = { x: lx, y: ly, w: bw, h: bh };
-
-      ctx.fillStyle = 'rgba(250, 246, 237, 0.94)';
-      roundRectPath(ctx, lx, ly, bw, bh, 12);
+      ctx.arc(p.ax, p.ay, 9.5, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = 'rgba(184, 50, 42, 0.45)';
-      ctx.lineWidth = 1;
       ctx.stroke();
-      ctx.fillStyle = '#b5452f';
-      ctx.textAlign = 'left';
+      if (ds.hollow) {
+        ctx.strokeStyle = ds.fill;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(p.ax, p.ay, 9.2, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.fillStyle = ds.hollow ? ds.txt : '#fffaf0';
+      ctx.font = `700 11.5px ${SANS}`;
+      ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(bestText, lx + 9, ly + bh / 2, bw - 18);
+      ctx.fillText(String(p.it.idx), p.ax, p.ay + 0.5);
     }
 
-    // Contrast callout for the farthest error pin when error >= 180 km
-    if (
-      data.worst &&
-      data.best &&
-      data.worst !== data.best &&
-      data.worst.km >= 180
-    ) {
-      const [wx, wy] = projBox(data.worst.guess);
-      ctx.strokeStyle = 'rgba(43, 38, 34, 0.28)';
-      ctx.lineWidth = 1.25;
-      ctx.beginPath();
-      ctx.arc(wx, wy, 9.5, 0, Math.PI * 2);
-      ctx.stroke();
+    const guessLbl = en ? 'Guess' : zhText(ctrl, '落针');
+    const targetLbl = en ? 'Target' : zhText(ctrl, '城址');
+    const errorLbl = en ? 'Error' : zhText(ctrl, '误差');
+    ctx.font = `500 11.5px ${SANS}`;
+    const wGuess = ctx.measureText(guessLbl).width;
+    const wTarget = ctx.measureText(targetLbl).width;
+    const wError = ctx.measureText(errorLbl).width;
+    const legPad = 11;
+    const legX0 = mx + 12;
+    const legDotX = legX0 + legPad + 3;
+    const legGuessTextX = legDotX + 7;
+    const legTargetX = legGuessTextX + wGuess + 12 + 5;
+    const legTargetTextX = legTargetX + 9;
+    const legErrX = legTargetTextX + wTarget + 12;
+    const legErrTextX = legErrX + 19;
+    const legW = Math.ceil(legErrTextX - legX0 + wError + legPad);
+    const legBox = { x: legX0, y: my + mh - 32, w: legW, h: 20 };
 
-      const worstText = en
-        ? `Farthest · ${data.worst.dynEn} · ${data.worst.ancEn} ${data.worst.km} km`
-        : zhText(ctrl, `最远一偏 · ${data.worst.dynZh}·${data.worst.ancZh} ${data.worst.km} km`);
-      ctx.font = `500 12px ${SERIF}`;
-      const ww = Math.min(264, ctx.measureText(worstText).width + 18);
-      const wh = 23;
-      const wy0 = Math.max(my + 10, Math.min(my + mh - wh - 38, wy - wh / 2));
+    // 4. Clean cartographic halo labels (best first, collision-free)
+    const pinObstacles = [];
+    for (const p of projected) {
+      pinObstacles.push({ x: p.ax - 11, y: p.ay - 11, w: 22, h: 22, idx: p.it.idx, isGuess: false });
+      if (Math.hypot(p.gx - p.ax, p.gy - p.ay) >= 5) {
+        pinObstacles.push({ x: p.gx - 5, y: p.gy - 5, w: 10, h: 10, idx: p.it.idx, isGuess: true });
+      }
+    }
+    const labelOrder = projected
+      .slice()
+      .sort((a, b) => {
+        const aBest = data.best && a.it === data.best ? 1 : 0;
+        const bBest = data.best && b.it === data.best ? 1 : 0;
+        if (aBest !== bBest) return bBest - aBest;
+        return (b.it.pts || 0) - (a.it.pts || 0) || (a.it.idx || 0) - (b.it.idx || 0);
+      });
+    const placedLabels = [];
+    for (const p of labelOrder) {
+      const isBest = data.best && p.it === data.best;
+      const lbl = en ? p.it.ancEn : p.it.ancZh;
+      if (!lbl) continue;
+      ctx.font = isBest ? `600 12.5px ${SERIF}` : `500 12px ${SERIF}`;
+      const tw = Math.min(130, ctx.measureText(lbl).width);
+      const th = 16;
       const cands = [
-        { x: wx + 13, y: wy0, w: ww, h: wh },
-        { x: wx - ww - 13, y: wy0, w: ww, h: wh },
+        { x: p.ax + 13, y: p.ay - th * 0.5, tx: p.ax + 13, align: 'left' },
+        { x: p.ax - 13 - tw, y: p.ay - th * 0.5, tx: p.ax - 13, align: 'right' },
+        { x: p.ax - tw * 0.5, y: p.ay - 13 - th, tx: p.ax, align: 'center' },
+        { x: p.ax - tw * 0.5, y: p.ay + 13, tx: p.ax, align: 'center' },
       ];
       let chosen = null;
+      let fallback = null;
       for (const c of cands) {
-        if (c.x < mx + 10 || c.x + c.w > mx + mw - 10) continue;
-        if (bestBox && boxesOverlap(c, bestBox, 6)) continue;
-        if (boxesOverlap(c, legBox, 6)) continue;
-        chosen = c;
-        break;
+        const inBounds =
+          c.x >= mx + 8 &&
+          c.x + tw <= mx + mw - 8 &&
+          c.y >= my + 8 &&
+          c.y + th <= my + mh - 8;
+        if (!inBounds) continue;
+        const box = { x: c.x, y: c.y, w: tw, h: th };
+        if (boxesOverlap(box, legBox, 5)) continue;
+        if (placedLabels.some((pb) => boxesOverlap(box, pb, 4))) continue;
+        if (!fallback) fallback = { ...c, box };
+        const hitsOtherPin = pinObstacles.some(
+          (ob) => (ob.isGuess || ob.idx !== p.it.idx) && boxesOverlap(box, ob, 3)
+        );
+        if (!hitsOtherPin) {
+          chosen = { ...c, box };
+          break;
+        }
       }
+      chosen = chosen || fallback;
       if (chosen) {
-        ctx.fillStyle = 'rgba(245, 239, 228, 0.92)';
-        roundRectPath(ctx, chosen.x, chosen.y, chosen.w, chosen.h, 11.5);
-        ctx.fill();
-        ctx.strokeStyle = 'rgba(43, 38, 34, 0.22)';
-        ctx.lineWidth = 1;
-        ctx.stroke();
-        ctx.fillStyle = '#4e463e';
-        ctx.textAlign = 'left';
+        placedLabels.push(chosen.box);
+        ctx.save();
+        ctx.font = isBest ? `600 12.5px ${SERIF}` : `500 12px ${SERIF}`;
+        ctx.textAlign = chosen.align;
         ctx.textBaseline = 'middle';
-        ctx.fillText(worstText, chosen.x + 9, chosen.y + chosen.h / 2, chosen.w - 18);
+        ctx.lineJoin = 'round';
+        ctx.lineWidth = 3.4;
+        ctx.strokeStyle = 'rgba(246, 240, 229, 0.92)';
+        const ty = chosen.y + th * 0.5;
+        ctx.strokeText(lbl, chosen.tx, ty, 130);
+        ctx.fillStyle = isBest ? '#b5452f' : '#332c26';
+        ctx.fillText(lbl, chosen.tx, ty, 130);
+        ctx.restore();
       }
     }
 
-    // Map Legend Pill
-    const legY = my + mh - 23;
+    // 5. Refined Antique Map Legend Pill
+    const legY = legBox.y + legBox.h * 0.5;
     ctx.fillStyle = 'rgba(250, 246, 237, 0.92)';
-    roundRectPath(ctx, mx + 12, my + mh - 34, legW, 22, 11);
+    roundRectPath(ctx, legBox.x, legBox.y, legBox.w, legBox.h, 4);
     ctx.fill();
-    ctx.strokeStyle = 'rgba(43, 38, 34, 0.12)';
-    ctx.lineWidth = 1;
+    ctx.strokeStyle = 'rgba(43, 38, 34, 0.16)';
+    ctx.lineWidth = 0.85;
     ctx.stroke();
 
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = '#b8322a';
     ctx.beginPath();
-    ctx.arc(mx + 25, legY, 3.4, 0, Math.PI * 2);
+    ctx.arc(legDotX, legY, 3.2, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = '#5d554c';
     ctx.font = `500 11.5px ${SANS}`;
-    ctx.fillText(en ? 'Guess' : zhText(ctrl, '落针'), mx + 33, legY);
+    ctx.fillText(guessLbl, legGuessTextX, legY);
 
-    const txLeg = mx + (en ? 84 : 74);
-    ctx.strokeStyle = '#2b2118';
-    ctx.lineWidth = 1.4;
+    ctx.fillStyle = '#b5452f';
     ctx.beginPath();
-    ctx.arc(txLeg, legY, 3.8, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.fillStyle = '#2b2118';
-    ctx.beginPath();
-    ctx.arc(txLeg, legY, 1.3, 0, Math.PI * 2);
+    ctx.arc(legTargetX, legY, 5.2, 0, Math.PI * 2);
     ctx.fill();
+    ctx.fillStyle = '#fffaf0';
+    ctx.font = `700 8px ${SANS}`;
+    ctx.textAlign = 'center';
+    ctx.fillText('1', legTargetX, legY + 0.4);
+    ctx.textAlign = 'left';
     ctx.fillStyle = '#5d554c';
-    ctx.fillText(en ? 'Target' : zhText(ctrl, '城址'), txLeg + 8, legY);
+    ctx.font = `500 11.5px ${SANS}`;
+    ctx.fillText(targetLbl, legTargetTextX, legY);
 
-    const exLeg = mx + (en ? 144 : 124);
     ctx.save();
     ctx.setLineDash([3, 2]);
     ctx.strokeStyle = '#b8322a';
     ctx.lineWidth = 1.4;
     ctx.beginPath();
-    ctx.moveTo(exLeg, legY);
-    ctx.lineTo(exLeg + 14, legY);
+    ctx.moveTo(legErrX, legY);
+    ctx.lineTo(legErrX + 14, legY);
     ctx.stroke();
     ctx.restore();
     ctx.fillStyle = '#5d554c';
-    ctx.fillText(en ? 'Error' : zhText(ctrl, '误差'), exLeg + 19, legY);
+    ctx.fillText(errorLbl, legErrTextX, legY);
+
+    // 6. Antique inner map frame + delicate edge graticule ticks
+    ctx.strokeStyle = 'rgba(43, 38, 34, 0.16)';
+    ctx.lineWidth = 0.85;
+    ctx.strokeRect(mx + 4.425, my + 4.425, mw - 8.85, mh - 8.85);
+    ctx.strokeStyle = 'rgba(43, 38, 34, 0.22)';
+    ctx.lineWidth = 0.85;
+    for (let x = mx + 82; x < mx + mw - 40; x += 82) {
+      ctx.beginPath();
+      ctx.moveTo(x, my);
+      ctx.lineTo(x, my + 4);
+      ctx.moveTo(x, my + mh - 4);
+      ctx.lineTo(x, my + mh);
+      ctx.stroke();
+    }
+    for (let y = my + 68; y < my + mh - 34; y += 68) {
+      ctx.beginPath();
+      ctx.moveTo(mx, y);
+      ctx.lineTo(mx + 4, y);
+      ctx.moveTo(mx + mw - 4, y);
+      ctx.lineTo(mx + mw, y);
+      ctx.stroke();
+    }
 
     ctx.restore();
-    ctx.strokeStyle = 'rgba(43, 38, 34, 0.14)';
-    ctx.lineWidth = 1;
-    roundRectPath(ctx, mx, my, mw, mh, 10);
+    ctx.strokeStyle = 'rgba(43, 38, 34, 0.28)';
+    ctx.lineWidth = 1.25;
+    roundRectPath(ctx, mx, my, mw, mh, 3);
     ctx.stroke();
   }
 
@@ -1069,9 +1261,9 @@
   function drawEraTimelineSection(ctx, ctrl, data) {
     const en = data.en;
     const mx = 48;
-    const my = 234;
+    const my = 222;
     const mw = 654;
-    const mh = 568;
+    const mh = 584;
 
     ctx.save();
     roundRectPath(ctx, mx, my, mw, mh, 12);
@@ -1179,7 +1371,7 @@
     }
 
     // 2. Single unified 2,400-year overview track for all 5 rounds
-    const trackY = my + 90;
+    const trackY = my + 96;
     ctx.fillStyle = 'rgba(43, 38, 34, 0.12)';
     roundRectPath(ctx, rx, trackY - 2, rw, 4, 2);
     ctx.fill();
@@ -1260,7 +1452,7 @@
     }
 
     // Legend row directly beneath overview track
-    const legY = my + 117;
+    const legY = my + 124;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = '#b8322a';
@@ -1299,13 +1491,13 @@
     ctx.strokeStyle = 'rgba(43, 38, 34, 0.1)';
     ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.moveTo(rx, my + 133);
-    ctx.lineTo(rx + rw, my + 133);
+    ctx.moveTo(rx, my + 140);
+    ctx.lineTo(rx + rw, my + 140);
     ctx.stroke();
 
     // 3. Spacious 5-row bookplate ledger
-    const rowTop = my + 144;
-    const availH = mh - 152;
+    const rowTop = my + 150;
+    const availH = mh - 158;
     const rowStep = Math.min(82, Math.floor(availH / Math.max(1, data.items.length)));
     const rowH = Math.max(46, rowStep - 8);
     for (let i = 0; i < data.items.length; i++) {
@@ -1371,13 +1563,19 @@
 
       // Secondary metadata: Guess · Error · Hint
       const subY = y0 + Math.round(rowH * 0.76);
+      const isExact = it.errYears === 0;
       ctx.font = `500 15px ${SANS}`;
-      const preText = en ? `Guess ${guessLbl}  ·  ` : zhText(ctrl, `断年 ${guessLbl}  ·  `);
+      const preText = isExact
+        ? en
+          ? `Guess ${guessLbl} · `
+          : zhText(ctrl, `断年 ${guessLbl} · `)
+        : en
+          ? `Guess ${guessLbl}  ·  `
+          : zhText(ctrl, `断年 ${guessLbl}  ·  `);
       ctx.fillStyle = '#6d645b';
       ctx.fillText(preText, textX, subY);
       const preW = ctx.measureText(preText).width;
 
-      const isExact = it.errYears === 0;
       const verdictText = isExact
         ? en
           ? 'Exact'
@@ -1385,16 +1583,44 @@
         : en
           ? `${it.errYears} yr ${it.dir < 0 ? 'early' : 'late'}`
           : zhText(ctrl, `${it.dir < 0 ? '偏早' : '偏晚'} ${it.errYears} 年`);
-      ctx.font = isExact ? `600 15px ${SANS}` : `500 15px ${SANS}`;
-      ctx.fillStyle = isExact ? '#b5452f' : '#5d554c';
-      ctx.fillText(verdictText, textX + preW, subY, Math.max(80, textMaxW - preW));
-      const verW = ctx.measureText(verdictText).width;
+      let verdictAdvance = 0;
+      if (isExact) {
+        ctx.font = `600 13.5px ${SANS}`;
+        const vTw = ctx.measureText(verdictText).width;
+        const padX = 6;
+        const pillW = vTw + padX * 2;
+        const pillH = 20;
+        const pillX = textX + preW;
+        const pillY = subY - 14.5;
+        ctx.fillStyle = 'rgba(181, 69, 47, 0.10)';
+        roundRectPath(ctx, pillX, pillY, pillW, pillH, 3);
+        ctx.fill();
+        ctx.fillStyle = '#b5452f';
+        ctx.fillText(verdictText, pillX + padX, subY - 0.5, Math.max(60, textMaxW - preW - padX * 2));
+        verdictAdvance = pillW;
+      } else {
+        ctx.font = `500 15px ${SANS}`;
+        ctx.fillStyle = '#5d554c';
+        ctx.fillText(verdictText, textX + preW, subY, Math.max(80, textMaxW - preW));
+        verdictAdvance = ctx.measureText(verdictText).width;
+      }
 
       if (it.hintUsed) {
-        const hintText = en ? '  ·  Clue -5' : zhText(ctrl, '  ·  锦囊 -5');
+        const hintText = isExact
+          ? en
+            ? ' · Clue -5'
+            : zhText(ctrl, ' · 锦囊 -5')
+          : en
+            ? '  ·  Clue -5'
+            : zhText(ctrl, '  ·  锦囊 -5');
         ctx.font = `500 14.5px ${SANS}`;
         ctx.fillStyle = '#8d847a';
-        ctx.fillText(hintText, textX + preW + verW, subY, Math.max(40, textMaxW - preW - verW));
+        ctx.fillText(
+          hintText,
+          textX + preW + verdictAdvance,
+          subY,
+          Math.max(40, textMaxW - preW - verdictAdvance)
+        );
       }
 
       // Right round score
@@ -1411,74 +1637,89 @@
   function drawTimelineStrip(ctx, data, ctrl) {
     const items = data.items;
     if (!items.length) return;
+    const en = data.en;
     const stripX = 48;
     const stripW = 654;
 
-    if (!data.en || items.length <= 5) {
-      const compact = items.length <= 5;
-      const colW = stripW / Math.max(1, items.length);
-      const maxColW = Math.floor(colW - (compact ? 12 : 6));
-      const dotY = compact ? 730 : 732;
-      if (items.length > 1) {
-        ctx.strokeStyle = 'rgba(43, 38, 34, 0.11)';
-        ctx.lineWidth = 1.2;
-        ctx.beginPath();
-        ctx.moveTo(stripX + colW * 0.5, dotY);
-        ctx.lineTo(stripX + stripW - colW * 0.5, dotY);
-        ctx.stroke();
-      }
+    if (items.length <= 5) {
+      const n = Math.max(1, items.length);
+      const gap = 8;
+      const cardW = (stripW - gap * (n - 1)) / n;
+      const cardY = 646;
+      const cardH = 160;
+
       for (let i = 0; i < items.length; i++) {
         const it = items[i];
-        const cx = stripX + colW * (i + 0.5);
+        const cx0 = stripX + i * (cardW + gap);
+        const cxMid = cx0 + cardW * 0.5;
+        const isBest = data.best && it === data.best;
         const ds = dotStyle(it.pts);
 
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillStyle = '#7a7066';
-        ctx.font = data.en
-          ? `500 11.5px ${SANS}`
-          : `500 ${compact ? 12.5 : 11.5}px ${SANS}`;
-        ctx.fillText(data.en ? it.dynEn : it.dynZh, cx, compact ? 702 : 708, maxColW);
-
-        ctx.fillStyle = '#f3ece0';
-        ctx.beginPath();
-        ctx.arc(cx, dotY, compact ? 10.5 : 9.5, 0, Math.PI * 2);
+        ctx.fillStyle = isBest ? 'rgba(181, 69, 47, 0.06)' : 'rgba(255, 253, 248, 0.74)';
+        roundRectPath(ctx, cx0, cardY, cardW, cardH, 6);
         ctx.fill();
-        if (ds.hollow) {
-          ctx.strokeStyle = ds.fill;
-          ctx.lineWidth = 1.6;
-          ctx.beginPath();
-          ctx.arc(cx, dotY, compact ? 7.8 : 7.2, 0, Math.PI * 2);
-          ctx.stroke();
-        } else {
-          ctx.fillStyle = ds.fill;
-          ctx.beginPath();
-          ctx.arc(cx, dotY, compact ? 8.2 : 7.5, 0, Math.PI * 2);
+        ctx.strokeStyle = isBest ? 'rgba(181, 69, 47, 0.34)' : 'rgba(43, 38, 34, 0.10)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        if (isBest) {
+          ctx.fillStyle = '#b5452f';
+          roundRectPath(ctx, cx0 + 12, cardY + 0.5, cardW - 24, 3, 1.5);
           ctx.fill();
         }
 
+        // Top row: 1-5 circle badge + right-aligned dynasty eyebrow
+        const bx = cx0 + 20;
+        const by = cardY + 23;
+        if (ds.hollow) {
+          ctx.fillStyle = '#fbf7ee';
+          ctx.beginPath();
+          ctx.arc(bx, by, 9.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = ds.fill;
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+          ctx.fillStyle = ds.txt;
+        } else {
+          ctx.fillStyle = ds.fill;
+          ctx.beginPath();
+          ctx.arc(bx, by, 9.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#fffaf0';
+        }
+        ctx.font = `700 11px ${SANS}`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(String(it.idx), bx, by + 0.5);
+
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#6d645b';
+        ctx.font = `500 12px ${SANS}`;
+        ctx.fillText(en ? it.dynEn : it.dynZh, cx0 + cardW - 11, cardY + 23.5, cardW - 44);
+
+        // Center ancient settlement name
+        ctx.textAlign = 'center';
         ctx.fillStyle = '#2b2622';
-        ctx.font = data.en
-          ? `600 14px ${SERIF}`
-          : `600 ${compact ? 15.5 : 13.5}px ${SERIF}`;
-        const labelMid =
-          data.variant === 'era'
-            ? formatPosterYear(data.en, ctrl, it.focusYear)
-            : data.en
-              ? it.ancEn
-              : it.ancZh;
-        const labelSub =
-          data.variant === 'era'
-            ? compact
-              ? `${it.errYears}${data.en ? ' yr' : zhText(ctrl, '年')} · +${it.pts}`
-              : `+${it.pts}`
-            : compact
-              ? `${it.km} km · +${it.pts}`
-              : `+${it.pts}`;
-        ctx.fillText(labelMid, cx, 758, maxColW);
+        ctx.font = en ? `600 14.5px ${SERIF}` : `600 19px ${SERIF}`;
+        ctx.fillText(en ? it.ancEn : it.ancZh, cxMid, cardY + 69, cardW - 16);
+
+        // Distance sub-line
+        ctx.fillStyle = it.km <= 50 ? '#b5452f' : '#6d645b';
+        ctx.font = `500 12.5px ${SANS}`;
+        ctx.fillText(`${it.km} km`, cxMid, cardY + 98, cardW - 16);
+
+        // Subtle hairline divider
+        ctx.strokeStyle = 'rgba(43, 38, 34, 0.08)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(cx0 + 14, cardY + 116);
+        ctx.lineTo(cx0 + cardW - 14, cardY + 116);
+        ctx.stroke();
+
+        // Bottom score
         ctx.fillStyle = ds.txt;
-        ctx.font = `600 ${compact ? (data.en ? 11.5 : 12) : 11.5}px ${SANS}`;
-        ctx.fillText(labelSub, cx, compact ? 782 : 779, maxColW);
+        ctx.font = `700 18px ${SANS}`;
+        ctx.fillText(`+${it.pts}`, cxMid, cardY + 138);
       }
     } else {
       const colW = stripW / 5;
@@ -1487,11 +1728,12 @@
         const r = i < 5 ? 0 : 1;
         const c = i % 5;
         const cx = stripX + colW * (c + 0.5);
-        const rowBase = 696 + r * 62;
+        const rowBase = 666 + r * 62;
         const ds = dotStyle(it.pts);
 
         ctx.font = `500 11px ${SANS}`;
-        const dw = Math.min(ctx.measureText(it.dynEn).width, 102);
+        const dynLbl = en ? it.dynEn : it.dynZh;
+        const dw = Math.min(ctx.measureText(dynLbl).width, 102);
         const pairW = 10 + 5 + dw;
         const dotCx = cx - pairW * 0.5 + 5;
 
@@ -1510,12 +1752,12 @@
         ctx.textAlign = 'left';
         ctx.textBaseline = 'middle';
         ctx.fillStyle = '#7a7066';
-        ctx.fillText(it.dynEn, dotCx + 10, rowBase, 102);
+        ctx.fillText(dynLbl, dotCx + 10, rowBase, 102);
 
         ctx.textAlign = 'center';
         ctx.fillStyle = '#2b2622';
         ctx.font = `600 13px ${SERIF}`;
-        ctx.fillText(it.ancEn, cx, rowBase + 19, 122);
+        ctx.fillText(en ? it.ancEn : it.ancZh, cx, rowBase + 19, 122);
 
         ctx.fillStyle = ds.txt;
         ctx.font = `600 11px ${SANS}`;
@@ -1598,7 +1840,7 @@
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
     drawParchmentBase(ctx, POSTER_W, POSTER_H, 20);
-    drawHeader(ctx, ctrl, data, 102);
+    drawHeader(ctx, ctrl, data, 96);
     drawHero(ctx, ctrl, data);
     if (data.variant === 'era') {
       drawEraTimelineSection(ctx, ctrl, data);
