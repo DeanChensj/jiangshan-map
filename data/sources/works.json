@@ -38,6 +38,7 @@
   "mudanting_tici": { "zh": "汤显祖《牡丹亭题词》", "en": "Tang Xianzu, Preface to The Peony Pavilion", "kind": "primary", "url": "https://www.shidianguji.com/book/NGJ892411999009399115432/chapter/1loi7llkz3bin" },
   "nanqishu": { "zh": "萧子显《南齐书》", "en": "Xiao Zixian, Book of Southern Qi (Nan Qi Shu)", "kind": "primary", "url": "https://zh.wikisource.org/wiki/南齊書" },
   "nanshi": { "zh": "李延寿《南史》", "en": "Li Yanshou, History of the Southern Dynasties (Nan Shi)", "kind": "primary", "url": "https://zh.wikisource.org/wiki/南史" },
+  "qiminyaoshu": { "zh": "贾思勰《齐民要术》", "en": "Jia Sixie, Qimin Yaoshu (Essential Techniques for the Welfare of the People)", "kind": "primary", "url": "https://zh.wikisource.org/wiki/齊民要術" },
   "qingmingba": { "zh": "《清明上河图》历代题跋（金张著、元杨准、明冯保等）", "en": "Historical Colophons on Along the River During the Qingming Festival (Zhang Zhu, Yang Zhun, Feng Bao)", "kind": "primary" },
   "qingshigao": { "zh": "赵尔巽等《清史稿》", "en": "Zhao Erxun et al., Draft History of Qing (Qing Shi Gao)", "kind": "primary", "url": "https://zh.wikisource.org/wiki/清史稿" },
   "quantangshi": { "zh": "彭定求等《全唐诗》", "en": "Peng Dingqiu et al., Complete Tang Poems (Quan Tang Shi)", "kind": "primary", "url": "https://zh.wikisource.org/wiki/全唐詩" },
