@@ -9109,7 +9109,7 @@
     }
 
     toggleMusic() {
-      if (this.musicPlaying) {
+      if (this.musicPlaying || (this.musicAudio && !this.musicAudio.paused)) {
         this._musicPlaySeq = (this._musicPlaySeq || 0) + 1;
         this.musicPlaying = false;
         if (this.musicAudio) this.musicAudio.pause();
@@ -9138,21 +9138,30 @@
       const tracks = HistoricalAtlasController.GUQIN_TRACKS;
       const cur = tracks.length ? tracks[this.musicTrackIdx % tracks.length] : null;
       if (!cur) return;
+      const isPlaying = Boolean(this.musicPlaying);
       const trackName = this.locale === 'en' ? cur.en : this._zh(cur.zh);
-      btn.classList.toggle('is-active', this.musicPlaying);
-      if (this.musicPlaying) {
+      btn.classList.toggle('is-active', isPlaying);
+      btn.setAttribute('aria-pressed', String(isPlaying));
+      if (isPlaying) {
         lbl.textContent = this.locale === 'en' ? `Guqin · ${trackName}` : this._zh(`雅乐 · ${cur.zh}`);
       } else {
         lbl.textContent = this.locale === 'en' ? 'Guqin' : this._zh('雅乐');
       }
-      btn.title =
-        this.locale === 'en'
-          ? `Classical Guqin Music (${cur.en})`
-          : this._zh(`古琴雅乐（当前曲目：《${cur.zh}》）`);
+      const tip = isPlaying
+        ? this.locale === 'en'
+          ? `Click to pause Guqin music (Now playing: ${cur.en})`
+          : this._zh(`点击暂停古琴雅乐（当前：《${cur.zh}》）`)
+        : this.locale === 'en'
+          ? `Play classical Guqin music (${cur.en})`
+          : this._zh(`播放古琴雅乐（《${cur.zh}》）`);
+      btn.title = tip;
+      btn.setAttribute('aria-label', tip);
       if (nextBtn) {
-        nextBtn.classList.toggle('is-hidden', !this.musicPlaying);
-        nextBtn.title =
-          this.locale === 'en' ? 'Switch Guqin Track' : this._zh('切换下一首古琴曲');
+        nextBtn.classList.toggle('is-hidden', !isPlaying);
+        const nextTip =
+          this.locale === 'en' ? 'Switch Guqin track' : this._zh('切换下一首古琴曲');
+        nextBtn.title = nextTip;
+        nextBtn.setAttribute('aria-label', nextTip);
       }
     }
 
