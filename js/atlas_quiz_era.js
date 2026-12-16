@@ -187,9 +187,9 @@
     return { errYears, dir, basePts, pts };
   }
 
-  function shuffleInPlace(arr) {
+  function shuffleInPlace(arr, rand = Math.random) {
     for (let i = arr.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
+      const j = Math.floor(rand() * (i + 1));
       const tmp = arr[i];
       arr[i] = arr[j];
       arr[j] = tmp;
@@ -249,7 +249,15 @@
       }, pool[0]);
     }
 
-    _buildEraChallengeDeck(preferCurrentDynasty = false) {
+    _buildEraChallengeDeck(optsOrBool = false) {
+      const opts =
+        optsOrBool && typeof optsOrBool === 'object'
+          ? optsOrBool
+          : { preferCurrentDynasty: Boolean(optsOrBool) };
+      const preferCurrentDynasty = Boolean(opts.preferCurrentDynasty);
+      const rand = typeof opts.rng === 'function' ? opts.rng : Math.random;
+      const excludeKeys = opts.excludeKeys instanceof Set ? opts.excludeKeys : null;
+
       const dynMap = new Map();
       for (const d of this.dynasties || []) {
         if (d && d.key && d.key !== 'prc') dynMap.set(d.key, d);
@@ -260,7 +268,7 @@
         if (!phases.length) return null;
         let phaseIdx = forcedPhaseIdx;
         if (phaseIdx < 0 || phaseIdx >= phases.length) {
-          const candidates = [];
+          let candidates = [];
           for (let i = 0; i < phases.length; i++) {
             const { startYear, endYear } = this._getEraPhaseBounds(dynasty, i);
             const span = endYear - startYear + 1;
@@ -271,8 +279,12 @@
             const weight = span >= 4 || i === 0 || phases[i].overview ? 3 : 1;
             for (let w = 0; w < weight; w++) candidates.push(i);
           }
+          if (excludeKeys && candidates.length) {
+            const filtered = candidates.filter((idx) => !excludeKeys.has(`${dynasty.key}:${idx}`));
+            if (filtered.length) candidates = filtered;
+          }
           phaseIdx = candidates.length
-            ? candidates[Math.floor(Math.random() * candidates.length)]
+            ? candidates[Math.floor(rand() * candidates.length)]
             : 0;
         }
         const phase = phases[phaseIdx];
@@ -308,14 +320,26 @@
           if (pinnedItem) return;
         }
         const avail = bucket.map((k) => dynMap.get(k)).filter(Boolean);
-        const chosenDyn = avail[Math.floor(Math.random() * avail.length)];
+        const chosenDyn = avail[Math.floor(rand() * avail.length)];
         const item = buildItem(chosenDyn);
         if (item) picks.push(item);
       });
 
-      shuffleInPlace(picks);
+      shuffleInPlace(picks, rand);
       if (pinnedItem) picks.unshift(pinnedItem);
       return picks.slice(0, 5);
+    }
+
+    _buildDailyEraDeck(dateKey) {
+      const key =
+        dateKey || (typeof this._getDailyDateKey === 'function' ? this._getDailyDateKey() : '');
+      const prevKey =
+        typeof this._getPrevDailyDateKey === 'function' ? this._getPrevDailyDateKey(key) : '';
+      const mkRng = (s) =>
+        typeof this._createDailyRng === 'function' ? this._createDailyRng(s) : Math.random;
+      const prevDeck = prevKey ? this._buildEraChallengeDeck({ rng: mkRng(`era:${prevKey}`) }) : [];
+      const excludeKeys = new Set(prevDeck.map((r) => `${r.dynasty.key}:${r.phaseIdx}`));
+      return this._buildEraChallengeDeck({ rng: mkRng(`era:${key}`), excludeKeys });
     }
 
     _buildEraClueText(round) {
@@ -361,7 +385,7 @@
         .replace(/（[^）]*\d+[^）]*）/g, '')
         .replace(/\([^)]*\d+[^)]*\)/g, '')
         .replace(/(?:公元前?|前)\s*\d{2,4}\s*年?(?:间|前后|底|初|春|夏|秋|冬|至)?/g, '')
-        .replace(/(?<![\d万千百十])\d{3,4}\s*年(?:间|前后|底|初|春|夏|秋|冬|至)?/g, '')
+        .replace(/(?<![\d万千百十])\d{2,4}\s*年(?:间|前后|底|初|春|夏|秋|冬|至)?/g, '')
         .replace(/(?:同年|次年|是年|上年|当年|历时|在位)[，、：:\s]*/g, '');
 
       for (const tok of zhTokens) {
@@ -783,6 +807,7 @@
     }
 
     startEraChallenge(opts = {}) {
+      if (typeof this._bindQuizControls === 'function') this._bindQuizControls();
       this._clearEraRulerHold();
       this._recordGestureClick();
       this.stopAutoplay();
@@ -816,17 +841,75 @@
         this._preChallengeView = { year: this.year, camera: { ...this.camera } };
       }
 
+      const preferCur = Boolean(opts && opts.preferCurrentDynasty);
+      const freePractice = Boolean(opts && opts.freePractice);
+      const todayKey = typeof this._getDailyDateKey === 'function' ? this._getDailyDateKey() : '';
+      const isDaily = Boolean(
+        todayKey &&
+          !preferCur &&
+          !freePractice &&
+          (typeof this._readDailyRecord !== 'function' || !this._readDailyRecord('era', todayKey))
+      );
+      const deck = isDaily
+        ? this._buildDailyEraDeck(todayKey)
+        : this._buildEraChallengeDeck(preferCur);
+      let startIndex = 0;
+      let startScore = 0;
+      let restoredHintIdx = -1;
+      const startHistory = [];
+      if (isDaily && typeof this._readDailyProgress === 'function') {
+        const saved = this._readDailyProgress('era', todayKey);
+        if (
+          saved &&
+          Array.isArray(saved.history) &&
+          Number.isInteger(saved.index) &&
+          saved.index >= 0 &&
+          saved.index <= deck.length &&
+          saved.history.length >= saved.index &&
+          saved.history.slice(0, saved.index).every(Boolean)
+        ) {
+          startIndex = saved.index;
+          startScore = Number(saved.score) || 0;
+          if (Number.isInteger(saved.hintUsedIdx) && saved.hintUsedIdx === saved.index) {
+            restoredHintIdx = saved.hintUsedIdx;
+          }
+          for (let i = 0; i < startIndex; i++) {
+            const e = saved.history[i];
+            const rd = deck[i];
+            if (e && rd) {
+              startHistory[i] = {
+                dynasty: rd.dynasty,
+                phase: rd.phase,
+                startYear: rd.startYear,
+                endYear: rd.endYear,
+                focusYear: rd.focusYear,
+                guessYear: e.guessYear,
+                errYears: e.errYears,
+                dir: e.dir,
+                basePts: e.basePts,
+                pts: e.pts,
+                hintUsed: Boolean(e.hintUsed),
+                milestone: rd.milestone,
+              };
+            }
+          }
+        }
+      }
+
       this.challenge = {
         variant: 'era',
-        deck: this._buildEraChallengeDeck(Boolean(opts && opts.preferCurrentDynasty)),
-        history: [],
-        index: 0,
-        score: 0,
+        deck,
+        history: startHistory,
+        index: startIndex,
+        score: startScore,
         answered: false,
         finished: false,
         guessYear: ERA_DEFAULT_GUESS,
         _rulerView: { start: 0, end: 1 },
         hintUsed: false,
+        restoredHintIdx,
+        isDaily,
+        dailyDate: isDaily ? todayKey : '',
       };
 
       this._syncImmersivePaneState();
@@ -852,7 +935,15 @@
         hintBtn.onclick = () => this._revealEraHint();
       }
 
-      this.presentEraRound();
+      if (startIndex >= deck.length) {
+        const lastRound = deck[deck.length - 1];
+        if (lastRound && lastRound.dynasty) {
+          this.jumpToYear(this._clampYearToDynasty(lastRound.dynasty, lastRound.focusYear));
+        }
+        this._finishEraChallenge();
+      } else {
+        this.presentEraRound();
+      }
     }
 
     presentEraRound() {
@@ -861,7 +952,8 @@
       if (!q || q.variant !== 'era' || q.index >= q.deck.length) return;
       q.answered = false;
       q.finished = false;
-      q.hintUsed = false;
+      q.hintUsed = Number.isInteger(q.restoredHintIdx) && q.restoredHintIdx === q.index;
+      if (q.hintUsed) q.restoredHintIdx = -1;
       q.guessYear = ERA_DEFAULT_GUESS;
       q._rulerView = { start: 0, end: 1 };
 
@@ -914,6 +1006,20 @@
         shareBtn.classList.add('is-hidden');
         shareBtn.onclick = null;
       }
+      const copyBtn = this._id('act-copy-quiz-text');
+      if (copyBtn) {
+        copyBtn.classList.add('is-hidden');
+        copyBtn.onclick = null;
+        if (copyBtn._copyTimer) {
+          clearTimeout(copyBtn._copyTimer);
+          copyBtn._copyTimer = null;
+        }
+      }
+      const copyMobBtn = this._id('act-quiz-mobile-copy');
+      if (copyMobBtn && copyMobBtn._copyTimer) {
+        clearTimeout(copyMobBtn._copyTimer);
+        copyMobBtn._copyTimer = null;
+      }
       const recapEl = this._id('challenge-era-recap');
       if (recapEl) {
         recapEl.classList.add('is-hidden');
@@ -930,9 +1036,12 @@
       const q = this.challenge;
       if (!q || q.variant !== 'era' || q.index >= q.deck.length) return;
       const isEn = this.locale === 'en';
+      if (typeof this._syncChallengeModeVisuals === 'function') {
+        this._syncChallengeModeVisuals();
+      }
       this._id('challenge-step').textContent = isEn
         ? `Q ${q.index + 1} / ${q.deck.length}`
-        : `第 ${q.index + 1} / ${q.deck.length} 题`;
+        : this._zh(`第 ${q.index + 1} / ${q.deck.length} 题`);
       this._id('challenge-points').textContent = `${this.uiStr('quiz_score', '得分')} ${q.score}`;
 
       const promptHtml = isEn
@@ -969,6 +1078,25 @@
       const q = this.challenge;
       if (!q || q.variant !== 'era' || q.answered || q.finished || q.hintUsed) return;
       q.hintUsed = true;
+      if (q.isDaily && q.dailyDate && typeof this._saveDailyProgress === 'function') {
+        this._saveDailyProgress('era', q.dailyDate, {
+          index: q.index,
+          score: q.score,
+          hintUsedIdx: q.index,
+          history: (q.history || []).map((e) =>
+            e
+              ? {
+                  guessYear: e.guessYear,
+                  errYears: e.errYears,
+                  dir: e.dir,
+                  basePts: e.basePts,
+                  pts: e.pts,
+                  hintUsed: e.hintUsed,
+                }
+              : null
+          ),
+        });
+      }
       this._renderEraQuestionCard();
     }
 
@@ -1613,6 +1741,24 @@
         hintUsed: Boolean(q.hintUsed),
         milestone: cur.milestone,
       };
+      if (q.isDaily && q.dailyDate && typeof this._saveDailyProgress === 'function') {
+        this._saveDailyProgress('era', q.dailyDate, {
+          index: q.index + 1,
+          score: q.score,
+          history: q.history.map((e) =>
+            e
+              ? {
+                  guessYear: e.guessYear,
+                  errYears: e.errYears,
+                  dir: e.dir,
+                  basePts: e.basePts,
+                  pts: e.pts,
+                  hintUsed: e.hintUsed,
+                }
+              : null
+          ),
+        });
+      }
 
       const vf = this._id('viewport-frame');
       if (vf) vf.classList.add('is-challenge-answered');
@@ -1764,6 +1910,32 @@
       const rankTitle = sepIdx >= 0 ? rankRaw.slice(0, sepIdx).trim() : rankRaw;
       const rankSub = sepIdx >= 0 ? rankRaw.slice(sepIdx + 3).trim() : '';
 
+      const histAll = Array.isArray(q.history) ? q.history.filter((e) => e && e.dynasty) : [];
+      const avgErr = histAll.length
+        ? Math.round(histAll.reduce((acc, e) => acc + (Number(e.errYears) || 0), 0) / histAll.length)
+        : 0;
+      if (q.isDaily && q.dailyDate && !q._dailyRecorded) {
+        if (
+          typeof this._readDailyRecord === 'function' &&
+          this._readDailyRecord('era', q.dailyDate)
+        ) {
+          q.isDaily = false;
+          q.dailyDate = '';
+        } else if (typeof this._recordDailyFinish === 'function') {
+          this._recordDailyFinish('era', q.dailyDate, {
+            score: q.score,
+            avgErr,
+            pts: histAll.map((e) => e.pts),
+          });
+          q._dailyRecorded = true;
+        }
+      }
+
+      if (typeof this._syncChallengeModeVisuals === 'function') {
+        this._syncChallengeModeVisuals();
+      }
+      this._id('challenge-step').textContent =
+        this.locale === 'en' ? 'Complete' : this._zh('已完赛');
       this._id('challenge-points').textContent = `${this.uiStr('quiz_score', '得分')} ${q.score}`;
       this._id('challenge-question').innerHTML =
         `<div class="era-finish-hero">` +
@@ -1835,6 +2007,13 @@
         }
       }
 
+      const copyBtn = this._id('act-copy-quiz-text');
+      if (copyBtn) {
+        copyBtn.textContent = this.locale === 'en' ? 'Copy Score' : this._zh('复制战绩');
+        copyBtn.classList.remove('is-hidden');
+        copyBtn.onclick = () =>
+          typeof this._copyQuizShareText === 'function' && this._copyQuizShareText(copyBtn);
+      }
       const shareBtn = this._id('act-share-quiz');
       if (shareBtn) {
         shareBtn.textContent = this.uiStr('quiz_share_btn', '生成战绩藏书票');
@@ -1846,10 +2025,14 @@
         nextBtn.classList.remove('is-hidden');
         nextBtn.classList.add('subtle');
         nextBtn.classList.remove('accent');
-        nextBtn.textContent = this.uiStr('quiz_again', '再来一局');
+        nextBtn.textContent = q.isDaily
+          ? this.locale === 'en'
+            ? 'Free Play'
+            : this._zh('自由练习')
+          : this.uiStr('quiz_again', '再来一局');
         nextBtn.onclick = () => {
           nextBtn.onclick = null;
-          this.startEraChallenge();
+          this.startEraChallenge({ freePractice: true });
         };
       }
       this._id('challenge-result').classList.remove('is-hidden');

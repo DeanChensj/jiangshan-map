@@ -333,6 +333,8 @@
         variant: 'era',
         locale,
         en,
+        isDaily: Boolean(q.isDaily),
+        dailyDate: q.dailyDate || '',
         items,
         total,
         maxTotal,
@@ -382,6 +384,8 @@
       variant: 'locate',
       locale,
       en,
+      isDaily: Boolean(q.isDaily),
+      dailyDate: q.dailyDate || '',
       items,
       total,
       maxTotal,
@@ -453,20 +457,41 @@
     );
 
     ctx.textAlign = 'right';
-    ctx.fillStyle = '#8d847a';
-    ctx.font = `500 13.5px ${SERIF}`;
-    const roundZh = data.roundCount === 5 ? '五' : data.roundCount === 10 ? '十' : String(data.roundCount);
-    ctx.fillText(
-      data.variant === 'era'
-        ? en
-          ? `${data.roundCount} Rounds`
-          : zhText(ctrl, `${roundZh}图断代`)
-        : en
-          ? `${data.roundCount} Rounds`
-          : zhText(ctrl, `${roundZh}题定疆理`),
-      702,
-      71
-    );
+    if (data.isDaily && data.dailyDate) {
+      const dotDate = String(data.dailyDate).replace(/-/g, '.');
+      const badgeTxt = en ? `Daily · ${dotDate}` : zhText(ctrl, `今日同卷 · ${dotDate}`);
+      ctx.font = `600 13.5px ${SERIF}`;
+      const tw = ctx.measureText(badgeTxt).width;
+      const padX = 11;
+      const pillW = tw + padX * 2;
+      const pillH = 26;
+      const px = 702 - pillW;
+      const py = 71 - pillH / 2;
+      ctx.fillStyle = 'rgba(181, 69, 47, 0.10)';
+      roundRectPath(ctx, px, py, pillW, pillH, 5);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(181, 69, 47, 0.42)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.fillStyle = '#b5452f';
+      ctx.textAlign = 'center';
+      ctx.fillText(badgeTxt, px + pillW / 2, 71.5);
+    } else {
+      ctx.font = `500 13.5px ${SERIF}`;
+      ctx.fillStyle = '#8d847a';
+      const roundZh = data.roundCount === 5 ? '五' : data.roundCount === 10 ? '十' : String(data.roundCount);
+      ctx.fillText(
+        data.variant === 'era'
+          ? en
+            ? `Free Play · ${data.roundCount} Rounds`
+            : zhText(ctrl, `自由练习 · ${roundZh}图断代`)
+          : en
+            ? `Free Play · ${data.roundCount} Rounds`
+            : zhText(ctrl, `自由练习 · ${roundZh}题定疆理`),
+        702,
+        71
+      );
+    }
 
     ctx.strokeStyle = 'rgba(43,38,34,0.12)';
     ctx.lineWidth = 1;
@@ -1529,9 +1554,13 @@
     ctx.fillStyle = '#5d554c';
     ctx.font = `400 14px ${SANS}`;
     ctx.fillText(
-      isEra
-        ? uiLabel(ctrl, 'era_poster_sub', '扫码开启五题看图断代小试')
-        : uiLabel(ctrl, 'quiz_poster_sub', '扫码开启五题古地名寻址小试'),
+      data.isDaily
+        ? data.en
+          ? 'Scan to play today’s 5 rounds'
+          : zhText(ctrl, '扫码同答今日五题')
+        : isEra
+          ? uiLabel(ctrl, 'era_poster_sub', '扫码开启五题看图断代小试')
+          : uiLabel(ctrl, 'quiz_poster_sub', '扫码开启五题古地名寻址小试'),
       48,
       divY + 76,
       530
@@ -1659,6 +1688,7 @@
       '    <div class="quiz-poster-actions">' +
       '      <button id="act-poster-download" class="action-btn accent" type="button"></button>' +
       '      <button id="act-poster-copy" class="action-btn subtle is-hidden" type="button"></button>' +
+      '      <button id="act-poster-copy-text" class="action-btn subtle" type="button"></button>' +
       '    </div>' +
       '    <div id="quiz-poster-hint" class="quiz-poster-hint"></div>' +
       '  </div>' +
@@ -1674,6 +1704,7 @@
       preview: root.querySelector('#quiz-poster-preview'),
       dlBtn: root.querySelector('#act-poster-download'),
       copyBtn: root.querySelector('#act-poster-copy'),
+      copyTextBtn: root.querySelector('#act-poster-copy-text'),
       hint: root.querySelector('#quiz-poster-hint'),
     };
 
@@ -1685,14 +1716,23 @@
     modalRefs.dlBtn.addEventListener('click', () => {
       if (!lastRenderState || !lastRenderState.dataUrl) return;
       const a = document.createElement('a');
+      const d = lastRenderState.data;
       a.download =
-        lastRenderState.data && lastRenderState.data.variant === 'era'
-          ? `jiangshan-era-quiz-${lastRenderState.data.total}.png`
-          : `jiangshan-quiz-${lastRenderState.data.total}.png`;
+        d && d.isDaily && d.dailyDate
+          ? `jiangshan-daily-${d.variant}-${d.dailyDate}.png`
+          : d && d.variant === 'era'
+            ? `jiangshan-era-quiz-${d.total}.png`
+            : `jiangshan-quiz-${d.total}.png`;
       a.href = lastRenderState.dataUrl;
       document.body.appendChild(a);
       a.click();
       a.remove();
+    });
+
+    modalRefs.copyTextBtn.addEventListener('click', () => {
+      if (modalCtrlRef && typeof modalCtrlRef._copyQuizShareText === 'function') {
+        modalCtrlRef._copyQuizShareText(modalRefs.copyTextBtn);
+      }
     });
 
     modalRefs.copyBtn.addEventListener('click', () => {
@@ -1742,6 +1782,10 @@
     refs.preview.alt = uiLabel(ctrl, 'quiz_poster_title', '舆图寻址战绩图');
     refs.dlBtn.textContent = uiLabel(ctrl, 'quiz_poster_save', '保存图片');
     refs.copyBtn.textContent = uiLabel(ctrl, 'quiz_poster_copy', '复制图片');
+    if (refs.copyTextBtn) {
+      refs.copyTextBtn.textContent =
+        data && data.en ? 'Copy Score Text' : zhText(ctrl, '复制文字战绩');
+    }
     refs.hint.textContent = uiLabel(ctrl, 'quiz_poster_hint', '手机端也可长按图片直接保存');
 
     const canCopy =
@@ -1779,6 +1823,10 @@
     if (copyTimer) {
       clearTimeout(copyTimer);
       copyTimer = null;
+    }
+    if (modalRefs && modalRefs.copyTextBtn && modalRefs.copyTextBtn._copyTimer) {
+      clearTimeout(modalRefs.copyTextBtn._copyTimer);
+      modalRefs.copyTextBtn._copyTimer = null;
     }
     if (modalRefs && modalRefs.root) {
       modalRefs.root.classList.add('is-hidden');

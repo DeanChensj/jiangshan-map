@@ -2412,6 +2412,600 @@ async function runSearchRuntimeSuite(ctx) {
             `Expected bullseye click not to render .challenge-guess-place, got: ${getQuizEl('challenge-verdict').innerHTML}`
           );
 
+          // 5. Daily Shared Round (今日同卷): deterministic across locales, resume, score lock & free play
+          {
+            const savedLs = sandbox.localStorage;
+            const lsStore = new Map();
+            sandbox.localStorage = {
+              getItem: (k) => (lsStore.has(k) ? lsStore.get(k) : null),
+              setItem: (k, v) => lsStore.set(k, String(v)),
+              removeItem: (k) => lsStore.delete(k),
+            };
+            try {
+              qCtrl._dailyDateOverride = '2026-12-13';
+              const locateSnapshots = {};
+              for (const loc of ['zh', 'zh-tw', 'en']) {
+                qCtrl.locale = loc;
+                locateSnapshots[loc] = qCtrl
+                  ._buildDailyLocateDeck('2026-12-13')
+                  .map((p) => p.stableUid);
+              }
+              assert.deepStrictEqual(
+                locateSnapshots.zh,
+                locateSnapshots['zh-tw'],
+                'Daily Locate deck must match between zh and zh-tw'
+              );
+              assert.deepStrictEqual(
+                locateSnapshots.zh,
+                locateSnapshots.en,
+                'Daily Locate deck must match between zh and en'
+              );
+              assert.strictEqual(locateSnapshots.zh.length, 5, 'Daily Locate deck must have 5 rounds');
+
+              const nextLocate = qCtrl
+                ._buildDailyLocateDeck('2026-12-14')
+                .map((p) => p.stableUid);
+              const overlapLocate = nextLocate.filter((u) => locateSnapshots.zh.includes(u));
+              assert.strictEqual(
+                overlapLocate.length,
+                0,
+                `Consecutive daily Locate decks must not overlap, got: ${JSON.stringify(overlapLocate)}`
+              );
+
+              // Lifecycle: fresh popover -> start Daily Locate -> answer 2 -> exit -> resume at Q3 -> Q5 pending -> direct Free Play
+              qCtrl.locale = 'zh';
+              qCtrl._syncQuizPopoverDailySubtitles();
+              assert.strictEqual(
+                getQuizEl('badge-quiz-locate').textContent,
+                '今日同卷',
+                `Expected fresh Locate badge, got: ${getQuizEl('badge-quiz-locate').textContent}`
+              );
+              assert(
+                getQuizEl('badge-quiz-locate').className.includes('is-open'),
+                'Expected fresh Locate badge class is-open'
+              );
+              assert.strictEqual(
+                getQuizEl('sub-quiz-locate').textContent,
+                '点图辨古地名',
+                `Expected fresh Locate subtitle, got: ${getQuizEl('sub-quiz-locate').textContent}`
+              );
+              assert.strictEqual(
+                getQuizEl('txt-quiz-daily-meta').textContent,
+                '全网同 5 题',
+                `Expected fresh daily meta, got: ${getQuizEl('txt-quiz-daily-meta').textContent}`
+              );
+              assert.strictEqual(
+                getQuizEl('txt-quiz-daily-head').classList.contains('is-all-done'),
+                false,
+                'Fresh daily header must not have is-all-done'
+              );
+
+              // Explicit freePractice before finishing Daily must not touch Daily progress or lock score
+              qCtrl.startChallenge({ freePractice: true });
+              assert.strictEqual(qCtrl.challenge.isDaily, false, 'Explicit freePractice before Daily must run as Free Play');
+              assert.strictEqual(
+                getQuizEl('challenge-mode-tag').textContent,
+                '自由练习',
+                `Expected Free Play mode tag, got: ${getQuizEl('challenge-mode-tag').textContent}`
+              );
+              assert(
+                getQuizEl('challenge-card').classList.contains('is-free-challenge') &&
+                  !getQuizEl('challenge-card').classList.contains('is-daily-challenge'),
+                'Expected #challenge-card.is-free-challenge for Free Play'
+              );
+              qCtrl.stopChallenge();
+              assert.strictEqual(qCtrl._readDailyProgress('locate', '2026-12-13'), null);
+
+              qCtrl.startChallenge();
+              assert.strictEqual(qCtrl.challenge.isDaily, true, 'First Locate round of day must be Daily');
+              assert.strictEqual(
+                getQuizEl('challenge-mode-tag').textContent,
+                '今日同卷 · 12.13',
+                `Expected Daily mode tag on Q1, got: ${getQuizEl('challenge-mode-tag').textContent}`
+              );
+              assert(
+                getQuizEl('challenge-card').classList.contains('is-daily-challenge') &&
+                  !getQuizEl('challenge-card').classList.contains('is-free-challenge'),
+                'Expected #challenge-card.is-daily-challenge for Daily'
+              );
+              assert.strictEqual(
+                getQuizEl('challenge-step').textContent,
+                '第 1 / 5 题',
+                `Expected step pill 第 1 / 5 题 on Q1, got: ${getQuizEl('challenge-step').textContent}`
+              );
+              for (let r = 0; r < 2; r++) {
+                const [rx, ry] = qCtrl.projector.toScreen(...qCtrl.challenge.deck[r].settlement.coord);
+                qCtrl._evaluateLocateClick(rx, ry);
+                qCtrl.challenge.index++;
+                if (qCtrl.challenge.index < qCtrl.challenge.deck.length) {
+                  qCtrl.presentChallengeRound();
+                }
+              }
+              qCtrl.stopChallenge();
+              qCtrl._syncQuizPopoverDailySubtitles();
+              assert.strictEqual(
+                getQuizEl('badge-quiz-locate').textContent,
+                '续答 3/5',
+                `Expected mid-game resume badge after Q2 exit, got: ${getQuizEl('badge-quiz-locate').textContent}`
+              );
+              assert(
+                getQuizEl('badge-quiz-locate').className.includes('is-resume'),
+                'Expected mid-game badge class is-resume'
+              );
+              assert.strictEqual(
+                getQuizEl('sub-quiz-locate').textContent,
+                '已答 2/5',
+                `Expected mid-game resume subtitle after Q2 exit, got: ${getQuizEl('sub-quiz-locate').textContent}`
+              );
+              qCtrl.locale = 'en';
+              qCtrl._syncQuizPopoverDailySubtitles();
+              assert.strictEqual(
+                getQuizEl('badge-quiz-locate').textContent,
+                'Q3/5',
+                `Expected EN mid-game resume badge, got: ${getQuizEl('badge-quiz-locate').textContent}`
+              );
+              assert.strictEqual(
+                getQuizEl('sub-quiz-locate').textContent,
+                '2/5 done',
+                `Expected EN mid-game resume subtitle, got: ${getQuizEl('sub-quiz-locate').textContent}`
+              );
+              qCtrl.locale = 'zh';
+
+              qCtrl.startChallenge();
+              assert.strictEqual(qCtrl.challenge.isDaily, true);
+              assert.strictEqual(qCtrl.challenge.index, 2, 'Re-entering unfinished Daily must resume at index 2');
+              assert.strictEqual(qCtrl.challenge.score, 40, 'Resumed Daily must preserve score 40');
+              for (let r = 2; r < 5; r++) {
+                const [rx, ry] = qCtrl.projector.toScreen(...qCtrl.challenge.deck[r].settlement.coord);
+                qCtrl._evaluateLocateClick(rx, ry);
+                if (r === 4) {
+                  const progOnQ5 = qCtrl._readDailyProgress('locate', '2026-12-13');
+                  assert.strictEqual(
+                    progOnQ5 && progOnQ5.index,
+                    5,
+                    'Answering Q5 of Daily Locate must persist index=5 progress immediately'
+                  );
+                  assert.strictEqual(
+                    progOnQ5 && progOnQ5.score,
+                    100,
+                    'Answering Q5 of Daily Locate must persist Q5 score=100 immediately'
+                  );
+                  assert.strictEqual(
+                    qCtrl._readDailyRecord('locate', '2026-12-13'),
+                    null,
+                    'Daily Locate done record must lock when entering finish card rather than before Q5 reveal closes'
+                  );
+                }
+                qCtrl.challenge.index++;
+                if (r < 4) qCtrl.presentChallengeRound();
+              }
+              // Simulate accidental close on Q5 reveal before clicking View Score -> popover shows Result, re-entry opens finish card
+              qCtrl.stopChallenge();
+              qCtrl._syncQuizPopoverDailySubtitles();
+              assert.strictEqual(
+                getQuizEl('badge-quiz-locate').textContent,
+                '看成绩',
+                `Expected Q5 pending-finish badge, got: ${getQuizEl('badge-quiz-locate').textContent}`
+              );
+              assert.strictEqual(
+                getQuizEl('sub-quiz-locate').textContent,
+                '5 题已答完',
+                `Expected Q5 pending-finish subtitle, got: ${getQuizEl('sub-quiz-locate').textContent}`
+              );
+              qCtrl.startChallenge();
+              assert.strictEqual(qCtrl.challenge.isDaily, true, 'Re-entering Q5 pending-finish must land on Daily finish card');
+              assert.strictEqual(qCtrl.challenge.finished, true, 'Re-entering Q5 pending-finish must open finished state directly');
+              assert.strictEqual(qCtrl.challenge.score, 100, 'Re-entering Q5 pending-finish must preserve score 100');
+              assert.strictEqual(
+                getQuizEl('challenge-result').classList.contains('is-hidden'),
+                false,
+                'Direct re-entry onto Locate finish card must unhide #challenge-result'
+              );
+              assert.strictEqual(
+                getQuizEl('act-quiz-mobile-copy').textContent,
+                '复制战绩',
+                `Expected mobile dock copy button label in ZH, got: ${getQuizEl('act-quiz-mobile-copy').textContent}`
+              );
+              assert.strictEqual(
+                getQuizEl('act-quiz-mobile-again').textContent,
+                '自由练习',
+                `Expected mobile dock next action on finished Daily to say 自由练习, got: ${getQuizEl('act-quiz-mobile-again').textContent}`
+              );
+              qCtrl.locale = 'en';
+              qCtrl._syncChallengeMobileDock();
+              assert.strictEqual(
+                getQuizEl('act-quiz-mobile-copy').textContent,
+                'Copy Score',
+                `Expected mobile dock copy button label in EN, got: ${getQuizEl('act-quiz-mobile-copy').textContent}`
+              );
+              assert.strictEqual(
+                getQuizEl('act-quiz-mobile-again').textContent,
+                'Free Play',
+                `Expected EN mobile dock next action on finished Daily to say Free Play, got: ${getQuizEl('act-quiz-mobile-again').textContent}`
+              );
+              qCtrl.locale = 'zh';
+              const lockedAfterReentry = qCtrl._readDailyRecord('locate', '2026-12-13');
+              assert.strictEqual(
+                lockedAfterReentry && lockedAfterReentry.score,
+                100,
+                'Landing on Locate finish card must lock Daily done record'
+              );
+              assert.strictEqual(
+                qCtrl._readDailyProgress('locate', '2026-12-13'),
+                null,
+                'Locking Daily Locate done record must clear progress'
+              );
+              assert.strictEqual(
+                getQuizEl('challenge-step').textContent,
+                '已完赛',
+                `Expected finished Daily step label, got: ${getQuizEl('challenge-step').textContent}`
+              );
+              assert.strictEqual(
+                getQuizEl('challenge-mode-tag').textContent,
+                '今日同卷 · 12.13',
+                `Expected finished Daily mode tag, got: ${getQuizEl('challenge-mode-tag').textContent}`
+              );
+              qCtrl._syncQuizPopoverDailySubtitles();
+              assert.strictEqual(
+                getQuizEl('badge-quiz-locate').textContent,
+                '今日 100分',
+                `Expected completed Locate badge, got: ${getQuizEl('badge-quiz-locate').textContent}`
+              );
+              assert(
+                getQuizEl('badge-quiz-locate').className.includes('is-done'),
+                'Expected completed badge class is-done'
+              );
+              assert.strictEqual(
+                getQuizEl('sub-quiz-locate').textContent,
+                '自由练习 · 随机 5 题',
+                `Expected completed Locate subtitle, got: ${getQuizEl('sub-quiz-locate').textContent}`
+              );
+              qCtrl.locale = 'en';
+              qCtrl._syncQuizPopoverDailySubtitles();
+              assert.strictEqual(
+                getQuizEl('badge-quiz-locate').textContent,
+                'Today 100',
+                `Expected EN completed Locate badge, got: ${getQuizEl('badge-quiz-locate').textContent}`
+              );
+              assert.strictEqual(
+                getQuizEl('sub-quiz-locate').textContent,
+                'Free play · Random 5',
+                `Expected EN completed Locate subtitle, got: ${getQuizEl('sub-quiz-locate').textContent}`
+              );
+              qCtrl.locale = 'zh';
+
+              // Re-rendering finished Daily Locate card on locale toggle (en / zh-tw) must NOT self-demote to Free Play
+              assert.strictEqual(
+                qCtrl.challenge._dailyRecorded,
+                true,
+                'Finished Daily Locate session must mark _dailyRecorded'
+              );
+              for (const locCheck of ['en', 'zh-tw']) {
+                qCtrl.locale = locCheck;
+                qCtrl._finishChallenge();
+                assert.strictEqual(
+                  qCtrl.challenge.isDaily,
+                  true,
+                  `Re-rendering finished Daily Locate under locale=${locCheck} must preserve isDaily=true`
+                );
+                assert.strictEqual(
+                  qCtrl.challenge.dailyDate,
+                  '2026-12-13',
+                  `Re-rendering finished Daily Locate under locale=${locCheck} must preserve dailyDate`
+                );
+                if (locCheck === 'en') {
+                  assert(
+                    getQuizEl('challenge-question').innerHTML.includes('Daily complete!'),
+                    `Expected EN Daily complete copy after locale switch, got: ${getQuizEl('challenge-question').innerHTML}`
+                  );
+                }
+                assert.strictEqual(
+                  sandbox.window.JiangshanQuizPoster.buildPosterData(qCtrl).isDaily,
+                  true,
+                  `Poster built after locale=${locCheck} switch on finished Daily Locate must stay Daily`
+                );
+              }
+              qCtrl.locale = 'zh';
+              qCtrl._finishChallenge();
+
+              // Verify Daily Locate share text & poster render while on the finished Daily card
+              const shareTextZh = qCtrl._formatQuizShareText();
+              assert(
+                shareTextZh.includes('今日同卷（2026.12.13）') &&
+                  shareTextZh.includes('100 / 100') &&
+                  shareTextZh.includes('● ● ● ● ●') &&
+                  shareTextZh.includes('?quiz=locate'),
+                `Unexpected Daily Locate share text: ${shareTextZh}`
+              );
+              const firstAnc = qCtrl.challenge.deck[0].settlement.ancient;
+              assert.strictEqual(
+                shareTextZh.includes(firstAnc),
+                false,
+                `Share text must stay spoiler-free (leaked ${firstAnc})`
+              );
+              const dailyPoster = sandbox.window.JiangshanQuizPoster.buildPosterData(qCtrl);
+              assert.strictEqual(dailyPoster.isDaily, true);
+              assert.strictEqual(dailyPoster.dailyDate, '2026-12-13');
+              {
+                const hasDoc = Object.prototype.hasOwnProperty.call(sandbox, 'document');
+                const savedDoc = sandbox.document;
+                const fakeCtx = new Proxy({}, {
+                  get(_, prop) {
+                    if (prop === 'createLinearGradient') return () => ({ addColorStop() {} });
+                    if (prop === 'measureText') return () => ({ width: 24 });
+                    return () => {};
+                  },
+                });
+                sandbox.document = {
+                  createElement: () => ({
+                    width: 0,
+                    height: 0,
+                    getContext: () => fakeCtx,
+                    toDataURL: () => 'data:image/png;base64,',
+                  }),
+                };
+                try {
+                  const zhRender = sandbox.window.JiangshanQuizPoster.render(qCtrl, { includeTerrain: false });
+                  assert.strictEqual(zhRender.data.isDaily, true);
+                  qCtrl.locale = 'en';
+                  const enRender = sandbox.window.JiangshanQuizPoster.render(qCtrl, { includeTerrain: false });
+                  assert.strictEqual(enRender.data.isDaily, true);
+                } finally {
+                  qCtrl.locale = 'zh';
+                  if (hasDoc) sandbox.document = savedDoc;
+                  else delete sandbox.document;
+                }
+              }
+
+              // Subsequent play via startChallenge() without dailyReview switches to Free Play & does not overwrite locked score
+              // Dual-tab anti-cheat: a stale second tab that opened Daily earlier must demote to Free Play on finish
+              qCtrl.challenge = {
+                variant: 'locate',
+                deck: qCtrl._buildDailyLocateDeck('2026-12-13'),
+                history: qCtrl._buildDailyLocateDeck('2026-12-13').map((p) => ({
+                  dynasty: p.dynasty,
+                  settlement: p.settlement,
+                  guess: p.settlement.coord,
+                  km: 0,
+                  pts: 20,
+                })),
+                index: 5,
+                score: 100,
+                answered: true,
+                isDaily: true,
+                dailyDate: '2026-12-13',
+              };
+              qCtrl._finishChallenge();
+              assert.strictEqual(
+                qCtrl.challenge.isDaily,
+                false,
+                'Dual-tab Locate finish after done record exists must demote to Free Play'
+              );
+              const [wx, wy] = qCtrl.projector.toScreen(132.0, 24.0);
+              qCtrl.startChallenge();
+              assert.strictEqual(qCtrl.challenge.isDaily, false, 'Second Locate round on same day must be free play');
+              assert.strictEqual(getQuizEl('challenge-mode-tag').textContent, '自由练习');
+              qCtrl._evaluateLocateClick(wx, wy);
+              qCtrl._finishChallenge();
+              const lockedDone = qCtrl._readDailyRecord('locate', '2026-12-13');
+              assert.strictEqual(lockedDone && lockedDone.score, 100, 'Free play must not overwrite locked daily score');
+
+              // Era Daily parity & finish
+              const eraSnapshots = {};
+              for (const loc of ['zh', 'zh-tw', 'en']) {
+                qCtrl.locale = loc;
+                eraSnapshots[loc] = qCtrl
+                  ._buildDailyEraDeck('2026-12-13')
+                  .map((r) => `${r.dynasty.key}:${r.phaseIdx}`);
+              }
+              assert.deepStrictEqual(eraSnapshots.zh, eraSnapshots['zh-tw'], 'Daily Era deck must match zh/zh-tw');
+              assert.deepStrictEqual(eraSnapshots.zh, eraSnapshots.en, 'Daily Era deck must match zh/en');
+              assert.strictEqual(eraSnapshots.zh.length, 5);
+
+              qCtrl.locale = 'zh';
+              qCtrl.startChallenge({ variant: 'era' });
+              assert.strictEqual(qCtrl.challenge.isDaily, true, 'First Era round of day must be Daily');
+              assert.strictEqual(
+                getQuizEl('challenge-mode-tag').textContent,
+                '今日同卷 · 12.13',
+                `Expected Era Daily mode tag on Q1, got: ${getQuizEl('challenge-mode-tag').textContent}`
+              );
+              assert.strictEqual(
+                getQuizEl('challenge-step').textContent,
+                '第 1 / 5 题',
+                `Expected Era step pill on Q1, got: ${getQuizEl('challenge-step').textContent}`
+              );
+              // Anti-cheat: reveal hint on Era Q1, exit, re-enter -> hintUsed must stay true & deduct -5
+              qCtrl._revealEraHint();
+              assert.strictEqual(qCtrl.challenge.hintUsed, true, 'Era Q1 hintUsed must be true');
+              qCtrl.stopChallenge();
+              qCtrl._syncQuizPopoverDailySubtitles();
+              assert.strictEqual(
+                getQuizEl('badge-quiz-era').textContent,
+                '今日同卷',
+                'Q1 hint alone before answering Q1 must keep fresh 今日同卷 menu badge'
+              );
+              qCtrl.startChallenge({ variant: 'era' });
+              assert.strictEqual(qCtrl.challenge.index, 0, 'Q1 hint exit must still resume at Q1');
+              assert.strictEqual(
+                qCtrl.challenge.hintUsed,
+                true,
+                'Anti-cheat: Era Q1 hintUsed must persist across exit/re-entry'
+              );
+              // Answer Q1 & Q2: verify Q1 keeps -5 penalty (score=15) & does NOT prematurely lock, then exit & resume at Q3
+              qCtrl.challenge.guessYear = qCtrl.challenge.deck[0].focusYear;
+              qCtrl._evaluateEraGuess();
+              assert.strictEqual(
+                qCtrl.challenge.score,
+                15,
+                `Era Q1 exact guess after persisted hint must score 15, got: ${qCtrl.challenge.score}`
+              );
+              assert.strictEqual(
+                getQuizEl('challenge-step').textContent,
+                '第 1 / 5 题',
+                `Era Q1 answer must keep step label at 第 1 / 5 题, got: ${getQuizEl('challenge-step').textContent}`
+              );
+              assert.strictEqual(
+                qCtrl._readDailyRecord('era', '2026-12-13'),
+                null,
+                'Era Q1 answer must not prematurely lock daily record'
+              );
+              qCtrl.challenge.index++;
+              qCtrl.presentEraRound();
+              assert.strictEqual(qCtrl.challenge.hintUsed, false, 'Q2 must start fresh without Q1 hintUsed');
+              qCtrl.challenge.guessYear = qCtrl.challenge.deck[1].focusYear;
+              qCtrl._evaluateEraGuess();
+              qCtrl.stopChallenge();
+              qCtrl._syncQuizPopoverDailySubtitles();
+              assert.strictEqual(
+                getQuizEl('badge-quiz-era').textContent,
+                '续答 3/5',
+                `Expected Era mid-game resume badge, got: ${getQuizEl('badge-quiz-era').textContent}`
+              );
+              assert.strictEqual(
+                getQuizEl('sub-quiz-era').textContent,
+                '已答 2/5',
+                `Expected Era mid-game resume subtitle, got: ${getQuizEl('sub-quiz-era').textContent}`
+              );
+
+              qCtrl.startChallenge({ variant: 'era' });
+              assert.strictEqual(qCtrl.challenge.isDaily, true);
+              assert.strictEqual(qCtrl.challenge.index, 2, 'Re-entering unfinished Era Daily must resume at index 2');
+              assert.strictEqual(qCtrl.challenge.score, 35, 'Resumed Era Daily must preserve score 35');
+              for (let r = 2; r < 5; r++) {
+                qCtrl.challenge.guessYear = qCtrl.challenge.deck[r].focusYear;
+                qCtrl._evaluateEraGuess();
+                if (r === 4) {
+                  const progEraQ5 = qCtrl._readDailyProgress('era', '2026-12-13');
+                  assert.strictEqual(
+                    progEraQ5 && progEraQ5.index,
+                    5,
+                    'Answering Q5 of Daily Era must persist index=5 progress immediately'
+                  );
+                  assert.strictEqual(
+                    progEraQ5 && progEraQ5.score,
+                    95,
+                    'Answering Q5 of Daily Era must persist score=95 immediately'
+                  );
+                  assert.strictEqual(
+                    qCtrl._readDailyRecord('era', '2026-12-13'),
+                    null,
+                    'Daily Era done record must lock when entering finish card rather than before Q5 reveal closes'
+                  );
+                }
+                qCtrl.challenge.index++;
+                if (r < 4) qCtrl.presentEraRound();
+              }
+              qCtrl.stopChallenge();
+              qCtrl.locale = 'en';
+              qCtrl._syncQuizPopoverDailySubtitles();
+              assert.strictEqual(
+                getQuizEl('badge-quiz-era').textContent,
+                'Result',
+                `Expected EN Era Q5 pending-finish badge, got: ${getQuizEl('badge-quiz-era').textContent}`
+              );
+              assert.strictEqual(
+                getQuizEl('sub-quiz-era').textContent,
+                'All 5 done',
+                `Expected EN Era Q5 pending-finish subtitle, got: ${getQuizEl('sub-quiz-era').textContent}`
+              );
+              qCtrl.locale = 'zh';
+              qCtrl.startChallenge({ variant: 'era' });
+              assert.strictEqual(qCtrl.challenge.isDaily, true, 'Re-entering Era Q5 pending-finish must land on Daily finish card');
+              assert.strictEqual(qCtrl.challenge.finished, true, 'Re-entering Era Q5 pending-finish must open finished state directly');
+              assert.strictEqual(qCtrl.challenge.score, 95, 'Re-entering Era Q5 pending-finish must preserve score 95');
+              assert.strictEqual(
+                getQuizEl('challenge-result').classList.contains('is-hidden'),
+                false,
+                'Direct re-entry onto Era finish card must unhide #challenge-result'
+              );
+              assert.strictEqual(
+                qCtrl._readDailyRecord('era', '2026-12-13') && qCtrl._readDailyRecord('era', '2026-12-13').score,
+                95,
+                'Landing on Era finish card must lock Daily done record'
+              );
+              assert.strictEqual(
+                qCtrl._readDailyProgress('era', '2026-12-13'),
+                null,
+                'Locking Daily Era done record must clear progress'
+              );
+              const eraShareEn = (() => {
+                qCtrl.locale = 'en';
+                return qCtrl._formatQuizShareText();
+              })();
+              assert(
+                eraShareEn.includes('Daily (2026.12.13)') &&
+                  eraShareEn.includes('Era Guess 95 / 100') &&
+                  eraShareEn.includes('?quiz=era'),
+                `Unexpected EN Daily Era share text: ${eraShareEn}`
+              );
+              qCtrl.locale = 'zh';
+              qCtrl._syncQuizPopoverDailySubtitles();
+              assert.strictEqual(
+                getQuizEl('txt-quiz-daily-head').classList.contains('is-all-done'),
+                true,
+                'Completing both Daily quizzes must set is-all-done on popover header'
+              );
+              assert.strictEqual(
+                getQuizEl('txt-quiz-daily-meta').textContent,
+                '全网同 5 题',
+                `Expected clean daily meta text even after both done, got: ${getQuizEl('txt-quiz-daily-meta').textContent}`
+              );
+              qCtrl.locale = 'en';
+              qCtrl._syncQuizPopoverDailySubtitles();
+              assert.strictEqual(
+                getQuizEl('txt-quiz-daily-meta').textContent,
+                'Same 5 Qs',
+                `Expected clean EN daily meta text, got: ${getQuizEl('txt-quiz-daily-meta').textContent}`
+              );
+              // Re-rendering finished Daily Era card on locale toggle (en / zh-tw) must NOT self-demote to Free Play
+              assert.strictEqual(
+                qCtrl.challenge._dailyRecorded,
+                true,
+                'Finished Daily Era session must mark _dailyRecorded'
+              );
+              for (const locCheck of ['en', 'zh-tw']) {
+                qCtrl.locale = locCheck;
+                qCtrl._finishEraChallenge();
+                assert.strictEqual(
+                  qCtrl.challenge.isDaily,
+                  true,
+                  `Re-rendering finished Daily Era under locale=${locCheck} must preserve isDaily=true`
+                );
+                assert.strictEqual(
+                  qCtrl.challenge.dailyDate,
+                  '2026-12-13',
+                  `Re-rendering finished Daily Era under locale=${locCheck} must preserve dailyDate`
+                );
+                assert.strictEqual(
+                  sandbox.window.JiangshanQuizPoster.buildPosterData(qCtrl).isDaily,
+                  true,
+                  `Poster built after locale=${locCheck} switch on finished Daily Era must stay Daily`
+                );
+              }
+              qCtrl.locale = 'zh';
+              qCtrl._finishEraChallenge();
+
+              // Dual-tab anti-cheat for Era: an unrecorded stale second tab must demote to Free Play on finish
+              delete qCtrl.challenge._dailyRecorded;
+              qCtrl.challenge.isDaily = true;
+              qCtrl.challenge.dailyDate = '2026-12-13';
+              qCtrl._finishEraChallenge();
+              assert.strictEqual(
+                qCtrl.challenge.isDaily,
+                false,
+                'Dual-tab Era finish after done record exists must demote to Free Play'
+              );
+              qCtrl.locale = 'en';
+              qCtrl.startChallenge({ variant: 'era' });
+              assert.strictEqual(qCtrl.challenge.isDaily, false, 'Second Era round on same day must launch Free Play directly');
+              assert.strictEqual(getQuizEl('challenge-mode-tag').textContent, 'Free Play');
+            } finally {
+              qCtrl._dailyDateOverride = null;
+              sandbox.localStorage = savedLs;
+            }
+          }
+
           qCtrl.stopChallenge();
         }
         assert.strictEqual(ctrl.trTerm('南郑'), 'Nanzheng');
