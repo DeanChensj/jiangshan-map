@@ -1790,7 +1790,6 @@ async function runQuizSuite(ctx) {
           assert.strictEqual(lateTab.isDaily, true);
           assert.strictEqual(lateTab.dailyDate, yesterday);
         }
-
       } finally {
         qCtrl._dailyDateOverride = null;
         sandbox.localStorage = savedLs;
