@@ -2807,9 +2807,10 @@ async function runStoryPerfSuite(ctx) {
 
     t.click({ id: 'act-step-next' });
     t.click({ id: 'act-step-next' });
+    t.click({ id: 'act-challenge' });
     t.click({ tagName: 'DIV', classList: ['is-active', 'key-entry'] });
     // Ignored close/clear/duplicate buttons and clicks outside app containers must be dropped.
-    for (const ignoredId of ['act-close-genealogy', 'act-challenge', 'act-annotate', 'act-annot-close', 'act-clear-search']) {
+    for (const ignoredId of ['act-close-genealogy', 'act-annotate', 'act-annot-close', 'act-clear-search']) {
       t.click({ id: ignoredId });
     }
     for (const ignoredCls of ['band-cell', 'ep-close', 'tt-trace-btn']) {
@@ -2849,6 +2850,7 @@ async function runStoryPerfSuite(ctx) {
         'feat/dyn:ming': 1,
         'btn/act-return-person': 1,
         'btn/act-step-next': 2,
+        'btn/act-challenge': 1,
         'btn/c.key-entry': 1,
         'btn/li.milestone-list': 1,
         'btn/lnk-story-topic': 1,

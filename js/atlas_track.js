@@ -40,7 +40,6 @@
     'act-era-mobile-year-close',
     'c.sg-close',
     'c.band-cell',
-    'act-challenge',
     'act-annotate',
     'act-annot-close',
     'c.tt-trace-btn',
