@@ -48,6 +48,9 @@ jobs:
       - name: Test the feedback Worker
         run: node workers/feedback/test.js
 
+      - name: Test the Tier-A PR auto-guard
+        run: node scripts/tests/test_pr_tier_a_guard.js
+
       - name: Check first-paint synchronous script gzip budget
         run: node scripts/perf_budget.js --check
 
