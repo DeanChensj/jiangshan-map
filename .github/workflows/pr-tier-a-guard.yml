@@ -2,7 +2,7 @@ name: Tier-A PR Auto-Guard
 
 on:
   pull_request_target:
-    types: [opened]
+    types: [opened, ready_for_review]
 
 concurrency:
   group: pr-tier-a-guard-${{ github.event.pull_request.number }}
@@ -17,6 +17,7 @@ permissions:
 jobs:
   tier-a-guard:
     name: Screen External PR for Tier-A Spam & Policy
+    timeout-minutes: 5
     if: >-
       github.event.pull_request.draft == false &&
       github.event.pull_request.head.repo.full_name != github.repository &&

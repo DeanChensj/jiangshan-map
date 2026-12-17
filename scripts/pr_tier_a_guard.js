@@ -134,14 +134,16 @@ function extractAddedLinesByFile(diff, files) {
 
   if (typeof diff === 'string' && diff.trim()) {
     let currentFile = null;
+    let inHunk = false;
     const lines = diff.split(/\r?\n/);
     for (const line of lines) {
       if (line.startsWith('diff --git ')) {
+        inHunk = false;
         const match = /^diff --git a\/.+ b\/(.+)$/.exec(line);
         currentFile = match ? match[1] : null;
         continue;
       }
-      if (line.startsWith('+++ ')) {
+      if (!inHunk && line.startsWith('+++ ')) {
         const target = line.slice(4).trim();
         if (target === '/dev/null') {
           currentFile = null;
@@ -152,7 +154,11 @@ function extractAddedLinesByFile(diff, files) {
         }
         continue;
       }
-      if (line.startsWith('--- ') || line.startsWith('@@ ')) {
+      if (!inHunk && line.startsWith('--- ')) {
+        continue;
+      }
+      if (line.startsWith('@@ ')) {
+        inHunk = true;
         continue;
       }
       if (currentFile && line.startsWith('+')) {
@@ -166,9 +172,14 @@ function extractAddedLinesByFile(diff, files) {
     for (const file of files) {
       if (!file || !file.filename || typeof file.patch !== 'string') continue;
       if (addedByFile[file.filename] && addedByFile[file.filename].length > 0) continue;
+      let inHunk = false;
       const lines = file.patch.split(/\r?\n/);
       for (const line of lines) {
-        if (line.startsWith('+++ ') || line.startsWith('--- ') || line.startsWith('@@ ')) continue;
+        if (line.startsWith('@@ ')) {
+          inHunk = true;
+          continue;
+        }
+        if (!inHunk && (line.startsWith('+++ ') || line.startsWith('--- '))) continue;
         if (line.startsWith('+')) {
           if (!addedByFile[file.filename]) addedByFile[file.filename] = [];
           addedByFile[file.filename].push(line.slice(1));
@@ -194,7 +205,8 @@ function evaluateDeterministicTierA({ pr, files, diff } = {}) {
   }
 
   for (const file of fileList) {
-    const filename = (file && file.filename) || '';
+    if (!file || file.status === 'removed') continue;
+    const filename = file.filename || '';
     if (/(^|\/)node_modules\//.test(filename)) {
       return {
         action: 'close',
@@ -219,7 +231,8 @@ function evaluateDeterministicTierA({ pr, files, diff } = {}) {
   }
 
   for (const file of fileList) {
-    const filename = (file && file.filename) || '';
+    if (!file || file.status === 'removed') continue;
+    const filename = file.filename || '';
     if (FORBIDDEN_ROOT_DEP_FILES.has(filename)) {
       return {
         action: 'flag',
@@ -262,6 +275,11 @@ function truncateText(text, maxLen) {
   return `${str.slice(0, maxLen)}\n...[truncated]`;
 }
 
+function sanitizePromptInput(text, maxLen) {
+  const neutralized = String(text || '').replace(/<\/?untrusted_pr_data>/gi, '[redacted-tag]');
+  return truncateText(neutralized, maxLen);
+}
+
 function buildAiPrompt({ pr, files, diff, language } = {}) {
   const targetLang = language || detectLanguage(pr);
   const langInstruction =
@@ -276,9 +294,9 @@ function buildAiPrompt({ pr, files, diff, language } = {}) {
     .map((f) => `${f.status || 'modified'} ${f.filename} (+${f.additions || 0}/-${f.deletions || 0})`)
     .join('\n');
 
-  const safeTitle = truncateText(pr && pr.title, 300);
-  const safeBody = truncateText(pr && pr.body, 2000);
-  const safeDiff = truncateText(diff, 10000);
+  const safeTitle = sanitizePromptInput(pr && pr.title, 300);
+  const safeBody = sanitizePromptInput(pr && pr.body, 2000);
+  const safeDiff = sanitizePromptInput(diff, 10000);
 
   const systemPrompt = [
     'You are a strict Tier-A pull request spam and policy gatekeeper for jiangshan-map (a historical Chinese cartography web atlas up to 1949).',
@@ -330,12 +348,11 @@ function parseAiVerdict(rawContent) {
   if (typeof parsed.category !== 'string') return null;
   const confidence = Number(parsed.confidence);
   if (!Number.isFinite(confidence) || confidence < 0 || confidence > 1) return null;
-  if (typeof parsed.reply !== 'string') return null;
   return {
     category: parsed.category.trim(),
     confidence,
     reason: typeof parsed.reason === 'string' ? parsed.reason.trim() : '',
-    reply: parsed.reply.trim(),
+    reply: typeof parsed.reply === 'string' ? parsed.reply.trim() : '',
   };
 }
 
