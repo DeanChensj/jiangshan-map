@@ -297,10 +297,46 @@
         }
       }
 
+      function enforceMirrorSeo(officialUrl) {
+        try {
+          if (typeof document === 'undefined') return;
+          var targetUrl = officialUrl || OFFICIAL_ORIGIN;
+          var robotsEls = typeof document.querySelectorAll === 'function'
+            ? document.querySelectorAll('meta[name="robots"], meta[name="ROBOTS"]')
+            : null;
+          if (robotsEls && robotsEls.length > 0) {
+            robotsEls[0].setAttribute('content', 'noindex, nofollow');
+            for (var i = 1; i < robotsEls.length; i++) {
+              if (robotsEls[i] && robotsEls[i].parentNode) {
+                robotsEls[i].parentNode.removeChild(robotsEls[i]);
+              }
+            }
+          } else if (document.head && typeof document.createElement === 'function') {
+            var meta = document.createElement('meta');
+            meta.setAttribute('name', 'robots');
+            meta.setAttribute('content', 'noindex, nofollow');
+            document.head.appendChild(meta);
+          }
+          var canonEl = (typeof document.getElementById === 'function' && document.getElementById('lnk-canonical')) ||
+            (typeof document.querySelector === 'function' && document.querySelector('link[rel="canonical"]'));
+          if (canonEl && typeof canonEl.setAttribute === 'function') {
+            canonEl.setAttribute('href', targetUrl);
+          }
+          var ogUrlEl = (typeof document.getElementById === 'function' && document.getElementById('og-url')) ||
+            (typeof document.querySelector === 'function' && document.querySelector('meta[property="og:url"]'));
+          if (ogUrlEl && typeof ogUrlEl.setAttribute === 'function') {
+            ogUrlEl.setAttribute('content', targetUrl);
+          }
+        } catch (_) {}
+      }
+
       function applyGuard() {
         var verdict = detectWrapperContext(snapshotEnv());
         if (!verdict) return null;
+        var mirrorOfficialUrl = '';
         if (verdict.kind === 'mirror') {
+          mirrorOfficialUrl = buildOfficialUrl(typeof location !== 'undefined' ? location.search : '');
+          enforceMirrorSeo(mirrorOfficialUrl);
           window.__ATLAS_OFFICIAL_ORIGIN = OFFICIAL_ORIGIN;
           window.__ATLAS_MIXINS = window.__ATLAS_MIXINS || [];
           if (!window.__ATLAS_MIRROR_MIXIN_ADDED) {
@@ -325,9 +361,11 @@
         }
         if (typeof document !== 'undefined') {
           if (document.body) {
+            if (verdict.kind === 'mirror') enforceMirrorSeo(mirrorOfficialUrl);
             mountGuardUi(verdict);
           } else {
             document.addEventListener('DOMContentLoaded', function () {
+              if (verdict.kind === 'mirror') enforceMirrorSeo(mirrorOfficialUrl);
               mountGuardUi(verdict);
             }, { once: true });
           }
@@ -340,6 +378,7 @@
         isOfficialHost: isOfficialHost,
         buildOfficialUrl: buildOfficialUrl,
         detectWrapperContext: detectWrapperContext,
+        enforceMirrorSeo: enforceMirrorSeo,
         applyGuard: applyGuard,
       };
 

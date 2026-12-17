@@ -887,6 +887,187 @@ async function runSearchRuntimeSuite(ctx) {
             'https://deanchen.me/jiangshan-map/?year=1104&trace=101.778,36.617',
             'Mirror mixin must rewrite embed open-link back to official origin'
           );
+
+          // Mirror hostname must enforce noindex/nofollow and lock canonical + og:url
+          const makeSeoDom = ({ includeHeadMeta = true, includeDupRobots = false, includeBody = false } = {}) => {
+            const attrsMap = new WeakMap();
+            const makeEl = (tag, initAttrs = {}) => {
+              const el = {
+                tagName: tag.toUpperCase(),
+                children: [],
+                parentNode: null,
+                firstChild: null,
+                className: '',
+                id: initAttrs.id || '',
+                textContent: '',
+                setAttribute(k, v) {
+                  const a = attrsMap.get(this) || {};
+                  a[k] = String(v);
+                  attrsMap.set(this, a);
+                  if (k === 'id') this.id = String(v);
+                },
+                getAttribute(k) {
+                  const a = attrsMap.get(this) || {};
+                  return Object.prototype.hasOwnProperty.call(a, k) ? a[k] : null;
+                },
+                appendChild(child) {
+                  child.parentNode = this;
+                  this.children.push(child);
+                  this.firstChild = this.children[0] || null;
+                  return child;
+                },
+                insertBefore(child, ref) {
+                  child.parentNode = this;
+                  const idx = ref ? this.children.indexOf(ref) : -1;
+                  if (idx >= 0) this.children.splice(idx, 0, child);
+                  else this.children.push(child);
+                  this.firstChild = this.children[0] || null;
+                  return child;
+                },
+                removeChild(child) {
+                  const idx = this.children.indexOf(child);
+                  if (idx >= 0) this.children.splice(idx, 1);
+                  child.parentNode = null;
+                  this.firstChild = this.children[0] || null;
+                },
+                addEventListener() {},
+              };
+              for (const [k, v] of Object.entries(initAttrs)) el.setAttribute(k, v);
+              return el;
+            };
+            const head = makeEl('head');
+            const robots1 = includeHeadMeta ? head.appendChild(makeEl('meta', { name: 'robots', content: 'index, follow' })) : null;
+            const robots2 = includeHeadMeta && includeDupRobots ? head.appendChild(makeEl('meta', { name: 'robots', content: 'all' })) : null;
+            const canon = includeHeadMeta ? head.appendChild(makeEl('link', { id: 'lnk-canonical', rel: 'canonical', href: 'https://mirror.example/jiangshan/' })) : null;
+            const ogUrl = includeHeadMeta ? head.appendChild(makeEl('meta', { id: 'og-url', property: 'og:url', content: 'https://mirror.example/jiangshan/' })) : null;
+            const mobileAgent = includeHeadMeta ? head.appendChild(makeEl('meta', { name: 'mobile-agent', content: 'format=html5;url=https://mirror.example/map/topics/tang.html' })) : null;
+            const body = includeBody ? makeEl('body') : null;
+            const listeners = {};
+            const doc = {
+              referrer: '',
+              head,
+              body,
+              documentElement: { lang: 'zh-CN', classList: { add() {}, remove() {}, contains() { return false; } } },
+              createElement: (tag) => makeEl(tag),
+              getElementById(id) {
+                const all = [...head.children, ...(body ? body.children : [])];
+                return all.find((el) => el.id === id) || null;
+              },
+              querySelectorAll(sel) {
+                if (/robots/i.test(sel)) {
+                  return head.children.filter((el) => (el.getAttribute('name') || '').toLowerCase() === 'robots');
+                }
+                return [];
+              },
+              querySelector(sel) {
+                if (/canonical/.test(sel)) return head.children.find((el) => el.getAttribute('rel') === 'canonical') || null;
+                if (/og:url/.test(sel)) return head.children.find((el) => el.getAttribute('property') === 'og:url') || null;
+                if (/mobile-agent/.test(sel)) return head.children.find((el) => el.getAttribute('name') === 'mobile-agent') || null;
+                return null;
+              },
+              addEventListener(ev, fn) {
+                (listeners[ev] = listeners[ev] || []).push(fn);
+              },
+            };
+            return { doc, head, body, robots1, robots2, canon, ogUrl, mobileAgent, listeners, makeEl };
+          };
+
+          const seoMirrorDom = makeSeoDom({ includeHeadMeta: true, includeDupRobots: true, includeBody: false });
+          const seoMirrorSandbox = {
+            URLSearchParams,
+            navigator: { userAgent: 'Mozilla/5.0 Safari/604.1' },
+            location: { hostname: 'fake-mirror.example.com', protocol: 'https:', origin: 'https://fake-mirror.example.com', pathname: '/jiangshan/', search: '?year=741' },
+            document: seoMirrorDom.doc,
+          };
+          seoMirrorSandbox.window = seoMirrorSandbox;
+          seoMirrorSandbox.self = seoMirrorSandbox;
+          seoMirrorSandbox.top = seoMirrorSandbox;
+          vm.runInNewContext(guardMatch[1], seoMirrorSandbox, { filename: 'atlas-wrapper-guard-seo-mirror' });
+          assert.strictEqual(seoMirrorDom.robots1.getAttribute('content'), 'noindex, nofollow', 'Mirror guard must overwrite meta[name=robots] to noindex, nofollow');
+          assert.strictEqual(seoMirrorDom.doc.querySelectorAll('meta[name="robots"]').length, 1, 'Mirror guard must deduplicate robots meta tags');
+          assert.strictEqual(seoMirrorDom.canon.getAttribute('href'), 'https://deanchen.me/jiangshan-map/?year=741', 'Mirror guard must lock canonical href back to official origin');
+          assert.strictEqual(seoMirrorDom.ogUrl.getAttribute('content'), 'https://deanchen.me/jiangshan-map/?year=741', 'Mirror guard must lock og:url back to official origin');
+
+          // Two-phase parsing: script runs in <head> before static <meta name="robots"> is parsed, then DOMContentLoaded deduplicates
+          const twoPhaseDom = makeSeoDom({ includeHeadMeta: false, includeBody: false });
+          const twoPhaseSandbox = {
+            URLSearchParams,
+            navigator: { userAgent: 'Mozilla/5.0 Safari/604.1' },
+            location: { hostname: 'fake-mirror.example.com', protocol: 'https:', origin: 'https://fake-mirror.example.com', pathname: '/jiangshan/', search: '?year=741' },
+            document: twoPhaseDom.doc,
+          };
+          twoPhaseSandbox.window = twoPhaseSandbox;
+          twoPhaseSandbox.self = twoPhaseSandbox;
+          twoPhaseSandbox.top = twoPhaseSandbox;
+          vm.runInNewContext(guardMatch[1], twoPhaseSandbox, { filename: 'atlas-wrapper-guard-two-phase' });
+          assert.strictEqual(twoPhaseDom.doc.querySelectorAll('meta[name="robots"]').length, 1, 'Early head phase inserts robots=noindex meta');
+          twoPhaseDom.head.appendChild(twoPhaseDom.makeEl('meta', { name: 'robots', content: 'index, follow' }));
+          const lateCanon = twoPhaseDom.head.appendChild(twoPhaseDom.makeEl('link', { id: 'lnk-canonical', rel: 'canonical', href: 'https://fake-mirror.example.com/jiangshan/' }));
+          const lateOgUrl = twoPhaseDom.head.appendChild(twoPhaseDom.makeEl('meta', { id: 'og-url', property: 'og:url', content: 'https://fake-mirror.example.com/jiangshan/' }));
+          twoPhaseDom.doc.body = twoPhaseDom.makeEl('body');
+          (twoPhaseDom.listeners.DOMContentLoaded || []).forEach((fn) => fn());
+          const finalRobots = twoPhaseDom.doc.querySelectorAll('meta[name="robots"]');
+          assert.strictEqual(finalRobots.length, 1, 'DOMContentLoaded must deduplicate static robots meta after early insertion');
+          assert.strictEqual(finalRobots[0].getAttribute('content'), 'noindex, nofollow', 'Final deduplicated robots meta must remain noindex, nofollow');
+          assert.strictEqual(lateCanon.getAttribute('href'), 'https://deanchen.me/jiangshan-map/?year=741', 'DOMContentLoaded must lock late-parsed canonical href');
+          assert.strictEqual(lateOgUrl.getAttribute('content'), 'https://deanchen.me/jiangshan-map/?year=741', 'DOMContentLoaded must lock late-parsed og:url');
+
+          // Official host must keep index, follow untouched
+          const seoOfficialDom = makeSeoDom({ includeHeadMeta: true, includeDupRobots: false, includeBody: true });
+          const seoOfficialSandbox = {
+            URLSearchParams,
+            navigator: { userAgent: 'Mozilla/5.0 Safari/604.1' },
+            location: { hostname: 'deanchen.me', protocol: 'https:', origin: 'https://deanchen.me', pathname: '/jiangshan-map/', search: '' },
+            document: seoOfficialDom.doc,
+          };
+          seoOfficialSandbox.window = seoOfficialSandbox;
+          seoOfficialSandbox.self = seoOfficialSandbox;
+          seoOfficialSandbox.top = seoOfficialSandbox;
+          vm.runInNewContext(guardMatch[1], seoOfficialSandbox, { filename: 'atlas-wrapper-guard-seo-official' });
+          assert.strictEqual(seoOfficialDom.robots1.getAttribute('content'), 'index, follow', 'Official host must keep index, follow untouched');
+
+          // Topics mirror guard (topics/assets/topics.js)
+          const topicsJsText = require('fs').readFileSync(path.join(ROOT, 'topics/assets/topics.js'), 'utf8');
+          assert(!/[↗✓]/.test(topicsJsText.slice(topicsJsText.indexOf('OFFICIAL_TOPIC_ORIGIN'))), 'topics.js mirror guard must not contain ↗ or ✓ symbols');
+          const runTopicsGuard = (loc) => {
+            const dom = makeSeoDom({ includeHeadMeta: true, includeDupRobots: false, includeBody: true });
+            const sb = {
+              WeakMap,
+              Blob: function () {},
+              navigator: { userAgent: 'Mozilla/5.0 Safari/604.1' },
+              location: loc,
+              document: dom.doc,
+              localStorage: { getItem: () => null, setItem() {} },
+            };
+            sb.window = sb;
+            vm.runInNewContext(topicsJsText, sb, { filename: 'topics-mirror-guard' });
+            (dom.listeners.DOMContentLoaded || []).forEach((fn) => fn());
+            return { sb, dom };
+          };
+          for (const okLoc of [
+            { hostname: 'deanchen.me', protocol: 'https:', pathname: '/jiangshan-map/topics/tang.html' },
+            { hostname: 'www.deanchen.me', protocol: 'https:', pathname: '/jiangshan-map/topics/tang.html' },
+            { hostname: 'localhost', protocol: 'http:', pathname: '/topics/tang.html' },
+            { hostname: '127.0.0.1', protocol: 'http:', pathname: '/topics/tang.html' },
+            { hostname: '', protocol: 'file:', pathname: '/Users/test/topics/tang.html' },
+          ]) {
+            const { sb, dom } = runTopicsGuard(okLoc);
+            assert.strictEqual(sb.__TOPIC_MIRROR_GUARD.applyTopicMirrorGuard(), false, `Topics guard must be no-op on ${okLoc.protocol}//${okLoc.hostname}`);
+            assert.strictEqual(dom.robots1.getAttribute('content'), 'index, follow', `Topics official host ${okLoc.hostname} must preserve index, follow`);
+            assert.strictEqual(dom.mobileAgent.getAttribute('content'), 'format=html5;url=https://mirror.example/map/topics/tang.html', `Topics official host ${okLoc.hostname} must leave mobile-agent untouched`);
+            assert.strictEqual(dom.doc.getElementById('official-source-banner'), null, `Topics official host ${okLoc.hostname} must not show mirror banner`);
+          }
+          const { sb: tMirrorSb, dom: tMirrorDom } = runTopicsGuard({
+            hostname: 'fake-mirror.example.com',
+            protocol: 'https:',
+            pathname: '/map/topics/tang.html',
+          });
+          assert.strictEqual(tMirrorSb.__TOPIC_MIRROR_GUARD.buildOfficialTopicUrl('/map/topics/tang.html'), 'https://deanchen.me/jiangshan-map/topics/tang.html');
+          assert.strictEqual(tMirrorDom.robots1.getAttribute('content'), 'noindex, nofollow', 'Topics mirror must set meta[name=robots] to noindex, nofollow');
+          assert.strictEqual(tMirrorDom.canon.getAttribute('href'), 'https://deanchen.me/jiangshan-map/topics/tang.html', 'Topics mirror must lock canonical URL');
+          assert.strictEqual(tMirrorDom.ogUrl.getAttribute('content'), 'https://deanchen.me/jiangshan-map/topics/tang.html', 'Topics mirror must lock og:url');
+          assert.strictEqual(tMirrorDom.mobileAgent.getAttribute('content'), 'format=html5;url=https://deanchen.me/jiangshan-map/topics/tang.html', 'Topics mirror must lock mobile-agent URL');
+          assert(tMirrorDom.doc.getElementById('official-source-banner'), 'Topics mirror must mount #official-source-banner');
         }
 
         // 5. _effectiveRenderedLocale distinguishes pending English dict from loaded English dict

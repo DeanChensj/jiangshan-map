@@ -1891,7 +1891,47 @@ footer.page-footer a:hover {
   }
 }
 
+#official-source-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 12px;
+  padding: 7px 14px;
+  background: #fdf2ee;
+  border-bottom: 1px solid rgba(181, 69, 47, 0.28);
+  color: #6b2416;
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+#official-source-banner .mirror-banner-text {
+  font-weight: 500;
+  text-align: center;
+}
+
+#official-source-banner .mirror-banner-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border: 1px solid rgba(181, 69, 47, 0.4);
+  border-radius: 999px;
+  background: #fffaf5;
+  color: var(--vermilion);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+#official-source-banner .mirror-banner-primary {
+  background: var(--vermilion);
+  border-color: var(--vermilion);
+  color: #fffaf4;
+}
+
 @media print {
+  #official-source-banner,
   .top-bar,
   .topic-toc,
   .directory-filter-card,

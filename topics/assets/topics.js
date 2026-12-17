@@ -449,7 +449,133 @@
     } catch (_) {}
   }
 
+  var OFFICIAL_TOPIC_ORIGIN = 'https://deanchen.me/jiangshan-map/topics/';
+  var OFFICIAL_HOSTS = {
+    'deanchen.me': 1,
+    'www.deanchen.me': 1,
+    localhost: 1,
+    '127.0.0.1': 1,
+    '[::1]': 1,
+    '::1': 1,
+    '': 1,
+  };
+
+  function isOfficialHost(hostname, protocol) {
+    if (String(protocol || '').toLowerCase() === 'file:') return true;
+    var host = String(hostname || '').toLowerCase().replace(/\.$/, '');
+    return Boolean(OFFICIAL_HOSTS[host]);
+  }
+
+  function buildOfficialTopicUrl(pathname) {
+    var seg = String(pathname || '').split('/').pop() || '';
+    var file = /^[a-z0-9_-]+\.html$/i.test(seg) ? seg : 'index.html';
+    return OFFICIAL_TOPIC_ORIGIN + file;
+  }
+
+  function getTopicMirrorLocale() {
+    var docLang = (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang || '').toLowerCase();
+    if (docLang.indexOf('en') === 0) return 'en';
+    if (docLang === 'zh-tw' || docLang === 'zh-hant' || isHantActive || readSavedHantPref()) return 'zh-tw';
+    return 'zh';
+  }
+
+  function enforceTopicMirrorSeo(officialUrl) {
+    try {
+      if (typeof document === 'undefined') return;
+      var robotsEls = typeof document.querySelectorAll === 'function'
+        ? document.querySelectorAll('meta[name="robots"], meta[name="ROBOTS"]')
+        : null;
+      if (robotsEls && robotsEls.length > 0) {
+        robotsEls[0].setAttribute('content', 'noindex, nofollow');
+        for (var i = 1; i < robotsEls.length; i++) {
+          if (robotsEls[i] && robotsEls[i].parentNode) {
+            robotsEls[i].parentNode.removeChild(robotsEls[i]);
+          }
+        }
+      } else if (document.head && typeof document.createElement === 'function') {
+        var meta = document.createElement('meta');
+        meta.setAttribute('name', 'robots');
+        meta.setAttribute('content', 'noindex, nofollow');
+        document.head.appendChild(meta);
+      }
+      var canonEl = typeof document.querySelector === 'function' && document.querySelector('link[rel="canonical"]');
+      if (canonEl && typeof canonEl.setAttribute === 'function') {
+        canonEl.setAttribute('href', officialUrl);
+      }
+      var ogUrlEl = typeof document.querySelector === 'function' && document.querySelector('meta[property="og:url"]');
+      if (ogUrlEl && typeof ogUrlEl.setAttribute === 'function') {
+        ogUrlEl.setAttribute('content', officialUrl);
+      }
+      var mobileAgentEl = typeof document.querySelector === 'function' && document.querySelector('meta[name="mobile-agent"]');
+      if (mobileAgentEl && typeof mobileAgentEl.setAttribute === 'function') {
+        mobileAgentEl.setAttribute('content', 'format=html5;url=' + officialUrl);
+      }
+    } catch (_) {}
+  }
+
+  function mountTopicMirrorBanner(officialUrl) {
+    if (typeof document === 'undefined' || !document.body) return;
+    if (typeof document.getElementById === 'function' && document.getElementById('official-source-banner')) return;
+    var loc = getTopicMirrorLocale();
+    var copy = {
+      zh: {
+        seal: '江山时序',
+        msg: '第三方部署或镜像站点 · 《江山时序》唯一免费官方站：deanchen.me/jiangshan-map（切勿向第三方付费）',
+        open: '访问官网',
+      },
+      'zh-tw': {
+        seal: '江山時序',
+        msg: '第三方部署或鏡像站點 · 《江山時序》唯一免費官方站：deanchen.me/jiangshan-map（切勿向第三方付費）',
+        open: '造訪官網',
+      },
+      en: {
+        seal: 'Jiangshan Atlas',
+        msg: 'Third-party mirror · Official free site: deanchen.me/jiangshan-map (never pay third parties)',
+        open: 'Official Site',
+      },
+    }[loc];
+    var bar = document.createElement('div');
+    bar.id = 'official-source-banner';
+    bar.setAttribute('role', 'region');
+    bar.setAttribute('aria-label', copy.seal);
+
+    var msg = document.createElement('span');
+    msg.className = 'mirror-banner-text';
+    msg.textContent = copy.msg;
+    bar.appendChild(msg);
+
+    var go = document.createElement('a');
+    go.className = 'mirror-banner-btn mirror-banner-primary';
+    go.href = officialUrl;
+    go.target = '_blank';
+    go.rel = 'noopener';
+    go.textContent = copy.open;
+    bar.appendChild(go);
+
+    document.body.insertBefore(bar, document.body.firstChild);
+  }
+
+  function applyTopicMirrorGuard() {
+    var loc = typeof location !== 'undefined' ? location : null;
+    if (!loc || isOfficialHost(loc.hostname, loc.protocol)) return false;
+    var officialUrl = buildOfficialTopicUrl(loc.pathname);
+    enforceTopicMirrorSeo(officialUrl);
+    mountTopicMirrorBanner(officialUrl);
+    return true;
+  }
+
+  if (typeof window !== 'undefined') {
+    window.__TOPIC_MIRROR_GUARD = {
+      isOfficialHost: isOfficialHost,
+      buildOfficialTopicUrl: buildOfficialTopicUrl,
+      applyTopicMirrorGuard: applyTopicMirrorGuard,
+    };
+  }
+
+  applyTopicMirrorGuard();
+
   document.addEventListener('DOMContentLoaded', function () {
+    applyTopicMirrorGuard();
     initTableFilters();
     initTocScrollSpy();
     initLocaleMenu();
