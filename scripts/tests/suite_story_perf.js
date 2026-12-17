@@ -1640,6 +1640,11 @@ async function runStoryPerfSuite(ctx) {
         'yuxi parses chained chapters and caps at 4 per work'
       );
       assert.strictEqual(ctrl._milestoneSourceNeedsTooltip(pData.yuxi, 4), true, 'yuxi triggers full-citation tooltip');
+      assert.strictEqual(
+        ctrl._milestoneSourceHtml(pData.qingming, 4).replace(/<[^>]+>/g, ''),
+        '据《清明上河图历代题跋》 《天水冰山录》 等',
+        'qingming preserves full colophon work title'
+      );
       assert.strictEqual(pData.dengxiaoping, undefined, 'secondary-only modern person entries stay excluded');
 
       const loreKids = [];
