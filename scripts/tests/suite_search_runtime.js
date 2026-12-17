@@ -2594,6 +2594,9 @@ async function runSearchRuntimeSuite(ctx) {
     const ColdClass = coldSandbox.window.HistoricalAtlasController;
     assert.strictEqual(typeof ColdClass.prototype._buildPersonTracksAndEvents, 'undefined');
     assert.strictEqual(typeof ColdClass.prototype.openGenealogyAt, 'undefined');
+    assert.strictEqual(typeof ColdClass.prototype.openPolity, 'undefined');
+    assert.strictEqual(typeof ColdClass.prototype.openPolityByKey, 'undefined');
+    assert.strictEqual(typeof ColdClass.prototype._renderPolityPane, 'undefined');
     assert.strictEqual(typeof ColdClass.prototype.openPersonChronicle, 'undefined');
     assert.strictEqual(typeof ColdClass.prototype.locate, 'undefined');
     assert.strictEqual(typeof ColdClass.prototype.resolvePlace, 'undefined');
@@ -2609,6 +2612,8 @@ async function runSearchRuntimeSuite(ctx) {
     const loadedScripts = [];
     let openedPersonArgs = null;
     let openedGenArgs = null;
+    let openedPolityArgs = null;
+    let openedPolityKeyArg = null;
     const coldCtrl = Object.assign(Object.create(ColdClass.prototype), {
       locale: 'zh',
       dynasties: ctrl.dynasties,
@@ -2636,6 +2641,14 @@ async function runSearchRuntimeSuite(ctx) {
           ColdClass.prototype.openGenealogyAt = function (lng, lat, label, opts) {
             openedGenArgs = [lng, lat, label, opts];
             return true;
+          };
+          ColdClass.prototype.openPolity = function (title, opts) {
+            openedPolityArgs = [title, opts];
+            return { zh: title };
+          };
+          ColdClass.prototype.openPolityByKey = function (key) {
+            openedPolityKeyArg = key;
+            return { key };
           };
         } else if (url.startsWith('js/atlas_api.js')) {
           ColdClass.prototype.locate = function (opts) {
@@ -2675,7 +2688,15 @@ async function runSearchRuntimeSuite(ctx) {
       assert.deepStrictEqual(openedGenArgs, [108.94, 34.26, '长安', { testFlag: 1 }]);
       assert(loadedScripts.some((u) => u.startsWith('js/atlas_genealogy.js?')));
     });
-    await Promise.all([pDone, gDone]);
+    const polDone = Promise.resolve(coldCtrl._openPolity('西夏', { zoom: false })).then((res) => {
+      assert.deepStrictEqual(res, { zh: '西夏' });
+      assert.deepStrictEqual(openedPolityArgs, ['西夏', { zoom: false }]);
+    });
+    const polKeyDone = Promise.resolve(coldCtrl._openPolityByKey('nantang')).then((res) => {
+      assert.deepStrictEqual(res, { key: 'nantang' });
+      assert.strictEqual(openedPolityKeyArg, 'nantang');
+    });
+    await Promise.all([pDone, gDone, polDone, polKeyDone]);
 
     // Cold-boot _restoreFromQuery & window.atlasAPI lazy-loading verification without atlas_api.js
     const apiCode = fs.readFileSync(path.join(ROOT, 'js', 'atlas_api.js'), 'utf8');
