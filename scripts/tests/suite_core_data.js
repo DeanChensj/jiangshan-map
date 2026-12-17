@@ -823,6 +823,7 @@ async function runCoreDataSuite(ctx) {
     '_getCustomRouteVisibleTopFrac',
     '_buildJourneySegmentInfo',
     '_renderCartographicTrajectory',
+    '_rescaleActivePersonPins',
   ];
   const GENEALOGY_METHODS = [
     'toggleGenealogySheetExpand',
