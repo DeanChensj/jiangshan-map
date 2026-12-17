@@ -279,5 +279,6 @@ hit.prefecture;                  // --with-prefectures なしで null（指定�
 - **概略境界とクレジット表記**：歴史上の領域と行政境界は概略的な近似であり、測量された境界ではありません。権威ある正確な境界として引用しないでください。GPL-3.0 レイヤーを再利用する際は、[github.com/DeanChensj/jiangshan-map](https://github.com/DeanChensj/jiangshan-map) へのリンクとともに **江山时序 Jiangshan Atlas** を明記し、上記の出典を引用してください。郡州府レイヤーを含むスクリーンショットにも CHGIS の条件が適用されます。
 - **フォーク・ミラー・公式名称**：フォークや独自デプロイを歓迎します。コードのコピー再アップロードではなく GitHub の **Fork** ボタンを使い、サイト上に上流リポジトリへの見えるリンクを残し（ページ組み込みの GitHub リンクを削除しないでください）、非公式ミラーまたは派生プロジェクト（例：「江山时序をもとにした」）であることを明記してください。公式サイトは [deanchen.me/jiangshan-map](https://deanchen.me/jiangshan-map/) であり、公式サイトであるかのように表示しないでください。
 - **権利者の方へ・コントリビュート・誕生秘話**：不適切な利用とお考えの権利者の方は [issue](https://github.com/DeanChensj/jiangshan-map/issues) でお知らせください。コントリビュートやデータ誤りの報告は [CONTRIBUTING.md](CONTRIBUTING.md)（[中文贡献指南](CONTRIBUTING_ZH.md)）または[データ修正 issue](https://github.com/DeanChensj/jiangshan-map/issues/new?template=data-error.yml) をご利用ください。開発の経緯（中国語）：[教科書の地図から GitHub 1k スターまで](https://deanchen.me/history/atlas/2026/10/25/jiangshan-map-story.html)。
+- **開発の支援**：本プロジェクトは無料・広告なし・非商用で公開しています。お役に立ちましたら、[Ko-fi](https://ko-fi.com/deanchensj) または [作者のサポートページ](https://deanchen.me/support/) から任意でご支援いただけます（サーバー維持費と個人開発の応援目的であり、有料機能や特典はありません）。
 
 Copyright © 2026 DeanChensj. 上記の例外を除き、GPL-3.0 で公開しています（[LICENSE](LICENSE) をご覧ください）。

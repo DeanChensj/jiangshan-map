@@ -283,6 +283,7 @@ ${buildFeatureCardsHtml(cards)}
           <li><strong>参与项目共建：</strong>查阅 <a href="https://github.com/DeanChensj/jiangshan-map/blob/main/CONTRIBUTING_ZH.md" target="_blank" rel="noopener noreferrer">中文贡献指南（CONTRIBUTING_ZH.md）</a> 了解数据规范与校验流程。</li>
           <li><strong>权利人联系：</strong>如果您是本仓库中某项内容的权利人且认为使用不当，请提 <a href="https://github.com/DeanChensj/jiangshan-map/issues" target="_blank" rel="noopener noreferrer">GitHub Issue</a> 或致信 <a href="mailto:deancsj@gmail.com">deancsj@gmail.com</a>，我们将及时回复并按需处理或移除。</li>
           <li><strong>创作手记：</strong>欢迎阅读 <a href="https://deanchen.me/history/atlas/2026/10/25/jiangshan-map-story.html" target="_blank" rel="noopener noreferrer">《从历史课本里的插图，到 GitHub 1k star：「江山时序」背后的故事》</a> 与 <a href="https://deanchen.me/about/" target="_blank" rel="noopener noreferrer">作者主页</a>。</li>
+          <li><strong>支持维护：</strong>本站永久免费、无广告、非商业开源；如对你有帮助，欢迎通过 <a href="https://deanchen.me/support/" target="_blank" rel="noopener noreferrer">作者支持页</a> 或 <a href="https://ko-fi.com/deanchensj" target="_blank" rel="noopener noreferrer">Ko-fi</a> 随缘请喝杯茶（纯自愿，用于分担域名与服务器开销及支持业余维护，无任何付费权益或数据回报）。</li>
         </ul>
       </section>`;
 
@@ -561,6 +562,7 @@ ${buildFeatureCardsHtml(cards)}
           <li><strong>Contributing:</strong> See <a href="https://github.com/DeanChensj/jiangshan-map/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer">CONTRIBUTING.md</a> for data conventions and CI checks.</li>
           <li><strong>Rights holders:</strong> If you hold rights in any material here and believe it is used improperly, please <a href="https://github.com/DeanChensj/jiangshan-map/issues" target="_blank" rel="noopener noreferrer">open an issue</a> or email <a href="mailto:deancsj@gmail.com">deancsj@gmail.com</a> for prompt review or removal.</li>
           <li><strong>Story &amp; author:</strong> <a href="https://deanchen.me/history/atlas/2026/10/25/jiangshan-map-story.html" target="_blank" rel="noopener noreferrer">Making-of essay (ZH)</a> · <a href="https://deanchen.me/about/" target="_blank" rel="noopener noreferrer">deanchen.me/about</a>.</li>
+          <li><strong>Support:</strong> This site is free, ad-free, and non-commercial. If you find it useful, you can voluntarily support hosting and ongoing maintenance via <a href="https://ko-fi.com/deanchensj" target="_blank" rel="noopener noreferrer">Ko-fi</a> or the <a href="https://deanchen.me/support/" target="_blank" rel="noopener noreferrer">author's support page</a> (no perks, paywalls, or paid data).</li>
         </ul>
       </section>`;
 
