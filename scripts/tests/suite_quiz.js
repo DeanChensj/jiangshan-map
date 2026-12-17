@@ -1725,6 +1725,72 @@ async function runQuizSuite(ctx) {
         qCtrl.startChallenge({ variant: 'era' });
         assert.strictEqual(qCtrl.challenge.isDaily, false, 'Second Era round on same day must launch Free Play directly');
         assert.strictEqual(getQuizEl('challenge-mode-tag').textContent, 'Free Play');
+
+        // Two tabs share storage, but each retains the Beijing date of its own deck.
+        for (const variant of ['locate', 'era']) {
+          const yesterday = '2026-12-31';
+          const today = '2027-01-01';
+          const openRound = (date) => {
+            qCtrl.stopChallenge();
+            qCtrl._dailyDateOverride = date;
+            qCtrl.startChallenge({ variant });
+            assert.strictEqual(qCtrl.challenge.dailyDate, date);
+            return qCtrl.challenge;
+          };
+          const answer = (round) => {
+            qCtrl.challenge = round;
+            if (variant === 'era') {
+              round.guessYear = round.deck[round.index].focusYear;
+              qCtrl._evaluateEraGuess();
+            } else {
+              const [x, y] = qCtrl.projector.toScreen(...round.deck[round.index].settlement.coord);
+              qCtrl._evaluateLocateClick(x, y);
+            }
+          };
+          const finish = (round) => {
+            qCtrl.challenge = round;
+            if (variant === 'era') qCtrl._finishEraChallenge();
+            else qCtrl._finishChallenge();
+          };
+          const oldRound = openRound(yesterday);
+          const currentRound = openRound(today);
+          answer(currentRound);
+          const todayProgress = qCtrl._readDailyProgress(variant, today);
+          assert(todayProgress, `${variant}: today's first answer persists`);
+
+          answer(oldRound);
+          assert.deepStrictEqual(qCtrl._readDailyProgress(variant, today), todayProgress,
+            `${variant}: a late answer must not overwrite today's progress`);
+          finish(oldRound);
+          assert.deepStrictEqual(qCtrl._readDailyProgress(variant, today), todayProgress,
+            `${variant}: an older finish must not clear today's progress`);
+          assert.strictEqual(oldRound.isDaily, true);
+          assert.strictEqual(oldRound.dailyDate, yesterday);
+
+          finish(currentRound);
+          const todayDone = qCtrl._readDailyRecord(variant, today);
+          assert(todayDone, `${variant}: today's finish persists`);
+          const lockedStore = qCtrl._readDailyStore();
+          assert.strictEqual(lockedStore[variant].streak.count, 2);
+          const lateTab = {
+            ...oldRound,
+            history: [],
+            index: 0,
+            answered: false,
+            finished: false,
+            score: 0,
+            _dailyRecorded: false,
+          };
+          answer(lateTab);
+          assert.deepStrictEqual(qCtrl._readDailyStore(), lockedStore,
+            `${variant}: a late answer cannot repopulate progress after today's finish`);
+          finish(lateTab);
+          assert.deepStrictEqual(qCtrl._readDailyStore(), lockedStore,
+            `${variant}: a late finish must not replace today's score or streak`);
+          assert.strictEqual(lateTab.isDaily, true);
+          assert.strictEqual(lateTab.dailyDate, yesterday);
+        }
+
       } finally {
         qCtrl._dailyDateOverride = null;
         sandbox.localStorage = savedLs;
