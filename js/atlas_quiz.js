@@ -219,6 +219,9 @@
       if (!dateKey) return;
       const store = this._readDailyStore();
       const entry = store[variant] && typeof store[variant] === 'object' ? store[variant] : {};
+      // A tab that crossed Beijing midnight must not replace newer progress or a locked score.
+      if ((entry.progress && entry.progress.date > dateKey) ||
+          (entry.done && entry.done.date >= dateKey)) return;
       entry.progress = { date: dateKey, ...progress };
       store[variant] = entry;
       this._writeDailyStore(store);
@@ -236,7 +239,8 @@
       if (!dateKey) return null;
       const store = this._readDailyStore();
       const entry = store[variant] && typeof store[variant] === 'object' ? store[variant] : {};
-      delete entry.progress;
+      if (entry.done && entry.done.date > dateKey) return null;
+      if (entry.progress && entry.progress.date <= dateKey) delete entry.progress;
       if (!entry.done || entry.done.date !== dateKey) {
         entry.done = { date: dateKey, ...summary };
         const prevDate = this._getPrevDailyDateKey(dateKey);
