@@ -281,5 +281,6 @@ hit.prefecture;                  // 默认为 null；加 --with-prefectures 导�
 - **近似边界与转载署名**：历史疆域与政区边界为示意性近似，并非测绘成果，请勿作为精确或权威依据引用。复用 GPL-3.0 图层时，请注明「江山时序 Jiangshan Atlas」并附[仓库地址](https://github.com/DeanChensj/jiangshan-map)及上文原始来源；含郡州府图层的截图同样受 CHGIS 条款约束。
 - **Fork、镜像与官方名称**：欢迎基于本项目 Fork 或自行部署——请使用 GitHub 的 **Fork** 按钮而非直接复制上传，在站点保留指向本仓库的可见链接（保留页面自带的 GitHub 链接即可，请勿删除），并写明为第三方镜像或衍生项目（如「基于江山时序」或「江山时序非官方镜像」），请勿以「江山时序」官方站点身份出现（官方站点为 [deanchen.me/jiangshan-map](https://deanchen.me/jiangshan-map/)）。
 - **权利人联系与参与贡献**：如果您是某项内容的权利人且认为使用不当，请[提交 issue](https://github.com/DeanChensj/jiangshan-map/issues)。参与贡献或提交史料纠错，请参阅 [中文贡献指南 (`CONTRIBUTING_ZH.md`)](CONTRIBUTING_ZH.md)（[English Contributing Guide](CONTRIBUTING.md)）或[提交纠错 issue](https://github.com/DeanChensj/jiangshan-map/issues/new?template=data-error.yml)。
+- **支持维护**：本项目永久免费、无广告、非商业开源；如对你有帮助，欢迎通过 [作者支持页](https://deanchen.me/support/) 或 [Ko-fi](https://ko-fi.com/deanchensj) 随缘请喝杯茶（纯自愿，用于分担域名与服务器开销及支持业余维护，无任何付费权益或数据回报）。
 
 Copyright © 2026 DeanChensj。除上文注明的例外，采用 GPL-3.0（见 [LICENSE](LICENSE)）。
