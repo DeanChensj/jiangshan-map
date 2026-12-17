@@ -4308,6 +4308,24 @@ html[lang="en"] .topic-inline-link {
   margin-left: 0.6em;
 }
 
+#genealogy-lore .ev-src {
+  margin-top: 3px;
+  padding-top: 4px;
+  border-top: 1px solid rgba(181, 69, 47, 0.18);
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 1.45;
+  text-align: right;
+}
+
+#genealogy-lore .ev-src-work {
+  white-space: nowrap;
+}
+
+#genealogy-lore .ev-src-work + .ev-src-work {
+  margin-left: 0.6em;
+}
+
 .disclaimer-box {
   margin-top: auto;
   font-size: 10.5px;
@@ -5142,6 +5160,9 @@ html[lang="en"] .genealogy-list li {
   }
   #milestone-list .ev-src {
     font-size: 11px;
+  }
+  #genealogy-lore .ev-src {
+    font-size: 10.5px;
   }
   #scrubber-dock {
     gap: 8px;

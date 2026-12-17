@@ -7277,14 +7277,17 @@
     }
 
     // Join chapters of one cited work cleanly, omitting repeated "卷" after the first.
-    _formatMilestoneChapters(chapters) {
+    _formatMilestoneChapters(chapters, maxChapters = 0) {
       const list = (chapters || []).filter(Boolean);
-      return list
+      const capped = maxChapters > 0 && list.length > maxChapters;
+      const shown = capped ? list.slice(0, maxChapters) : list;
+      const joined = shown
         .map((c, j) => (j > 0 && list[0].startsWith('卷') && c.startsWith('卷') ? c.slice(1) : c))
         .join('、');
+      return capped ? `${joined}等` : joined;
     }
 
-    // Plain-text full citation string used for hover tooltip when >2 works exist.
+    // Plain-text full citation string used for hover tooltip when >2 works or >maxChapters exist.
     _milestoneSourceText(groups) {
       if (!Array.isArray(groups) || !groups.length) return '';
       return groups
@@ -7292,15 +7295,23 @@
         .join(' ');
     }
 
+    _milestoneSourceNeedsTooltip(groups, maxChapters = 4) {
+      if (!Array.isArray(groups) || !groups.length) return false;
+      return (
+        groups.length > 2 ||
+        groups.some(([, chapters]) => (chapters || []).filter(Boolean).length > maxChapters)
+      );
+    }
+
     // "据《资治通鉴》卷81 《晋书》卷26、43" (at most 2 works, " 等" when more exist).
     // Each work is one unbreakable unit; the line wraps only between works (css/style.css).
-    _milestoneSourceHtml(groups) {
+    _milestoneSourceHtml(groups, maxChapters = 4) {
       if (!Array.isArray(groups) || !groups.length) return '';
       const shown = groups.slice(0, 2);
       const hasMore = groups.length > 2;
       const parts = shown.map(([title, chapters], i) => {
-        const ch = this._formatMilestoneChapters(chapters);
-        const tail = hasMore && i === shown.length - 1 ? ' 等' : '';
+        const ch = this._formatMilestoneChapters(chapters, maxChapters);
+        const tail = hasMore && i === shown.length - 1 && !ch.endsWith('等') ? ' 等' : '';
         return `<span class="ev-src-work">${i ? '' : '据'}《${escHtml(title)}》${escHtml(ch)}${tail}</span>`;
       });
       return parts.join(' ');
@@ -7329,7 +7340,7 @@
       const line = document.createElement('div');
       line.className = 'ev-src';
       line.innerHTML = html;
-      if (Array.isArray(groups) && groups.length > 2) {
+      if (this._milestoneSourceNeedsTooltip(groups)) {
         line.title = this._milestoneSourceText(groups);
       }
       li.appendChild(line);
