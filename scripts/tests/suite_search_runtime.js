@@ -2594,6 +2594,9 @@ async function runSearchRuntimeSuite(ctx) {
     const ColdClass = coldSandbox.window.HistoricalAtlasController;
     assert.strictEqual(typeof ColdClass.prototype._buildPersonTracksAndEvents, 'undefined');
     assert.strictEqual(typeof ColdClass.prototype.openGenealogyAt, 'undefined');
+    assert.strictEqual(typeof ColdClass.prototype.openPolity, 'undefined');
+    assert.strictEqual(typeof ColdClass.prototype.openPolityByKey, 'undefined');
+    assert.strictEqual(typeof ColdClass.prototype._renderPolityPane, 'undefined');
     assert.strictEqual(typeof ColdClass.prototype.openPersonChronicle, 'undefined');
     assert.strictEqual(typeof ColdClass.prototype.locate, 'undefined');
     assert.strictEqual(typeof ColdClass.prototype.resolvePlace, 'undefined');
@@ -2676,6 +2679,107 @@ async function runSearchRuntimeSuite(ctx) {
       assert(loadedScripts.some((u) => u.startsWith('js/atlas_genealogy.js?')));
     });
     await Promise.all([pDone, gDone]);
+
+    // Real async lazy-load & mid-flight cancellation checks for _openPolity / _openPolityByKey
+    const runColdPolityCase = async ({ initState = {}, invoke, midFlight }) => {
+      delete ColdClass.prototype.openGenealogyAt;
+      delete ColdClass.prototype.openPolity;
+      delete ColdClass.prototype.openPolityByKey;
+      let resolveLoad = null;
+      const caseScripts = [];
+      let polCall = null;
+      let polKeyCall = null;
+      const caseCtrl = Object.assign(Object.create(ColdClass.prototype), {
+        locale: 'zh',
+        dynasties: ctrl.dynasties,
+        dynastyIdx: 0,
+        year: 1038,
+        activePerson: null,
+        activePolity: null,
+        challenge: null,
+        _lazyAssetUrl: (relPath, key) => `${relPath}?v=${key}`,
+        _showLazyLoadFailure: () => {
+          throw new Error('Unexpected lazy load failure during cold polity test');
+        },
+        _loadScriptOnce(url) {
+          caseScripts.push(url);
+          return new Promise((resolve) => {
+            resolveLoad = () => {
+              ColdClass.prototype.openGenealogyAt = () => true;
+              ColdClass.prototype.openPolity = (title, opts) => {
+                polCall = [title, opts];
+                return { zh: title };
+              };
+              ColdClass.prototype.openPolityByKey = (key) => {
+                polKeyCall = key;
+                return { key };
+              };
+              resolve();
+            };
+          });
+        },
+        ...initState,
+      });
+      const pending = invoke(caseCtrl);
+      assert(pending && typeof pending.then === 'function', 'Cold polity open must return a Promise');
+      assert(caseScripts.some((u) => u.startsWith('js/atlas_genealogy.js?')));
+      assert.strictEqual(polCall, null, 'openPolity must wait for deferred atlas_genealogy.js');
+      assert.strictEqual(polKeyCall, null, 'openPolityByKey must wait for deferred atlas_genealogy.js');
+      if (midFlight) midFlight(caseCtrl);
+      resolveLoad();
+      const result = await pending;
+      return { result, polCall, polKeyCall };
+    };
+
+    const polAsync = await runColdPolityCase({
+      invoke: (c) => c._openPolity('西夏', { zoom: false }),
+    });
+    assert.deepStrictEqual(polAsync.result, { zh: '西夏' });
+    assert.deepStrictEqual(polAsync.polCall, ['西夏', { zoom: false }]);
+
+    const existingPerson = { key: 'sushi' };
+    const polKeyWithPerson = await runColdPolityCase({
+      initState: { activePerson: existingPerson },
+      invoke: (c) => c._openPolityByKey('nantang'),
+    });
+    assert.deepStrictEqual(polKeyWithPerson.result, { key: 'nantang' });
+    assert.strictEqual(polKeyWithPerson.polKeyCall, 'nantang');
+
+    const polCancelYear = await runColdPolityCase({
+      invoke: (c) => c._openPolity('西夏', { zoom: false }),
+      midFlight: (c) => {
+        c.year = 1127;
+      },
+    });
+    assert.strictEqual(polCancelYear.result, null);
+    assert.strictEqual(polCancelYear.polCall, null);
+
+    const polKeyCancelClose = await runColdPolityCase({
+      invoke: (c) => c._openPolityByKey('nantang'),
+      midFlight: (c) => {
+        c.closePolity();
+      },
+    });
+    assert.strictEqual(polKeyCancelClose.result, null);
+    assert.strictEqual(polKeyCancelClose.polKeyCall, null);
+
+    const polKeyCancelPerson = await runColdPolityCase({
+      invoke: (c) => c._openPolityByKey('nantang'),
+      midFlight: (c) => {
+        c.activePerson = { key: 'libai' };
+      },
+    });
+    assert.strictEqual(polKeyCancelPerson.result, null);
+    assert.strictEqual(polKeyCancelPerson.polKeyCall, null);
+
+    const polCancelChallenge = await runColdPolityCase({
+      invoke: (c) => c._openPolity('西夏', { zoom: false }),
+      midFlight: (c) => {
+        c.challenge = { active: true };
+      },
+    });
+    assert.strictEqual(polCancelChallenge.result, null);
+    assert.strictEqual(polCancelChallenge.polCall, null);
 
     // Cold-boot _restoreFromQuery & window.atlasAPI lazy-loading verification without atlas_api.js
     const apiCode = fs.readFileSync(path.join(ROOT, 'js', 'atlas_api.js'), 'utf8');

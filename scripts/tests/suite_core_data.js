@@ -841,6 +841,18 @@ async function runCoreDataSuite(ctx) {
     '_resolveEraPlaceAt',
     '_resolveModernIdentity',
     'openGenealogyAt',
+    '_polityPhaseRuns',
+    '_polityProfileFor',
+    '_resolvePolity',
+    '_polityStages',
+    '_polityEvents',
+    'openPolity',
+    'openPolityByKey',
+    '_uncuratedPolityMeta',
+    '_polityRulerLabel',
+    '_renderPolityPane',
+    '_highlightPolityEvent',
+    '_getPolityMonarchs',
   ];
   const CONTROLLER_STATIC_PROPS = [
     'PERSON_PROFILES',

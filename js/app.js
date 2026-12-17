@@ -16,7 +16,6 @@
       : null;
   const RING_BBOX_WEAK = new WeakMap();
   const SHAPE_BBOX_WEAK = new WeakMap();
-  const SHAPE_SIG_WEAK = new WeakMap();
   const PREF_BOUNDARY_MESH_CACHE = new WeakMap();
   const setSvgAttribute = (node, name, value) => {
     const text = String(value);
@@ -1196,6 +1195,58 @@
           );
         }
         return false;
+      });
+    }
+
+    _openPolity(title, opts = {}) {
+      const seq = (this._polityOpenSeq = (this._polityOpenSeq || 0) + 1);
+      if (typeof this.openPolity === 'function') {
+        this._clearLazyRetryListener();
+        return this.openPolity(title, opts);
+      }
+      const startYear = this.year;
+      const startPerson = this.activePerson;
+      const startChallenge = this.challenge;
+      return this._ensureGenealogy().then((ok) => {
+        if (
+          seq !== this._polityOpenSeq ||
+          this.year !== startYear ||
+          (this.activePerson && this.activePerson !== startPerson) ||
+          (this.challenge && this.challenge !== startChallenge)
+        ) {
+          return null;
+        }
+        if (ok && typeof this.openPolity === 'function') {
+          this._clearLazyRetryListener();
+          return this.openPolity(title, opts);
+        }
+        this._showLazyLoadFailure('genealogy', () => this._openPolity(title, opts));
+        return null;
+      });
+    }
+
+    _openPolityByKey(key) {
+      const seq = (this._polityOpenSeq = (this._polityOpenSeq || 0) + 1);
+      if (typeof this.openPolityByKey === 'function') {
+        this._clearLazyRetryListener();
+        return this.openPolityByKey(key);
+      }
+      const startPerson = this.activePerson;
+      const startChallenge = this.challenge;
+      return this._ensureGenealogy().then((ok) => {
+        if (
+          seq !== this._polityOpenSeq ||
+          (this.activePerson && this.activePerson !== startPerson) ||
+          (this.challenge && this.challenge !== startChallenge)
+        ) {
+          return null;
+        }
+        if (ok && typeof this.openPolityByKey === 'function') {
+          this._clearLazyRetryListener();
+          return this.openPolityByKey(key);
+        }
+        this._showLazyLoadFailure('genealogy', () => this._openPolityByKey(key));
+        return null;
       });
     }
 
@@ -5972,230 +6023,11 @@
       return year >= mf && year <= mt;
     }
 
-    _polityPhaseRuns() {
-      if (this._polityRunsCache) return this._polityRunsCache;
-      const runs = [];
-      for (const d of this.dynasties || []) {
-        const phases =
-          Array.isArray(d.phases) && d.phases.length
-            ? d.phases
-            : [{ snap: `s_${d.key}`, until: d.toYear + 1 }];
-        let start = d.fromYear;
-        for (let pi = 0; pi < phases.length; pi++) {
-          const ph = phases[pi];
-          const endY =
-            pi === phases.length - 1
-              ? Math.max(ph.until - 1, this._clampYearToDynasty(d, d.toYear))
-              : ph.until - 1;
-          runs.push({ dynasty: d, from: start, to: endY, snapKey: ph.snap });
-          start = ph.until;
-        }
-      }
-      this._polityRunsCache = runs;
-      return runs;
-    }
-
-    _polityProfileFor(title, year) {
-      if (!title) return null;
-      for (const p of HistoricalAtlasController.POLITY_PROFILES) {
-        if ((p.titles || []).includes(title) && this._polityInRange(p, year)) return p;
-      }
-      return null;
-    }
-
     _polityPolsInSnap(desc, snap) {
       if (!desc || !snap) return [];
       return (snap.polities || []).filter(
         (p) => p.role !== 'neighbor' && desc.titles.includes(p.title)
       );
-    }
-
-    _resolvePolity(title, year) {
-      const prof = this._polityProfileFor(title, year);
-      if (prof) return { ...prof, curated: true };
-      // Uncurated regimes (warlords, short-lived rivals) get the contiguous span in which the
-      // title is drawn on the map around `year`.
-      const runs = this._polityPhaseRuns().filter((r) => {
-        const snap = this.snapshots && this.snapshots[r.snapKey];
-        return snap && (snap.polities || []).some((p) => p.role !== 'neighbor' && p.title === title);
-      });
-      let from = year;
-      let to = year;
-      const hit = runs.find((r) => year >= r.from && year <= r.to);
-      if (hit) {
-        from = hit.from;
-        to = hit.to;
-        let grew = true;
-        while (grew) {
-          grew = false;
-          for (const r of runs) {
-            if (r.from < from && r.to >= from - 1) {
-              from = r.from;
-              grew = true;
-            }
-            if (r.to > to && r.from <= to + 1) {
-              to = r.to;
-              grew = true;
-            }
-          }
-        }
-      }
-      const bare = title.replace(/[（(][^）)]*[）)]/g, '').trim();
-      const inner = (title.match(/[（(]([^）)]*)[）)]/) || [])[1] || '';
-      const stopKws = new Set([
-        '北方', '河北', '江东', '荆州', '益州', '荆益', '荆扬', '交州', '兖豫', '幽州', '冀州', '凉州',
-        '关陇', '汉中', '辽东', '西州', '湖南', '云南', '关中', '浙江', '河东', '内附', '日占', '荷占',
-        '德租', '英租', '俄租', '日军侵占', '沙俄侵占', '孤悬坚守', '总制院辖', '驻藏大臣', '两广统一',
-        '自治', '苏控', '北洋政府', '西南各系', '甘宁青',
-      ]);
-      const oneCharKws = {
-        周: ['周威烈王', '周安王', '周室', '东周', '洛邑'],
-        宋: ['宋国', '灭宋', '商丘'],
-        鲁: ['鲁国', '曲阜', '邹邑'],
-        越: ['越王', '越国', '灭越'],
-        蜀: ['灭蜀', '蜀郡', '巴、蜀'],
-        巴: ['灭巴', '巴、蜀', '巴郡'],
-        代: ['代王', '奔代'],
-        赵: ['赵王', '灭赵', '井陉'],
-        齐: ['齐王', '田横', '韩信'],
-        燕: ['燕王', '臧荼', '灭赵'],
-        晋: ['司马炎', '代魏建晋', '三国归晋', '王濬'],
-        元: ['大元', '元大都', '元军', '伯颜', '崖山'],
-        清: ['大清', '皇太极', '松锦', '入关'],
-      };
-      const uncuratedExtraKws = {
-        绿林军: ['绿林', '舂陵', '昆阳', '更始'],
-        赤眉军: ['赤眉', '刘盆子', '成昌', '崤底'],
-        隗嚣: ['隗嚣', '高平', '陇右', '窦融', '刘秀'],
-        窦融: ['窦融', '河西', '高平', '隗嚣', '刘秀'],
-        马腾: ['董卓', '长安', '凉州'],
-        刘表: ['荆州', '隆中对', '赤壁', '三顾茅庐'],
-        '刘繇 · 孙氏': ['孙策', '江东'],
-        '唐、岐': ['李茂贞', '关中', '藩镇'],
-        清源军: ['留从效', '陈洪进', '南唐', '纳土归宋'],
-        方国珍: ['方国珍', '张士诚', '集庆'],
-        陈友定: ['陈友定', '北伐', '统一江南'],
-        '威海卫（英租）': ['强租', '胶州湾'],
-        '九龙新界（英租）': ['新界', '强租'],
-        '晋系（阎锡山）': ['南北军阀'],
-        西北诸马: ['南北军阀', '直皖战争'],
-        '新疆（杨增新）': ['南北军阀'],
-        西南川滇黔桂各系: ['护法', '直皖战争', '广州', '孙中山'],
-        '川滇黔军阀（刘湘、唐继尧）': ['南北军阀'],
-      };
-      const bareTokens = bare.split(/[·/、\s]+/);
-      const parts = [
-        bare,
-        ...bareTokens,
-        ...(!inner ? bareTokens.flatMap((t) => oneCharKws[t] || []) : []),
-        ...inner.split(/[·/、\s]+/),
-        ...(!inner ? oneCharKws[bare] || [] : []),
-        ...(uncuratedExtraKws[title] || []),
-      ];
-      const keywords = [
-        ...new Set(
-          [title, ...parts]
-            .map((s) => s.trim())
-            .filter((s) => s.length >= 2 && !stopKws.has(s) && !/^\d/.test(s))
-        ),
-      ];
-      return { key: `t:${title}@${from}`, zh: title, en: '', titles: [title], from, to, keywords, curated: false };
-    }
-
-    _polityStages(desc) {
-      const [mf, mt] = this._polityWindow(desc);
-      const stages = [];
-      let lastPols = null;
-      let lastSig = null;
-      const sigOf = (list) =>
-        list
-          .map((p) => {
-            const sh = p && p.shape;
-            if (!sh || typeof sh !== 'object') return String(sh);
-            let s = SHAPE_SIG_WEAK.get(sh);
-            if (s === undefined) {
-              s = JSON.stringify(sh);
-              SHAPE_SIG_WEAK.set(sh, s);
-            }
-            return s;
-          })
-          .join('\x1f');
-      for (const r of this._polityPhaseRuns()) {
-        if (r.to < mf || r.from > mt) continue;
-        const snap = this.snapshots && this.snapshots[r.snapKey];
-        const pols = this._polityPolsInSnap(desc, snap);
-        if (!pols.length) {
-          lastPols = null;
-          lastSig = null;
-          continue;
-        }
-        const from = Math.max(r.from, mf);
-        const to = Math.min(r.to, mt);
-        if (lastPols && stages.length) {
-          const sameShapeRef =
-            pols.length === lastPols.length &&
-            pols.every((p, i) => p && lastPols[i] && p.shape === lastPols[i].shape);
-          if (sameShapeRef) {
-            stages[stages.length - 1].to = to;
-            continue;
-          }
-          const prevSig = lastSig !== null ? lastSig : (lastSig = sigOf(lastPols));
-          const curSig = sigOf(pols);
-          if (curSig === prevSig) {
-            stages[stages.length - 1].to = to;
-            lastPols = pols;
-            continue;
-          }
-          lastPols = pols;
-          lastSig = curSig;
-        } else {
-          lastPols = pols;
-          lastSig = null;
-        }
-        stages.push({ from, to, snapKey: r.snapKey, title: pols[0].title, caption: snap.caption || '' });
-      }
-      return stages;
-    }
-
-    _polityEvents(desc) {
-      const [rawMf, rawMt] = this._polityWindow(desc);
-      const mf = desc.curated ? rawMf : rawMf - 1;
-      const mt = desc.curated ? rawMt : rawMt + 1;
-      const kws = (desc.keywords || []).filter(Boolean);
-      if (!kws.length) return [];
-      const matches = (text) => kws.some((k) => String(text || '').includes(k));
-      const out = [];
-      const seen = new Set();
-      for (const d of this.dynasties || []) {
-        for (const m of d.milestones || []) {
-          if (m.year < mf || m.year > mt || !matches(m.headline)) continue;
-          const sig = `${m.year}:${m.headline.slice(0, 12)}`;
-          if (seen.has(sig)) continue;
-          seen.add(sig);
-          out.push({ year: m.year, dynasty: d, milestone: m, coord: m.coord || null });
-        }
-      }
-      for (const e of HistoricalAtlasController.PLACE_LANDMARK_EVENTS) {
-        if (e.year < mf || e.year > mt || !matches(e.zh)) continue;
-        const sig = `${e.year}:${e.site || ''}`;
-        if (seen.has(sig)) continue;
-        if (
-          out.some(
-            (x) =>
-              x.year === e.year &&
-              x.coord &&
-              e.coord &&
-              Math.hypot(x.coord[0] - e.coord[0], x.coord[1] - e.coord[1]) < 0.6
-          )
-        ) {
-          continue;
-        }
-        seen.add(sig);
-        const d = (this.dynasties || []).find((x) => x.key === e.dynastyKey) || null;
-        out.push({ year: e.year, dynasty: d, landmark: e, coord: e.coord || null });
-      }
-      out.sort((a, b) => a.year - b.year);
-      return out;
     }
 
     _polityRulers(desc) {
@@ -6255,89 +6087,6 @@
       );
     }
 
-    openPolity(title, opts = {}) {
-      this._clearCorridor({ renderLegend: false });
-      if (this.activePerson && typeof this.closeGenealogyCard === 'function') {
-        this.closeGenealogyCard({ skipMilestoneRestore: true });
-      }
-      this._scheduleUrlSync();
-      const desc = this._resolvePolity(title, this.year);
-      const cur = this.dynasties[this.dynastyIdx];
-      const snap = this.snapshots[this._resolveSnapKey(cur, this.year)] || this.lastRenderedSnap;
-      if (this.paneCollapsed) this.toggleChroniclePane(false);
-      // The open event balloon would sit on top of the realm being focused.
-      if (this.activeMilestone && this.milestoneBalloon) this.closeMilestoneBalloon();
-      if (!desc.curated && this._isEraMainPolity(title, cur)) {
-        // The era's own regime: its "profile" is the era overview, so focus the map instead.
-        if (this.activePolity) this.closePolity();
-        // On phones the bottom sheet would hide the very realm being focused.
-        if (this._isMobileViewport() && this.mobileChronicleOpen) this.toggleMobileChronicle(false);
-        this.eraFocus = { dynastyKey: cur.key };
-        if (opts.zoom !== false) this._zoomToPolity(title, snap);
-        this._pinChroniclePaneTop(() => !this.activePolity);
-        this._setPolityFocus(null);
-        this._lastLegendKey = null;
-        if (this.lastRenderedSnap) this._renderLegendBox(this.lastRenderedSnap);
-        if (!this._isLoreDetailLoaded()) {
-          this._ensureLoreDetail().then(() => {
-            if (
-              this._isLoreDetailLoaded() &&
-              this.eraFocus &&
-              cur &&
-              this.eraFocus.dynastyKey === cur.key &&
-              !this.activePolity
-            ) {
-              this.openPolity(title, { ...opts, zoom: false });
-            }
-          });
-        }
-        return null;
-      }
-      this.eraFocus = null;
-      // An embed has no chronicle pane, so never open the mobile bottom sheet over the map.
-      if (!this.embed && this._isMobileViewport() && !this.mobileChronicleOpen) this.toggleMobileChronicle(true);
-      const pol = this._polityPolsInSnap(desc, snap)[0];
-      desc.tint = (pol && pol.tint) || '';
-      desc.role = (pol && pol.role) || '';
-      this.activePolity = desc;
-      if (this.embed) this._syncEmbedBadge();
-      if (pol && opts.zoom !== false) this._zoomToPolity(pol.title, snap);
-      if (cur) this._renderChroniclePane(cur);
-      this._pinChroniclePaneTop(() => this.activePolity === desc);
-      this._setPolityFocus(null);
-      this._lastLegendKey = null;
-      if (this.lastRenderedSnap) this._renderLegendBox(this.lastRenderedSnap);
-      if (!this._fullSnapshotsLoaded) {
-        this._ensureFullSnapshots().then(() => {
-          const c = this.dynasties[this.dynastyIdx];
-          if (this.activePolity === desc && c && this._fullSnapshotsLoaded) {
-            const freshSnap = this.snapshots[this._resolveSnapKey(c, this.year)] || this.lastRenderedSnap;
-            const freshPol = this._polityPolsInSnap(desc, freshSnap)[0];
-            if (freshPol) {
-              desc.tint = freshPol.tint || desc.tint;
-              desc.role = freshPol.role || desc.role;
-            }
-            if (!desc.curated) {
-              const refreshed = this._resolvePolity(title, this.year);
-              if (refreshed) {
-                desc.from = refreshed.from;
-                desc.to = refreshed.to;
-              }
-            }
-            this._renderChroniclePane(c);
-          }
-        });
-      }
-      if (!this._isLoreDetailLoaded()) {
-        this._ensureLoreDetail().then(() => {
-          if (this._isLoreDetailLoaded() && this.activePolity === desc) {
-            this.openPolity(title, { ...opts, zoom: false });
-          }
-        });
-      }
-      return desc;
-    }
-
     _pinChroniclePaneTop(stillValid) {
       const paneEl = this._id('chronicle-pane');
       if (this._chronicleScrollRaf && typeof cancelAnimationFrame === 'function') {
@@ -6381,38 +6130,8 @@
       if (this.lastRenderedSnap) this._renderLegendBox(this.lastRenderedSnap);
     }
 
-    openPolityByKey(key) {
-      const k = String(key || '').trim().toLowerCase();
-      const prof = HistoricalAtlasController.POLITY_PROFILES.find(
-        (p) => p.key === k || p.zh === key || String(p.en).toLowerCase() === k
-      );
-      if (!prof) {
-        if (!this._isLoreDetailLoaded()) {
-          return this._ensureLoreDetail().then(() =>
-            this._isLoreDetailLoaded() ? this.openPolityByKey(key) : null
-          );
-        }
-        return null;
-      }
-      const go = () => {
-        const desc = { ...prof, curated: true };
-        let y = this.year;
-        const curSnap = this.snapshots[this._resolveSnapKey(this.dynasties[this.dynastyIdx], y)];
-        if (!this._polityInRange(desc, y) || !this._polityPolsInSnap(desc, curSnap).length) {
-          const stages = this._polityStages(desc);
-          const st = stages.find((s) => s.to >= desc.from) || stages[0];
-          y = st ? Math.max(st.from, Math.min(desc.from, st.to)) : desc.from;
-          this.jumpToYear(y);
-        }
-        const snap = this.snapshots[this._resolveSnapKey(this.dynasties[this.dynastyIdx], this.year)];
-        const pol = this._polityPolsInSnap(desc, snap)[0];
-        return this.openPolity(pol ? pol.title : prof.titles[0]);
-      };
-      if (this._fullSnapshotsLoaded) return go();
-      return this._ensureFullSnapshots().then(go);
-    }
-
     closePolity() {
+      this._polityOpenSeq = (this._polityOpenSeq || 0) + 1;
       if (!this.activePolity) return;
       this.activePolity = null;
       this._scheduleUrlSync();
@@ -6445,260 +6164,6 @@
       if (seatLabel) seatLabel.textContent = this.uiStr('capital_k', '都城');
       const titleEl = this._id('dynasty-title');
       if (titleEl && titleEl.classList) titleEl.classList.remove('is-long');
-    }
-
-    _uncuratedPolityMeta(desc, eraName, name, span) {
-      const zh = desc.zh || '';
-      if (/[（(](?:德租|英租|俄租|法租|租借)[）)]/.test(zh)) {
-        return {
-          seatZh: `${eraName} · 近代租借地`,
-          seatEn: `Leased territory (${eraName})`,
-          summaryZh: `「${zh}」为${eraName}时期列强强租之地，地图上可见于 ${span}。下方列出其辖境变迁与相关史事。`,
-          summaryEn: `${name} was a foreign-leased territory drawn on the map during ${eraName} (${span}). Its mapped stages and related events are listed below.`,
-        };
-      }
-      if (/[（(](?:日占|荷占|日军侵占|沙俄侵占)[）)]/.test(zh)) {
-        return {
-          seatZh: `${eraName} · 被占地区`,
-          seatEn: `Occupied territory (${eraName})`,
-          summaryZh: `「${zh}」为${eraName}时期被外力侵占或割占的地区，地图上可见于 ${span}。下方列出其范围变化与相关史事。`,
-          summaryEn: `${name} represents territory under foreign occupation on the map during ${eraName} (${span}). Its mapped stages and related events are listed below.`,
-        };
-      }
-      if (desc.role === 'protectorate' && /自治/.test(zh)) {
-        return {
-          seatZh: `${eraName} · 边疆自治地区`,
-          seatEn: `Autonomous frontier (${eraName})`,
-          summaryZh: `「${zh}」为${eraName}时期的边疆自治地区，地图上可见于 ${span}。下方列出其范围变迁与相关史事。`,
-          summaryEn: `${name} appears as an autonomous frontier region on the map during ${eraName} (${span}). Its mapped stages and related events are listed below.`,
-        };
-      }
-      if (desc.role === 'protectorate' && /破敌/.test(zh)) {
-        return {
-          seatZh: `${eraName} · 域外战事标注`,
-          seatEn: `External campaign (${eraName})`,
-          summaryZh: `「${zh}」为${eraName}时期的域外战事标注，地图上可见于 ${span}。下方列出相关史事。`,
-          summaryEn: `${name} marks an external military campaign on the map during ${eraName} (${span}). Related events are listed below.`,
-        };
-      }
-      if (desc.role === 'protectorate') {
-        return {
-          seatZh: `${eraName} · 边疆辖区`,
-          seatEn: `Frontier jurisdiction (${eraName})`,
-          summaryZh: `「${zh}」为${eraName}时期设置的边疆辖区或都护机构，地图上可见于 ${span}。下方列出其辖境变迁与相关史事。`,
-          summaryEn: `${name} was a frontier jurisdiction or protectorate drawn on the map during ${eraName} (${span}). Its territorial stages and related events are listed below.`,
-        };
-      }
-      return {
-        seatZh: `${eraName} · 并立政权`,
-        seatEn: `Regime within ${eraName}`,
-        summaryZh: `「${zh}」为${eraName}时期并立的政权之一，地图上可见于 ${span}。下方列出其疆域变迁与相关史事。`,
-        summaryEn: `${name} is one of the regimes drawn on the map during ${eraName} (${span}). Its territorial stages and related events are listed below.`,
-      };
-    }
-
-    _polityRulerLabel(desc, en) {
-      const k = desc && desc.key;
-      if (k === 'taiwan_dutch' || k === 'manchukuo' || k === 'jp_occupied_china') {
-        return en ? 'Authority' : this._zh('统治');
-      }
-      if (
-        k === 'xiyu_duhufu' ||
-        k === 'anxi_duhufu' ||
-        k === 'anbei_duhufu' ||
-        k === 'andong_duhufu' ||
-        k === 'beiting_duhufu'
-      ) {
-        return en ? 'Governors' : this._zh('历任');
-      }
-      if (
-        k === 'beiyang_wanxi' ||
-        k === 'beiyang_zhixi' ||
-        k === 'beiyang_fengxi' ||
-        k === 'guangzhou_gov' ||
-        k === 'shanganning' ||
-        k === 'guiyijun' ||
-        k === 'qingyuanjun' ||
-        k === 'wupingjun' ||
-        k === 'jinghai_jiaozhou' ||
-        k === 'liangzhou_liugu' ||
-        k === 'shixie' ||
-        k === 'liuzhang' ||
-        k === 'liubiao' ||
-        k === 'yuanshao' ||
-        k === 'zhanglu' ||
-        k === 'gongsun_liaodong'
-      ) {
-        return en ? 'Leaders' : this._zh('主政');
-      }
-      return en ? 'Rulers' : this._zh('帝系');
-    }
-
-    _renderPolityPane(dynasty) {
-      const desc = this.activePolity;
-      const en = this.locale === 'en';
-      const setText = (id, text) => {
-        const el = this._id(id);
-        if (el) el.textContent = text;
-      };
-      const pane = this._id('chronicle-pane');
-      if (pane) {
-        if (pane.classList) pane.classList.add('is-polity-mode');
-        if (pane.style && pane.style.setProperty && desc.tint) {
-          pane.style.setProperty('--dynasty-accent', desc.tint);
-        }
-      }
-      const name = en ? desc.en || this.trTerm(desc.zh) : this._zh(desc.zh);
-      const eraName = this.dynastyName(dynasty);
-      const span = `${this.formatYear(desc.from, true)} — ${this.formatYear(desc.to, true)}`;
-      const fallbackMeta = desc.curated ? null : this._uncuratedPolityMeta(desc, eraName, name, span);
-      setText('dynasty-title', name);
-      const titleEl = this._id('dynasty-title');
-      if (titleEl && titleEl.classList) titleEl.classList.toggle('is-long', name.length > (en ? 18 : 4));
-      setText('dynasty-span', desc.curated ? span : `${span}${en ? ' (on map)' : '（图中所见）'}`);
-      // Uncurated regimes have no verified capital; label the row as the era instead.
-      setText('txt-seat-label', desc.curated ? this.uiStr('capital_k', '都城') : en ? 'Era' : this._zh('时代'));
-      setText(
-        'dynasty-seat',
-        desc.curated
-          ? en
-            ? desc.seatEn || desc.seatZh
-            : this._zh(desc.seatZh)
-          : en
-            ? fallbackMeta.seatEn
-            : this._zh(fallbackMeta.seatZh)
-      );
-      setText(
-        'dynasty-summary',
-        desc.curated
-          ? en
-            ? desc.summaryEn
-            : this._zh(desc.summaryZh)
-          : en
-            ? fallbackMeta.summaryEn
-            : this._zh(fallbackMeta.summaryZh)
-      );
-      setText(
-        'txt-milestones-heading',
-        en ? 'Related Events' : this._zh('相关大事')
-      );
-
-      const back = this._id('polity-backbar');
-      if (back) {
-        back.textContent = en ? `← ${eraName} overview` : this._zh(`← 返回${eraName}全景`);
-        if (back.classList) back.classList.remove('is-hidden');
-        if (!back._polityBound && back.addEventListener) {
-          back._polityBound = true;
-          back.addEventListener('click', () => this.closePolity());
-        }
-      }
-
-      const stages = this._polityStages(desc);
-      const polityMonarchs = this._getPolityMonarchs(desc);
-      const rulers = polityMonarchs.length ? '' : this._polityRulers(desc);
-      const extra = this._id('polity-extra');
-      if (extra) {
-        let html = '';
-        if (rulers) {
-          html += `<div class="polity-row"><span class="seat-tag">${escHtml(this._polityRulerLabel(desc, en))}</span><span class="polity-rulers">${escHtml(rulers)}</span></div>`;
-        }
-        if (stages.length) {
-          const chips = stages
-            .map(
-              (s, i) =>
-                `<button type="button" class="polity-stage-chip" data-idx="${i}" title="${escHtml(this.trTerm(s.caption))}">${escHtml(this.formatYear(s.from, true))}${s.to > s.from ? `–${escHtml(this.formatYear(s.to, true))}` : ''}</button>`
-            )
-            .join('');
-          html += `<div class="polity-row polity-stages-row"><span class="seat-tag">${en ? 'Territory' : this._zh('疆域')}</span><span class="polity-stages">${chips}</span></div>`;
-        }
-        extra.innerHTML = html;
-        if (extra.classList) extra.classList.toggle('is-hidden', !html);
-        if (extra.querySelectorAll) {
-          extra.querySelectorAll('.polity-stage-chip').forEach((btn) => {
-            const st = stages[Number(btn.dataset.idx)];
-            if (!st) return;
-            btn.addEventListener('pointerenter', (e) => {
-              if (e.pointerType !== 'touch') this._previewStageGhost(st.snapKey);
-            });
-            btn.addEventListener('pointerleave', (e) => {
-              if (e.pointerType !== 'touch') this._clearPreviewGhost();
-            });
-            btn.addEventListener('click', () => {
-              this.stopAutoplay();
-              // Stages may begin before the formal founding (matchFrom); land on the founding year when possible.
-              this.jumpToYear(desc.from <= st.to ? Math.max(st.from, desc.from) : st.from);
-              const s = this.snapshots[st.snapKey];
-              if (s) this._zoomToPolity(st.title, s);
-            });
-          });
-        }
-      }
-      this._polityStagesCache = stages;
-      this._renderMonarchSection(polityMonarchs, {
-        scopeKey: `polity:${desc.key || desc.zh}`,
-        toYear: desc.to,
-        clampFn: (y) => Math.max(desc.from, Math.min(desc.to, y)),
-      });
-
-      const ul = this._id('milestone-list');
-      if (ul) {
-        ul.innerHTML = '';
-        this._lastHighlightedMilestoneKey = null;
-        const events = this._polityEvents(desc);
-        this._polityEventsCache = events;
-        for (const ev of events) {
-          const li = document.createElement('li');
-          const yrLabel = en ? this.formatYear(ev.year) : `${ev.year <= 0 ? '前' + -ev.year : ev.year} 年`;
-          const text = ev.milestone
-            ? this.milestoneHeadline(ev.dynasty, ev.milestone)
-            : en
-              ? ev.landmark.en || ev.landmark.zh
-              : this._zh(ev.landmark.zh);
-          li.innerHTML = `<span class="ev-yr">${yrLabel}</span><span>${text}</span>`;
-          li.addEventListener('click', () => {
-            this.stopAutoplay();
-            if (window.innerWidth <= 900 && this.mobileChronicleOpen) this.toggleMobileChronicle(false);
-            const milestonesHidden = this._isMilestonesHidden();
-            this.jumpToYear(ev.year);
-            if (ev.milestone && ev.dynasty) {
-              this.openMilestoneBalloon(ev.dynasty, ev.milestone, { fromChronicle: true });
-            }
-            if (!milestonesHidden && ev.coord) this._panToward(ev.coord[0], ev.coord[1]);
-          });
-          ul.appendChild(li);
-        }
-        if (!events.length) {
-          const li = document.createElement('li');
-          li.className = 'polity-empty';
-          if (typeof li.setAttribute === 'function') li.setAttribute('aria-disabled', 'true');
-          li.textContent = en
-            ? 'No dedicated chronicle entries yet; drag the timeline to watch its territory change.'
-            : this._zh('暂无专属编年条目，可拖动时间轴查看其疆域演变。');
-          ul.appendChild(li);
-        }
-      }
-      this._highlightPolityEvent();
-      if (this.locale === 'zh-tw' && pane) this._applyZhHantDom(pane);
-    }
-
-    _highlightPolityEvent() {
-      const ul = this._id('milestone-list');
-      const events = this._polityEventsCache || [];
-      if (ul && ul.children) {
-        let idx = -1;
-        events.forEach((ev, i) => {
-          if (ev.year <= this.year) idx = i;
-        });
-        Array.from(ul.children).forEach((el, i) => el.classList && el.classList.toggle('is-current', i === idx));
-      }
-      const extra = this._id('polity-extra');
-      if (extra && extra.querySelectorAll) {
-        const stages = this._polityStagesCache || [];
-        extra.querySelectorAll('.polity-stage-chip').forEach((btn) => {
-          const st = stages[Number(btn.dataset.idx)];
-          btn.classList.toggle('is-current', Boolean(st && this.year >= st.from && this.year <= st.to));
-        });
-      }
     }
 
     _renderGhostDiff(refSnap, mode = 'fade') {
@@ -6973,7 +6438,7 @@
         entry.addEventListener('click', () => {
           if (isEraFocused) this.clearEraFocus();
           else if (isActive) this.closePolity();
-          else this.openPolity(p.title);
+          else this._openPolity(p.title);
         });
         entry.setAttribute('role', 'button');
         entry.setAttribute('tabindex', '0');
@@ -7240,7 +6705,7 @@
       if (this.eraFocus && (!dynasty || this.eraFocus.dynastyKey !== dynasty.key)) this.eraFocus = null;
       if (this.activePolity) {
         if (this._polityInRange(this.activePolity, this.year)) {
-          this._renderPolityPane(dynasty);
+          if (typeof this._renderPolityPane === 'function') this._renderPolityPane(dynasty);
           return;
         }
         this.activePolity = null;
@@ -7463,59 +6928,6 @@
       });
     }
 
-    _getPolityMonarchs(desc) {
-      if (!desc || desc.from >= 1912) return [];
-      const titles = Array.isArray(desc.titles) ? desc.titles : [];
-      const track = (HistoricalAtlasController.REGIONAL_ERA_TRACKS || []).find(
-        (t) =>
-          (t.polities || []).some((p) => titles.includes(p)) &&
-          t.spans.length &&
-          t.spans[0][0] <= desc.to &&
-          t.until >= desc.from
-      );
-      let spans = null;
-      let matchFn = null;
-      if (track) {
-        spans = track.spans;
-        matchFn = ([y]) => y <= desc.to;
-      } else if (Array.isArray(desc.monarchPrefix) && desc.monarchPrefix.length) {
-        spans = HistoricalAtlasController.CHINESE_ERA_SPANS || [];
-        matchFn = ([y, , , mzh]) =>
-          y <= desc.to && desc.monarchPrefix.some((px) => String(mzh || '').startsWith(px));
-      }
-      if (!spans) return [];
-      const prefixes = [
-        track && track.regime,
-        desc.zh,
-        ...titles,
-        ...(desc.monarchPrefix || []),
-        '南朝宋', '南朝齐', '南朝梁', '南朝陈',
-        '后梁', '后唐', '后晋', '后汉', '后周',
-        '武周', '清', '元', '吴',
-      ]
-        .filter(Boolean)
-        .sort((a, b) => b.length - a.length);
-      const endBoundYear = track ? Math.min(track.until || desc.to, desc.to) : desc.to;
-      const list = this._collectMonarchsFromSpans(spans, {
-        matchFn,
-        endBoundYear,
-        minYear: desc.from,
-        maxYear: desc.to,
-        stripFn: (raw) => {
-          const px = prefixes.find((p) => raw.startsWith(p) && raw.length > p.length);
-          return px ? raw.slice(px.length) : raw;
-        },
-        eraPrefixRe: null,
-      });
-      if (list.length > 1) {
-        const suffix = (list[0].en.match(/ of [^→]+$/) || [])[0];
-        if (suffix && list.every((r) => r.en.endsWith(suffix))) {
-          for (const r of list) r.en = r.en.slice(0, -suffix.length);
-        }
-      }
-      return list;
-    }
-
     _formatMonarchSpan(from, to) {
       if (this.locale === 'en') {
         if (from === to) return from < 0 ? `${Math.abs(from)} BCE` : `${from}`;
@@ -7685,7 +7097,7 @@
     _highlightCurrentMilestone(dynasty) {
       if (this.activePolity) {
         if (this._polityInRange(this.activePolity, this.year)) {
-          this._highlightPolityEvent();
+          if (typeof this._highlightPolityEvent === 'function') this._highlightPolityEvent();
           this._syncDynastyMonarchHighlight(this.activePolity.to);
         } else {
           this.closePolity();
@@ -13915,7 +13327,7 @@
       }
       if (q.has('polity')) {
         const pKey = (q.get('polity') || '').trim();
-        if (pKey) afterFullSnapshots(() => this.openPolityByKey(pKey));
+        if (pKey) afterFullSnapshots(() => this._openPolityByKey(pKey));
       }
       if (q.has('layers')) {
         setTimeout(() => {

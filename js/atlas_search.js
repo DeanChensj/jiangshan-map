@@ -1694,7 +1694,7 @@
       }
 
       if (item.kind === 'polity') {
-        this.openPolityByKey(item.polityKey);
+        this._openPolityByKey(item.polityKey);
         return;
       }
 
