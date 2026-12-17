@@ -11464,21 +11464,31 @@
       }
     }
 
-    _closeQuizPopover() {
-      const quizPopover = this._id('quiz-popover');
-      const chalBtn = this._id('act-challenge');
+    static _closePopover(ctrl, popId, btnId, cls = 'is-active', reqBtn = true) {
+      const pop = ctrl._id(popId);
+      const btn = ctrl._id(btnId);
       if (
-        !quizPopover ||
-        quizPopover.classList.contains('is-hidden') ||
-        !chalBtn ||
-        !chalBtn.classList.contains('is-menu-open')
+        !pop ||
+        pop.classList.contains('is-hidden') ||
+        (reqBtn && (!btn || !btn.classList.contains(cls)))
       ) {
         return false;
       }
-      quizPopover.classList.add('is-hidden');
-      chalBtn.classList.remove('is-menu-open');
-      chalBtn.setAttribute('aria-expanded', 'false');
+      pop.classList.add('is-hidden');
+      if (btn) {
+        btn.classList.remove(cls);
+        btn.setAttribute('aria-expanded', 'false');
+      }
       return true;
+    }
+
+    _closeQuizPopover() {
+      return HistoricalAtlasController._closePopover(
+        this,
+        'quiz-popover',
+        'act-challenge',
+        'is-menu-open'
+      );
     }
 
     _positionQuizPopover() {
@@ -11504,15 +11514,13 @@
     }
 
     _closeLayersPopover() {
-      const layersPopover = this._id('layers-popover');
-      const layersBtn = this._id('act-layers-menu');
-      if (!layersPopover || layersPopover.classList.contains('is-hidden')) return false;
-      layersPopover.classList.add('is-hidden');
-      if (layersBtn) {
-        layersBtn.classList.remove('is-active');
-        layersBtn.setAttribute('aria-expanded', 'false');
-      }
-      return true;
+      return HistoricalAtlasController._closePopover(
+        this,
+        'layers-popover',
+        'act-layers-menu',
+        'is-active',
+        false
+      );
     }
 
     _resetMoreCopyUi() {
@@ -11528,38 +11536,19 @@
 
     _closeMorePopover() {
       this._moreCopySeq = (this._moreCopySeq || 0) + 1;
-      const morePopover = this._id('more-popover');
-      const moreBtn = this._id('act-more-menu');
       this._resetMoreCopyUi();
-      if (
-        !morePopover ||
-        morePopover.classList.contains('is-hidden') ||
-        !moreBtn ||
-        !moreBtn.classList.contains('is-active')
-      ) {
-        return false;
-      }
-      morePopover.classList.add('is-hidden');
-      moreBtn.classList.remove('is-active');
-      moreBtn.setAttribute('aria-expanded', 'false');
-      return true;
+      return HistoricalAtlasController._closePopover(this, 'more-popover', 'act-more-menu');
     }
 
     _closeLocalePopover() {
-      const locPopover = this._id('locale-popover');
-      const locBtn = this._id('act-locale-menu');
-      if (
-        !locPopover ||
-        locPopover.classList.contains('is-hidden') ||
-        !locBtn ||
-        !locBtn.classList.contains('is-active')
-      ) {
-        return false;
-      }
-      locPopover.classList.add('is-hidden');
-      locBtn.classList.remove('is-active');
-      locBtn.setAttribute('aria-expanded', 'false');
-      return true;
+      return HistoricalAtlasController._closePopover(this, 'locale-popover', 'act-locale-menu');
+    }
+
+    _closeHeaderPopovers(except) {
+      if (except !== 'quiz') this._closeQuizPopover();
+      if (except !== 'layers') this._closeLayersPopover();
+      if (except !== 'more') this._closeMorePopover();
+      if (except !== 'locale') this._closeLocalePopover();
     }
 
     // Dismiss the topmost active popover, sheet, or mode one layer at a time.
@@ -11913,12 +11902,7 @@
       if (searchInp && searchList) {
         const searchBox = this._id('map-search-box');
         const clearSearchBtn = this._id('act-clear-search');
-        const closeTopPopovers = () => {
-          this._closeQuizPopover();
-          this._closeLayersPopover();
-          this._closeMorePopover();
-          this._closeLocalePopover();
-        };
+        const closeTopPopovers = () => this._closeHeaderPopovers();
         if (searchBox) {
           searchBox.addEventListener('click', (e) => {
             if (clearSearchBtn && e.target === clearSearchBtn) return;
@@ -12063,9 +12047,7 @@
       if (chalBtn) {
         chalBtn.addEventListener('click', (e) => {
           e.stopPropagation();
-          this._closeLayersPopover();
-          this._closeMorePopover();
-          this._closeLocalePopover();
+          this._closeHeaderPopovers('quiz');
           this._closeQuickSearch();
           if (this.challenge) {
             this._closeQuizPopover();
@@ -12112,25 +12094,13 @@
             });
           }
         }
-        document.addEventListener('pointerdown', (e) => {
-          if (
-            !quizPopover.classList.contains('is-hidden') &&
-            !quizPopover.contains(e.target) &&
-            !chalBtn.contains(e.target)
-          ) {
-            this._closeQuizPopover();
-          }
-        });
       }
 
       const annotTriggerBtn = this._id('act-annotate');
       if (annotTriggerBtn) {
         annotTriggerBtn.addEventListener('click', (e) => {
           e.stopPropagation();
-          this._closeQuizPopover();
-          this._closeLayersPopover();
-          this._closeMorePopover();
-          this._closeLocalePopover();
+          this._closeHeaderPopovers();
           this._closeQuickSearch();
           if (this._annot && this._annot.open && typeof this.closeAnnotateBar === 'function') {
             this.closeAnnotateBar();
@@ -12146,9 +12116,7 @@
       if (layersBtn && layersPopover) {
         layersBtn.addEventListener('click', (e) => {
           e.stopPropagation();
-          this._closeQuizPopover();
-          this._closeMorePopover();
-          this._closeLocalePopover();
+          this._closeHeaderPopovers('layers');
           this._closeQuickSearch();
           const willOpen = layersPopover.classList.contains('is-hidden');
           if (willOpen) {
@@ -12172,15 +12140,6 @@
             this._closeLayersPopover();
           }
         });
-        document.addEventListener('pointerdown', (e) => {
-          if (
-            !layersPopover.classList.contains('is-hidden') &&
-            !layersPopover.contains(e.target) &&
-            !layersBtn.contains(e.target)
-          ) {
-            this._closeLayersPopover();
-          }
-        });
       }
 
       const localeBtn = this._id('act-locale-menu');
@@ -12188,9 +12147,7 @@
       if (localeBtn && localePopover) {
         localeBtn.addEventListener('click', (e) => {
           e.stopPropagation();
-          this._closeQuizPopover();
-          this._closeLayersPopover();
-          this._closeMorePopover();
+          this._closeHeaderPopovers('locale');
           this._closeQuickSearch();
           const willOpen = localePopover.classList.contains('is-hidden');
           if (willOpen) {
@@ -12225,15 +12182,6 @@
             this._closeLocalePopover();
           });
         });
-        document.addEventListener('pointerdown', (e) => {
-          if (
-            !localePopover.classList.contains('is-hidden') &&
-            !localePopover.contains(e.target) &&
-            !localeBtn.contains(e.target)
-          ) {
-            this._closeLocalePopover();
-          }
-        });
       }
 
       const moreBtn = this._id('act-more-menu');
@@ -12241,9 +12189,7 @@
       if (moreBtn && morePopover) {
         moreBtn.addEventListener('click', (e) => {
           e.stopPropagation();
-          this._closeQuizPopover();
-          this._closeLayersPopover();
-          this._closeLocalePopover();
+          this._closeHeaderPopovers('more');
           this._closeQuickSearch();
           const willOpen = morePopover.classList.contains('is-hidden');
           if (willOpen) {
@@ -12330,16 +12276,26 @@
             this._openFeedback('comment');
           });
         }
-        document.addEventListener('pointerdown', (e) => {
-          if (
-            !morePopover.classList.contains('is-hidden') &&
-            !morePopover.contains(e.target) &&
-            !moreBtn.contains(e.target)
-          ) {
-            this._closeMorePopover();
-          }
-        });
       }
+
+      document.addEventListener('pointerdown', (e) => {
+        for (const [pop, btn, close] of [
+          [quizPopover, chalBtn, () => this._closeQuizPopover()],
+          [layersPopover, layersBtn, () => this._closeLayersPopover()],
+          [localePopover, localeBtn, () => this._closeLocalePopover()],
+          [morePopover, moreBtn, () => this._closeMorePopover()],
+        ]) {
+          if (
+            pop &&
+            btn &&
+            !pop.classList.contains('is-hidden') &&
+            !pop.contains(e.target) &&
+            !btn.contains(e.target)
+          ) {
+            close();
+          }
+        }
+      });
 
       const bindToggle = (chkId, grpEl, inv = false) => {
         this._id(chkId).addEventListener('change', (e) => {
