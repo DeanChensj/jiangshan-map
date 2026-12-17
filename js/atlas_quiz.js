@@ -255,6 +255,25 @@
       return entry.done;
     }
 
+    _getQuizRankTitle(variant, score) {
+      if (variant === 'era') {
+        return score >= 85
+          ? this.uiStr('era_title_850', '翰林学士 · 贯通古今')
+          : score >= 65
+            ? this.uiStr('era_title_650', '翰林编修 · 谙熟兴替')
+            : score >= 40
+              ? this.uiStr('era_title_400', '翰林检讨 · 略识历代')
+              : this.uiStr('era_title_0', '国子监生 · 不妨多览史志');
+      }
+      return score >= 85
+        ? this.uiStr('title_850', '太史令 · 舆图大家')
+        : score >= 65
+          ? this.uiStr('title_650', '职方郎中 · 熟稔疆理')
+          : score >= 40
+            ? this.uiStr('title_400', '州郡从事 · 略通古今')
+            : this.uiStr('title_0', '江湖行客 · 不妨多逛逛时间轴');
+    }
+
     _formatQuizShareText() {
       const q = this.challenge;
       if (!q || !q.finished) return '';
@@ -262,21 +281,7 @@
       const isEn = this.locale === 'en';
       const total = q.deck.length * QUIZ_ROUND_MAX;
       const hist = Array.isArray(q.history) ? q.history.filter(Boolean) : [];
-      const rankFull = isEra
-        ? q.score >= 85
-          ? this.uiStr('era_title_850', '翰林学士 · 贯通古今')
-          : q.score >= 65
-            ? this.uiStr('era_title_650', '翰林编修 · 谙熟兴替')
-            : q.score >= 40
-              ? this.uiStr('era_title_400', '翰林检讨 · 略识历代')
-              : this.uiStr('era_title_0', '国子监生 · 不妨多览史志')
-        : q.score >= 85
-          ? this.uiStr('title_850', '太史令 · 舆图大家')
-          : q.score >= 65
-            ? this.uiStr('title_650', '职方郎中 · 熟稔疆理')
-            : q.score >= 40
-              ? this.uiStr('title_400', '州郡从事 · 略通古今')
-              : this.uiStr('title_0', '江湖行客 · 不妨多逛逛时间轴');
+      const rankFull = this._getQuizRankTitle(q.variant, q.score);
       const rankShort = rankFull.split(' · ')[0].trim();
       const dots = hist
         .map((e) => {
@@ -682,24 +687,7 @@
       }
     }
 
-    startChallenge(opts = {}) {
-      if (opts && opts.variant === 'era') {
-        if (typeof this.startEraChallenge === 'function') {
-          this.startEraChallenge(opts);
-          return Promise.resolve(true);
-        }
-        if (typeof this._ensureEraQuiz === 'function') {
-          const wasActive = Boolean(this.challenge);
-          return this._ensureEraQuiz().then((ok) => {
-            if (wasActive && !this.challenge) return false;
-            if (ok && typeof this.startEraChallenge === 'function') {
-              this.startEraChallenge(opts);
-              return true;
-            }
-            return false;
-          });
-        }
-      }
+    _prepareChallengeStart({ isEra = false } = {}) {
       this._bindQuizControls();
       this._recordGestureClick();
       this.stopAutoplay();
@@ -720,13 +708,16 @@
       const vf = this._id('viewport-frame');
       if (vf) {
         vf.classList.add('has-active-challenge');
-        vf.classList.remove('is-era-challenge', 'is-challenge-answered', 'is-challenge-finished');
+        vf.classList.toggle('is-era-challenge', Boolean(isEra));
+        vf.classList.remove('is-challenge-answered', 'is-challenge-finished');
       }
       const scrubberDock = this._id('scrubber-dock');
-      if (scrubberDock) scrubberDock.classList.remove('is-era-hidden');
-      for (const hid of ['era-quiz-dock', 'challenge-era-hint-row', 'challenge-era-recap']) {
-        const el = this._id(hid);
-        if (el) el.classList.add('is-hidden');
+      if (scrubberDock) scrubberDock.classList.toggle('is-era-hidden', Boolean(isEra));
+      if (!isEra) {
+        for (const hid of ['era-quiz-dock', 'challenge-era-hint-row', 'challenge-era-recap']) {
+          const el = this._id(hid);
+          if (el) el.classList.add('is-hidden');
+        }
       }
       this._syncChallengeScrubberState(true);
       // Remember where the player was so a deliberate exit can return there;
@@ -734,6 +725,27 @@
       if (!this.challenge) {
         this._preChallengeView = { year: this.year, camera: { ...this.camera } };
       }
+    }
+
+    startChallenge(opts = {}) {
+      if (opts && opts.variant === 'era') {
+        if (typeof this.startEraChallenge === 'function') {
+          this.startEraChallenge(opts);
+          return Promise.resolve(true);
+        }
+        if (typeof this._ensureEraQuiz === 'function') {
+          const wasActive = Boolean(this.challenge);
+          return this._ensureEraQuiz().then((ok) => {
+            if (wasActive && !this.challenge) return false;
+            if (ok && typeof this.startEraChallenge === 'function') {
+              this.startEraChallenge(opts);
+              return true;
+            }
+            return false;
+          });
+        }
+      }
+      this._prepareChallengeStart({ isEra: false });
       const preferCur = Boolean(opts && opts.preferCurrentDynasty);
       const freePractice = Boolean(opts && opts.freePractice);
       const todayKey = this._getDailyDateKey();
@@ -1862,36 +1874,26 @@
       );
     }
 
-    _finishChallenge() {
+    _finalizeChallengeFinish({
+      variant,
+      dailySummary,
+      renderQuestion,
+      againMsg,
+      onAgain,
+      afterVerdict = null,
+      showShareActions = false,
+      subtleNext = false,
+    }) {
       const q = this.challenge;
-      q.finished = true;
-      const vf = this._id('viewport-frame');
-      if (vf) vf.classList.add('is-challenge-finished');
-      this.grpChallenge.innerHTML = '';
       const total = q.deck.length * QUIZ_ROUND_MAX;
-      const rank =
-        q.score >= 85
-          ? this.uiStr('title_850', '太史令 · 舆图大家')
-          : q.score >= 65
-            ? this.uiStr('title_650', '职方郎中 · 熟稔疆理')
-            : q.score >= 40
-              ? this.uiStr('title_400', '州郡从事 · 略通古今')
-              : this.uiStr('title_0', '江湖行客 · 不妨多逛逛时间轴');
+      const rank = this._getQuizRankTitle(variant, q.score);
 
-      const hist = Array.isArray(q.history) ? q.history.filter((e) => e && e.settlement) : [];
-      const avgKm = hist.length
-        ? Math.round(hist.reduce((acc, e) => acc + (Number(e.km) || 0), 0) / hist.length)
-        : 0;
       if (q.isDaily && q.dailyDate && !q._dailyRecorded) {
-        if (this._readDailyRecord('locate', q.dailyDate)) {
+        if (this._readDailyRecord(variant, q.dailyDate)) {
           q.isDaily = false;
           q.dailyDate = '';
         } else {
-          this._recordDailyFinish('locate', q.dailyDate, {
-            score: q.score,
-            avgKm,
-            pts: hist.map((e) => e.pts),
-          });
+          this._recordDailyFinish(variant, q.dailyDate, dailySummary);
           q._dailyRecorded = true;
         }
       }
@@ -1900,45 +1902,48 @@
       this._id('challenge-step').textContent =
         this.locale === 'en' ? 'Complete' : this._zh('已完赛');
       this._id('challenge-points').textContent = `${this.uiStr('quiz_score', '得分')} ${q.score}`;
-      this._id('challenge-question').innerHTML = q.isDaily
-        ? this.locale === 'en'
-          ? `Daily complete! Total score <b>${q.score} / ${total}</b> — Rank: <b>${escHtml(rank)}</b>`
-          : `今日同卷完赛！总分 <b>${q.score} / ${total}</b> —— 封号：<b>「${escHtml(rank)}」</b>`
-        : this.locale === 'en'
-          ? `Free play complete! Total score <b>${q.score} / ${total}</b> — Rank: <b>${escHtml(rank)}</b>`
-          : `自由练习结束！总分 <b>${q.score} / ${total}</b> —— 封号：<b>「${escHtml(rank)}」</b>`;
+      this._id('challenge-question').innerHTML = renderQuestion(q, rank, total);
       const resultEl = this._id('challenge-result');
       if (resultEl && resultEl.classList) resultEl.classList.remove('is-hidden');
-      const againMsg = escHtml(this._formatChallengeFinishSummary());
       const starCta = escHtml(
         this.uiStr('quiz_star_cta', '喜欢这个小挑战？去 GitHub 点颗 ★ Star')
       );
       this._id('challenge-verdict').innerHTML =
-        `<span class="challenge-finish-verdict"><span>${againMsg}</span>` +
+        `<span class="challenge-finish-verdict"><span>${escHtml(againMsg)}</span>` +
         `<a class="challenge-star-link" href="https://github.com/DeanChensj/jiangshan-map" target="_blank" rel="noopener noreferrer">${starCta}</a></span>`;
+      if (typeof afterVerdict === 'function') afterVerdict();
+
       const copyBtn = this._id('act-copy-quiz-text');
       if (copyBtn) {
         copyBtn.textContent = this.locale === 'en' ? 'Copy Score' : this._zh('复制战绩');
+        if (showShareActions) copyBtn.classList.remove('is-hidden');
         copyBtn.onclick = () => this._copyQuizShareText(copyBtn);
       }
       const shareBtn = this._id('act-share-quiz');
       if (shareBtn) {
         shareBtn.textContent = this.uiStr('quiz_share_btn', '生成战绩藏书票');
+        if (showShareActions) shareBtn.classList.remove('is-hidden');
         shareBtn.onclick = () => this._openQuizPoster();
       }
       const nextBtn = this._id('act-next-round');
-      nextBtn.classList.remove('is-hidden');
-      nextBtn.textContent = q.isDaily
-        ? this.locale === 'en'
-          ? 'Free Play'
-          : this._zh('自由练习')
-        : this.uiStr('quiz_again', '再来一局');
-      syncShareControls(this, true);
+      if (nextBtn) {
+        nextBtn.classList.remove('is-hidden');
+        if (subtleNext) {
+          nextBtn.classList.add('subtle');
+          nextBtn.classList.remove('accent');
+        }
+        nextBtn.textContent = q.isDaily
+          ? this.locale === 'en'
+            ? 'Free Play'
+            : this._zh('自由练习')
+          : this.uiStr('quiz_again', '再来一局');
+        nextBtn.onclick = () => {
+          nextBtn.onclick = null;
+          onAgain();
+        };
+      }
+      if (!showShareActions) syncShareControls(this, true);
       this._syncChallengeMobileDock();
-      nextBtn.onclick = () => {
-        nextBtn.onclick = null;
-        this.startChallenge({ freePractice: true });
-      };
       if (this.locale === 'zh-tw') this._applyZhHantDom(this._id('challenge-card'));
       if (
         typeof window !== 'undefined' &&
@@ -1947,6 +1952,37 @@
       ) {
         window.JiangshanQuizPoster.refreshIfOpen(this);
       }
+    }
+
+    _finishChallenge() {
+      const q = this.challenge;
+      q.finished = true;
+      const vf = this._id('viewport-frame');
+      if (vf) vf.classList.add('is-challenge-finished');
+      this.grpChallenge.innerHTML = '';
+
+      const hist = Array.isArray(q.history) ? q.history.filter((e) => e && e.settlement) : [];
+      const avgKm = hist.length
+        ? Math.round(hist.reduce((acc, e) => acc + (Number(e.km) || 0), 0) / hist.length)
+        : 0;
+      this._finalizeChallengeFinish({
+        variant: 'locate',
+        dailySummary: {
+          score: q.score,
+          avgKm,
+          pts: hist.map((e) => e.pts),
+        },
+        renderQuestion: (cur, rank, total) =>
+          cur.isDaily
+            ? this.locale === 'en'
+              ? `Daily complete! Total score <b>${cur.score} / ${total}</b> — Rank: <b>${escHtml(rank)}</b>`
+              : `今日同卷完赛！总分 <b>${cur.score} / ${total}</b> —— 封号：<b>「${escHtml(rank)}」</b>`
+            : this.locale === 'en'
+              ? `Free play complete! Total score <b>${cur.score} / ${total}</b> — Rank: <b>${escHtml(rank)}</b>`
+              : `自由练习结束！总分 <b>${cur.score} / ${total}</b> —— 封号：<b>「${escHtml(rank)}」</b>`,
+        againMsg: this._formatChallengeFinishSummary(),
+        onAgain: () => this.startChallenge({ freePractice: true }),
+      });
     }
 
     _openQuizPoster() {

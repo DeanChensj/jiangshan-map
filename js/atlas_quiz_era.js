@@ -750,39 +750,8 @@
     }
 
     startEraChallenge(opts = {}) {
-      if (typeof this._bindQuizControls === 'function') this._bindQuizControls();
       this._clearEraRulerHold();
-      this._recordGestureClick();
-      this.stopAutoplay();
-      if (typeof this._closeMobileYearEditor === 'function') this._closeMobileYearEditor();
-      if (typeof this.stopNarrator === 'function') this.stopNarrator();
-      if (typeof this.clearCustomRoute === 'function') this.clearCustomRoute();
-      this.closeMilestoneBalloon();
-      this.closeGenealogyCard();
-      if (
-        typeof window !== 'undefined' &&
-        window.JiangshanQuizPoster &&
-        typeof window.JiangshanQuizPoster.close === 'function'
-      ) {
-        window.JiangshanQuizPoster.close();
-      }
-
-      const sb = this._id('map-search-box');
-      if (sb) sb.classList.add('is-hidden');
-      const vf = this._id('viewport-frame');
-      if (vf) {
-        vf.classList.add('has-active-challenge', 'is-era-challenge');
-        vf.classList.remove('is-challenge-answered', 'is-challenge-finished');
-      }
-      const scrubberDock = this._id('scrubber-dock');
-      if (scrubberDock) scrubberDock.classList.add('is-era-hidden');
-      if (typeof this._syncChallengeScrubberState === 'function') {
-        this._syncChallengeScrubberState(true);
-      }
-
-      if (!this.challenge) {
-        this._preChallengeView = { year: this.year, camera: { ...this.camera } };
-      }
+      this._prepareChallengeStart({ isEra: true });
 
       const preferCur = Boolean(opts && opts.preferCurrentDynasty);
       const freePractice = Boolean(opts && opts.freePractice);
@@ -1821,155 +1790,91 @@
       const hintRow = this._id('challenge-era-hint-row');
       if (hintRow) hintRow.classList.add('is-hidden');
 
-      const total = q.deck.length * ERA_ROUND_MAX;
-      const rankRaw =
-        q.score >= 85
-          ? this.uiStr('era_title_850', '翰林学士 · 贯通古今')
-          : q.score >= 65
-            ? this.uiStr('era_title_650', '翰林编修 · 谙熟兴替')
-            : q.score >= 40
-              ? this.uiStr('era_title_400', '翰林检讨 · 略识历代')
-              : this.uiStr('era_title_0', '国子监生 · 不妨多览史志');
-      const sepIdx = rankRaw.indexOf(' · ');
-      const rankTitle = sepIdx >= 0 ? rankRaw.slice(0, sepIdx).trim() : rankRaw;
-      const rankSub = sepIdx >= 0 ? rankRaw.slice(sepIdx + 3).trim() : '';
-
       const histAll = Array.isArray(q.history) ? q.history.filter((e) => e && e.dynasty) : [];
       const avgErr = histAll.length
         ? Math.round(histAll.reduce((acc, e) => acc + (Number(e.errYears) || 0), 0) / histAll.length)
         : 0;
-      if (q.isDaily && q.dailyDate && !q._dailyRecorded) {
-        if (
-          typeof this._readDailyRecord === 'function' &&
-          this._readDailyRecord('era', q.dailyDate)
-        ) {
-          q.isDaily = false;
-          q.dailyDate = '';
-        } else if (typeof this._recordDailyFinish === 'function') {
-          this._recordDailyFinish('era', q.dailyDate, {
-            score: q.score,
-            avgErr,
-            pts: histAll.map((e) => e.pts),
-          });
-          q._dailyRecorded = true;
-        }
-      }
-
-      if (typeof this._syncChallengeModeVisuals === 'function') {
-        this._syncChallengeModeVisuals();
-      }
-      this._id('challenge-step').textContent =
-        this.locale === 'en' ? 'Complete' : this._zh('已完赛');
-      this._id('challenge-points').textContent = `${this.uiStr('quiz_score', '得分')} ${q.score}`;
-      this._id('challenge-question').innerHTML =
-        `<div class="era-finish-hero">` +
-        `  <div class="era-finish-rank-col">` +
-        `    <div class="era-finish-rank">${escHtml(rankTitle)}</div>` +
-        (rankSub ? `<div class="era-finish-sub">${escHtml(rankSub)}</div>` : '') +
-        `  </div>` +
-        `  <div class="era-finish-score-col"><span class="era-finish-num">${q.score}</span><span class="era-finish-denom">/ ${total}</span></div>` +
-        `</div>`;
-
-      const againMsg = escHtml(this._formatEraChallengeFinishSummary());
-      const starCta = escHtml(
-        this.uiStr('quiz_star_cta', '喜欢这个小挑战？去 GitHub 点颗 ★ Star')
-      );
-      this._id('challenge-verdict').innerHTML =
-        `<span class="challenge-finish-verdict"><span>${againMsg}</span>` +
-        `<a class="challenge-star-link" href="https://github.com/DeanChensj/jiangshan-map" target="_blank" rel="noopener noreferrer">${starCta}</a></span>`;
-
-      const recapEl = this._id('challenge-era-recap');
-      if (recapEl) {
+      const renderEraRecap = () => {
+        const recapEl = this._id('challenge-era-recap');
+        if (!recapEl) return;
         const hist = (q.history || []).filter((e) => e && e.dynasty);
-        if (hist.length) {
-          const recapTitle =
-            this.locale === 'en' ? 'Jump to any round on map' : '点击任一题直跳该年舆图';
-          const pillsHtml = hist
-            .map((e) => {
-              const dynLbl =
-                this.locale === 'en'
-                  ? EN_BAND_SHORT[e.dynasty.key] || this.dynastyBadge(e.dynasty)
-                  : this._zh(this.dynastyBadge(e.dynasty));
-              const recapYear = this._clampYearToDynasty(e.dynasty, e.focusYear);
-              const yrLbl = formatYearShort(this, recapYear);
-              const errLbl =
-                e.errYears === 0
-                  ? this.locale === 'en'
-                    ? '0y'
-                    : '0年'
-                  : this.locale === 'en'
-                    ? `${e.errYears}y`
-                    : `${e.errYears}年`;
-              const tierCls =
-                e.pts >= 17 ? 'is-great' : e.pts >= 10 ? 'is-mid' : 'is-far';
-              return (
-                `<button type="button" class="era-recap-pill" data-year="${recapYear}" title="${escHtml(
-                  this.locale === 'en' ? `Explore ${yrLbl}` : `跳转查看 ${yrLbl}`
-                )}">` +
-                `<span class="era-recap-dot ${tierCls}" aria-hidden="true"></span>` +
-                `<span>${escHtml(dynLbl)} · ${escHtml(yrLbl)}</span>` +
-                `<span class="era-recap-err">${escHtml(errLbl)}</span>` +
-                `</button>`
-              );
-            })
-            .join('');
-          recapEl.innerHTML =
-            `<div class="era-recap-heading">${escHtml(recapTitle)}</div>` +
-            `<div class="era-recap-list">${pillsHtml}</div>`;
-          recapEl.classList.remove('is-hidden');
-          for (const pill of recapEl.querySelectorAll('.era-recap-pill')) {
-            pill.onclick = () => {
-              const yr = Number(pill.dataset.year);
-              this._preChallengeView = null;
-              this.stopChallenge(false);
-              if (Number.isFinite(yr)) this.jumpToYear(yr);
-            };
-          }
-        } else {
+        if (!hist.length) {
           recapEl.classList.add('is-hidden');
+          return;
         }
-      }
+        const recapTitle =
+          this.locale === 'en' ? 'Jump to any round on map' : '点击任一题直跳该年舆图';
+        const pillsHtml = hist
+          .map((e) => {
+            const dynLbl =
+              this.locale === 'en'
+                ? EN_BAND_SHORT[e.dynasty.key] || this.dynastyBadge(e.dynasty)
+                : this._zh(this.dynastyBadge(e.dynasty));
+            const recapYear = this._clampYearToDynasty(e.dynasty, e.focusYear);
+            const yrLbl = formatYearShort(this, recapYear);
+            const errLbl =
+              e.errYears === 0
+                ? this.locale === 'en'
+                  ? '0y'
+                  : '0年'
+                : this.locale === 'en'
+                  ? `${e.errYears}y`
+                  : `${e.errYears}年`;
+            const tierCls =
+              e.pts >= 17 ? 'is-great' : e.pts >= 10 ? 'is-mid' : 'is-far';
+            return (
+              `<button type="button" class="era-recap-pill" data-year="${recapYear}" title="${escHtml(
+                this.locale === 'en' ? `Explore ${yrLbl}` : `跳转查看 ${yrLbl}`
+              )}">` +
+              `<span class="era-recap-dot ${tierCls}" aria-hidden="true"></span>` +
+              `<span>${escHtml(dynLbl)} · ${escHtml(yrLbl)}</span>` +
+              `<span class="era-recap-err">${escHtml(errLbl)}</span>` +
+              `</button>`
+            );
+          })
+          .join('');
+        recapEl.innerHTML =
+          `<div class="era-recap-heading">${escHtml(recapTitle)}</div>` +
+          `<div class="era-recap-list">${pillsHtml}</div>`;
+        recapEl.classList.remove('is-hidden');
+        for (const pill of recapEl.querySelectorAll('.era-recap-pill')) {
+          pill.onclick = () => {
+            const yr = Number(pill.dataset.year);
+            this._preChallengeView = null;
+            this.stopChallenge(false);
+            if (Number.isFinite(yr)) this.jumpToYear(yr);
+          };
+        }
+      };
 
-      const copyBtn = this._id('act-copy-quiz-text');
-      if (copyBtn) {
-        copyBtn.textContent = this.locale === 'en' ? 'Copy Score' : this._zh('复制战绩');
-        copyBtn.classList.remove('is-hidden');
-        copyBtn.onclick = () =>
-          typeof this._copyQuizShareText === 'function' && this._copyQuizShareText(copyBtn);
-      }
-      const shareBtn = this._id('act-share-quiz');
-      if (shareBtn) {
-        shareBtn.textContent = this.uiStr('quiz_share_btn', '生成战绩藏书票');
-        shareBtn.classList.remove('is-hidden');
-        shareBtn.onclick = () => this._openQuizPoster();
-      }
-      const nextBtn = this._id('act-next-round');
-      if (nextBtn) {
-        nextBtn.classList.remove('is-hidden');
-        nextBtn.classList.add('subtle');
-        nextBtn.classList.remove('accent');
-        nextBtn.textContent = q.isDaily
-          ? this.locale === 'en'
-            ? 'Free Play'
-            : this._zh('自由练习')
-          : this.uiStr('quiz_again', '再来一局');
-        nextBtn.onclick = () => {
-          nextBtn.onclick = null;
-          this.startEraChallenge({ freePractice: true });
-        };
-      }
-      this._id('challenge-result').classList.remove('is-hidden');
-      if (typeof this._syncChallengeMobileDock === 'function') {
-        this._syncChallengeMobileDock();
-      }
-      if (this.locale === 'zh-tw') this._applyZhHantDom(this._id('challenge-card'));
-      if (
-        typeof window !== 'undefined' &&
-        window.JiangshanQuizPoster &&
-        typeof window.JiangshanQuizPoster.refreshIfOpen === 'function'
-      ) {
-        window.JiangshanQuizPoster.refreshIfOpen(this);
-      }
+      this._finalizeChallengeFinish({
+        variant: 'era',
+        dailySummary: {
+          score: q.score,
+          avgErr,
+          pts: histAll.map((e) => e.pts),
+        },
+        renderQuestion: (cur, rankRaw) => {
+          const total = cur.deck.length * ERA_ROUND_MAX;
+          const sepIdx = rankRaw.indexOf(' · ');
+          const rankTitle = sepIdx >= 0 ? rankRaw.slice(0, sepIdx).trim() : rankRaw;
+          const rankSub = sepIdx >= 0 ? rankRaw.slice(sepIdx + 3).trim() : '';
+          return (
+            `<div class="era-finish-hero">` +
+            `  <div class="era-finish-rank-col">` +
+            `    <div class="era-finish-rank">${escHtml(rankTitle)}</div>` +
+            (rankSub ? `<div class="era-finish-sub">${escHtml(rankSub)}</div>` : '') +
+            `  </div>` +
+            `  <div class="era-finish-score-col"><span class="era-finish-num">${cur.score}</span><span class="era-finish-denom">/ ${total}</span></div>` +
+            `</div>`
+          );
+        },
+        againMsg: this._formatEraChallengeFinishSummary(),
+        afterVerdict: renderEraRecap,
+        onAgain: () => this.startEraChallenge({ freePractice: true }),
+        showShareActions: true,
+        subtleNext: true,
+      });
     }
 
     _handleEraQuizKeydown(e) {
