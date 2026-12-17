@@ -1334,6 +1334,7 @@
               !(
                 e &&
                 e.target &&
+                e.target.closest &&
                 e.target.closest('#era-mobile-year-editor, #act-era-year-edit')
               )
             ) {
