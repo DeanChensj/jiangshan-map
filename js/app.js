@@ -1204,8 +1204,18 @@
         this._clearLazyRetryListener();
         return this.openPolity(title, opts);
       }
+      const startYear = this.year;
+      const startPerson = this.activePerson;
+      const startChallenge = this.challenge;
       return this._ensureGenealogy().then((ok) => {
-        if (seq !== this._polityOpenSeq) return null;
+        if (
+          seq !== this._polityOpenSeq ||
+          this.year !== startYear ||
+          (this.activePerson && this.activePerson !== startPerson) ||
+          (this.challenge && this.challenge !== startChallenge)
+        ) {
+          return null;
+        }
         if (ok && typeof this.openPolity === 'function') {
           this._clearLazyRetryListener();
           return this.openPolity(title, opts);
@@ -1221,8 +1231,16 @@
         this._clearLazyRetryListener();
         return this.openPolityByKey(key);
       }
+      const startPerson = this.activePerson;
+      const startChallenge = this.challenge;
       return this._ensureGenealogy().then((ok) => {
-        if (seq !== this._polityOpenSeq) return null;
+        if (
+          seq !== this._polityOpenSeq ||
+          (this.activePerson && this.activePerson !== startPerson) ||
+          (this.challenge && this.challenge !== startChallenge)
+        ) {
+          return null;
+        }
         if (ok && typeof this.openPolityByKey === 'function') {
           this._clearLazyRetryListener();
           return this.openPolityByKey(key);
