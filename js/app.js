@@ -1371,6 +1371,7 @@
           }
           this._loreDetailLoaded = true;
           this.searchIndex = null;
+          this._resolvePlaceCache = null;
           this._showcasePoolCache = null;
           this._soloPersonEventsCache = null;
           this._milestonePersonTokensZh = null;

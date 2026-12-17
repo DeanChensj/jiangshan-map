@@ -243,9 +243,9 @@ function createValidationContext({ fastMode = false } = {}) {
       assert(
         !sandbox.window.ATLAS_LORE_DETAIL_LOADED &&
           !sandbox.window.ATLAS_LORE_DATA.PLACE_LANDMARK_EVENTS &&
+          !sandbox.window.ATLAS_LORE_DATA.PLACE_GAZETTEER &&
           !sandbox.window.ATLAS_LORE_DATA.CITY_LORE &&
           Array.isArray(sandbox.window.ATLAS_LORE_DATA.CHINESE_ERA_SPANS) &&
-          Array.isArray(sandbox.window.ATLAS_LORE_DATA.PLACE_GAZETTEER) &&
           Array.isArray(sandbox.window.ATLAS_LORE_DATA.PERSON_PROFILES) &&
           Array.isArray(sandbox.window.ATLAS_LORE_DATA.POLITY_PROFILES) &&
           Array.isArray(sandbox.window.ATLAS_LORE_DATA.STRATEGIC_PASSES) &&
@@ -264,6 +264,7 @@ function createValidationContext({ fastMode = false } = {}) {
     if (file === 'lore_detail.js') {
       assert(
         sandbox.window.ATLAS_LORE_DETAIL_LOADED === true &&
+          Array.isArray(sandbox.window.ATLAS_LORE_DATA.PLACE_GAZETTEER) &&
           Array.isArray(sandbox.window.ATLAS_LORE_DATA.PLACE_LANDMARK_EVENTS) &&
           Array.isArray(sandbox.window.ATLAS_LORE_DATA.CITY_LORE) &&
           Array.isArray(sandbox.window.ATLAS_LORE_DATA.HISTORICAL_JOURNEYS) &&

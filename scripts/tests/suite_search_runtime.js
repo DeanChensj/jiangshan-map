@@ -1103,6 +1103,7 @@ async function runSearchRuntimeSuite(ctx) {
           const fullSushiSubZh = ctrl._queryQuickSearch('苏轼')[0].subZh;
           const savedLoreSentinel = sandbox.window.ATLAS_LORE_DETAIL_LOADED;
           const savedLandmarks = sandbox.window.ATLAS_LORE_DATA.PLACE_LANDMARK_EVENTS;
+          const savedGazetteer = sandbox.window.ATLAS_LORE_DATA.PLACE_GAZETTEER;
           const savedJourneys = sandbox.window.ATLAS_LORE_DATA.HISTORICAL_JOURNEYS;
           const savedLoreLoaded = ctrl._loreDetailLoaded;
           const savedLorePromise = ctrl._loreDetailPromise;
@@ -1111,6 +1112,7 @@ async function runSearchRuntimeSuite(ctx) {
           try {
             sandbox.window.ATLAS_LORE_DETAIL_LOADED = false;
             delete sandbox.window.ATLAS_LORE_DATA.PLACE_LANDMARK_EVENTS;
+            delete sandbox.window.ATLAS_LORE_DATA.PLACE_GAZETTEER;
             delete sandbox.window.ATLAS_LORE_DATA.HISTORICAL_JOURNEYS;
             ctrl._loreDetailLoaded = false;
             ctrl._loreDetailPromise = null;
@@ -1143,9 +1145,11 @@ async function runSearchRuntimeSuite(ctx) {
             );
             ctrl._loreDetailPromise = null;
             ctrl.searchIndex = [{ dummy: true }];
+            ctrl._resolvePlaceCache = new Map([['stale', null]]);
             ctrl._loadScriptOnce = (src) => {
               requestedSrc = src;
               sandbox.window.ATLAS_LORE_DATA.PLACE_LANDMARK_EVENTS = savedLandmarks;
+              sandbox.window.ATLAS_LORE_DATA.PLACE_GAZETTEER = savedGazetteer;
               sandbox.window.ATLAS_LORE_DATA.HISTORICAL_JOURNEYS = savedJourneys;
               sandbox.window.ATLAS_LORE_DETAIL_LOADED = true;
               return {
@@ -1169,14 +1173,21 @@ async function runSearchRuntimeSuite(ctx) {
               null,
               '_ensureLoreDetail() must invalidate searchIndex so newly loaded landmarks/polities are indexed'
             );
+            assert.strictEqual(
+              ctrl._resolvePlaceCache,
+              null,
+              '_ensureLoreDetail() must invalidate _resolvePlaceCache so newly loaded PLACE_GAZETTEER entries resolve'
+            );
           } finally {
             sandbox.window.ATLAS_LORE_DETAIL_LOADED = savedLoreSentinel;
             sandbox.window.ATLAS_LORE_DATA.PLACE_LANDMARK_EVENTS = savedLandmarks;
+            sandbox.window.ATLAS_LORE_DATA.PLACE_GAZETTEER = savedGazetteer;
             sandbox.window.ATLAS_LORE_DATA.HISTORICAL_JOURNEYS = savedJourneys;
             ctrl._loreDetailLoaded = savedLoreLoaded;
             ctrl._loreDetailPromise = savedLorePromise;
             ctrl._loadScriptOnce = savedLoadScriptOnce;
             ctrl.searchIndex = null;
+            ctrl._resolvePlaceCache = null;
           }
         }
         // 5b. Failed _ensureFullSnapshots() must stay retryable instead of permanently setting _fullSnapshotsLoaded
