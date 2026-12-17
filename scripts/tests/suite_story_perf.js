@@ -1601,6 +1601,120 @@ async function runStoryPerfSuite(ctx) {
         sandbox.document = saved.document;
         sandbox.window.ATLAS_MILESTONE_SOURCES = saved.sources;
       }
+
+      // Person bio primary-source citations (仅卷次 in single-profile #genealogy-lore, Chinese locales only)
+      const pData = srcCtx.window.ATLAS_PERSON_SOURCES;
+      assert(pData && Object.keys(pData).length > 200, 'ATLAS_PERSON_SOURCES exposes >200 primary-sourced entries');
+      assert.strictEqual(
+        ctrl._milestoneSourceHtml(pData.dufu, 4).replace(/<[^>]+>/g, ''),
+        '据《旧唐书》卷190下 《新唐书》卷201',
+        'dufu bio source renders primary works and chapters cleanly'
+      );
+      assert.strictEqual(ctrl._milestoneSourceNeedsTooltip(pData.dufu, 4), false, 'dufu needs no tooltip');
+      assert.strictEqual(
+        ctrl._milestoneSourceHtml(pData.chairong, 4).replace(/<[^>]+>/g, ''),
+        '据《旧五代史》卷114–119',
+        'chairong preserves chapter range 卷114–119'
+      );
+      assert.strictEqual(
+        ctrl._milestoneSourceHtml(pData.anshi, 4).replace(/<[^>]+>/g, ''),
+        '据《资治通鉴》卷217–222',
+        'anshi preserves chapter range 卷217–222'
+      );
+      const chibiHtml = ctrl._milestoneSourceHtml(pData.chibi, 4);
+      assert.strictEqual(
+        chibiHtml.replace(/<[^>]+>/g, ''),
+        '据《三国志》卷1、32、35、47等 《资治通鉴》卷65–66',
+        'chibi caps per-work chapters at 4 with trailing 等'
+      );
+      assert(!chibiHtml.includes('<a '), 'person bio source line renders plain text with no external URLs');
+      assert.strictEqual(ctrl._milestoneSourceNeedsTooltip(pData.chibi, 4), true, 'chibi triggers full-citation tooltip');
+      assert.strictEqual(
+        ctrl._milestoneSourceText(pData.chibi),
+        '据《三国志》卷1、32、35、47、54 《资治通鉴》卷65–66',
+        'chibi full-citation tooltip preserves all 5 chapters'
+      );
+      assert.strictEqual(
+        ctrl._milestoneSourceHtml(pData.yuxi, 4).replace(/<[^>]+>/g, ''),
+        '据《资治通鉴》卷9、36、41、60等 《史记》卷81',
+        'yuxi parses chained chapters and caps at 4 per work'
+      );
+      assert.strictEqual(ctrl._milestoneSourceNeedsTooltip(pData.yuxi, 4), true, 'yuxi triggers full-citation tooltip');
+      assert.strictEqual(
+        ctrl._milestoneSourceHtml(pData.qingming, 4).replace(/<[^>]+>/g, ''),
+        '据《清明上河图历代题跋》 《天水冰山录》 等',
+        'qingming preserves full colophon work title'
+      );
+      assert.strictEqual(pData.dengxiaoping, undefined, 'secondary-only modern person entries stay excluded');
+
+      const loreKids = [];
+      const mockLoreEl = {
+        classList: { contains: () => false },
+        querySelectorAll: () => loreKids.filter((k) => k.className === 'ev-src'),
+        appendChild(n) {
+          n.parent = this;
+          loreKids.push(n);
+        },
+      };
+      const makeBioNode = () => ({
+        className: '',
+        innerHTML: '',
+        title: '',
+        remove() {
+          const i = this.parent.kids ? this.parent.kids.indexOf(this) : loreKids.indexOf(this);
+          if (i >= 0) loreKids.splice(i, 1);
+        },
+      });
+      const bioSaved = {
+        _id: ctrl._id,
+        locale: ctrl.locale,
+        activePerson: ctrl.activePerson,
+        _applyZhHantDom: ctrl._applyZhHantDom,
+        document: sandbox.document,
+        personSources: sandbox.window.ATLAS_PERSON_SOURCES,
+      };
+      try {
+        let zhHantCalls = 0;
+        ctrl._id = (id) => (id === 'genealogy-lore' ? mockLoreEl : bioSaved._id.call(ctrl, id));
+        sandbox.document = { ...(bioSaved.document || {}), createElement: makeBioNode };
+        sandbox.window.ATLAS_PERSON_SOURCES = pData;
+        ctrl._applyZhHantDom = () => {
+          zhHantCalls += 1;
+        };
+        ctrl.activePerson = { isMulti: false, profiles: [{ key: 'chibi' }] };
+
+        ctrl.locale = 'zh';
+        ctrl._syncPersonBioSource({ key: 'chibi' });
+        ctrl._syncPersonBioSource({ key: 'chibi' });
+        assert.strictEqual(loreKids.length, 1, 'zh: repeated _syncPersonBioSource stays idempotent with 1 .ev-src');
+        assert.strictEqual(
+          loreKids[0].title,
+          ctrl._milestoneSourceText(pData.chibi),
+          'chibi .ev-src sets full-citation tooltip title'
+        );
+
+        ctrl.locale = 'zh-tw';
+        ctrl._syncPersonBioSource({ key: 'dufu' });
+        assert.strictEqual(loreKids.length, 1, 'zh-tw: replaces .ev-src cleanly');
+        assert.strictEqual(zhHantCalls, 1, 'zh-tw: converts .ev-src DOM node to Traditional Chinese');
+        assert(!loreKids[0].title, 'dufu needs no tooltip title');
+
+        ctrl.locale = 'en';
+        ctrl._syncPersonBioSource({ key: 'dufu' });
+        assert.strictEqual(loreKids.length, 0, 'en: clears .ev-src and renders none');
+
+        ctrl.locale = 'zh';
+        ctrl.activePerson = { isMulti: true, profiles: [{ key: 'dufu' }, { key: 'libai' }] };
+        ctrl._syncPersonBioSource({ key: 'dufu' });
+        assert.strictEqual(loreKids.length, 0, 'multi-person mode: renders no single-profile bio source');
+      } finally {
+        ctrl._id = bioSaved._id;
+        ctrl.locale = bioSaved.locale;
+        ctrl.activePerson = bioSaved.activePerson;
+        ctrl._applyZhHantDom = bioSaved._applyZhHantDom;
+        sandbox.document = bioSaved.document;
+        sandbox.window.ATLAS_PERSON_SOURCES = bioSaved.personSources;
+      }
     }
 
     // Discussion #297 regression check: Event Storyline Mod (点事溯局 · ?event=anshi)

@@ -2966,6 +2966,7 @@
               (descText ? `<div class="pass-lore-desc">${escHtml(descText)}</div>` : '') +
               campLegendHtml;
             loreEl.classList.remove('is-hidden');
+            this._syncPersonBioSource(profile);
           } else {
             loreEl.innerHTML = '';
             loreEl.classList.add('is-hidden');
@@ -3263,6 +3264,62 @@
         }
       }
       if (this.locale === 'zh-tw') this._applyZhHantDom(this._id('genealogy-card'));
+    }
+
+    // Primary-source citation line at the bottom of the single-profile bio box; Chinese locales only.
+    _syncPersonBioSource(profile) {
+      const loreEl = this._id('genealogy-lore');
+      if (!loreEl) return;
+      if (typeof loreEl.querySelectorAll === 'function') {
+        loreEl.querySelectorAll('.ev-src').forEach((n) => n.remove());
+      }
+      if (
+        this.locale === 'en' ||
+        !profile ||
+        !profile.key ||
+        String(profile.key).startsWith('adhoc_') ||
+        (this.activePerson && this.activePerson.isMulti) ||
+        (loreEl.classList &&
+          typeof loreEl.classList.contains === 'function' &&
+          loreEl.classList.contains('is-hidden')) ||
+        typeof loreEl.appendChild !== 'function' ||
+        typeof document === 'undefined' ||
+        typeof document.createElement !== 'function' ||
+        typeof this._milestoneSourceHtml !== 'function'
+      ) {
+        return;
+      }
+      const data = typeof window !== 'undefined' ? window.ATLAS_PERSON_SOURCES : null;
+      if (!data) {
+        if (typeof this._ensureMilestoneSources === 'function') {
+          this._ensureMilestoneSources().then(() => {
+            if (
+              typeof window !== 'undefined' &&
+              window.ATLAS_PERSON_SOURCES &&
+              this.locale !== 'en' &&
+              this.activePerson &&
+              !this.activePerson.isMulti &&
+              this.activePerson.profiles &&
+              this.activePerson.profiles[0] &&
+              this.activePerson.profiles[0].key === profile.key
+            ) {
+              this._syncPersonBioSource(profile);
+            }
+          });
+        }
+        return;
+      }
+      const groups = data[profile.key];
+      const html = this._milestoneSourceHtml(groups, 4);
+      if (!html) return;
+      const line = document.createElement('div');
+      line.className = 'ev-src';
+      line.innerHTML = html;
+      if (typeof this._milestoneSourceNeedsTooltip === 'function' && this._milestoneSourceNeedsTooltip(groups, 4)) {
+        line.title = this._milestoneSourceText(groups);
+      }
+      loreEl.appendChild(line);
+      if (this.locale === 'zh-tw') this._applyZhHantDom(line);
     }
 
     // Stop navigation lives at the bottom of the card, where the reader finishes
