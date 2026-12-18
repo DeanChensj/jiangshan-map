@@ -100,7 +100,7 @@
   "journey:zhangqian:-138": [{ "w": "shiji", "loc": "卷123 大宛列传第六十三" }],
   "journey:zhangqian:-138-2": [{ "w": "hanshu", "loc": "卷61 张骞李广利传第三十一" }, { "w": "shiji", "loc": "卷123 大宛列传第六十三" }],
   "journey:zhangqian:-138-3": [{ "w": "shiji", "loc": "卷123 大宛列传第六十三", "note": "原文未言姑臧，此站地点系推定" }, { "w": "hanshu", "loc": "卷61 张骞李广利传第三十一" }],
-  "journey:zhugeliang:207": [{ "w": "sgz", "loc": "卷35 蜀书五 诸葛亮传", "note": "《出师表》载本传；三顾事见本传“凡三往，乃见”" }],
+  "journey:zhugeliang:207": [{ "w": "sgz", "loc": "卷35 蜀书五 诸葛亮传", "url": "https://zh.wikisource.org/wiki/三國志/卷35", "note": "《出师表》载本传；三顾事见本传“凡三往，乃见”；裴注引习凿齿《汉晋春秋》称“亮家于南阳之邓县，在襄阳城西二十里，号曰隆中”。躬耕故里素有襄阳、南阳二说，本图从通说标于襄阳隆中" }, { "w": "shuijingzhu", "loc": "卷28 沔水", "url": "https://zh.wikisource.org/wiki/水經注/28" }, { "w": "zztj", "loc": "卷65 汉纪五十七 建安十二年", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷065" }],
   "journey:zhugeliang:208": [{ "w": "sgz", "loc": "卷35 蜀书五 诸葛亮传" }],
   "journey:zhugeliang:208-2": [{ "w": "sgz", "loc": "卷35 蜀书五 诸葛亮传" }],
   "journey:zhugeliang:214": [{ "w": "sgz", "loc": "卷35 蜀书五 诸葛亮传" }],
