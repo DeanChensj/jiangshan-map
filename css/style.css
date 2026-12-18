@@ -6697,15 +6697,14 @@ html[lang="en"] #act-toggle-pane .tp-label {
   .challenge-mobile-finish-actions:not(.is-hidden) {
     pointer-events: auto;
     display: flex;
-    gap: 7px;
-    width: min(352px, 100%);
+    gap: 10px;
+    width: min(332px, 100%);
     justify-content: center;
   }
-  .challenge-mobile-again,
-  .challenge-mobile-copy {
-    flex: 1 1 auto;
+  .challenge-mobile-again {
+    flex: 0 0 auto;
     min-height: 40px;
-    padding: 0 10px;
+    padding: 0 16px;
     white-space: nowrap;
     justify-content: center;
     border-radius: 999px;
@@ -6717,21 +6716,16 @@ html[lang="en"] #act-toggle-pane .tp-label {
     box-shadow: 0 4px 14px rgba(43, 38, 34, 0.14);
   }
   .challenge-mobile-share {
-    flex: 1.3 1 auto;
+    flex: 1 1 auto;
     min-height: 40px;
-    padding: 0 11px;
+    padding: 0 16px;
     white-space: nowrap;
     justify-content: center;
     border-radius: 999px;
-    font-size: 13px;
+    font-size: 13.5px;
     font-weight: 700;
-    letter-spacing: 0.02em;
+    letter-spacing: 0.03em;
     box-shadow: 0 6px 18px rgba(181, 69, 47, 0.3);
-  }
-  html[lang="en"] .challenge-mobile-finish-actions .action-btn {
-    font-size: 12px;
-    padding: 0 9px;
-    letter-spacing: 0;
   }
   #journey-card,
   #journey-card.is-custom-route {

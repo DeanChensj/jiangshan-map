@@ -927,11 +927,6 @@
           copyBtn._copyTimer = null;
         }
       }
-      const copyMobBtn = this._id('act-quiz-mobile-copy');
-      if (copyMobBtn && copyMobBtn._copyTimer) {
-        clearTimeout(copyMobBtn._copyTimer);
-        copyMobBtn._copyTimer = null;
-      }
       const recapEl = this._id('challenge-era-recap');
       if (recapEl) {
         recapEl.classList.add('is-hidden');

@@ -440,7 +440,7 @@
     })();
   </script>
   <title>江山时序 · 中国历史地图时间轴（战国至现代历代疆域、州郡政区与古今地名沿革）</title>
-  <link rel="stylesheet" href="css/style.css?v=6b531153" />
+  <link rel="stylesheet" href="css/style.css?v=296d4a3d" />
   <script defer src="js/china_geo_data.js?v=aa50363b"></script>
   <script defer src="js/atlas_boot.js?v=cc9334f7"></script>
   <script defer src="js/map_data.js?v=a8d4fa62"></script>
@@ -459,8 +459,8 @@
     data-v-person="1d7b9c26"
     data-v-feedback="c001fe92"
     data-v-pinyin="5a4cf354"
-    data-v-quiz="5582ba2d"
-    data-v-quiz-era="32cfeba6"
+    data-v-quiz="0d2083ef"
+    data-v-quiz-era="05ef5110"
     data-v-api="76b75cfa"
   ></script>
   <script defer src="js/atlas_search.js?v=9003e755"></script>
@@ -948,6 +948,17 @@
             <span id="txt-quiz-daily-head" class="quiz-pop-daily-title">今日同卷</span>
             <span id="txt-quiz-daily-meta" class="quiz-pop-daily-meta">全网同 5 题</span>
           </div>
+          <button id="act-quiz-era" class="more-pop-link quiz-pop-item" type="button" role="menuitem">
+            <svg class="btn-svg" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+              <circle cx="8" cy="8" r="5.6" fill="none" stroke="currentColor" stroke-width="1.35"/>
+              <path d="M8 4.4V8l2.5 1.8" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span class="more-link-text">
+              <span id="lbl-quiz-era" class="more-link-title">看图断代</span>
+              <span id="sub-quiz-era" class="more-link-sub">盲图猜朝代年份</span>
+            </span>
+            <span id="badge-quiz-era" class="quiz-pop-badge is-open">今日同卷</span>
+          </button>
           <button id="act-quiz-locate" class="more-pop-link quiz-pop-item" type="button" role="menuitem">
             <svg class="btn-svg" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
               <circle cx="8" cy="8" r="5.2" fill="none" stroke="currentColor" stroke-width="1.35"/>
@@ -962,17 +973,6 @@
               <span id="sub-quiz-locate" class="more-link-sub">点图辨古地名</span>
             </span>
             <span id="badge-quiz-locate" class="quiz-pop-badge is-open">今日同卷</span>
-          </button>
-          <button id="act-quiz-era" class="more-pop-link quiz-pop-item" type="button" role="menuitem">
-            <svg class="btn-svg" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-              <circle cx="8" cy="8" r="5.6" fill="none" stroke="currentColor" stroke-width="1.35"/>
-              <path d="M8 4.4V8l2.5 1.8" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-            <span class="more-link-text">
-              <span id="lbl-quiz-era" class="more-link-title">看图断代</span>
-              <span id="sub-quiz-era" class="more-link-sub">盲图猜朝代年份</span>
-            </span>
-            <span id="badge-quiz-era" class="quiz-pop-badge is-open">今日同卷</span>
           </button>
         </div>
       </div>
@@ -1165,7 +1165,6 @@
           <button id="act-quiz-mobile-cta" class="action-btn accent challenge-mobile-cta is-hidden" type="button"></button>
           <div id="challenge-mobile-finish-actions" class="challenge-mobile-finish-actions is-hidden">
             <button id="act-quiz-mobile-again" class="action-btn challenge-mobile-again" data-track="act-next-round" type="button"></button>
-            <button id="act-quiz-mobile-copy" class="action-btn challenge-mobile-copy" data-track="act-copy-quiz-text" type="button"></button>
             <button id="act-quiz-mobile-share" class="action-btn accent challenge-mobile-share" data-track="act-share-quiz" type="button"></button>
           </div>
         </div>
