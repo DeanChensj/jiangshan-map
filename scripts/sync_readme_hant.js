@@ -141,18 +141,34 @@ function localizeTextSegment(seg, toHant) {
   return out;
 }
 
+const JS_LITERAL_PROTECTIONS = [
+  ['南直隶', '__JS_RET_ZH_NANZHILI__'],
+  ['应天府', '__JS_RET_ZH_YINGTIANFU__'],
+];
+
+function localizeJsComment(comment, toHant) {
+  let buf = comment;
+  for (const [src, token] of JS_LITERAL_PROTECTIONS) buf = buf.replaceAll(src, token);
+  buf = localizeTextSegment(buf, toHant);
+  for (const [src, token] of JS_LITERAL_PROTECTIONS) buf = buf.replaceAll(token, src);
+  return buf;
+}
+
 function convertLine(line, toHant, fenceLang) {
   if (fenceLang !== null) {
     if (fenceLang === 'html') return localizeTextSegment(line, toHant);
+    if (fenceLang === 'js') {
+      const idx = line.indexOf('//');
+      return idx < 0 ? line : line.slice(0, idx) + localizeJsComment(line.slice(idx), toHant);
+    }
     const trimmed = line.trimStart();
-    if (trimmed.startsWith('#') || trimmed.startsWith('//')) {
-      return localizeTextSegment(line, toHant);
-    }
-    const cIdx = line.search(/\s(?:#|\/\/)\s/);
+    if (trimmed.startsWith('#')) return localizeTextSegment(line, toHant);
+    const cIdx = line.search(/\s#\s/);
     if (cIdx >= 0) {
-      return localizeTextSegment(line.slice(0, cIdx), toHant) + localizeTextSegment(line.slice(cIdx), toHant);
+      const head = line.slice(0, cIdx);
+      return (head.includes('--place ') ? localizeTextSegment(head, toHant) : head) + localizeTextSegment(line.slice(cIdx), toHant);
     }
-    return localizeTextSegment(line, toHant);
+    return line.includes('--place ') ? localizeTextSegment(line, toHant) : line;
   }
 
   // Split by inline `...` code spans so file paths, CLI commands & identifiers stay intact.

@@ -255,8 +255,8 @@ node scripts/export_geojson.js --with-prefectures   # 附帶源自 CHGIS 的郡�
 const atlas = JiangshanLocate.create(); // 或 create({ base: '<geojson/ 目錄的 URL>' })
 const hit = await atlas.locate(118.78, 32.06, 1415); // 經度, 緯度, 年份
 hit.polity.properties.title;     // 明
-hit.region.properties.title;     // 南直隸
-hit.prefecture;                  // 預設為 null；加 --with-prefectures 匯出時為 應天府
+hit.region.properties.title;     // 南直隶
+hit.prefecture;                  // 預設為 null；加 --with-prefectures 匯出時為 应天府
 ```
 
 匯出後啟動本機服務（`python3 -m http.server 8000`），開啟 `http://localhost:8000/geojson/demo.html`（或 `demo.html?year=1415&lon=118.78&lat=32.06`）即可查看 Leaflet 範例。授權邊界見[資料來源與授權](#資料來源與授權)。

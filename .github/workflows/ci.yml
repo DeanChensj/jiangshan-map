@@ -42,6 +42,9 @@ jobs:
       - name: Audit static topic guides integrity and historical invariants
         run: node scripts/audit_topics.js --check
 
+      - name: Verify README_ZH_HANT.md is in sync with README_ZH.md
+        run: node scripts/sync_readme_hant.js --check
+
       - name: Test the click-stats Worker
         run: node workers/stats/test.js
 
