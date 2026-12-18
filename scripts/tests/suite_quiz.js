@@ -324,13 +324,15 @@ async function runQuizSuite(ctx) {
         if (loc === 'zh') {
           assert(
             indexHtml.includes('id="quiz-popover"') &&
-              indexHtml.includes('id="act-quiz-locate"') &&
               indexHtml.includes('id="act-quiz-era"') &&
+              indexHtml.includes('id="act-quiz-locate"') &&
+              indexHtml.indexOf('id="act-quiz-era"') < indexHtml.indexOf('id="act-quiz-locate"') &&
+              !indexHtml.includes('id="act-quiz-mobile-copy"') &&
               indexHtml.includes('id="challenge-mode-title"') &&
               !indexHtml.includes('id="challenge-mode-tabs"') &&
               !indexHtml.includes('id="tab-quiz-locate"') &&
               !indexHtml.includes('id="tab-quiz-era"'),
-            'index.html must expose #quiz-popover and static #challenge-mode-title without dual card tabs'
+            'index.html must expose #quiz-popover with Era Guess first, omit duplicate #act-quiz-mobile-copy, and keep static #challenge-mode-title'
           );
           const styleCss = fs.readFileSync(path.join(ROOT, 'css/style.css'), 'utf8');
           assert(
@@ -1272,22 +1274,12 @@ async function runQuizSuite(ctx) {
           'Direct re-entry onto Locate finish card must unhide #challenge-result'
         );
         assert.strictEqual(
-          getQuizEl('act-quiz-mobile-copy').textContent,
-          '复制战绩',
-          `Expected mobile dock copy button label in ZH, got: ${getQuizEl('act-quiz-mobile-copy').textContent}`
-        );
-        assert.strictEqual(
           getQuizEl('act-quiz-mobile-again').textContent,
           '自由练习',
           `Expected mobile dock next action on finished Daily to say 自由练习, got: ${getQuizEl('act-quiz-mobile-again').textContent}`
         );
         qCtrl.locale = 'en';
         qCtrl._syncChallengeMobileDock();
-        assert.strictEqual(
-          getQuizEl('act-quiz-mobile-copy').textContent,
-          'Copy Score',
-          `Expected mobile dock copy button label in EN, got: ${getQuizEl('act-quiz-mobile-copy').textContent}`
-        );
         assert.strictEqual(
           getQuizEl('act-quiz-mobile-again').textContent,
           'Free Play',

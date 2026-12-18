@@ -88,11 +88,6 @@
         }
       }
     }
-    const copyMobBtn = ctrl._id('act-quiz-mobile-copy');
-    if (copyMobBtn && !showShare && copyMobBtn._copyTimer) {
-      clearTimeout(copyMobBtn._copyTimer);
-      copyMobBtn._copyTimer = null;
-    }
     if (nextBtn && nextBtn.classList) {
       nextBtn.classList.toggle('accent', !showShare);
       nextBtn.classList.toggle('subtle', showShare);
@@ -675,12 +670,6 @@
           });
         }
       }
-      const quizMobileCopy = this._id('act-quiz-mobile-copy');
-      if (quizMobileCopy && typeof quizMobileCopy.addEventListener === 'function') {
-        quizMobileCopy.addEventListener('click', () => {
-          if (typeof this._copyQuizShareText === 'function') this._copyQuizShareText(quizMobileCopy);
-        });
-      }
       const quizMobileShare = this._id('act-quiz-mobile-share');
       if (quizMobileShare && typeof quizMobileShare.addEventListener === 'function') {
         quizMobileShare.addEventListener('click', () => {
@@ -1033,7 +1022,6 @@
         if (finishRow) {
           finishRow.classList.remove('is-hidden');
           const againBtn = this._id('act-quiz-mobile-again');
-          const copyMobBtn = this._id('act-quiz-mobile-copy');
           const shareMobBtn = this._id('act-quiz-mobile-share');
           if (againBtn) {
             againBtn.textContent = q.isDaily
@@ -1041,9 +1029,6 @@
                 ? 'Free Play'
                 : this._zh('自由练习')
               : this.uiStr('quiz_again', '再来一局');
-          }
-          if (copyMobBtn && !copyMobBtn._copyTimer) {
-            copyMobBtn.textContent = this.locale === 'en' ? 'Copy Score' : this._zh('复制战绩');
           }
           if (shareMobBtn) {
             shareMobBtn.textContent = this._quizPosterLoading
