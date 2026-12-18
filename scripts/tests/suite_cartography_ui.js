@@ -3792,7 +3792,7 @@ async function runCartographyUiSuite(ctx) {
       ['庆历新政与万历', '慶曆新政與萬曆'],
       ['中国历史历代', '中國歷史歷代'],
       ['匈奴单于与于阗、于谦', '匈奴單于與于闐、于謙'],
-      ['陆游与游牧民族', '陸游與游牧民族'],
+      ['陆游与游牧民族', '陸游與遊牧民族'],
       ['岳飞与五岳', '岳飛與五嶽'],
       ['秃发乌孤与剃发易服', '禿髮烏孤與剃髮易服'],
       ['韩侂胄与甲胄', '韓侂冑與甲冑'],
@@ -3840,6 +3840,28 @@ async function runCartographyUiSuite(ctx) {
         targetPhrase,
         `ZH_HANT_CONV.toHant must auto-hydrate idempotency for "${targetPhrase}"`
       );
+    }
+
+    // Default 采->採, 游->遊, 占->佔 fixes & protected historical exceptions
+    const caiYouZhanPairs = [
+      ['汉武帝采司马迁', '漢武帝採司馬遷'],
+      ['采菊东篱下', '採菊東籬下'],
+      ['采取措施', '採取措施'],
+      ['游牧于额济纳河', '遊牧於額濟納河'],
+      ['开展游击战争', '開展遊擊戰爭'],
+      ['柴桑游说孙权', '柴桑遊說孫權'],
+      ['《滇游日记九》', '《滇遊日記九》'],
+      ['颁占田制', '頒佔田制'],
+      ['东占常州、再占杭州', '東佔常州、再佔杭州'],
+      ['采石矶大捷', '采石磯大捷'],
+      ['占城新州港', '占城新州港'],
+      ['马占山江桥抗战', '馬占山江橋抗戰'],
+      ['陆游与长江中下游', '陸游與長江中下游'],
+    ];
+    for (const [hans, expectedHant] of caiYouZhanPairs) {
+      const actual = conv.toHant(hans);
+      assert.strictEqual(actual, expectedHant, `ZH_HANT_CONV.toHant("${hans}") expected "${expectedHant}", got "${actual}"`);
+      assert.strictEqual(conv.toHant(actual), expectedHant, `ZH_HANT_CONV.toHant must stay idempotent on "${actual}"`);
     }
 
     const prevLocale = ctrl.locale;
