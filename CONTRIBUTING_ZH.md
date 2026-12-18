@@ -42,6 +42,7 @@
 ├── skills/
 │   └── jiangshan-atlas/     # Agent Skill 技能定义（SKILL.md）与零依赖 CLI 截图/查询脚本（scripts/jiangshan.py）
 └── scripts/
+    ├── audit_hant.js        # 零依赖繁体转换与一简对多繁高危字巡检工具（支持 --check、--diff、--text）
     ├── audit_prefectures.js # 零依赖郡县层审计（郡与郡重叠、郡出国界），与 data/atlas/prefecture_baseline.json 比对（CI 中运行 --check）
     ├── audit_sources.js     # 零依赖出处审计，与 data/sources/baseline.json 比对（CI 中运行 --check）
     ├── audit_topology.js    # 零依赖政权边界缝隙/重叠审计，与 data/atlas/topology_baseline.json 比对（CI 中运行 --check）
