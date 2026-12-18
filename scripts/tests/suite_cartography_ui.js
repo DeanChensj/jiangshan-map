@@ -3833,6 +3833,15 @@ async function runCartographyUiSuite(ctx) {
       );
     }
 
+    // Runtime-hydrated target phrases must also stay idempotent without duplicated source keys
+    for (const targetPhrase of ['乾隆', '互動地圖', '仙遊寺', '主幹道', '七星巖']) {
+      assert.strictEqual(
+        conv.toHant(targetPhrase),
+        targetPhrase,
+        `ZH_HANT_CONV.toHant must auto-hydrate idempotency for "${targetPhrase}"`
+      );
+    }
+
     const prevLocale = ctrl.locale;
     ctrl.locale = 'zh-tw';
     const tangInsp = ctrl.inspect({ year: 741, place: '長安' });
