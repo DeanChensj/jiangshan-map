@@ -380,23 +380,65 @@ function loadSources(rootDir = ROOT) {
   return { index: { order, boot }, files, doc: { features, snapshots }, featureFiles };
 }
 
-/** Returns the expected contents of every generated or normalized file, keyed by repo-relative path. */
-function buildOutputs(rootDir = ROOT) {
-  const { index, files, doc } = loadSources(rootDir);
+function polygonsOf(shape) {
+  if (!shape) return [];
+  return shape.type === 'Polygon' ? [shape.coordinates] : shape.coordinates;
+}
+
+// Match shared closed rings regardless of their starting vertex or winding.
+function ringKey(ring) {
+  const edges = [];
+  let previous = ring[0].join(',');
+  for (const point of ring.slice(1)) {
+    const next = point.join(',');
+    edges.push(previous < next ? previous + '>' + next : next + '>' + previous);
+    previous = next;
+  }
+  return edges.sort().join(';');
+}
+
+function excludePrefectureGeometry(doc) {
+  // The sources mix CHGIS and Hartwell features without per-feature provenance.
+  // Some Warring States and Qin commanderies also appear as regions.
+  const prefectures = new Set(Object.values(doc.snapshots).flatMap((snapshot) => snapshot.prefectures ?? []));
+  const restrictedRings = new Set([...prefectures].flatMap((id) =>
+    polygonsOf(doc.features[id].shape).flat().map(ringKey)
+  ));
+  doc.features = doc.features.map((feature, id) => {
+    if (prefectures.has(id)) return null;
+    const polygons = polygonsOf(feature.shape);
+    const retained = polygons.filter((polygon) =>
+      polygon.every((ring) => !restrictedRings.has(ringKey(ring)))
+    );
+    if (retained.length === polygons.length) return feature;
+    if (!retained.length) return null;
+    return { ...feature, shape: { type: 'MultiPolygon', coordinates: retained } };
+  });
+  const includeFeature = (id) => doc.features[id] !== null;
+
+  // Filter before encoding so unused rings and anchors never enter the bundle.
+  for (const [key, snapshot] of Object.entries(doc.snapshots)) {
+    if (Array.isArray(snapshot)) {
+      doc.snapshots[key] = snapshot.filter(includeFeature);
+      continue;
+    }
+    delete snapshot.prefectures;
+    delete snapshot.prefRef;
+    for (const layer of ['regions', 'polities']) {
+      if (snapshot[layer]) snapshot[layer] = snapshot[layer].filter(includeFeature);
+    }
+  }
+}
+
+function buildSnapshotBundles({ index, files, doc }) {
   const outputs = {};
   const dynastyKeys = new Map();
-  for (const { rel, json } of files) {
-    const normalized = rel === INDEX_PATH ? json : (({ type, license, ...rest }) => ({ type, license: LICENSE_NOTICE, ...rest }))(json);
-    outputs[rel] = formatSource(normalized);
-    if (rel !== INDEX_PATH && rel.endsWith('.geojson')) {
-      const parts = rel.slice(DATA_DIR.length + 1).split('/');
-      if (parts.length === 2) {
-        const dyn = parts[0];
-        const snapKey = path.basename(parts[1], '.geojson');
-        if (!dynastyKeys.has(dyn)) dynastyKeys.set(dyn, []);
-        dynastyKeys.get(dyn).push(snapKey);
-      }
-    }
+  for (const { rel } of files) {
+    const parts = rel.slice(DATA_DIR.length + 1).split('/');
+    if (parts.length !== 2 || !rel.endsWith('.geojson')) continue;
+    const [dyn, filename] = parts;
+    if (!dynastyKeys.has(dyn)) dynastyKeys.set(dyn, []);
+    dynastyKeys.get(dyn).push(path.basename(filename, '.geojson'));
   }
   outputs[FULL_PATH] = encodeBundle(doc, { keys: index.order });
   outputs[BOOT_PATH] = encodeBundle(doc, { keys: index.boot, isBoot: true });
@@ -416,6 +458,17 @@ function buildOutputs(rootDir = ROOT) {
     }
   }
   return outputs;
+}
+
+/** Returns the expected contents of every generated or normalized file, keyed by repo-relative path. */
+function buildOutputs(rootDir = ROOT) {
+  const sources = loadSources(rootDir);
+  const outputs = {};
+  for (const { rel, json } of sources.files) {
+    const normalized = rel === INDEX_PATH ? json : (({ type, license, ...rest }) => ({ type, license: LICENSE_NOTICE, ...rest }))(json);
+    outputs[rel] = formatSource(normalized);
+  }
+  return { ...outputs, ...buildSnapshotBundles(sources) };
 }
 
 /** Returns a list of human-readable problems; empty when sources are formatted and bundles are up to date. */
@@ -485,6 +538,8 @@ module.exports = {
   formatSource,
   loadSources,
   encodeBundle,
+  excludePrefectureGeometry,
+  buildSnapshotBundles,
   buildOutputs,
   checkOutputs,
   writeOutputs,
