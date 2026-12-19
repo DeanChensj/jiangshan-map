@@ -135,7 +135,7 @@
   title="江山時序 · 西元 1104 年 北宋"></iframe>
 ```
 
-嵌入模式會隱藏網站導覽列與側欄，只保留地圖、精簡時間軸、標題牌、「在江山時序中開啟 ↗」及「歷史疆域為示意性近似」提示；讀者點擊後才會啟用平移縮放，避免文章捲動被地圖卡住。
+嵌入模式會隱藏網站導覽列與側欄，只保留地圖、精簡時間軸、標題牌、「在江山時序中開啟 ↗」及「歷史疆域為示意性近似」提示；讀者點選後才會啟用平移縮放，避免文章捲動被地圖卡住。
 
 | 參數 | 作用 |
 | :--- | :--- |
@@ -214,7 +214,7 @@ cd jiangshan-map
 python3 -m http.server 8000
 ```
 
-*（`topics/` 靜態專題圖誌在部署時自動建置；如需在本機瀏覽 `/topics/`，先執行 `node scripts/build_seo_topics.js --html-only`。）*
+*（`topics/` 靜態專題圖誌在部署時自動建置；如需本機瀏覽 `/topics/`，先執行 `node scripts/build_seo_topics.js --html-only`。）*
 
 ### Docker
 
@@ -268,7 +268,7 @@ hit.prefecture;                  // 預設為 null；加 --with-prefectures 匯�
 程式碼及本專案自行整理的資料採用 **GPL-3.0**；唯一例外是源自 CHGIS 的郡 / 州 / 府級邊界，仍受 CHGIS 原始條款約束。
 
 | 圖層 | 來源 | 授權 |
-| :--- | :--- | :--- |
+| :-- | :-- | :-- |
 | 程式碼（頁面、腳本、CLI、MCP 服務） | 本專案 | GPL-3.0 |
 | 政權疆域輪廓（`polity`） | 以 [aourednik/historical-basemaps](https://github.com/aourednik/historical-basemaps)（GPL-3.0）為起點，此後依據史籍手工重繪 | GPL-3.0 |
 | 一級政區（`region`：刺史部 / 道 / 路 / 省等） | 依據史籍手工繪製 | GPL-3.0 |
@@ -279,7 +279,7 @@ hit.prefecture;                  // 預設為 null；加 --with-prefectures 匯�
 | 地形暈渲 | 由 `scripts/build_terrain_tiles.py` 基於 [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/)（**SRTM**、**GMTED2010**、**ETOPO1**）渲染；倉庫只發布最細約 500 m/像素的暈渲圖片 | GPL-3.0（圖片） |
 | 古琴錄音 | Wikimedia Commons（《流水》《平沙落雁》《陽關三疊》《醉漁唱晚》《酒狂》） | 公有領域 |
 
-- **郡 / 州 / 府級邊界（CHGIS）與參考資料**：依據 CHGIS 條款，非商業用途預設已獲授權；該圖層不適用 GPL-3.0，僅保留於本站作非商業科普展示。本層邊界按朝代階段自 **CHGIS V6** 與 **Robert M. Hartwell China Historical GIS** 提取幾何並剝離原始屬性，將座標簡化至 0.01° 精度，再對照史籍與地形手工修繪（亦參照譚其驤主編《中國歷史地圖集》核對，本倉庫不包含該圖集任何圖像或資料）。請勿從本倉庫轉載或再分發（`scripts/export_geojson.js` 預設不匯出該圖層，僅在加 `--with-prefectures` 時匯出）；如需郡州府邊界，請至 Harvard Dataverse 的 CHGIS 官方管道按其條款獲取。引用格式：*CHGIS, Version: 6. © Fairbank Center for Chinese Studies of Harvard University and the Center for Historical Geographical Studies at Fudan University, 2016.* CHGIS 不保證覆蓋所有朝代或地區的完整性；本衍生資料的品質控制及任何錯漏均由江山時序專案自行負責，不代表 CHGIS。資料溯源細節見 [data/atlas/README.md](data/atlas/README.md)。
+- **郡 / 州 / 府級邊界（CHGIS）與參考資料**：依據 CHGIS 條款，非商業用途預設已獲授權；該圖層不適用 GPL-3.0，僅保留於本站作非商業科普展示。本層邊界按朝代階段自 **CHGIS V6** 與 **Robert M. Hartwell China Historical GIS** 提取幾何並剝離原始屬性，將座標簡化至 0.01° 精度，再對照史籍與地形手工修繪（亦參照譚其驤主編《中國歷史地圖集》核對，本倉庫不包含該圖集任何圖像或資料）。請勿從本倉庫轉載或再分發（`scripts/export_geojson.js` 預設不匯出該圖層，僅在加 `--with-prefectures` 時匯出）；如需郡州府邊界，請至 Harvard Dataverse 的 CHGIS 官方管道按其條款獲取。引用格式：*CHGIS, Version: 6. © Fairbank Center for Chinese Studies of Harvard University and the Center for Historical Geographical Studies at Fudan University, 2016.* CHGIS 不保證涵蓋所有朝代或地區的完整性；本衍生資料的品質控制及任何錯漏均由江山時序專案自行負責，不代表 CHGIS。資料溯源細節見 [data/atlas/README.md](data/atlas/README.md)。
 - **近似邊界與轉載署名**：歷史疆域與政區邊界為示意性近似，並非測繪成果，請勿作為精確或權威依據引用。復用 GPL-3.0 圖層時，請註明「江山時序 Jiangshan Atlas」並附[倉庫位址](https://github.com/DeanChensj/jiangshan-map)及上文原始來源；含郡州府圖層的截圖同樣受 CHGIS 條款約束。
 - **Fork、鏡像與官方名稱**：歡迎基於本專案 Fork 或自行部署——請使用 GitHub 的 **Fork** 按鈕而非直接複製上傳，在網站保留指向本倉庫的可見連結（保留頁面內建的 GitHub 連結即可，請勿刪除），並寫明為第三方鏡像或衍生專案（如「基於江山時序」或「江山時序非官方鏡像」），請勿以「江山時序」官方網站身分出現（官方網站為 [deanchen.me/jiangshan-map](https://deanchen.me/jiangshan-map/)）。
 - **權利人聯絡與參與貢獻**：如果您是某項內容的權利人且認為使用不當，請[提交 issue](https://github.com/DeanChensj/jiangshan-map/issues)。參與貢獻或提交史料糾錯，請參閱 [中文貢獻指南 (`CONTRIBUTING_ZH.md`)](CONTRIBUTING_ZH.md)（[English Contributing Guide](CONTRIBUTING.md)）或[提交糾錯 issue](https://github.com/DeanChensj/jiangshan-map/issues/new?template=data-error.yml)。

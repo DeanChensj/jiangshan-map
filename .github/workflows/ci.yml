@@ -36,11 +36,17 @@ jobs:
       - name: Check data references against baseline
         run: node scripts/audit_sources.js --check
 
+      - name: Check zh-Hant converter table parity and idempotency
+        run: node scripts/audit_hant.js --check
+
       - name: Verify static topic guides are up to date
         run: node scripts/build_seo_topics.js --check
 
       - name: Audit static topic guides integrity and historical invariants
         run: node scripts/audit_topics.js --check
+
+      - name: Verify README_ZH_HANT.md is in sync with README_ZH.md
+        run: node scripts/sync_readme_hant.js --check
 
       - name: Test the click-stats Worker
         run: node workers/stats/test.js

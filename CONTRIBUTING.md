@@ -42,6 +42,7 @@ We welcome contributions of all kinds, including:
 ├── skills/
 │   └── jiangshan-atlas/     # Agent Skill (SKILL.md) & zero-dependency CLI screenshot/inspection tool (scripts/jiangshan.py)
 └── scripts/
+    ├── audit_hant.js        # Zero-dependency zh-Hant table & polysemy audit (--check, --diff, --text)
     ├── audit_prefectures.js # Zero-dependency prefecture-layer overlap / outside-polity audit against data/atlas/prefecture_baseline.json (--check in CI)
     ├── audit_sources.js     # Zero-dependency reference audit for data/sources/ against data/sources/baseline.json (--check in CI)
     ├── audit_topology.js    # Zero-dependency polity border gap/overlap audit against data/atlas/topology_baseline.json (--check in CI)
@@ -49,6 +50,7 @@ We welcome contributions of all kinds, including:
     ├── check_sources.js     # Zero-dependency local spot-check of data/sources/ references against the cited pages (needs network; not in CI)
     ├── perf_budget.js       # Zero-dependency synchronous script gzip budget check against data/atlas/perf_baseline.json (--check in CI)
     ├── repair_topology.js   # Zero-dependency border repair: snaps core polity borders together and rewrites data/atlas/
+    ├── sync_readme_hant.js  # Zero-dependency README_ZH.md → README_ZH_HANT.md generator & drift check (--write / --check)
     ├── sync_version.js      # Zero-dependency per-asset SHA-256 cache-busting synchronizer for index.html
     └── validate_atlas.js    # Zero-dependency automated data integrity, topology & E2E validation suite (--fast / full)
 ```
