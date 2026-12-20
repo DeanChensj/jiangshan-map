@@ -2373,6 +2373,35 @@ async function runSearchRuntimeSuite(ctx) {
             mzSummary && mzSummary.rulersZh.includes('延平王郑经') && !mzSummary.rulersZh.includes('潮王郑经'),
             'mingzheng rulersZh must use inherited title 延平王郑经 rather than 潮王郑经'
           );
+          for (const wsKey of ['qin_state', 'han_state', 'yan_state', 'zhao_state']) {
+            const s = loreData.POLITY_SUMMARIES && loreData.POLITY_SUMMARIES[wsKey];
+            assert(s && s.rulersZh && s.rulersEn, `${wsKey} must define rulersZh and rulersEn`);
+            const zhCount = s.rulersZh.split('→').length;
+            const enCount = s.rulersEn.split('→').length;
+            assert.strictEqual(zhCount, enCount, `${wsKey} rulersZh (${zhCount}) and rulersEn (${enCount}) counts must match`);
+          }
+          assert(
+            loreData.POLITY_SUMMARIES.qin_state.rulersZh.includes('惠公 → 出公 → 献公 → 孝公'),
+            'qin_state rulersZh must include Dukes Hui, Chu, and Xian before Duke Xiao'
+          );
+          assert(
+            loreData.POLITY_SUMMARIES.han_state.rulersZh.includes('哀侯 → 懿侯 → 昭侯'),
+            'han_state rulersZh must include Marquis Yi between Marquis Ai and Marquis Zhao'
+          );
+          const qinStateEvs = ctrl._polityEvents(ctrl._resolvePolity('秦', -380));
+          assert(
+            !qinStateEvs.some((e) => e.year === -400) && !qinStateEvs.some((e) => e.year === -300),
+            'qin_state events must exclude -400 (先秦) and -300 (秦开) false positives'
+          );
+          assert(
+            qinStateEvs.some((e) => e.year === -239),
+            'qin_state events must still include -239 (秦相吕不韦…先秦百家思想)'
+          );
+          const yanStateEvs = ctrl._polityEvents(ctrl._resolvePolity('燕', -280));
+          assert(
+            !yanStateEvs.some((e) => e.year === -223),
+            'yan_state events must exclude -223 (项燕) false positive'
+          );
           for (const [sid, snap] of Object.entries(snapshots)) {
             for (const pol of snap.polities || []) {
               assert(

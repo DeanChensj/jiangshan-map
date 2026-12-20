@@ -5111,7 +5111,7 @@ window.EN_LOCALE = {
     "雍城": "Yongcheng",
     "栎阳": "Yueyang",
     "西安·阎良": "Xi'an · Yanliang",
-    "秦献公二年（前383年）自雍迁此，商鞅变法启幕之地，前350年迁咸阳": "Qin capital moved here from Yong by Duke Xian in 383 BCE; site of Shang Yang’s reforms until the move to Xianyang in 350 BCE",
+    "秦献公二年（前383年）自雍迁此，后为秦孝公任商鞅变法启幕之地，前350年迁咸阳": "Qin capital moved here from Yong by Duke Xian in 383 BCE; later the site where Duke Xiao launched Shang Yang’s reforms until the move to Xianyang in 350 BCE",
     "安邑": "Anyi",
     "阳翟": "Yangzhai",
     "陈郢": "Chen",

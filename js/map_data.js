@@ -82,7 +82,7 @@ window.DYNASTY_DATA = [
       {"ancient":"寿春","modern":"淮南·寿县","coord":[116.781,32.581],"isCapital":true,"appear":-241,"vanish":-223,"remark":"楚国后期都城（前241迁此）"},
       {"ancient":"蓟城","modern":"北京","coord":[116.321,39.901],"isCapital":true,"vanish":-226,"remark":"燕国都城"},
       {"ancient":"雍城","modern":"宝鸡·凤翔","coord":[107.381,34.461],"isCapital":true,"capitalPeriods":[[-403,-384]],"align":"l","remark":"春秋时秦德公迁都于此，至战国初年仍为秦都"},
-      {"ancient":"栎阳","modern":"西安·阎良","coord":[109.25,34.62],"isCapital":true,"capitalPeriods":[[-383,-351]],"tier":2,"remark":"秦献公二年（前383年）自雍迁此，商鞅变法启幕之地，前350年迁咸阳"},
+      {"ancient":"栎阳","modern":"西安·阎良","coord":[109.25,34.62],"isCapital":true,"capitalPeriods":[[-383,-351]],"tier":2,"remark":"秦献公二年（前383年）自雍迁此，后为秦孝公任商鞅变法启幕之地，前350年迁咸阳"},
       {"ancient":"安邑","modern":"运城·夏县","coord":[110.951,35.121],"isCapital":true,"capitalPeriods":[[-403,-365]],"align":"l","remark":"魏国旧都"},
       {"ancient":"晋阳","modern":"太原","coord":[112.551,37.871],"isCapital":true,"capitalPeriods":[[-403,-387]],"remark":"春秋末赵氏据点，赵襄子曾在此抵御智氏；战国初为赵都"},
       {"ancient":"阳翟","modern":"禹州","coord":[113.471,34.211],"isCapital":true,"capitalPeriods":[[-403,-376]],"tier":2,"align":"l","remark":"韩国初都 · 后为颍川郡治"},
