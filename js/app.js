@@ -11289,7 +11289,15 @@
 
     _attachListeners() {
       this._attachQuickSearchListeners();
+      this._attachHeaderPopoverListeners();
+      this._attachLayerAndControlListeners();
+      this._attachTimelineListeners();
+      this._attachKeyboardListeners();
+      this._attachViewportListeners();
+      this._attachHoverAndResizeListeners();
+    }
 
+    _attachHeaderPopoverListeners() {
       const chalBtn = this._id('act-challenge');
       const quizPopover = this._id('quiz-popover');
       if (chalBtn) {
@@ -11544,7 +11552,9 @@
           }
         }
       });
+    }
 
+    _attachLayerAndControlListeners() {
       const bindToggle = (chkId, grpEl, inv = false) => {
         this._id(chkId).addEventListener('change', (e) => {
           grpEl.classList.toggle('is-hidden', inv ? e.target.checked : !e.target.checked);
@@ -11712,7 +11722,9 @@
           });
         });
       }
+    }
 
+    _attachTimelineListeners() {
       this._id('inp-year').addEventListener('change', (e) => {
         if (this.challenge) return;
         const raw = String(e.target.value || '').trim();
@@ -11816,7 +11828,9 @@
           } catch (_) {}
         });
       }
+    }
 
+    _attachKeyboardListeners() {
       // Keyboard navigation
       window.addEventListener('keydown', (e) => {
         if (e.isComposing || e.keyCode === 229) return;
@@ -11959,7 +11973,9 @@
           this._dismissTopOverlay();
         }
       });
+    }
 
+    _attachViewportListeners() {
       // SVG Zoom & Pan (Mouse Wheel + Single-Finger Pan + Two-Finger Pinch Zoom)
       const viewportFrame = this._id('viewport-frame') || this.svg;
       viewportFrame.addEventListener(
@@ -12139,312 +12155,6 @@
           this._scheduleCameraUpdate();
         }
       });
-
-      const inspectPointTooltip = (e) => {
-        if (this.challenge && !this.challenge.answered) {
-          this.hoverTip.classList.add('is-hidden');
-          this.hoverTip.classList.remove('is-interactive');
-          return;
-        }
-        const target = document.elementFromPoint(e.clientX, e.clientY) || e.target;
-        if (
-          !target ||
-          (this.svg && typeof this.svg.contains === 'function' && !this.svg.contains(target)) ||
-          target === this.svg ||
-          target.id === 'ocean-bg' ||
-          target.id === 'terrain-relief-img'
-        ) {
-          this.hoverTip.classList.add('is-hidden');
-          this.hoverTip.classList.remove('is-interactive');
-          return;
-        }
-        const rawStack = document.elementsFromPoint
-          ? document.elementsFromPoint(e.clientX, e.clientY)
-          : [];
-        const stack = rawStack.length ? rawStack : target ? [target] : [];
-        const findClosest = (sel) => {
-          for (const el of stack) {
-            const hit = el && el.closest && el.closest(sel);
-            if (hit) return hit;
-          }
-          return null;
-        };
-        const journeyNodeEl = findClosest('.journey-node');
-        const corridorNodeEl = this.activeCorridorFocus ? findClosest('.corridor-node') : null;
-        const settlementNameEl = findClosest('.settlement-node .name');
-        const settlementEl = findClosest('.settlement-node');
-        const corridorEl = findClosest('.corridor-hit, .corridor-line');
-        const milestoneEl = findClosest('.milestone-pin');
-        const cur = this.dynasties[this.dynastyIdx];
-        const mHit = milestoneEl && cur ? this._resolvePinMilestone(cur, milestoneEl) : null;
-        const mHitCoord =
-          milestoneEl && milestoneEl.dataset.lng !== undefined && milestoneEl.dataset.lat !== undefined
-            ? [Number(milestoneEl.dataset.lng), Number(milestoneEl.dataset.lat)]
-            : mHit && mHit.coord;
-        const coCity =
-          !settlementEl && mHitCoord
-            ? this._findCoLocatedSettlement(cur, mHitCoord[0], mHitCoord[1], 28)
-            : null;
-
-        if (journeyNodeEl && this.activeCustomRoute) {
-          const sIdx = Number(journeyNodeEl.dataset.stopIdx);
-          const stop = this.activeCustomRoute[sIdx];
-          if (stop) {
-            const rawLabel = stop.query || stop.name;
-            const isEn = this.locale === 'en';
-            const label = isEn ? this.trTerm(rawLabel) : rawLabel;
-            const mod =
-              stop.modern && stop.modern !== rawLabel
-                ? isEn
-                  ? ` (Now ${this.trModernCity(stop.modern)})`
-                  : `（今${stop.modern}）`
-                : '';
-            const yr = this.formatYear(stop.year !== undefined ? stop.year : this.year);
-            this._showHoverTip(
-              e,
-              `<b>${sIdx + 1}. ${label}${mod}</b><div class="tt-sub">${yr} · ${
-                isEn
-                  ? 'Click to jump to this year & trace history'
-                  : '点击切换至该年份并查看历代沿革'
-              }</div>`
-            );
-            return;
-          }
-        } else if (journeyNodeEl && this.activePerson) {
-          const sIdx = Number(journeyNodeEl.dataset.stopIdx);
-          const ev = this.activePerson.events[sIdx];
-          if (ev) {
-            const isEn = this.locale === 'en';
-            const place = isEn ? ev.siteEn || this.trTerm(ev.siteZh) : ev.siteZh;
-            const yr = this.formatYear(ev.year);
-            const whoPrefix =
-              this.activePerson.isMulti && ev.personZh
-                ? `[${isEn ? ev.personEn : ev.personZh} #${ev.personStepNum}] `
-                : `${sIdx + 1}. `;
-            const intNote =
-              this.activePerson.isMulti && ev.intersection
-                ? `<div class="tt-sub" style="color:#d97b66;font-weight:700">${
-                    ev.intersection.kind === 'same_time'
-                      ? isEn
-                        ? '✦ Contemporaneous Spacetime Intersection'
-                        : '✦ 同代相逢交汇点'
-                      : isEn
-                        ? '◈ Cross-Era Spacetime Co-location'
-                        : '◈ 异代同地交汇点'
-                  }</div>`
-                : '';
-            this._showHoverTip(
-              e,
-              `<b>${whoPrefix}${yr} · ${place}</b>${intNote}<div class="tt-sub">${
-                isEn ? ev.textEn : ev.textZh
-              }</div>`
-            );
-            return;
-          }
-        } else if (corridorNodeEl) {
-          const isEn = this.locale === 'en';
-          const nodeName = corridorNodeEl.dataset.name || '';
-          const nodeMod = corridorNodeEl.dataset.modern || '';
-          const nodeModEn = corridorNodeEl.dataset.modernEn || '';
-          const routeTitle = corridorNodeEl.dataset.corrTitle || '';
-          const modSuffix = isEn
-            ? nodeModEn && nodeModEn !== nodeName
-              ? ` (Now ${nodeModEn})`
-              : ''
-            : nodeMod && nodeMod !== nodeName
-              ? `（今${nodeMod}）`
-              : '';
-          const traceHint = isEn ? 'Click to trace place history' : '点击查看此地历代沿革';
-          this._showHoverTip(
-            e,
-            `<b>${escHtml(nodeName)}${escHtml(modSuffix)}</b><div class="tt-sub">${
-              routeTitle ? escHtml(routeTitle) + ' · ' : ''
-            }${traceHint}</div>`
-          );
-          return;
-        } else if (milestoneEl && !settlementNameEl && mHit) {
-          const eraPart = this.locale === 'en' ? '' : ` · ${this._eventEraLabel(cur, mHit)}`;
-          const pinSiteIdx =
-            milestoneEl.dataset.siteIdx !== undefined ? Number(milestoneEl.dataset.siteIdx) : -1;
-          const alreadyOpen =
-            this.activeMilestone &&
-            this.activeMilestone.dynastyKey === cur.key &&
-            this.activeMilestone.milestone === mHit &&
-            (pinSiteIdx < 0 || this.activeMilestone.siteIdx === pinSiteIdx) &&
-            !this.milestoneBalloon.classList.contains('is-hidden');
-          const hasCity = Boolean(settlementEl || coCity);
-          const actionHint = alreadyOpen
-            ? this.locale === 'en'
-              ? 'Click again to trace place history'
-              : '再次点击查看此地历代沿革'
-            : hasCity
-              ? this.locale === 'en'
-                ? 'Click for event · Click city name to trace history'
-                : '点击查看事件 · 点击城名查历代沿革'
-              : this.uiStr('click_for_detail', '点击查看详情');
-          this._showHoverTip(
-            e,
-            `<b>◆ ${this.formatYear(mHit.year)}${eraPart} · ${this.milestoneHeadline(cur, mHit)}</b><div class="tt-sub">${
-              mHit.site ? SVG_ICONS.pin + ' ' + this.milestoneSite(cur, mHit) + ' · ' : ''
-            }${actionHint}</div>`
-          );
-        } else if (settlementEl && settlementEl.classList.contains('is-pass')) {
-          const pName = settlementEl.dataset.ancient;
-          const pMod = settlementEl.dataset.modern;
-          const pRange = settlementEl.dataset.remark;
-          const passObj =
-            settlementEl.dataset.passKey &&
-            (HistoricalAtlasController.STRATEGIC_PASSES || []).find(
-              (p) => p.key === settlementEl.dataset.passKey
-            );
-          const pChoke =
-            settlementEl.dataset.chokepoint ||
-            (passObj
-              ? this.locale === 'en'
-                ? passObj.chokepointEn
-                : this._zh(passObj.chokepointZh || '')
-              : '') ||
-            '';
-          const badge = this.locale === 'en' ? '[Strategic Pass]' : '【天下名关】';
-          const traceHint =
-            this.locale === 'en' ? 'Click to view pass history & battles ›' : '点击查看关隘形胜与历代战史 ›';
-          const locStr = this.locale === 'en' ? ` (Now ${pMod})` : `（今${pMod}）`;
-          this._showHoverTip(
-            e,
-            `<b>${badge} ${pName}${locStr}</b><div class="tt-sub">${pRange}${pChoke ? ' · ' + pChoke : ''}</div><div class="tt-sub">${traceHint}</div>`
-          );
-        } else if (settlementEl || coCity) {
-          const isModernDyn = Boolean(cur && (cur.key === 'roc' || cur.key === 'prc'));
-          const rawAnc = settlementEl
-            ? settlementEl.dataset.ancient
-            : this._settlementAncient(coCity, this.year);
-          const rawMod = settlementEl ? settlementEl.dataset.modern : coCity.modern || '';
-          const rawRem = settlementEl ? settlementEl.dataset.remark : coCity.remark || '';
-          const anc = isModernDyn ? this.trModernCity(rawAnc) : this.trTerm(rawAnc);
-          const mod = this.trModernCity(rawMod);
-          const rem = this.trTerm(rawRem);
-          const hasDiffMod = Boolean(rawMod && rawMod !== rawAnc);
-          const traceHint = this.locale === 'en' ? ' · Click to trace history' : ' · 点击查看历代沿革';
-          const sub =
-            this.locale === 'en'
-              ? `${hasDiffMod ? 'Now ' + mod : 'Same modern name'}${rem ? ' · ' + rem : ''}${traceHint}`
-              : `${hasDiffMod ? '今 ' + mod : '古今同名'}${rem ? ' · ' + rem : ''}${traceHint}`;
-          this._showHoverTip(
-            e,
-            `<b>${anc}</b><div class="tt-sub">${sub}</div>`,
-            settlementEl ? settlementEl.querySelector('.name') : null
-          );
-        } else if (corridorEl) {
-          const corrGroup = corridorEl.dataset.corrGroup || corridorEl.dataset.corrKind || '';
-          const isFocused = Boolean(
-            this.activeCorridorFocus && this.activeCorridorFocus.group === corrGroup
-          );
-          const actionHint = isFocused
-            ? this.locale === 'en'
-              ? 'Click to exit route focus'
-              : '点击退出路线高亮'
-            : this.locale === 'en'
-              ? 'Click to highlight route & key stops'
-              : '点击高亮路线与沿线节点';
-          this._showHoverTip(
-            e,
-            `<b>${escHtml(corridorEl.dataset.corrTitle || '')}</b><div class="tt-sub">${escHtml(
-              corridorEl.dataset.corrSummary || ''
-            )}</div><div class="tt-sub">${actionHint}</div>`
-          );
-        } else if (
-          target &&
-          target.dataset &&
-          (target.dataset.prefTitle ||
-            target.dataset.polityTitle ||
-            target.dataset.provTitle ||
-            target.dataset.countryTitle)
-        ) {
-          const findData = (key) => {
-            const hit = stack.find((el) => el.dataset && el.dataset[key]);
-            return hit ? hit.dataset : null;
-          };
-          const pref = findData('prefTitle');
-          const pol = findData('polityTitle');
-          const prov = findData('provTitle');
-          const country = findData('countryTitle');
-
-          let reg = null;
-          if (
-            pol &&
-            pol.polityRole !== 'neighbor' &&
-            this.grpPrefectures &&
-            !this.grpPrefectures.classList.contains('is-hidden') &&
-            this.lastRenderedSnap &&
-            Array.isArray(this.lastRenderedSnap.regions) &&
-            this.lastRenderedSnap.regions.length
-          ) {
-            const [sx, sy] = this._clientToSvgPoint(e.clientX, e.clientY);
-            const [lng, lat] = this.projector.toGeo(sx, sy);
-            reg =
-              this.lastRenderedSnap.regions.find(
-                (r) => r && r.title && r.shape && MercatorProjector.pointInShape(lng, lat, r.shape)
-              ) || null;
-          }
-          const formatAdminLabel = (rawTitle, rawCat) => {
-            const name = this.trTerm(rawTitle);
-            const isEmigre = rawCat === '侨州' || rawCat === '侨郡';
-            return this.locale === 'en'
-              ? name + (isEmigre ? ' (Emigre)' : '')
-              : name + (rawCat && !name.endsWith(rawCat) ? '（' + rawCat + '）' : '');
-          };
-
-          const lines = [];
-          if (pref) {
-            lines.push(`<b>${formatAdminLabel(pref.prefTitle, pref.prefCategory)}</b>`);
-            if (pol) {
-              const regSuffix =
-                reg && reg.title !== pref.prefTitle
-                  ? ` · ${formatAdminLabel(reg.title, reg.category)}`
-                  : '';
-              lines.push(
-                `<div class="tt-sub">${this.uiStr('belongs_to', '属 ')}${this.trTerm(pol.polityTitle)}${regSuffix}</div>`
-              );
-            }
-          } else if (reg) {
-            lines.push(`<b>${formatAdminLabel(reg.title, reg.category)}</b>`);
-            if (pol) {
-              lines.push(
-                `<div class="tt-sub">${this.uiStr('belongs_to', '属 ')}${this.trTerm(pol.polityTitle)}</div>`
-              );
-            }
-          } else if (pol) {
-            const tag =
-              pol.polityRole === 'neighbor'
-                ? this.uiStr('tag_neighbor', '（同期周边政权）')
-                : pol.polityRole === 'protectorate'
-                  ? this.uiStr('tag_prot', '（都护府 / 羁縻）')
-                  : this.uiStr('tag_hist', '（历史疆域）');
-            lines.push(`<b>${this.trTerm(pol.polityTitle)}</b> <span class="tt-sub">${tag}</span>`);
-          }
-          if (prov) {
-            lines.push(
-              `<div class="tt-sub">${this.uiStr('now_prov', '今：')}${this.trTerm(prov.provTitle)}</div>`
-            );
-          } else if (country) {
-            lines.push(
-              `<div class="tt-sub">${this.uiStr('now_prov', '今：')}${this.trTerm(country.countryTitle)}</div>`
-            );
-          }
-          if (e.pointerType === 'touch') {
-            const [sx, sy] = this._clientToSvgPoint(e.clientX, e.clientY);
-            const [lng, lat] = this.projector.toGeo(sx, sy);
-            const btnLbl = this.locale === 'en' ? 'Trace Place History ›' : '查看此地历代沿革 ›';
-            lines.push(
-              `<div><button type="button" class="tt-trace-btn" data-lng="${lng.toFixed(3)}" data-lat="${lat.toFixed(3)}">${SVG_ICONS.pin} ${btnLbl}</button></div>`
-            );
-          }
-          this._showHoverTip(e, lines.join(''));
-        } else {
-          this.hoverTip.classList.add('is-hidden');
-          this.hoverTip.classList.remove('is-interactive');
-        }
-      };
 
       const endPointer = (e) => {
         if (typeof this._onAnnotPointerUp === 'function' && this._onAnnotPointerUp(e)) {
@@ -12717,7 +12427,7 @@
           if (e.pointerType !== 'touch') this._clearCorridor();
 
           if (e.pointerType === 'touch') {
-            inspectPointTooltip(e);
+            this._inspectPointTooltip(e);
           }
         }
       };
@@ -12737,7 +12447,9 @@
         const [lng, lat] = this.projector.toGeo(sx, sy);
         this._openGenealogy(lng, lat);
       });
+    }
 
+    _attachHoverAndResizeListeners() {
       // Hover tooltips (Desktop pointermove — coalesced to once per animation frame)
       const frame = this._id('viewport-frame');
       frame.addEventListener('pointermove', (e) => {
@@ -12763,7 +12475,7 @@
           if (!ev || this.dragState || this.pinchState || this._camRaf != null || this._cameraSettleTimer != null) {
             return;
           }
-          inspectPointTooltip(ev);
+          this._inspectPointTooltip(ev);
         });
       });
 
@@ -12833,6 +12545,312 @@
           this._scrubberRailWidth = 0;
         });
         this._cameraResizeObserver.observe(this.svg);
+      }
+    }
+
+    _inspectPointTooltip(e) {
+      if (this.challenge && !this.challenge.answered) {
+        this.hoverTip.classList.add('is-hidden');
+        this.hoverTip.classList.remove('is-interactive');
+        return;
+      }
+      const target = document.elementFromPoint(e.clientX, e.clientY) || e.target;
+      if (
+        !target ||
+        (this.svg && typeof this.svg.contains === 'function' && !this.svg.contains(target)) ||
+        target === this.svg ||
+        target.id === 'ocean-bg' ||
+        target.id === 'terrain-relief-img'
+      ) {
+        this.hoverTip.classList.add('is-hidden');
+        this.hoverTip.classList.remove('is-interactive');
+        return;
+      }
+      const rawStack = document.elementsFromPoint
+        ? document.elementsFromPoint(e.clientX, e.clientY)
+        : [];
+      const stack = rawStack.length ? rawStack : target ? [target] : [];
+      const findClosest = (sel) => {
+        for (const el of stack) {
+          const hit = el && el.closest && el.closest(sel);
+          if (hit) return hit;
+        }
+        return null;
+      };
+      const journeyNodeEl = findClosest('.journey-node');
+      const corridorNodeEl = this.activeCorridorFocus ? findClosest('.corridor-node') : null;
+      const settlementNameEl = findClosest('.settlement-node .name');
+      const settlementEl = findClosest('.settlement-node');
+      const corridorEl = findClosest('.corridor-hit, .corridor-line');
+      const milestoneEl = findClosest('.milestone-pin');
+      const cur = this.dynasties[this.dynastyIdx];
+      const mHit = milestoneEl && cur ? this._resolvePinMilestone(cur, milestoneEl) : null;
+      const mHitCoord =
+        milestoneEl && milestoneEl.dataset.lng !== undefined && milestoneEl.dataset.lat !== undefined
+          ? [Number(milestoneEl.dataset.lng), Number(milestoneEl.dataset.lat)]
+          : mHit && mHit.coord;
+      const coCity =
+        !settlementEl && mHitCoord
+          ? this._findCoLocatedSettlement(cur, mHitCoord[0], mHitCoord[1], 28)
+          : null;
+
+      if (journeyNodeEl && this.activeCustomRoute) {
+        const sIdx = Number(journeyNodeEl.dataset.stopIdx);
+        const stop = this.activeCustomRoute[sIdx];
+        if (stop) {
+          const rawLabel = stop.query || stop.name;
+          const isEn = this.locale === 'en';
+          const label = isEn ? this.trTerm(rawLabel) : rawLabel;
+          const mod =
+            stop.modern && stop.modern !== rawLabel
+              ? isEn
+                ? ` (Now ${this.trModernCity(stop.modern)})`
+                : `（今${stop.modern}）`
+              : '';
+          const yr = this.formatYear(stop.year !== undefined ? stop.year : this.year);
+          this._showHoverTip(
+            e,
+            `<b>${sIdx + 1}. ${label}${mod}</b><div class="tt-sub">${yr} · ${
+              isEn
+                ? 'Click to jump to this year & trace history'
+                : '点击切换至该年份并查看历代沿革'
+            }</div>`
+          );
+          return;
+        }
+      } else if (journeyNodeEl && this.activePerson) {
+        const sIdx = Number(journeyNodeEl.dataset.stopIdx);
+        const ev = this.activePerson.events[sIdx];
+        if (ev) {
+          const isEn = this.locale === 'en';
+          const place = isEn ? ev.siteEn || this.trTerm(ev.siteZh) : ev.siteZh;
+          const yr = this.formatYear(ev.year);
+          const whoPrefix =
+            this.activePerson.isMulti && ev.personZh
+              ? `[${isEn ? ev.personEn : ev.personZh} #${ev.personStepNum}] `
+              : `${sIdx + 1}. `;
+          const intNote =
+            this.activePerson.isMulti && ev.intersection
+              ? `<div class="tt-sub" style="color:#d97b66;font-weight:700">${
+                  ev.intersection.kind === 'same_time'
+                    ? isEn
+                      ? '✦ Contemporaneous Spacetime Intersection'
+                      : '✦ 同代相逢交汇点'
+                    : isEn
+                      ? '◈ Cross-Era Spacetime Co-location'
+                      : '◈ 异代同地交汇点'
+                }</div>`
+              : '';
+          this._showHoverTip(
+            e,
+            `<b>${whoPrefix}${yr} · ${place}</b>${intNote}<div class="tt-sub">${
+              isEn ? ev.textEn : ev.textZh
+            }</div>`
+          );
+          return;
+        }
+      } else if (corridorNodeEl) {
+        const isEn = this.locale === 'en';
+        const nodeName = corridorNodeEl.dataset.name || '';
+        const nodeMod = corridorNodeEl.dataset.modern || '';
+        const nodeModEn = corridorNodeEl.dataset.modernEn || '';
+        const routeTitle = corridorNodeEl.dataset.corrTitle || '';
+        const modSuffix = isEn
+          ? nodeModEn && nodeModEn !== nodeName
+            ? ` (Now ${nodeModEn})`
+            : ''
+          : nodeMod && nodeMod !== nodeName
+            ? `（今${nodeMod}）`
+            : '';
+        const traceHint = isEn ? 'Click to trace place history' : '点击查看此地历代沿革';
+        this._showHoverTip(
+          e,
+          `<b>${escHtml(nodeName)}${escHtml(modSuffix)}</b><div class="tt-sub">${
+            routeTitle ? escHtml(routeTitle) + ' · ' : ''
+          }${traceHint}</div>`
+        );
+        return;
+      } else if (milestoneEl && !settlementNameEl && mHit) {
+        const eraPart = this.locale === 'en' ? '' : ` · ${this._eventEraLabel(cur, mHit)}`;
+        const pinSiteIdx =
+          milestoneEl.dataset.siteIdx !== undefined ? Number(milestoneEl.dataset.siteIdx) : -1;
+        const alreadyOpen =
+          this.activeMilestone &&
+          this.activeMilestone.dynastyKey === cur.key &&
+          this.activeMilestone.milestone === mHit &&
+          (pinSiteIdx < 0 || this.activeMilestone.siteIdx === pinSiteIdx) &&
+          !this.milestoneBalloon.classList.contains('is-hidden');
+        const hasCity = Boolean(settlementEl || coCity);
+        const actionHint = alreadyOpen
+          ? this.locale === 'en'
+            ? 'Click again to trace place history'
+            : '再次点击查看此地历代沿革'
+          : hasCity
+            ? this.locale === 'en'
+              ? 'Click for event · Click city name to trace history'
+              : '点击查看事件 · 点击城名查历代沿革'
+            : this.uiStr('click_for_detail', '点击查看详情');
+        this._showHoverTip(
+          e,
+          `<b>◆ ${this.formatYear(mHit.year)}${eraPart} · ${this.milestoneHeadline(cur, mHit)}</b><div class="tt-sub">${
+            mHit.site ? SVG_ICONS.pin + ' ' + this.milestoneSite(cur, mHit) + ' · ' : ''
+          }${actionHint}</div>`
+        );
+      } else if (settlementEl && settlementEl.classList.contains('is-pass')) {
+        const pName = settlementEl.dataset.ancient;
+        const pMod = settlementEl.dataset.modern;
+        const pRange = settlementEl.dataset.remark;
+        const passObj =
+          settlementEl.dataset.passKey &&
+          (HistoricalAtlasController.STRATEGIC_PASSES || []).find(
+            (p) => p.key === settlementEl.dataset.passKey
+          );
+        const pChoke =
+          settlementEl.dataset.chokepoint ||
+          (passObj
+            ? this.locale === 'en'
+              ? passObj.chokepointEn
+              : this._zh(passObj.chokepointZh || '')
+            : '') ||
+          '';
+        const badge = this.locale === 'en' ? '[Strategic Pass]' : '【天下名关】';
+        const traceHint =
+          this.locale === 'en' ? 'Click to view pass history & battles ›' : '点击查看关隘形胜与历代战史 ›';
+        const locStr = this.locale === 'en' ? ` (Now ${pMod})` : `（今${pMod}）`;
+        this._showHoverTip(
+          e,
+          `<b>${badge} ${pName}${locStr}</b><div class="tt-sub">${pRange}${pChoke ? ' · ' + pChoke : ''}</div><div class="tt-sub">${traceHint}</div>`
+        );
+      } else if (settlementEl || coCity) {
+        const isModernDyn = Boolean(cur && (cur.key === 'roc' || cur.key === 'prc'));
+        const rawAnc = settlementEl
+          ? settlementEl.dataset.ancient
+          : this._settlementAncient(coCity, this.year);
+        const rawMod = settlementEl ? settlementEl.dataset.modern : coCity.modern || '';
+        const rawRem = settlementEl ? settlementEl.dataset.remark : coCity.remark || '';
+        const anc = isModernDyn ? this.trModernCity(rawAnc) : this.trTerm(rawAnc);
+        const mod = this.trModernCity(rawMod);
+        const rem = this.trTerm(rawRem);
+        const hasDiffMod = Boolean(rawMod && rawMod !== rawAnc);
+        const traceHint = this.locale === 'en' ? ' · Click to trace history' : ' · 点击查看历代沿革';
+        const sub =
+          this.locale === 'en'
+            ? `${hasDiffMod ? 'Now ' + mod : 'Same modern name'}${rem ? ' · ' + rem : ''}${traceHint}`
+            : `${hasDiffMod ? '今 ' + mod : '古今同名'}${rem ? ' · ' + rem : ''}${traceHint}`;
+        this._showHoverTip(
+          e,
+          `<b>${anc}</b><div class="tt-sub">${sub}</div>`,
+          settlementEl ? settlementEl.querySelector('.name') : null
+        );
+      } else if (corridorEl) {
+        const corrGroup = corridorEl.dataset.corrGroup || corridorEl.dataset.corrKind || '';
+        const isFocused = Boolean(
+          this.activeCorridorFocus && this.activeCorridorFocus.group === corrGroup
+        );
+        const actionHint = isFocused
+          ? this.locale === 'en'
+            ? 'Click to exit route focus'
+            : '点击退出路线高亮'
+          : this.locale === 'en'
+            ? 'Click to highlight route & key stops'
+            : '点击高亮路线与沿线节点';
+        this._showHoverTip(
+          e,
+          `<b>${escHtml(corridorEl.dataset.corrTitle || '')}</b><div class="tt-sub">${escHtml(
+            corridorEl.dataset.corrSummary || ''
+          )}</div><div class="tt-sub">${actionHint}</div>`
+        );
+      } else if (
+        target &&
+        target.dataset &&
+        (target.dataset.prefTitle ||
+          target.dataset.polityTitle ||
+          target.dataset.provTitle ||
+          target.dataset.countryTitle)
+      ) {
+        const findData = (key) => {
+          const hit = stack.find((el) => el.dataset && el.dataset[key]);
+          return hit ? hit.dataset : null;
+        };
+        const pref = findData('prefTitle');
+        const pol = findData('polityTitle');
+        const prov = findData('provTitle');
+        const country = findData('countryTitle');
+
+        let reg = null;
+        if (
+          pol &&
+          pol.polityRole !== 'neighbor' &&
+          this.grpPrefectures &&
+          !this.grpPrefectures.classList.contains('is-hidden') &&
+          this.lastRenderedSnap &&
+          Array.isArray(this.lastRenderedSnap.regions) &&
+          this.lastRenderedSnap.regions.length
+        ) {
+          const [sx, sy] = this._clientToSvgPoint(e.clientX, e.clientY);
+          const [lng, lat] = this.projector.toGeo(sx, sy);
+          reg =
+            this.lastRenderedSnap.regions.find(
+              (r) => r && r.title && r.shape && MercatorProjector.pointInShape(lng, lat, r.shape)
+            ) || null;
+        }
+        const formatAdminLabel = (rawTitle, rawCat) => {
+          const name = this.trTerm(rawTitle);
+          const isEmigre = rawCat === '侨州' || rawCat === '侨郡';
+          return this.locale === 'en'
+            ? name + (isEmigre ? ' (Emigre)' : '')
+            : name + (rawCat && !name.endsWith(rawCat) ? '（' + rawCat + '）' : '');
+        };
+
+        const lines = [];
+        if (pref) {
+          lines.push(`<b>${formatAdminLabel(pref.prefTitle, pref.prefCategory)}</b>`);
+          if (pol) {
+            const regSuffix =
+              reg && reg.title !== pref.prefTitle
+                ? ` · ${formatAdminLabel(reg.title, reg.category)}`
+                : '';
+            lines.push(
+              `<div class="tt-sub">${this.uiStr('belongs_to', '属 ')}${this.trTerm(pol.polityTitle)}${regSuffix}</div>`
+            );
+          }
+        } else if (reg) {
+          lines.push(`<b>${formatAdminLabel(reg.title, reg.category)}</b>`);
+          if (pol) {
+            lines.push(
+              `<div class="tt-sub">${this.uiStr('belongs_to', '属 ')}${this.trTerm(pol.polityTitle)}</div>`
+            );
+          }
+        } else if (pol) {
+          const tag =
+            pol.polityRole === 'neighbor'
+              ? this.uiStr('tag_neighbor', '（同期周边政权）')
+              : pol.polityRole === 'protectorate'
+                ? this.uiStr('tag_prot', '（都护府 / 羁縻）')
+                : this.uiStr('tag_hist', '（历史疆域）');
+          lines.push(`<b>${this.trTerm(pol.polityTitle)}</b> <span class="tt-sub">${tag}</span>`);
+        }
+        if (prov) {
+          lines.push(
+            `<div class="tt-sub">${this.uiStr('now_prov', '今：')}${this.trTerm(prov.provTitle)}</div>`
+          );
+        } else if (country) {
+          lines.push(
+            `<div class="tt-sub">${this.uiStr('now_prov', '今：')}${this.trTerm(country.countryTitle)}</div>`
+          );
+        }
+        if (e.pointerType === 'touch') {
+          const [sx, sy] = this._clientToSvgPoint(e.clientX, e.clientY);
+          const [lng, lat] = this.projector.toGeo(sx, sy);
+          const btnLbl = this.locale === 'en' ? 'Trace Place History ›' : '查看此地历代沿革 ›';
+          lines.push(
+            `<div><button type="button" class="tt-trace-btn" data-lng="${lng.toFixed(3)}" data-lat="${lat.toFixed(3)}">${SVG_ICONS.pin} ${btnLbl}</button></div>`
+          );
+        }
+        this._showHoverTip(e, lines.join(''));
+      } else {
+        this.hoverTip.classList.add('is-hidden');
+        this.hoverTip.classList.remove('is-interactive');
       }
     }
 
