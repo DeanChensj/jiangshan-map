@@ -2681,6 +2681,7 @@
         'zhao_state', 'yan_state', 'lu_state', 'song_state', 'zheng_state',
         'qianliang', 'xiqin', 'nanliang', 'beiliang', 'xiliang_li',
         'wuyue', 'machu', 'jingnan',
+        'nanyue', 'tubo', 'nanzhao', 'mingzheng',
       ]);
       return NON_IMPERIAL.has(k) ? '历代君主' : '历代帝王';
     }

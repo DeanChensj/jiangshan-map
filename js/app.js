@@ -7030,10 +7030,26 @@
             nameGroup.appendChild(sp);
           }
         } else {
-          const tSpan = document.createElement('span');
-          tSpan.className = 'monarch-title';
-          tSpan.textContent = this._zh(m.titleZh);
-          nameGroup.appendChild(tSpan);
+          if (!m.personalName && m.personKey) {
+            const a = document.createElement('a');
+            a.className = 'monarch-person-link';
+            a.href = `?person=${encodeURIComponent(m.personKey)}`;
+            a.textContent = this._zh(m.titleZh);
+            a.addEventListener('click', (e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              if (window.innerWidth <= 900 && this.mobileChronicleOpen) {
+                this.toggleMobileChronicle(false);
+              }
+              this._openPerson(m.personKey);
+            });
+            nameGroup.appendChild(a);
+          } else {
+            const tSpan = document.createElement('span');
+            tSpan.className = 'monarch-title';
+            tSpan.textContent = this._zh(m.titleZh);
+            nameGroup.appendChild(tSpan);
+          }
           if (m.personalName) {
             if (m.personKey) {
               const a = document.createElement('a');

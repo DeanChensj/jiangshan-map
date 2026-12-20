@@ -2433,6 +2433,77 @@
       [954,968,"睿宗","Liu Jun (Emp. Ruizong)","刘钧"],
       [968,968,"少主","Liu Ji'en","刘继恩"],
       [968,979,"英武帝","Liu Jiyuan","刘继元"]
+    ],
+    "nanyue": [
+      [-204,-137,"武王","Zhao Tuo (King Wu)","赵佗","zhaotuo"],
+      [-137,-122,"文王","Zhao Mo (King Wen)","赵眜"],
+      [-122,-113,"明王","Zhao Yingqi (King Ming)","赵婴齐"],
+      [-113,-112,"哀王","Zhao Xing (King Ai)","赵兴"],
+      [-112,-111,"赵建德","Zhao Jiande",""]
+    ],
+    "tubo": [
+      [629,650,"松赞干布","Songtsen Gampo","","songzanganbu"],
+      [650,676,"芒松芒赞","Mangsong Mangtsen",""],
+      [676,704,"赤都松赞","Tridu Songtsen",""],
+      [704,755,"赤德祖赞","Me Agtsom (Tride Tsuktsen)",""],
+      [755,797,"赤松德赞","Trisong Detsen",""],
+      [797,798,"牟尼赞普","Mune Tsenpo",""],
+      [798,815,"赤德松赞","Sadnalegs (Tride Songtsen)",""],
+      [815,838,"赤祖德赞","Ralpacan (Tritsuk Detsen)",""],
+      [838,842,"朗达玛","Langdarma",""]
+    ],
+    "nanzhao": [
+      [728,748,"皮逻阁","Piluoge",""],
+      [748,779,"阁罗凤","Geluofeng",""],
+      [779,808,"异牟寻","Yimouxun",""],
+      [808,809,"寻阁劝","Xungequan",""],
+      [809,816,"劝龙晟","Quanlongsheng",""],
+      [816,823,"劝利晟","Quanlisheng",""],
+      [823,859,"劝丰祐","Quanfengyou",""],
+      [859,877,"世隆","Shilong",""],
+      [877,897,"隆舜","Longshun",""],
+      [897,902,"舜化贞","Shunhuazhen",""]
+    ],
+    "dali": [
+      [937,944,"太祖","Duan Siping (Emp. Taizu)","段思平"],
+      [944,945,"文经帝","Duan Siying","段思英"],
+      [945,952,"太宗","Duan Siliang (Emp. Taizong)","段思良"],
+      [952,968,"广慈帝","Duan Sicong","段思聪"],
+      [968,985,"应道帝","Duan Sushun","段素顺"],
+      [985,1009,"昭明帝","Duan Suying","段素英"],
+      [1009,1022,"宣肃帝","Duan Sulian","段素廉"],
+      [1022,1026,"秉义帝","Duan Sulong","段素隆"],
+      [1026,1041,"圣德帝","Duan Suzhen","段素真"],
+      [1041,1044,"天明帝","Duan Suxing","段素兴"],
+      [1044,1075,"世宗","Duan Silian (Emp. Shizong)","段思廉"],
+      [1075,1080,"上德帝","Duan Lianyi","段廉义"],
+      [1080,1081,"上明帝","Duan Shouhui","段寿辉"],
+      [1081,1094,"保定帝","Duan Zhengming","段正明"],
+      [1094,1096,"大中表正帝","Gao Shengtai (Dazhong)","高升泰"],
+      [1096,1108,"中宗","Duan Zhengchun (Emp. Zhongzong)","段正淳"],
+      [1108,1147,"宪宗","Duan Heyu (Emp. Xianzong)","段和誉"],
+      [1147,1171,"景宗","Duan Zhengxing (Emp. Jingzong)","段正兴"],
+      [1171,1200,"宣宗","Duan Zhixing (Emp. Xuanzong)","段智兴"],
+      [1200,1204,"亨天帝","Duan Zhilian","段智廉"],
+      [1204,1238,"神宗","Duan Zhixiang (Emp. Shenzong)","段智祥"],
+      [1238,1251,"孝义帝","Duan Xiangxing","段祥兴"],
+      [1251,1254,"末主","Duan Xingzhi","段兴智"]
+    ],
+    "nanming": [
+      [1644,1645,"弘光帝","Hongguang (Zhu Yousong)","朱由崧"],
+      [1645,1646,"隆武帝","Longwu (Zhu Yujian)","朱聿键"],
+      [1645,1653,"鲁王监国","Prince of Lu (Zhu Yihai, Regent)","朱以海"],
+      [1646,1662,"永历帝","Yongli (Zhu Youlang)","朱由榔"]
+    ],
+    "mingzheng": [
+      [1661,1662,"延平王","Zheng Chenggong (Koxinga)","郑成功","zhengchenggong"],
+      [1662,1681,"延平王","Zheng Jing","郑经"],
+      [1681,1683,"延平王","Zheng Keshuang","郑克塽"]
+    ],
+    "beiyuan": [
+      [1368,1370,"惠宗（顺帝）","Toghon Temür (Emp. Huizong)","妥懽帖睦尔","yuanshundi"],
+      [1370,1378,"昭宗","Biligtü Khan (Ayushiridara)","爱猷识理达腊"],
+      [1378,1388,"天元帝","Uskhal Khan (Tögüs Temür)","脱古思帖木儿"]
     ]
   }
 };
