@@ -652,16 +652,32 @@ async function runCoreDataSuite(ctx) {
     indexHtml.includes('id="lnk-dynasty-topic"') &&
       indexHtml.includes('href="topics/zhanguo.html"') &&
       indexHtml.includes('id="lnk-more-guide"') &&
-      indexHtml.includes('href="topics/about.html"'),
-    'index.html must expose visible crawlable links to topics/zhanguo.html and topics/about.html'
+      indexHtml.includes('href="topics/about.html"') &&
+      indexHtml.includes('id="lnk-more-support"') &&
+      indexHtml.includes('href="https://deanchen.me/support/" target="_blank" rel="noopener"'),
+    'index.html must expose visible crawlable links to topics/zhanguo.html, topics/about.html, and #lnk-more-support without noreferrer'
   );
   const aboutTopicHtml = generatedTopicMap.get('about.html') || '';
+  const aboutEnTopicHtml = generatedTopicMap.get('about-en.html') || '';
   assert(
     aboutTopicHtml.includes('href="index.html"') &&
       aboutTopicHtml.includes('href="persons.html"') &&
       aboutTopicHtml.includes('href="places.html"'),
     'topics/about.html must link to topics/index.html, topics/persons.html, and topics/places.html'
   );
+  for (const [label, html] of [
+    ['topics/about.html', aboutTopicHtml],
+    ['topics/about-en.html', aboutEnTopicHtml],
+  ]) {
+    assert(
+      html.includes('id="sec-support"') &&
+        html.includes('href="#sec-support"') &&
+        html.includes('data-track="topic-support-page"') &&
+        html.includes('data-track="topic-support-kofi"') &&
+        html.includes('href="https://deanchen.me/support/" target="_blank" rel="noopener"'),
+      `${label} must expose dedicated #sec-support section with data-track support links and preserve Referer for deanchen.me/support/`
+    );
+  }
   verifyIndexNowKeyFile(ROOT);
   assert.strictEqual(
     buildBaiduEndpoint('https://deanchen.me', 'tok123'),
