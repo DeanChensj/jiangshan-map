@@ -6962,7 +6962,7 @@
       });
     }
 
-    _renderMonarchSection(list, { scopeKey = '', toYear = null, clampFn = (y) => y } = {}) {
+    _renderMonarchSection(list, { scopeKey = '', toYear = null, clampFn = (y) => y, labelZh = '历代帝王' } = {}) {
       const wrap = this._id('dynasty-monarchs');
       const toggle = this._id('btn-monarchs-toggle');
       const ul = this._id('dynasty-monarchs-list');
@@ -6982,7 +6982,7 @@
       this._monarchsScopeKey = scopeKey;
       wrap.classList.remove('is-hidden');
       const en = this.locale === 'en';
-      if (labelEl) labelEl.textContent = en ? 'Rulers & Reigns' : this._zh('历代帝王');
+      if (labelEl) labelEl.textContent = en ? 'Rulers & Reigns' : this._zh(labelZh);
       if (metaEl) metaEl.textContent = en ? `${list.length}` : `${list.length} ${this._zh('位')}`;
       ul.classList.toggle('is-hidden', !keepOpen);
       toggle.setAttribute('aria-expanded', keepOpen ? 'true' : 'false');
@@ -7111,7 +7111,7 @@
       if (this.activePolity) {
         if (this._polityInRange(this.activePolity, this.year)) {
           if (typeof this._highlightPolityEvent === 'function') this._highlightPolityEvent();
-          this._syncDynastyMonarchHighlight(this.activePolity.to);
+          this._syncDynastyMonarchHighlight(this._polityWindow(this.activePolity)[1]);
         } else {
           this.closePolity();
         }

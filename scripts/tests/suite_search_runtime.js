@@ -2232,7 +2232,7 @@ async function runSearchRuntimeSuite(ctx) {
             get innerHTML() { return html; },
             set innerHTML(v) { html = String(v); if (v === '') el.children.length = 0; },
             appendChild(c) { el.children.push(c); return c; },
-            addEventListener() {}, setAttribute() {}, querySelector: () => null, querySelectorAll: () => [],
+            addEventListener() {}, setAttribute() {}, getAttribute() { return null; }, querySelector: () => null, querySelectorAll: () => [],
             classList: { add() {}, remove() {}, toggle() {}, contains: () => false },
           };
           return el;
@@ -2272,7 +2272,20 @@ async function runSearchRuntimeSuite(ctx) {
           assert(ctrl.year >= 937 && ctrl.year <= 975, `openPolityByKey must jump into Southern Tang's reign, got ${ctrl.year}`);
           assert.strictEqual(polEls.get('dynasty-title').textContent, '南唐');
           assert(polEls.get('dynasty-summary').textContent.includes('李煜'), 'Pane summary must show the curated Southern Tang history');
-          assert(polEls.get('polity-extra').innerHTML.includes('烈祖李昪'), 'Pane must list Southern Tang rulers');
+          const collectMockText = (node) =>
+            (node ? String(node.textContent || '') : '') +
+            ((node && node.children) || []).map(collectMockText).join('');
+          const ntRows = polEls.get('dynasty-monarchs-list').children;
+          assert.strictEqual(ntRows.length, 3, `Pane must render 3 Southern Tang rows in monarch table, got ${ntRows.length}`);
+          assert.strictEqual(polEls.get('txt-monarchs-label').textContent, '历代帝王');
+          assert(
+            collectMockText(ntRows[0]).includes('烈祖') && collectMockText(ntRows[0]).includes('李昪'),
+            'First Southern Tang monarch table row must include 烈祖 and 李昪'
+          );
+          assert(
+            !polEls.get('polity-extra').innerHTML.includes('polity-rulers'),
+            'Southern Tang must not duplicate rulers inline inside polity-extra'
+          );
           assert(polEls.get('milestone-list').children.length >= 5, 'Pane must list Southern Tang related events');
           assert.strictEqual(polEls.get('txt-milestones-heading').textContent, '相关大事');
           ctrl.jumpToYear(970);
@@ -2310,7 +2323,14 @@ async function runSearchRuntimeSuite(ctx) {
           ctrl.openPolity('宋');
           assert(ctrl._dismissTopOverlay() === true && !ctrl.eraFocus, 'Escape must clear the era-regime focus');
           // Role-aware fallback copy and ruler-row labels
-          assert(polEls.get('polity-extra').innerHTML.includes('>帝系<') || (ctrl.openPolityByKey('nantang') && polEls.get('polity-extra').innerHTML.includes('>帝系<')), 'Imperial dynasty must use 帝系 label');
+          assert(
+            ctrl.openPolityByKey('nantang') && polEls.get('txt-monarchs-label').textContent === '历代帝王',
+            'Imperial dynasty nantang must use 历代帝王 table label'
+          );
+          assert(
+            ctrl.openPolityByKey('chengjia') && polEls.get('polity-extra').innerHTML.includes('>帝系<'),
+            'Inline imperial regime chengjia must still use 帝系 label'
+          );
           ctrl.openPolityByKey('manchukuo');
           assert(polEls.get('polity-extra').innerHTML.includes('>统治<'), 'Occupation regime manchukuo must use 统治 label');
           ctrl.openPolityByKey('anxi_duhufu');
@@ -2402,6 +2422,84 @@ async function runSearchRuntimeSuite(ctx) {
             !yanStateEvs.some((e) => e.year === -223),
             'yan_state events must exclude -223 (项燕) false positive'
           );
+          const polMonarchsMap = loreData.POLITY_MONARCHS || {};
+          const polMonarchKeys = Object.keys(polMonarchsMap);
+          assert.strictEqual(polMonarchKeys.length, 39, `Expected 39 POLITY_MONARCHS entries, got ${polMonarchKeys.length}`);
+          const regionalTracks = loreData.REGIONAL_ERA_TRACKS || [];
+          const personKeySet = new Set((loreData.PERSON_PROFILES || []).map((p) => p && p.key).filter(Boolean));
+          for (const mk of polMonarchKeys) {
+            const prof = polProfiles.find((p) => p.key === mk);
+            assert(prof, `POLITY_MONARCHS key ${mk} must exist in POLITY_PROFILES`);
+            assert(
+              !(Array.isArray(prof.monarchPrefix) && prof.monarchPrefix.length),
+              `POLITY_MONARCHS key ${mk} must not collide with monarchPrefix`
+            );
+            const trackHit = regionalTracks.find(
+              (t) =>
+                (t.polities || []).some((pt) => (prof.titles || []).includes(pt)) &&
+                t.spans.length &&
+                t.spans[0][0] <= prof.to &&
+                t.until >= prof.from
+            );
+            assert(
+              !trackHit,
+              `POLITY_MONARCHS key ${mk} must not overlap REGIONAL_ERA_TRACKS (${trackHit && trackHit.regime})`
+            );
+            const rows = polMonarchsMap[mk];
+            assert(Array.isArray(rows) && rows.length >= 2, `POLITY_MONARCHS.${mk} must have >= 2 entries`);
+            for (const row of rows) {
+              const [f, t, titleZh, en, , explicitKey] = row;
+              assert(
+                Number.isInteger(f) && Number.isInteger(t) && f <= t && titleZh && en,
+                `POLITY_MONARCHS.${mk} entry ${JSON.stringify(row)} has invalid span or empty labels`
+              );
+              assert(
+                !/[\u4e00-\u9fff]/.test(en),
+                `POLITY_MONARCHS.${mk} English label "${en}" must be CJK-free`
+              );
+              if (explicitKey) {
+                assert(personKeySet.has(explicitKey), `POLITY_MONARCHS.${mk} explicitKey "${explicitKey}" not found`);
+              }
+            }
+          }
+          const qinDesc = ctrl._resolvePolity('秦', -380);
+          const qinMonarchs = ctrl._getPolityMonarchs(qinDesc);
+          assert.strictEqual(qinMonarchs.length, 11, `qin_state must list 11 monarchs, got ${qinMonarchs.length}`);
+          assert.strictEqual(ctrl._polityMonarchLabel(qinDesc), '历代君主');
+          assert(
+            qinMonarchs.find((m) => m.titleZh === '孝公')?.personKey === 'qinxiaogong' &&
+              qinMonarchs.find((m) => m.titleZh === '昭襄王')?.personKey === 'qinzhaoxiangwang' &&
+              qinMonarchs.find((m) => m.titleZh === '秦王政')?.personKey === 'qinshihuang',
+            'qin_state must link qinxiaogong, qinzhaoxiangwang, and qinshihuang'
+          );
+          const qianqinDesc = ctrl._resolvePolity('前秦', 380);
+          const qianqinMonarchs = ctrl._getPolityMonarchs(qianqinDesc);
+          assert.strictEqual(qianqinMonarchs.length, 6, `qianqin must list 6 monarchs, got ${qianqinMonarchs.length}`);
+          assert.strictEqual(ctrl._polityMonarchLabel(qianqinDesc), '历代帝王');
+          assert.strictEqual(qianqinMonarchs.find((m) => m.personalName === '苻坚')?.personKey, 'fujian');
+          const nantangMonarchs = ctrl._getPolityMonarchs(ctrl._resolvePolity('南唐', 970));
+          assert.strictEqual(nantangMonarchs.length, 3);
+          assert.strictEqual(nantangMonarchs.find((m) => m.personalName === '李煜')?.personKey, 'liyu_nt');
+          const qianshuMonarchs = ctrl._getPolityMonarchs(ctrl._resolvePolity('前蜀', 915));
+          assert.strictEqual(
+            qianshuMonarchs.find((m) => m.personalName === '王建')?.personKey || null,
+            null,
+            'Former Shu Wang Jian must not accidentally link to Qin general wangjian'
+          );
+          for (const [skipTitle, skipYr] of [
+            ['伪满洲国（日占）', 1932],
+            ['台湾（荷占）', 1640],
+            ['关内日占区', 1940],
+            ['吐谷浑', 500],
+            ['蜀', -350],
+          ]) {
+            const skipDesc = ctrl._resolvePolity(skipTitle, skipYr);
+            assert.strictEqual(
+              ctrl._getPolityMonarchs(skipDesc).length,
+              0,
+              `${skipTitle} (${skipYr}) must not render an imperial/monarch table`
+            );
+          }
           for (const [sid, snap] of Object.entries(snapshots)) {
             for (const pol of snap.polities || []) {
               assert(
