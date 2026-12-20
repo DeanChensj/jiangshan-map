@@ -33,6 +33,9 @@ jobs:
       - name: Check prefecture layer against baseline
         run: node scripts/audit_prefectures.js --check
 
+      - name: Check Warring States borders and historical anchors
+        run: node scripts/audit_zhanguo_borders.js --check
+
       - name: Check data references against baseline
         run: node scripts/audit_sources.js --check
 
