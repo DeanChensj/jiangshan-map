@@ -1832,6 +1832,59 @@ async function runApiSearchSuite(ctx) {
       );
     }
   }
+  // Regression guard: Three Kingdoms (s_sanguo_a / s_sanguo) Wei & Shu commandery coverage
+  assert(
+    snapshots.s_sanguo_a.prefectures.length >= 50 && snapshots.s_sanguo.prefectures.length >= 55,
+    'Three Kingdoms snapshots must include Wei and Shu commandery layers'
+  );
+  for (const requiredSg of [
+    '河南尹', '京兆郡', '颍川郡', '魏郡', '谯郡',
+    '襄阳郡', '淮南郡', '蜀郡', '汉中郡', '梓潼郡',
+    '上党郡', '东莱郡', '燕郡',
+  ]) {
+    assert(
+      snapshots.s_sanguo.prefectures.some((p) => p.title === requiredSg),
+      `s_sanguo must include ${requiredSg}`
+    );
+  }
+  for (const omittedSg of ['上郡', '五原郡', '朔方郡', '云中郡', '江夏郡', '赵国']) {
+    assert(
+      !snapshots.s_sanguo.prefectures.some((p) => p.title === omittedSg) &&
+        !snapshots.s_sanguo_a.prefectures.some((p) => p.title === omittedSg),
+      `Three Kingdoms must omit abandoned/dissolved unit ${omittedSg}`
+    );
+  }
+  if (!FAST_MODE) {
+    const sgPrefs = snapshots.s_sanguo.prefectures;
+    for (const [city, lng, lat, expectPref] of [
+      ['洛阳', 112.45, 34.62, '河南尹'],
+      ['长安', 108.94, 34.34, '京兆郡'],
+      ['许', 113.85, 34.03, '颍川郡'],
+      ['邺', 114.48, 36.25, '魏郡'],
+      ['宛', 112.53, 33.00, '南阳郡'],
+      ['襄阳', 112.12, 32.01, '襄阳郡'],
+      ['谯', 115.78, 33.85, '谯郡'],
+      ['寿春', 116.78, 32.58, '淮南郡'],
+      ['晋阳', 112.55, 37.87, '太原郡'],
+      ['武威', 102.64, 37.93, '武威郡'],
+      ['成都', 104.07, 30.57, '蜀郡'],
+      ['南郑', 107.02, 33.07, '汉中郡'],
+      ['平阳', 111.52, 36.08, '平阳郡'],
+      ['长治', 113.12, 36.19, '上党郡'],
+      ['离石', 111.15, 37.52, '西河郡'],
+      ['安邑', 111.01, 35.12, '河东郡'],
+      ['弘农', 110.89, 34.52, '弘农郡'],
+      ['陈留', 114.35, 34.80, '陈留郡'],
+      ['临淄', 118.31, 36.82, '齐郡'],
+      ['蓟', 116.38, 39.90, '燕郡'],
+    ]) {
+      const pf = sgPrefs.find((p) => p.title === expectPref);
+      assert(
+        pf && pointInShape(lng, lat, pf.shape),
+        `s_sanguo city ${city} [${lng},${lat}] must fall inside ${expectPref}`
+      );
+    }
+  }
   // Regression guard: Early Warring States (-403..-317 BCE) only has 关中（内史）, 上郡, 上党郡; later commanderies appear at historical establishment phases
   for (const earlyZgSnap of ['s_zhanguo_a', 's_zhanguo_a1', 's_zhanguo_a2']) {
     for (const laterCmd of ['汉中郡', '蜀郡', '巴郡', '渔阳郡', '上谷郡', '代郡', '河东郡', '陇西郡', '南阳郡', '太原郡']) {
