@@ -1775,6 +1775,63 @@ async function runApiSearchSuite(ctx) {
       snapshots.s_donghan.prefectures.length >= 48,
     'Warring States, Qin, and Han snapshots must reflect chronological commandery (郡) progression including 薛郡'
   );
+  // Regression guard: eliminate Qin commandery anachronisms in Han and restore core Central Plains / Yu / Sili / Jing / Hetao units
+  for (const qinOnly of ['砀郡', '三川郡', '邯郸郡', '九原郡']) {
+    for (const sk of ['s_xihan_a', 's_xihan_b', 's_donghan', 's_donghan_123']) {
+      assert(
+        !snapshots[sk].prefectures.some((p) => p.title === qinOnly),
+        `${sk} must not carry leftover Qin commandery ${qinOnly}`
+      );
+    }
+  }
+  for (const sk of ['s_xihan_b', 's_donghan', 's_donghan_123']) {
+    assert(
+      !snapshots[sk].prefectures.some((p) => p.title === '关中（内史）'),
+      `${sk} must use Sanfu (京兆尹/左冯翊/右扶风) rather than 关中（内史）`
+    );
+  }
+  for (const requiredDh of [
+    '颍川郡', '汝南郡', '梁国', '沛国', '陈国', '鲁国',
+    '京兆尹', '左冯翊', '右扶风', '弘农郡', '河南尹', '河内郡', '陈留郡',
+    '魏郡', '赵国', '五原郡', '朔方郡', '南阳郡', '南郡', '江夏郡',
+  ]) {
+    assert(
+      snapshots.s_donghan_123.prefectures.some((p) => p.title === requiredDh),
+      `s_donghan_123 must include ${requiredDh}`
+    );
+  }
+  for (const requiredXh of ['河南郡', '沛郡', '淮阳国', '京兆尹', '左冯翊', '右扶风', '弘农郡', '陈留郡', '五原郡', '朔方郡']) {
+    assert(
+      snapshots.s_xihan_b.prefectures.some((p) => p.title === requiredXh),
+      `s_xihan_b must include Western Han unit ${requiredXh}`
+    );
+  }
+  if (!FAST_MODE) {
+    const dh123Prefs = snapshots.s_donghan_123.prefectures;
+    for (const [city, lng, lat, expectPref] of [
+      ['洛阳', 112.45, 34.62, '河南尹'],
+      ['长安', 108.94, 34.34, '京兆尹'],
+      ['许昌', 113.85, 34.03, '颍川郡'],
+      ['平舆', 114.63, 32.96, '汝南郡'],
+      ['睢阳', 115.65, 34.41, '梁国'],
+      ['相县', 116.80, 33.97, '沛国'],
+      ['陈县', 114.89, 33.73, '陈国'],
+      ['曲阜', 116.99, 35.60, '鲁国'],
+      ['宛', 112.53, 33.00, '南阳郡'],
+      ['江陵', 112.19, 30.35, '南郡'],
+      ['安陆', 113.69, 31.26, '江夏郡'],
+      ['邺', 114.48, 36.25, '魏郡'],
+      ['邯郸', 114.49, 36.61, '赵国'],
+      ['五原', 109.84, 40.66, '五原郡'],
+      ['朔方', 107.05, 40.75, '朔方郡'],
+    ]) {
+      const pf = dh123Prefs.find((p) => p.title === expectPref);
+      assert(
+        pf && pointInShape(lng, lat, pf.shape),
+        `s_donghan_123 city ${city} [${lng},${lat}] must fall inside ${expectPref}`
+      );
+    }
+  }
   // Regression guard: Early Warring States (-403..-317 BCE) only has 关中（内史）, 上郡, 上党郡; later commanderies appear at historical establishment phases
   for (const earlyZgSnap of ['s_zhanguo_a', 's_zhanguo_a1', 's_zhanguo_a2']) {
     for (const laterCmd of ['汉中郡', '蜀郡', '巴郡', '渔阳郡', '上谷郡', '代郡', '河东郡', '陇西郡', '南阳郡', '太原郡']) {
