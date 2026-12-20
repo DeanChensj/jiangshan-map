@@ -2424,7 +2424,7 @@ async function runSearchRuntimeSuite(ctx) {
           );
           const polMonarchsMap = loreData.POLITY_MONARCHS || {};
           const polMonarchKeys = Object.keys(polMonarchsMap);
-          assert.strictEqual(polMonarchKeys.length, 39, `Expected 39 POLITY_MONARCHS entries, got ${polMonarchKeys.length}`);
+          assert.strictEqual(polMonarchKeys.length, 46, `Expected 46 POLITY_MONARCHS entries, got ${polMonarchKeys.length}`);
           const regionalTracks = loreData.REGIONAL_ERA_TRACKS || [];
           const personKeySet = new Set((loreData.PERSON_PROFILES || []).map((p) => p && p.key).filter(Boolean));
           for (const mk of polMonarchKeys) {
@@ -2492,6 +2492,7 @@ async function runSearchRuntimeSuite(ctx) {
             ['关内日占区', 1940],
             ['吐谷浑', 500],
             ['蜀', -350],
+            ['闽越', -150],
           ]) {
             const skipDesc = ctrl._resolvePolity(skipTitle, skipYr);
             assert.strictEqual(
@@ -2499,6 +2500,41 @@ async function runSearchRuntimeSuite(ctx) {
               0,
               `${skipTitle} (${skipYr}) must not render an imperial/monarch table`
             );
+          }
+          for (const [tTitle, tYr, expLen, expLabel, expName, expKey] of [
+            ['南越', -180, 5, '历代君主', '赵佗', 'zhaotuo'],
+            ['吐蕃', 641, 9, '历代君主', '松赞干布', 'songzanganbu'],
+            ['南诏', 794, 10, '历代君主', '', null],
+            ['大理', 1120, 23, '历代帝王', '', null],
+            ['南明', 1650, 4, '历代帝王', '', null],
+            ['明郑', 1662, 3, '历代君主', '郑成功', 'zhengchenggong'],
+            ['北元', 1370, 3, '历代帝王', '妥懽帖睦尔', 'yuanshundi'],
+          ]) {
+            const tDesc = ctrl._resolvePolity(tTitle, tYr);
+            const tMonarchs = ctrl._getPolityMonarchs(tDesc);
+            assert.strictEqual(tMonarchs.length, expLen, `${tTitle} must list ${expLen} monarchs, got ${tMonarchs.length}`);
+            assert.strictEqual(ctrl._polityMonarchLabel(tDesc), expLabel, `${tTitle} must use label ${expLabel}`);
+            if (expKey) {
+              assert(
+                tMonarchs.some((m) => (m.personalName === expName || m.titleZh === expName) && m.personKey === expKey),
+                `${tTitle} must link ${expName} to ${expKey}`
+              );
+            }
+          }
+          // Bare-name monarch with personKey (松赞干布) must render as clickable link in Chinese mode
+          const prevLocaleSaved = ctrl.locale;
+          try {
+            ctrl.locale = 'zh';
+            ctrl.openPolityByKey('tubo');
+            const tuboFirstRow = polEls.get('dynasty-monarchs-list').children[0];
+            const firstNameGroup = tuboFirstRow && tuboFirstRow.children[0];
+            const firstNameEl = firstNameGroup && firstNameGroup.children[0];
+            assert(
+              firstNameEl && firstNameEl.className === 'monarch-person-link' && firstNameEl.textContent === '松赞干布',
+              'Bare-name monarch 松赞干布 must render as a clickable monarch-person-link in Chinese mode'
+            );
+          } finally {
+            ctrl.locale = prevLocaleSaved;
           }
           for (const [sid, snap] of Object.entries(snapshots)) {
             for (const pol of snap.polities || []) {
