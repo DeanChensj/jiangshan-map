@@ -3639,6 +3639,180 @@ async function runSearchRuntimeSuite(ctx) {
     qsCtrl._closeQuickSearch();
     assert.strictEqual(pendingDebounceCount(), 0);
     assert.strictEqual(qsCtrl._searchInputTimer, null);
+
+    // 8. Cold-start loading state while lazy lore_detail bundle is pending
+    {
+      const savedIsLoreLoaded = qsCtrl._isLoreDetailLoaded;
+      const savedEnsureLore = qsCtrl._ensureLoreDetail;
+      const savedQueryFn = qsCtrl._queryQuickSearch;
+      const savedLocale = qsCtrl.locale;
+      const savedEnLocale = qsCtrl.enLocale;
+      const savedCompare = qsCtrl._personCompare;
+      const savedEndCompare = qsCtrl._endPersonCompare;
+      const flushMicrotasks = async () => {
+        await Promise.resolve();
+        await Promise.resolve();
+        await Promise.resolve();
+      };
+      try {
+        qsCtrl.enLocale = ctrl.enLocale || { dynasties: {} };
+        qsCtrl._endPersonCompare = () => {
+          qsCtrl._personCompare = null;
+        };
+        let loreLoaded = false;
+        let ensureCalls = 0;
+        let resolveLore = null;
+        const resetPending = () => {
+          loreLoaded = false;
+          ensureCalls = 0;
+          resolveLore = null;
+          searchInp.value = '';
+        };
+        qsCtrl._isLoreDetailLoaded = () => loreLoaded;
+        qsCtrl._ensureLoreDetail = () => {
+          ensureCalls++;
+          return new Promise((resolve) => {
+            resolveLore = resolve;
+          });
+        };
+        qsCtrl._queryQuickSearch = (q) => {
+          if (loreLoaded && q === '马嵬坡') {
+            return [
+              {
+                kind: 'gazetteer',
+                titleZh: '马嵬坡',
+                titleEn: 'Mawei Slope',
+                subZh: '今陕西咸阳兴平',
+                subEn: 'Now Xingping, Shaanxi',
+                dynasty: null,
+                coord: [108.35, 34.28],
+              },
+            ];
+          }
+          return [];
+        };
+
+        // 8A: loading -> match
+        resetPending();
+        qsCtrl.locale = 'zh';
+        qsCtrl._personCompare = null;
+        searchInp.focus();
+        searchInp.value = '马嵬坡';
+        searchInp.dispatch('input');
+        flushAllTimers();
+        assert(
+          searchList._children[0].innerHTML.includes('正在检索名胜与史料…') &&
+            !searchList._children[0].innerHTML.includes('未找到'),
+          'Cold-start empty search with pending lore_detail must show loading text instead of empty state'
+        );
+        loreLoaded = true;
+        resolveLore();
+        await flushMicrotasks();
+        assert(
+          searchList._children[0].innerHTML.includes('马嵬坡'),
+          'Dropdown must replace loading state with newly loaded gazetteer match'
+        );
+        qsCtrl._closeQuickSearch();
+
+        // 8B: loading -> genuinely empty
+        resetPending();
+        searchInp.focus();
+        searchInp.value = '不存在的冷启动地名xyz';
+        searchInp.dispatch('input');
+        flushAllTimers();
+        assert(
+          searchList._children[0].innerHTML.includes('正在检索名胜与史料…'),
+          'Cold-start empty query must show loading text before lore_detail settles'
+        );
+        loreLoaded = true;
+        resolveLore();
+        await flushMicrotasks();
+        assert(
+          searchList._children[0].innerHTML.includes('未找到匹配的古今地名、州府、年号或事件'),
+          'Dropdown must transition from loading text to empty message when query genuinely has no hits'
+        );
+        qsCtrl._closeQuickSearch();
+
+        // 8C: loading -> failed fetch (no infinite retry loop)
+        resetPending();
+        searchInp.focus();
+        searchInp.value = '不存在的冷启动地名xyz';
+        searchInp.dispatch('input');
+        flushAllTimers();
+        assert.strictEqual(ensureCalls, 1, 'Pending search should call _ensureLoreDetail once');
+        assert(
+          searchList._children[0].innerHTML.includes('正在检索名胜与史料…'),
+          'Failed-fetch case should initially show loading text'
+        );
+        // Simulate _loadScriptOnce resolving onerror with loreLoaded still false
+        resolveLore();
+        await flushMicrotasks();
+        assert.strictEqual(
+          ensureCalls,
+          1,
+          'Settling a failed lazy load must not re-trigger _ensureLoreDetail in an infinite loop'
+        );
+        assert(
+          searchList._children[0].innerHTML.includes('未找到匹配的古今地名、州府、年号或事件'),
+          'Settling a failed lazy load must transition from loading text to empty message'
+        );
+        qsCtrl._closeQuickSearch();
+
+        // 8D: English locale & compare mode strings
+        resetPending();
+        qsCtrl.locale = 'en';
+        qsCtrl._personCompare = null;
+        searchInp.focus();
+        searchInp.value = 'maweipo';
+        searchInp.dispatch('input');
+        flushAllTimers();
+        assert(
+          searchList._children[0].innerHTML.includes('Searching landmarks &amp; archives…'),
+          'English cold-start empty search must show English loading text'
+        );
+        resolveLore();
+        await flushMicrotasks();
+        qsCtrl._closeQuickSearch();
+
+        resetPending();
+        qsCtrl.locale = 'en';
+        qsCtrl._personCompare = { count: 1, keys: new Set(['libai']) };
+        searchInp.focus();
+        searchInp.value = 'unknownperson';
+        searchInp.dispatch('input');
+        flushAllTimers();
+        assert(
+          searchList._children[0].innerHTML.includes('Searching figures…'),
+          'English compare-mode cold-start empty search must show figure loading text'
+        );
+        resolveLore();
+        await flushMicrotasks();
+        qsCtrl._closeQuickSearch();
+
+        resetPending();
+        qsCtrl.locale = 'zh';
+        qsCtrl._personCompare = { count: 1, keys: new Set(['libai']) };
+        searchInp.focus();
+        searchInp.value = '不存在人物xyz';
+        searchInp.dispatch('input');
+        flushAllTimers();
+        assert(
+          searchList._children[0].innerHTML.includes('正在检索人物…'),
+          'Chinese compare-mode cold-start empty search must show figure loading text'
+        );
+        resolveLore();
+        await flushMicrotasks();
+        qsCtrl._closeQuickSearch();
+      } finally {
+        qsCtrl._isLoreDetailLoaded = savedIsLoreLoaded;
+        qsCtrl._ensureLoreDetail = savedEnsureLore;
+        qsCtrl._queryQuickSearch = savedQueryFn;
+        qsCtrl.locale = savedLocale;
+        qsCtrl.enLocale = savedEnLocale;
+        qsCtrl._personCompare = savedCompare;
+        qsCtrl._endPersonCompare = savedEndCompare;
+      }
+    }
   }
 
   // P0/P1 Audit Regression Guards (resolvePlace, inspect, era/multi-person search, zh-Hant, narrator, multi-person, genealogy, annotate, feedback)

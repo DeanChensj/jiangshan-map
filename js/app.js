@@ -11038,20 +11038,23 @@
         const pinyinQuery = this._eventPinyinQuery(q);
         currentResults = this._queryQuickSearch(q, compare?.keys);
         const pendingSearchData = [];
-        if (
-          !this._hasEnDict() &&
-          (this.locale === 'en' || (!isComposingSearch && /[a-z]{2,}/i.test(q)))
-        ) {
-          pendingSearchData.push(this._ensureEnglishLocale());
+        if (!(opts && opts.afterPendingLoad)) {
+          if (
+            !this._hasEnDict() &&
+            (this.locale === 'en' || (!isComposingSearch && /[a-z]{2,}/i.test(q)))
+          ) {
+            pendingSearchData.push(this._ensureEnglishLocale());
+          }
+          if (!this._isLoreDetailLoaded()) pendingSearchData.push(this._ensureLoreDetail());
+          if (!this._isPersonLoaded()) pendingSearchData.push(this._ensurePerson());
+          if (/[\u4e00-\u9fff]/.test(q) && !this._hasZhHant()) {
+            pendingSearchData.push(this._ensureZhHant());
+          }
+          if (!compare && !window.ATLAS_EVENT_PINYIN && this._canMatchEventPinyin(pinyinQuery, currentResults.length)) {
+            pendingSearchData.push(this._ensureEventPinyin());
+          }
         }
-        if (!this._isLoreDetailLoaded()) pendingSearchData.push(this._ensureLoreDetail());
-        if (!this._isPersonLoaded()) pendingSearchData.push(this._ensurePerson());
-        if (/[\u4e00-\u9fff]/.test(q) && !this._hasZhHant()) {
-          pendingSearchData.push(this._ensureZhHant());
-        }
-        if (!compare && !window.ATLAS_EVENT_PINYIN && this._canMatchEventPinyin(pinyinQuery, currentResults.length)) {
-          pendingSearchData.push(this._ensureEventPinyin());
-        }
+        const isLoadingEmpty = !currentResults.length && pendingSearchData.length > 0;
         if (pendingSearchData.length) {
           const sigOf = (arr) =>
             arr
@@ -11066,17 +11069,31 @@
             if (this._personCompare !== compare || searchList.classList.contains('is-hidden') ||
                 searchInp.value.trim() !== q) return;
             const nextResults = this._queryQuickSearch(q, compare?.keys);
-            if (sigOf(nextResults) !== prevSig) renderSearchDropdown();
+            if (isLoadingEmpty || sigOf(nextResults) !== prevSig) {
+              renderSearchDropdown({ afterPendingLoad: true });
+            }
           });
         }
         activeSearchIdx = currentResults.length ? 0 : -1;
         searchList.innerHTML = '';
         if (!currentResults.length) {
           const empty = document.createElement('li');
-          const noMatch = compare
-            ? (this.locale === 'en' ? 'No other matching person' : this._zh('未找到可添加的人物'))
-            : (this.locale === 'en' ? 'No matching place, era, or event' : this._zh('未找到匹配的古今地名、州府、年号或事件'));
-          empty.innerHTML = `<span class="sr-sub">${escHtml(noMatch)}</span>`;
+          const emptyMsg = isLoadingEmpty
+            ? compare
+              ? this.locale === 'en'
+                ? 'Searching figures…'
+                : this._zh('正在检索人物…')
+              : this.locale === 'en'
+                ? 'Searching landmarks & archives…'
+                : this._zh('正在检索名胜与史料…')
+            : compare
+              ? this.locale === 'en'
+                ? 'No other matching person'
+                : this._zh('未找到可添加的人物')
+              : this.locale === 'en'
+                ? 'No matching place, era, or event'
+                : this._zh('未找到匹配的古今地名、州府、年号或事件');
+          empty.innerHTML = `<span class="sr-sub">${escHtml(emptyMsg)}</span>`;
           searchList.appendChild(empty);
           searchList.classList.remove('is-hidden');
           return;
