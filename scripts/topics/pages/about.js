@@ -36,6 +36,7 @@ function buildZhContent({ mapBase }) {
     { id: 'sec-sharing', label: '三、分享与嵌入' },
     { id: 'sec-disclaimer', label: '四、数据与声明' },
     { id: 'sec-contact', label: '五、勘误与联系' },
+    { id: 'sec-support', label: '六、支持维护' },
   ];
 
   const cards = [
@@ -283,8 +284,16 @@ ${buildFeatureCardsHtml(cards)}
           <li><strong>参与项目共建：</strong>查阅 <a href="https://github.com/DeanChensj/jiangshan-map/blob/main/CONTRIBUTING_ZH.md" target="_blank" rel="noopener noreferrer">中文贡献指南（CONTRIBUTING_ZH.md）</a> 了解数据规范与校验流程。</li>
           <li><strong>权利人联系：</strong>如果您是本仓库中某项内容的权利人且认为使用不当，请提 <a href="https://github.com/DeanChensj/jiangshan-map/issues" target="_blank" rel="noopener noreferrer">GitHub Issue</a> 或致信 <a href="mailto:deancsj@gmail.com">deancsj@gmail.com</a>，我们将及时回复并按需处理或移除。</li>
           <li><strong>创作手记：</strong>欢迎阅读 <a href="https://deanchen.me/history/atlas/2026/10/25/jiangshan-map-story.html" target="_blank" rel="noopener noreferrer">《从历史课本里的插图，到 GitHub 1k star：「江山时序」背后的故事》</a> 与 <a href="https://deanchen.me/about/" target="_blank" rel="noopener noreferrer">作者主页</a>。</li>
-          <li><strong>支持维护：</strong>本站永久免费、无广告、非商业开源；如对你有帮助，欢迎通过 <a href="https://deanchen.me/support/" target="_blank" rel="noopener noreferrer">作者支持页</a> 或 <a href="https://ko-fi.com/deanchensj" target="_blank" rel="noopener noreferrer">Ko-fi</a> 随缘请喝杯茶（纯自愿，用于分担域名与服务器开销及支持业余维护，无任何付费权益或数据回报）。</li>
         </ul>
+      </section>
+
+      <section id="sec-support" class="section-card">
+        <h2>六、支持与维护</h2>
+        <p>「江山时序」永久免费、无广告、非商业开源，由作者利用业余时间持续维护与校勘。如果这幅历史地图对你的学习、教学或阅读有所帮助，欢迎随缘请喝杯茶，用于分担域名与服务器开销及支持长期更新（纯属自愿，无任何付费权益、会员墙或数据回报）。</p>
+        <div class="about-feature-links about-support-links">
+          <a href="https://deanchen.me/support/" target="_blank" rel="noopener" data-track="topic-support-page">前往作者支持页</a>
+          <a href="https://ko-fi.com/deanchensj" target="_blank" rel="noopener noreferrer" data-track="topic-support-kofi">通过 Ko-fi 支持</a>
+        </div>
       </section>`;
 
   return {
@@ -316,6 +325,7 @@ function buildEnContent({ mapBase }) {
     { id: 'sec-sharing', label: '3. Share & Embed' },
     { id: 'sec-disclaimer', label: '4. Data & Notices' },
     { id: 'sec-contact', label: '5. Contact' },
+    { id: 'sec-support', label: '6. Support' },
   ];
 
   const cards = [
@@ -562,8 +572,16 @@ ${buildFeatureCardsHtml(cards)}
           <li><strong>Contributing:</strong> See <a href="https://github.com/DeanChensj/jiangshan-map/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer">CONTRIBUTING.md</a> for data conventions and CI checks.</li>
           <li><strong>Rights holders:</strong> If you hold rights in any material here and believe it is used improperly, please <a href="https://github.com/DeanChensj/jiangshan-map/issues" target="_blank" rel="noopener noreferrer">open an issue</a> or email <a href="mailto:deancsj@gmail.com">deancsj@gmail.com</a> for prompt review or removal.</li>
           <li><strong>Story &amp; author:</strong> <a href="https://deanchen.me/history/atlas/2026/10/25/jiangshan-map-story.html" target="_blank" rel="noopener noreferrer">Making-of essay (ZH)</a> · <a href="https://deanchen.me/about/" target="_blank" rel="noopener noreferrer">deanchen.me/about</a>.</li>
-          <li><strong>Support:</strong> This site is free, ad-free, and non-commercial. If you find it useful, you can voluntarily support hosting and ongoing maintenance via <a href="https://ko-fi.com/deanchensj" target="_blank" rel="noopener noreferrer">Ko-fi</a> or the <a href="https://deanchen.me/support/" target="_blank" rel="noopener noreferrer">author's support page</a> (no perks, paywalls, or paid data).</li>
         </ul>
+      </section>
+
+      <section id="sec-support" class="section-card">
+        <h2>6. Support &amp; Maintenance</h2>
+        <p>Jiangshan Atlas is free, ad-free, open-source, and non-commercial, maintained in the author's spare time. If this atlas helps with your reading, teaching, or research, you can voluntarily buy the author a cup of tea to help cover domain, hosting, and ongoing maintenance costs (entirely optional; no perks, paywalls, or paid data).</p>
+        <div class="about-feature-links about-support-links">
+          <a href="https://ko-fi.com/deanchensj" target="_blank" rel="noopener noreferrer" data-track="topic-support-kofi">Support on Ko-fi</a>
+          <a href="https://deanchen.me/support/" target="_blank" rel="noopener" data-track="topic-support-page">Author's Support Page</a>
+        </div>
       </section>`;
 
   return {

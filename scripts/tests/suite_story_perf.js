@@ -2941,6 +2941,7 @@ async function runStoryPerfSuite(ctx) {
       closest: (sel) => (sel.includes('#atlas-shell') ? null : extEl),
     });
     t.click({ tagName: 'LI', parentElement: { closest: () => ({ id: 'milestone-list' }) } });
+    t.click({ tagName: 'A', id: 'lnk-more-support' });
     t.click({ tagName: 'A', dataset: { track: 'lnk-story-topic' } });
     t.click({ tagName: 'A', dataset: { track: 'lnk-person-topic' } });
     t.click({ tagName: 'A', dataset: { track: 'lnk-place-topic' } });
@@ -2967,6 +2968,7 @@ async function runStoryPerfSuite(ctx) {
         'btn/act-challenge': 1,
         'btn/c.key-entry': 1,
         'btn/li.milestone-list': 1,
+        'btn/lnk-more-support': 1,
         'btn/lnk-story-topic': 1,
         'btn/lnk-person-topic': 1,
         'btn/lnk-place-topic': 1,
@@ -3040,6 +3042,74 @@ async function runStoryPerfSuite(ctx) {
         Object.getOwnPropertyDescriptor(off.app, 'openGenealogyAt'),
         undefined,
         'A disabled tracker must not touch the controller'
+      );
+    }
+
+    // Verify topics/assets/topics.js reports data-track link clicks (e.g. support links) via stats beacon.
+    {
+      const topicSrc = fs.readFileSync(path.join(ROOT, 'topics/assets/topics.js'), 'utf8');
+      const topicBeacons = [];
+      const docListeners = new Map();
+      const tDoc = {
+        documentElement: { lang: 'zh-CN' },
+        title: '关于江山时序',
+        body: null,
+        querySelectorAll: () => [],
+        querySelector: () => null,
+        getElementById: () => null,
+        addEventListener: (ev, fn) => {
+          const list = docListeners.get(ev) || [];
+          list.push(fn);
+          docListeners.set(ev, list);
+        },
+      };
+      const tWin = {
+        location: { hostname: 'deanchen.me', protocol: 'https:', pathname: '/jiangshan-map/topics/about.html', search: '' },
+        navigator: {
+          webdriver: false,
+          doNotTrack: '0',
+          globalPrivacyControl: false,
+          sendBeacon: (url, blob) => topicBeacons.push({ url, blob }),
+        },
+        innerWidth: 1280,
+        document: tDoc,
+        localStorage: null,
+      };
+      vm.runInNewContext(topicSrc, {
+        window: tWin,
+        document: tDoc,
+        location: tWin.location,
+        navigator: tWin.navigator,
+        URLSearchParams,
+        Blob: class MockBlob {
+          constructor(parts) {
+            this.text = parts.join('');
+          }
+        },
+        WeakMap,
+        console,
+      });
+      for (const fn of docListeners.get('DOMContentLoaded') || []) fn();
+      const fireClick = (attrs) => {
+        const a = { getAttribute: (k) => (k in attrs ? attrs[k] : null) };
+        for (const fn of docListeners.get('click') || []) {
+          fn({ target: { closest: (sel) => (sel === 'a[href]' ? a : null) } });
+        }
+      };
+      fireClick({ href: 'https://deanchen.me/support/', 'data-track': 'topic-support-page' });
+      fireClick({ href: 'https://ko-fi.com/deanchensj', 'data-track': 'topic-support-kofi' });
+      fireClick({ href: 'https://example.com/', 'data-track': 'bad name!' });
+      fireClick({ href: '../?year=741' });
+      const parsedTopicEvs = topicBeacons.map((b) => JSON.parse(b.blob.text).ev[0]);
+      assert.deepStrictEqual(
+        parsedTopicEvs,
+        [
+          ['feat', 'topic:about', 1],
+          ['btn', 'topic-support-page', 1],
+          ['btn', 'topic-support-kofi', 1],
+          ['btn', 'topic-open-map', 1],
+        ],
+        'topics.js must report valid data-track clicks and ignore malformed track names'
       );
     }
   }

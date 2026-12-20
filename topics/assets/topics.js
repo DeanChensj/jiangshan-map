@@ -440,6 +440,11 @@
       document.addEventListener('click', function (e) {
         var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
         if (!a) return;
+        var trackName = a.getAttribute('data-track') || '';
+        if (/^[a-z0-9_.:-]{1,48}$/i.test(trackName)) {
+          sendEv('btn', trackName);
+          return;
+        }
         var href = a.getAttribute('href') || '';
         var isMapLink =
           (href.indexOf('../') === 0 && !/\.(xml|svg)(?:$|[?#])/i.test(href)) ||

@@ -2585,6 +2585,18 @@
       setMoreCopy('sub-more-story', 'From textbook maps to Jiangshan (ZH)', '从课本插图到开源历史地图');
       setMoreCopy('lbl-more-contact', 'Feedback', '留言勘误');
       setMoreCopy('sub-more-contact', 'Guestbook · Report errors', '访客留言 · 纠错与建议反馈');
+      setMoreCopy('lbl-more-support', 'Support Maintenance', '支持维护');
+      setMoreCopy('sub-more-support', 'Free & ad-free · Buy me a tea', '免费无广告 · 请作者喝杯茶');
+      const supportLink = this._id('lnk-more-support');
+      if (supportLink) {
+        if (this.locale === 'en') {
+          supportLink.href = 'https://ko-fi.com/deanchensj';
+          supportLink.rel = 'noopener noreferrer';
+        } else {
+          supportLink.href = 'https://deanchen.me/support/';
+          supportLink.rel = 'noopener';
+        }
+      }
       setMoreCopy('lbl-more-github', 'GitHub Repository', 'GitHub 开源仓库');
       setMoreCopy('sub-more-github', 'DeanChensj/jiangshan-map · ★ Star', 'DeanChensj/jiangshan-map · ★ Star');
       if (typeof this._updateFeedbackUi === 'function') this._updateFeedbackUi();
