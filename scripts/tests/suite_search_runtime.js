@@ -2797,12 +2797,23 @@ async function runSearchRuntimeSuite(ctx) {
       const prevAdd = coldSandbox.addEventListener;
       let keydownHandler = null;
       let dismissed = 0;
+      let focused = 0;
+      let selected = 0;
+      const searchStub = {
+        focus: () => {
+          focused++;
+        },
+        select: () => {
+          selected++;
+        },
+      };
       try {
         coldSandbox.addEventListener = (type, fn) => {
           if (type === 'keydown') keydownHandler = fn;
         };
         const kbCtrl = Object.assign(Object.create(ColdClass.prototype), {
-          _id: () => null,
+          challenge: null,
+          _id: (id) => (id === 'inp-map-search' ? searchStub : null),
           _dismissTopOverlay: () => {
             dismissed++;
           },
@@ -2811,6 +2822,23 @@ async function runSearchRuntimeSuite(ctx) {
         assert.strictEqual(typeof keydownHandler, 'function', '_attachKeyboardListeners must bind keydown');
         keydownHandler({ key: 'Escape', target: {} });
         assert.strictEqual(dismissed, 1, 'Escape keydown must invoke _dismissTopOverlay standalone');
+
+        let prevented = 0;
+        const evPrevent = () => {
+          prevented++;
+        };
+        keydownHandler({ key: '/', target: { tagName: 'BODY' }, preventDefault: evPrevent });
+        assert.deepStrictEqual([prevented, focused, selected], [1, 1, 1], '/ shortcut must focus and select #inp-map-search');
+
+        keydownHandler({ key: 'k', metaKey: true, target: { tagName: 'BODY' }, preventDefault: evPrevent });
+        assert.deepStrictEqual([prevented, focused, selected], [2, 2, 2], 'Cmd+K shortcut must focus and select #inp-map-search');
+
+        keydownHandler({ key: '/', target: { tagName: 'INPUT' }, preventDefault: evPrevent });
+        assert.deepStrictEqual([prevented, focused, selected], [2, 2, 2], '/ inside INPUT must not hijack focus');
+
+        kbCtrl.challenge = { active: true };
+        keydownHandler({ key: '/', target: { tagName: 'BODY' }, preventDefault: evPrevent });
+        assert.deepStrictEqual([prevented, focused, selected], [2, 2, 2], '/ during active challenge must not focus search');
       } finally {
         coldSandbox.addEventListener = prevAdd;
       }
