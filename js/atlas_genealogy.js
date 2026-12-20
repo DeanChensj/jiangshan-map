@@ -2605,10 +2605,12 @@
         }
       }
       this._polityStagesCache = stages;
+      const [winFrom, winTo] = this._polityWindow(desc);
       this._renderMonarchSection(polityMonarchs, {
         scopeKey: `polity:${desc.key || desc.zh}`,
-        toYear: desc.to,
-        clampFn: (y) => Math.max(desc.from, Math.min(desc.to, y)),
+        toYear: winTo,
+        clampFn: (y) => Math.max(winFrom, Math.min(winTo, y)),
+        labelZh: this._polityMonarchLabel(desc),
       });
 
       const ul = this._id('milestone-list');
@@ -2672,6 +2674,17 @@
       }
     }
 
+    _polityMonarchLabel(desc) {
+      const k = desc && desc.key;
+      const NON_IMPERIAL = new Set([
+        'dongzhou', 'qin_state', 'qi_state', 'chu_state', 'wei_state', 'han_state',
+        'zhao_state', 'yan_state', 'lu_state', 'song_state', 'zheng_state',
+        'qianliang', 'xiqin', 'nanliang', 'beiliang', 'xiliang_li',
+        'wuyue', 'machu', 'jingnan',
+      ]);
+      return NON_IMPERIAL.has(k) ? '历代君主' : '历代帝王';
+    }
+
     _getPolityMonarchs(desc) {
       if (!desc || desc.from >= 1912) return [];
       const titles = Array.isArray(desc.titles) ? desc.titles : [];
@@ -2692,7 +2705,31 @@
         matchFn = ([y, , , mzh]) =>
           y <= desc.to && desc.monarchPrefix.some((px) => String(mzh || '').startsWith(px));
       }
-      if (!spans) return [];
+      if (!spans) {
+        const custom =
+          typeof window !== 'undefined' &&
+          window.ATLAS_LORE_DATA &&
+          window.ATLAS_LORE_DATA.POLITY_MONARCHS &&
+          window.ATLAS_LORE_DATA.POLITY_MONARCHS[desc.key];
+        if (!Array.isArray(custom) || !custom.length) return [];
+        const profileByName = new Map();
+        for (const p of HistoricalAtlasController.PERSON_PROFILES || []) {
+          if (!p || !p.key || p.isStory || p.isRelic) continue;
+          for (const tok of [p.zh, ...(p.tokens || []), ...(p.aliases || [])]) {
+            if (tok && !profileByName.has(tok)) profileByName.set(tok, p.key);
+          }
+        }
+        return custom.map(([from, to, titleZh, en, personalName = '', explicitKey = '']) => ({
+          raw: personalName || titleZh,
+          titleZh,
+          personalName,
+          en,
+          from,
+          to,
+          eras: [],
+          personKey: explicitKey || (personalName ? profileByName.get(personalName) || null : null),
+        }));
+      }
       const prefixes = [
         track && track.regime,
         desc.zh,

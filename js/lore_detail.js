@@ -2136,6 +2136,304 @@
       {"name":"占城","en":"Champa","modern":"越南中部","modernEn":"Central Vietnam","coord":[109.2,15.6]},
       {"name":"满剌加","en":"Malacca","modern":"马六甲","modernEn":"Malacca","coord":[102.25,2.2],"role":"hub"}
     ]
+  },
+  "POLITY_MONARCHS": {
+    "dongzhou": [
+      [-425,-402,"威烈王","King Weilie","姬午"],
+      [-401,-376,"安王","King An","姬骄"],
+      [-375,-369,"烈王","King Lie","姬喜"],
+      [-368,-321,"显王","King Xian","姬扁"],
+      [-320,-315,"慎靓王","King Shenjing","姬定"],
+      [-314,-256,"赧王","King Nan","姬延"],
+      [-255,-249,"东周君","Lord of Eastern Zhou",""]
+    ],
+    "qin_state": [
+      [-414,-400,"简公","Duke Jian","嬴悼子"],
+      [-399,-387,"惠公","Duke Hui",""],
+      [-386,-385,"出公","Duke Chu",""],
+      [-384,-362,"献公","Duke Xian","嬴师隰"],
+      [-361,-338,"孝公","Duke Xiao","嬴渠梁","qinxiaogong"],
+      [-337,-311,"惠文王","King Huiwen","嬴驷"],
+      [-310,-307,"武王","King Wu","嬴荡"],
+      [-306,-251,"昭襄王","King Zhaoxiang","嬴稷","qinzhaoxiangwang"],
+      [-250,-250,"孝文王","King Xiaowen","嬴柱"],
+      [-249,-247,"庄襄王","King Zhuangxiang","嬴子楚"],
+      [-246,-221,"秦王政","King Zheng","嬴政","qinshihuang"]
+    ],
+    "qi_state": [
+      [-386,-384,"太公","Duke Tai","田和"],
+      [-383,-375,"侯剡","Marquis Yan","田剡"],
+      [-374,-357,"桓公","Duke Huan","田午"],
+      [-356,-320,"威王","King Wei","田因齐"],
+      [-319,-301,"宣王","King Xuan","田辟疆"],
+      [-300,-284,"湣王","King Min","田地"],
+      [-283,-265,"襄王","King Xiang","田法章"],
+      [-264,-221,"齐王","King Jian","田建"]
+    ],
+    "chu_state": [
+      [-407,-402,"声王","King Sheng","熊当"],
+      [-401,-381,"悼王","King Dao","熊疑"],
+      [-380,-370,"肃王","King Su","熊臧"],
+      [-369,-340,"宣王","King Xuan","熊良夫"],
+      [-339,-329,"威王","King Wei","熊商"],
+      [-328,-299,"怀王","King Huai","熊槐"],
+      [-298,-263,"顷襄王","King Qingxiang","熊横"],
+      [-262,-238,"考烈王","King Kaolie","熊完"],
+      [-237,-228,"幽王","King You","熊悍"],
+      [-227,-224,"楚王","King Fuchu","熊负刍"],
+      [-224,-223,"昌平君","Lord Changping",""]
+    ],
+    "wei_state": [
+      [-445,-396,"文侯","Marquis Wen","魏斯"],
+      [-395,-370,"武侯","Marquis Wu","魏击"],
+      [-369,-319,"惠王","King Hui","魏罃"],
+      [-318,-296,"襄王","King Xiang","魏嗣"],
+      [-295,-277,"昭王","King Zhao","魏遫"],
+      [-276,-243,"安釐王","King Anxi","魏圉"],
+      [-242,-228,"景湣王","King Jingmin","魏增"],
+      [-227,-225,"魏王","King Jia","魏假"]
+    ],
+    "han_state": [
+      [-408,-400,"景侯","Marquis Jing","韩虔"],
+      [-399,-387,"烈侯","Marquis Lie","韩取"],
+      [-386,-377,"文侯","Marquis Wen",""],
+      [-376,-374,"哀侯","Marquis Ai",""],
+      [-373,-363,"懿侯","Marquis Yi","韩若山"],
+      [-362,-333,"昭侯","Marquis Zhao","韩武"],
+      [-332,-312,"宣惠王","King Xuanhui",""],
+      [-311,-296,"襄王","King Xiang","韩仓"],
+      [-295,-273,"釐王","King Xi","韩咎"],
+      [-272,-239,"桓惠王","King Huanhui",""],
+      [-238,-230,"韩王","King An","韩安"]
+    ],
+    "zhao_state": [
+      [-408,-400,"烈侯","Marquis Lie","赵籍"],
+      [-399,-387,"武公","Duke Wu",""],
+      [-386,-375,"敬侯","Marquis Jing","赵章"],
+      [-374,-350,"成侯","Marquis Cheng","赵种"],
+      [-349,-326,"肃侯","Marquis Su","赵语"],
+      [-325,-299,"武灵王","King Wuling","赵雍"],
+      [-298,-266,"惠文王","King Huiwen","赵何"],
+      [-265,-245,"孝成王","King Xiaocheng","赵丹"],
+      [-244,-236,"悼襄王","King Daoxiang","赵偃"],
+      [-235,-228,"幽缪王","King Youmiu","赵迁"],
+      [-227,-222,"代王","King Jia of Dai","赵嘉"]
+    ],
+    "yan_state": [
+      [-414,-373,"简公","Duke Jian",""],
+      [-372,-362,"桓公","Duke Huan",""],
+      [-361,-333,"文公","Duke Wen",""],
+      [-332,-321,"易王","King Yi",""],
+      [-320,-314,"燕王","King Kuai","姬哙"],
+      [-311,-279,"昭王","King Zhao","姬职"],
+      [-278,-272,"惠王","King Hui",""],
+      [-271,-258,"武成王","King Wucheng",""],
+      [-257,-255,"孝王","King Xiao",""],
+      [-254,-222,"燕王","King Xi","姬喜"]
+    ],
+    "lu_state": [
+      [-415,-383,"穆公","Duke Mu","姬显"],
+      [-382,-353,"共公","Duke Gong","姬奋"],
+      [-352,-344,"康公","Duke Kang","姬屯"],
+      [-343,-323,"景公","Duke Jing","姬匽"],
+      [-322,-303,"平公","Duke Ping","姬叔"],
+      [-302,-280,"文公","Duke Wen","姬贾"],
+      [-279,-249,"顷公","Duke Qing","姬雠"]
+    ],
+    "song_state": [
+      [-403,-385,"悼公","Duke Dao","子购由"],
+      [-384,-363,"休公","Duke Xiu","子田"],
+      [-362,-356,"辟公","Duke Pi","子辟兵"],
+      [-355,-329,"剔成君","Lord Ticheng","戴剔成"],
+      [-328,-286,"康王","King Kang","戴偃"]
+    ],
+    "zheng_state": [
+      [-422,-396,"繻公","Duke Xu","姬骀"],
+      [-395,-375,"康公","Duke Kang","姬乙"]
+    ],
+    "qianliang": [
+      [301,314,"武公","Zhang Gui (Duke Wu)","张轨"],
+      [314,320,"元公","Zhang Shi (Duke Yuan)","张寔"],
+      [320,324,"成公","Zhang Mao (Duke Cheng)","张茂"],
+      [324,346,"文公","Zhang Jun (Duke Wen)","张骏"],
+      [346,353,"桓公","Zhang Chonghua (Duke Huan)","张重华"],
+      [353,353,"悼公","Zhang Yaoling (Duke Dao)","张曜灵"],
+      [353,355,"威王","Zhang Zuo","张祚"],
+      [355,363,"冲公","Zhang Xuanjing (Duke Chong)","张玄靓"],
+      [363,376,"悼公","Zhang Tianxi (Duke Dao)","张天锡"]
+    ],
+    "hanzhao": [
+      [304,310,"光文帝","Liu Yuan (Emp. Guangwen)","刘渊"],
+      [310,310,"刘和","Liu He",""],
+      [310,318,"昭武帝","Liu Cong (Emp. Zhaowu)","刘聪"],
+      [318,318,"隐帝","Liu Can (Emp. Yin)","刘粲"],
+      [318,329,"末主","Liu Yao","刘曜"]
+    ],
+    "chenghan": [
+      [303,303,"景帝","Li Te (Emp. Jing)","李特"],
+      [304,334,"武帝","Li Xiong (Emp. Wu)","李雄"],
+      [334,334,"哀帝","Li Ban (Emp. Ai)","李班"],
+      [334,338,"幽公","Li Qi (Duke You)","李期"],
+      [338,343,"昭文帝","Li Shou (Emp. Zhaowen)","李寿"],
+      [343,347,"末主","Li Shi","李势"]
+    ],
+    "daiguo": [
+      [307,316,"穆帝","Tuoba Yilu","拓跋猗卢"],
+      [316,321,"平文帝","Tuoba Yulü","拓跋郁律"],
+      [321,325,"惠帝","Tuoba Heru","拓跋贺傉"],
+      [325,329,"炀帝","Tuoba Hena (1st)","拓跋纥那"],
+      [329,335,"烈帝","Tuoba Yihuai (1st)","拓跋翳槐"],
+      [335,337,"炀帝（复位）","Tuoba Hena (2nd)","拓跋纥那"],
+      [337,338,"烈帝（复位）","Tuoba Yihuai (2nd)","拓跋翳槐"],
+      [338,376,"昭成帝","Tuoba Shiyijian","拓跋什翼犍"]
+    ],
+    "houzhao": [
+      [319,333,"明帝","Shi Le (Emp. Ming)","石勒","shile"],
+      [333,334,"海阳王","Shi Hong","石弘"],
+      [334,349,"武帝","Shi Hu (Emp. Wu)","石虎"],
+      [349,349,"石世","Shi Shi",""],
+      [349,349,"石遵","Shi Zun",""],
+      [349,350,"石鉴","Shi Jian",""],
+      [350,351,"末主","Shi Zhi","石祗"]
+    ],
+    "qianyan": [
+      [307,333,"武宣帝","Murong Hui","慕容廆"],
+      [333,348,"文明帝","Murong Huang","慕容皝"],
+      [348,360,"景昭帝","Murong Jun","慕容儁"],
+      [360,370,"幽帝","Murong Wei","慕容暐"]
+    ],
+    "qianqin": [
+      [351,355,"景明帝","Fu Jian (Emp. Jingming)","苻健"],
+      [355,357,"厉王","Fu Sheng","苻生"],
+      [357,385,"宣昭帝","Fu Jian (Emp. Xuanzhao)","苻坚","fujian"],
+      [385,386,"哀平帝","Fu Pi","苻丕"],
+      [386,394,"高帝","Fu Deng","苻登"],
+      [394,394,"末主","Fu Chong","苻崇"]
+    ],
+    "houyan": [
+      [384,396,"成武帝","Murong Chui","慕容垂","murongchui"],
+      [396,398,"惠愍帝","Murong Bao","慕容宝"],
+      [398,401,"昭武帝","Murong Sheng","慕容盛"],
+      [401,407,"昭文帝","Murong Xi","慕容熙"]
+    ],
+    "xiyan": [
+      [384,384,"济北王","Murong Hong","慕容泓"],
+      [384,386,"威帝","Murong Chong","慕容冲"],
+      [386,386,"段随","Duan Sui",""],
+      [386,386,"慕容顗","Murong Yi",""],
+      [386,386,"慕容瑶","Murong Yao",""],
+      [386,386,"慕容忠","Murong Zhong",""],
+      [386,394,"末主","Murong Yong","慕容永"]
+    ],
+    "houqin": [
+      [384,393,"武昭帝","Yao Chang","姚苌"],
+      [394,416,"文桓帝","Yao Xing","姚兴"],
+      [416,417,"末主","Yao Hong","姚泓"]
+    ],
+    "xiqin": [
+      [385,388,"宣烈王","Qifu Guoren","乞伏国仁"],
+      [388,400,"武元王","Qifu Qiangui (1st)","乞伏乾归"],
+      [409,412,"武元王（复国）","Qifu Qiangui (2nd)","乞伏乾归"],
+      [412,428,"文昭王","Qifu Chipan","乞伏炽盘"],
+      [428,431,"末主","Qifu Mumo","乞伏暮末"]
+    ],
+    "houliang_lv": [
+      [386,399,"懿武帝","Lü Guang","吕光"],
+      [399,399,"隐王","Lü Shao","吕绍"],
+      [399,401,"灵帝","Lü Zuan","吕纂"],
+      [401,403,"末主","Lü Long","吕隆"]
+    ],
+    "nanliang": [
+      [397,399,"武王","Tufa Wugu","秃发乌孤"],
+      [399,402,"康王","Tufa Lilugu","秃发利鹿孤"],
+      [402,414,"景王","Tufa Rutan","秃发傉檀"]
+    ],
+    "beiliang": [
+      [397,401,"段业","Duan Ye",""],
+      [401,433,"武宣王","Juqu Mengxun","沮渠蒙逊","juqumengxun"],
+      [433,439,"哀王","Juqu Mujian","沮渠牧犍"]
+    ],
+    "nanyan": [
+      [398,405,"献武帝","Murong De","慕容德"],
+      [405,410,"末主","Murong Chao","慕容超"]
+    ],
+    "xiliang_li": [
+      [400,417,"武昭王","Li Gao","李暠"],
+      [417,420,"后主","Li Xin","李歆"],
+      [420,421,"冠军侯","Li Xun","李恂"]
+    ],
+    "huxia": [
+      [407,425,"武烈帝","Helian Bobo","赫连勃勃"],
+      [425,428,"废帝","Helian Chang","赫连昌"],
+      [428,431,"末主","Helian Ding","赫连定"]
+    ],
+    "beiyan": [
+      [407,409,"惠懿帝","Gao Yun","高云"],
+      [409,430,"文成帝","Feng Ba","冯跋"],
+      [430,436,"昭成帝","Feng Hong","冯弘"]
+    ],
+    "yangwu": [
+      [902,905,"太祖","Yang Xingmi (King Wuzhong)","杨行密"],
+      [905,908,"烈祖","Yang Wo (King Wei)","杨渥"],
+      [908,920,"高祖","Yang Longyan (Emp. Xuan)","杨隆演"],
+      [920,937,"睿帝","Yang Pu (Emp. Rui)","杨溥"]
+    ],
+    "qianshu": [
+      [907,918,"高祖","Wang Jian (Emp. Gaozu)","王建"],
+      [918,925,"后主","Wang Yan","王衍"]
+    ],
+    "machu": [
+      [907,930,"武穆王","Ma Yin","马殷"],
+      [930,932,"衡阳王","Ma Xisheng","马希声"],
+      [932,947,"文昭王","Ma Xifan","马希范"],
+      [947,950,"废王","Ma Xiguang","马希广"],
+      [950,951,"恭孝王","Ma Xi'e","马希萼"],
+      [951,951,"马希崇","Ma Xichong",""]
+    ],
+    "wuyue": [
+      [907,932,"武肃王","Qian Liu","钱镠"],
+      [932,941,"文穆王","Qian Yuanguan","钱元瓘"],
+      [941,947,"忠献王","Qian Hongzuo","钱弘佐"],
+      [947,948,"忠逊王","Qian Hongzong","钱弘倧"],
+      [948,978,"忠懿王","Qian Chu","钱弘俶"]
+    ],
+    "minguo": [
+      [909,925,"太祖","Wang Shenzhi","王审知"],
+      [925,927,"嗣王","Wang Yanhan","王延翰"],
+      [927,935,"惠宗","Wang Yanjun","王延钧"],
+      [935,939,"康宗","Wang Chang","王昶"],
+      [939,944,"景宗","Wang Xi","王曦"],
+      [943,945,"殷帝","Wang Yanzheng","王延政"]
+    ],
+    "nanhan": [
+      [905,911,"烈宗","Liu Yin","刘隐"],
+      [911,942,"高祖","Liu Yan (Emp. Gaozu)","刘䶮"],
+      [942,943,"殇帝","Liu Bin (Emp. Shang)","刘玢"],
+      [943,958,"中宗","Liu Sheng (Emp. Zhongzong)","刘晟"],
+      [958,971,"后主","Liu Chang","刘鋹"]
+    ],
+    "jingnan": [
+      [907,929,"武信王","Gao Jixing","高季兴"],
+      [929,948,"文献王","Gao Conghui","高从诲"],
+      [948,960,"贞懿王","Gao Baorong","高保融"],
+      [960,962,"高保勖","Gao Baoxu",""],
+      [962,963,"高继冲","Gao Jichong",""]
+    ],
+    "houshu": [
+      [934,934,"高祖","Meng Zhixiang (Emp. Gaozu)","孟知祥"],
+      [934,965,"后主","Meng Chang","孟昶"]
+    ],
+    "nantang": [
+      [937,943,"烈祖","Li Bian (Emp. Liezu)","李昪"],
+      [943,961,"元宗","Li Jing (Emp. Yuanzong)","李璟"],
+      [961,975,"后主","Li Yu","李煜","liyu_nt"]
+    ],
+    "beihan": [
+      [951,954,"世祖","Liu Chong (Emp. Shizu)","刘崇"],
+      [954,968,"睿宗","Liu Jun (Emp. Ruizong)","刘钧"],
+      [968,968,"少主","Liu Ji'en","刘继恩"],
+      [968,979,"英武帝","Liu Jiyuan","刘继元"]
+    ]
   }
 };
   const lore = (window.ATLAS_LORE_DATA = Object.assign(window.ATLAS_LORE_DATA || {}, detail));
