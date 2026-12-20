@@ -2264,7 +2264,12 @@
       const mt = desc.curated ? rawMt : rawMt + 1;
       const kws = (desc.keywords || []).filter(Boolean);
       if (!kws.length) return [];
-      const matches = (text) => kws.some((k) => String(text || '').includes(k));
+      const excl = (desc.excludeKeywords || []).filter(Boolean);
+      const matches = (text) => {
+        let s = String(text || '');
+        for (const ex of excl) s = s.split(ex).join('');
+        return kws.some((k) => s.includes(k));
+      };
       const out = [];
       const seen = new Set();
       for (const d of this.dynasties || []) {

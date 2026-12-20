@@ -798,7 +798,7 @@ window.ATLAS_LORE_DATA = Object.assign(window.ATLAS_LORE_DATA || {}, {
     {"key":"han_state","zh":"韩国","en":"State of Han","titles":["韩"],"from":-403,"to":-230,"seatZh":"阳翟 → 新郑（前375）","seatEn":"Yangzhai → Xinzheng (375 BCE)","aliases":["韩国"]},
     {"key":"wei_state","zh":"魏国","en":"State of Wei","titles":["魏"],"from":-403,"to":-225,"seatZh":"安邑 → 大梁","seatEn":"Anyi → Daliang","aliases":["魏国","梁国"]},
     {"key":"chu_state","zh":"楚国","en":"State of Chu","titles":["楚"],"from":-403,"to":-223,"seatZh":"郢 → 陈（前278）→ 寿春（前241）","seatEn":"Ying → Chen (278 BCE) → Shouchun (241 BCE)","aliases":["楚国","荆楚"]},
-    {"key":"qin_state","zh":"秦国","en":"State of Qin","titles":["秦"],"from":-403,"to":-222,"seatZh":"栎阳 → 咸阳（前350）","seatEn":"Yueyang → Xianyang (350 BCE)","aliases":["秦国","嬴秦"]},
+    {"key":"qin_state","zh":"秦国","en":"State of Qin","titles":["秦"],"from":-403,"to":-222,"seatZh":"雍城 → 栎阳（前383）→ 咸阳（前350）","seatEn":"Yongcheng → Yueyang (383 BCE) → Xianyang (350 BCE)","aliases":["秦国","嬴秦"]},
     {"key":"yan_state","zh":"燕国","en":"State of Yan","titles":["燕"],"from":-403,"to":-222,"seatZh":"蓟","seatEn":"Ji (Beijing)","aliases":["燕国"]},
     {"key":"zhao_state","zh":"赵国","en":"State of Zhao","titles":["赵"],"from":-403,"to":-222,"seatZh":"中牟 → 邯郸（前386）","seatEn":"Zhongmou → Handan (386 BCE)","aliases":["赵国"]},
     {"key":"qi_state","zh":"齐国（田齐）","en":"State of Qi","titles":["齐"],"from":-403,"to":-221,"seatZh":"临淄","seatEn":"Linzi","aliases":["齐国","田齐"]},
