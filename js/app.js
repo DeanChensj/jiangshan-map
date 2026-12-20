@@ -11848,7 +11848,11 @@
         ) {
           return;
         }
-        if ((e.key === '/' || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k')) && e.target.tagName !== 'INPUT') {
+        if (
+          (e.key === '/' || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k')) &&
+          (!e.target || e.target.tagName !== 'INPUT')
+        ) {
+          const searchInp = this._id('inp-map-search');
           if (!this.challenge && searchInp) {
             e.preventDefault();
             searchInp.focus();
