@@ -2782,6 +2782,39 @@ async function runSearchRuntimeSuite(ctx) {
     assert.strictEqual(typeof ColdClass.prototype._restoreFromQuery, 'function');
     assert.strictEqual(typeof ColdClass.prototype._isApiLoaded, 'function');
     assert.strictEqual(typeof ColdClass.prototype._ensureApi, 'function');
+    for (const fn of [
+      '_attachHeaderPopoverListeners',
+      '_attachLayerAndControlListeners',
+      '_attachTimelineListeners',
+      '_attachKeyboardListeners',
+      '_attachViewportListeners',
+      '_attachHoverAndResizeListeners',
+      '_inspectPointTooltip',
+    ]) {
+      assert.strictEqual(typeof ColdClass.prototype[fn], 'function', `${fn} must exist on prototype`);
+    }
+    {
+      const prevAdd = coldSandbox.addEventListener;
+      let keydownHandler = null;
+      let dismissed = 0;
+      try {
+        coldSandbox.addEventListener = (type, fn) => {
+          if (type === 'keydown') keydownHandler = fn;
+        };
+        const kbCtrl = Object.assign(Object.create(ColdClass.prototype), {
+          _id: () => null,
+          _dismissTopOverlay: () => {
+            dismissed++;
+          },
+        });
+        kbCtrl._attachKeyboardListeners();
+        assert.strictEqual(typeof keydownHandler, 'function', '_attachKeyboardListeners must bind keydown');
+        keydownHandler({ key: 'Escape', target: {} });
+        assert.strictEqual(dismissed, 1, 'Escape keydown must invoke _dismissTopOverlay standalone');
+      } finally {
+        coldSandbox.addEventListener = prevAdd;
+      }
+    }
 
     const loadedScripts = [];
     let openedPersonArgs = null;
