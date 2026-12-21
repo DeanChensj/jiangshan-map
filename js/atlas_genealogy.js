@@ -341,7 +341,7 @@
             }
           }
         }
-        if (!roleGroupsZh.length && identityModern && (identityModern === '三沙' || lat <= 18.5)) {
+        if (!roleGroupsZh.length && identityModern && modLoc && modLoc.inModernChina && (identityModern === '三沙' || lat <= 18.5)) {
           roleGroupsZh.push({ dyns: ['现代'], rem: `${identityModern}及南海诸岛海域重镇` });
           roleGroupsEn.push({
             dyns: ['Modern'],
@@ -577,18 +577,35 @@
     }
 
     _resolveModernLocationAt(lng, lat) {
-      for (const prov of this.provinces || []) {
+      const provs = this.provinces || [];
+      for (const prov of provs) {
         if (String(prov.code).includes('_JD')) continue;
         if (prov.rings.some((poly) => MercatorProjector.pointInPolygonRings(lng, lat, poly))) {
           return { modernTitle: prov.title, inModernChina: true };
         }
       }
-      if (lng >= 109.5 && lng <= 118.5 && lat >= 3.5 && lat <= 18.2) {
-        return { modernTitle: '海南省', inModernChina: true };
-      }
       for (const nb of (this.snapshots && this.snapshots.neighbors) || []) {
         if (MercatorProjector.pointInShape(lng, lat, nb.shape)) {
           return { modernTitle: nb.title, inModernChina: false };
+        }
+      }
+      if (lng >= 109.0 && lng <= 118.5 && lat >= 3.4 && lat <= 18.3) {
+        if (this._hainanSouthReefsProvs !== provs) {
+          this._hainanSouthReefsProvs = provs;
+          const hn = provs.find((p) => String(p.code) === '460000');
+          this._hainanSouthReefs = hn
+            ? (hn.rings || []).filter((poly) => poly[0] && poly[0].every(([, y]) => y < 18.2))
+            : [];
+        }
+        const tol2 = 0.55 * 0.55;
+        for (const poly of this._hainanSouthReefs || []) {
+          for (const [x, y] of poly[0]) {
+            const dx = x - lng;
+            const dy = y - lat;
+            if (dx * dx + dy * dy <= tol2) {
+              return { modernTitle: '海南省', inModernChina: true };
+            }
+          }
         }
       }
       return { modernTitle: '', inModernChina: false };
