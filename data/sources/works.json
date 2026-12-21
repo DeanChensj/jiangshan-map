@@ -34,6 +34,8 @@
   "lingyundafoji": { "zh": "韦皋《嘉州凌云寺大弥勒石像记》", "en": "Wei Gao, Record of the Great Maitreya Statue at Lingyun Temple, Jiazhou", "kind": "primary", "url": "https://zh.wikisource.org/wiki/嘉州凌云寺大弥勒石像记" },
   "luanchengji": { "zh": "苏辙《栾城集》", "en": "Su Zhe, Luancheng Collection", "kind": "primary", "url": "https://zh.wikisource.org/wiki/欒城集_(四部叢刊本)" },
   "luoyangqielanji": { "zh": "杨衒之《洛阳伽蓝记》", "en": "Yang Xuanzhi, Record of the Buddhist Monasteries of Luoyang (Luoyang Qielan Ji)", "kind": "primary", "url": "https://zh.wikisource.org/wiki/洛陽伽藍記" },
+  "mawangdui_hunan_archives": { "zh": "湖南省档案馆《马王堆汉墓》", "en": "Hunan Provincial Archives, Mawangdui Han Tombs", "kind": "web", "url": "https://sdaj.hunan.gov.cn/wszt/xxsl/msgj/200609/t20060927_1977757.html" },
+  "mawangdui_sinica_maps": { "zh": "中央研究院《马王堆汉墓帛书古地图》目录", "en": "Academia Sinica catalog, Silk Maps from the Mawangdui Han Tombs", "kind": "web", "url": "https://ccts.sinica.edu.tw/catalog/detail.php?num=5458" },
   "mengxibitan": { "zh": "沈括《梦溪笔谈》", "en": "Shen Kuo, Dream Pool Essays (Mengxi Bitan)", "kind": "primary", "url": "https://zh.wikisource.org/wiki/夢溪筆談" },
   "mingshi": { "zh": "张廷玉等《明史》", "en": "Zhang Tingyu et al., History of Ming (Ming Shi)", "kind": "primary", "url": "https://zh.wikisource.org/wiki/明史" },
   "mingshilu_shenzong": { "zh": "《明神宗实录》", "en": "Veritable Records of the Wanli Emperor", "kind": "primary" },
