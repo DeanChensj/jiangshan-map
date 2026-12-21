@@ -119,13 +119,22 @@
       });
     }
 
-    _resolvePlaceLoreBanner(lng, lat, matchedPass, identityModern, rowsData) {
+    _resolvePlaceLoreBanner(
+      lng,
+      lat,
+      matchedPass,
+      identityModern,
+      rowsData,
+      year = this.year,
+      matchedPassLoc = null
+    ) {
       if (matchedPass) {
+        const loc = matchedPassLoc || this._passLocation(matchedPass, year);
         return {
           badge: this.locale === 'en' ? 'Strategic Pass' : '雄关形胜',
-          tag: (this.locale === 'en' ? matchedPass.rangeEn : matchedPass.rangeZh) || '',
+          tag: (this.locale === 'en' ? loc.rangeEn : loc.rangeZh) || '',
           desc: (this.locale === 'en' ? matchedPass.chokepointEn : matchedPass.chokepointZh) || '',
-          tagEn: matchedPass.rangeEn || '',
+          tagEn: loc.rangeEn || '',
           descEn: matchedPass.chokepointEn || '',
         };
       }
@@ -362,14 +371,42 @@
       };
     }
 
-    _findNearbyPass(lng, lat, maxKm = 32) {
+    _findNearbyPass(lng, lat, maxKm = 32, year = this.year) {
       let best = null;
       let bestKm = maxKm;
-      for (const p of HistoricalAtlasController.STRATEGIC_PASSES) {
-        const km = this.projector.greatCircleKm([lng, lat], p.coord);
+      const passes = HistoricalAtlasController.STRATEGIC_PASSES;
+      const normLoc = (p, src) => ({
+        coord: (src && src.coord) || p.coord,
+        modernZh: (src && src.modernZh) || p.modernZh,
+        modernEn: (src && src.modernEn) || p.modernEn,
+        rangeZh: (src && src.rangeZh) || p.rangeZh,
+        rangeEn: (src && src.rangeEn) || p.rangeEn,
+        align: (src && src.align) || p.align || 'r',
+      });
+      for (const p of passes) {
+        if (
+          (p.appear !== undefined && year < p.appear) ||
+          (p.vanish !== undefined && year >= p.vanish)
+        ) {
+          continue;
+        }
+        const loc = this._passLocation(p, year);
+        const km = this.projector.greatCircleKm([lng, lat], loc.coord);
         if (km <= bestKm) {
           bestKm = km;
-          best = { pass: p, km };
+          best = { pass: p, km, loc };
+        }
+      }
+      if (!best) {
+        for (const p of passes) {
+          const candidates = [normLoc(p, p), ...(p.eraLocations || []).map((e) => normLoc(p, e))];
+          for (const loc of candidates) {
+            const km = this.projector.greatCircleKm([lng, lat], loc.coord);
+            if (km <= bestKm) {
+              bestKm = km;
+              best = { pass: p, km, loc };
+            }
+          }
         }
       }
       return best;
@@ -1270,13 +1307,16 @@
         matchedPassHit && !(closestOverall && closestOverall.km < matchedPassHit.km)
           ? matchedPassHit.pass
           : null;
+      const matchedPassLoc = matchedPass
+        ? matchedPassHit.loc || this._passLocation(matchedPass, this.year)
+        : null;
       const titleMain = matchedPass
         ? this._passName(matchedPass, this.year, this.locale)
         : modernTitle
           ? this.trTerm(modernTitle)
           : this.uiStr('outside_modern', '现代省界外 / 海域');
       const titleSuffix = matchedPass
-        ? ` · ${this.locale === 'en' ? matchedPass.modernEn : '今' + matchedPass.modernZh}`
+        ? ` · ${this.locale === 'en' ? matchedPassLoc.modernEn : '今' + matchedPassLoc.modernZh}`
         : identityModern
           ? ` · ${this.trModernCity(identityModern)}`
           : '';
@@ -1288,7 +1328,7 @@
       if (traceLblText && traceLblText !== titleMain) {
         const extraParts = [];
         if (matchedPass) {
-          extraParts.push(this.locale === 'en' ? matchedPass.modernEn : '今' + matchedPass.modernZh);
+          extraParts.push(this.locale === 'en' ? matchedPassLoc.modernEn : '今' + matchedPassLoc.modernZh);
         } else {
           if (modernTitle && modernTitle !== this.activeTraceLabel) {
             const modTitleStr = this.trTerm(modernTitle);
@@ -1400,7 +1440,9 @@
           lat,
           matchedPass,
           identityModern,
-          rowsData
+          rowsData,
+          this.year,
+          matchedPassLoc
         );
         const hasPlaceIdentity = Boolean(matchedPass || identityModern || this.activeTraceLabel);
         const subParts = [];
