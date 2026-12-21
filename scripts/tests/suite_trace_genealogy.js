@@ -3282,6 +3282,67 @@ async function runTraceGenealogySuite(ctx) {
     );
   }
 
+  // 23ac. Regression guard (errata #53): Borneo/Palawan/Malay states must not be mislabeled 海南省; SCS islands/reefs still resolve to 海南省
+  {
+    const sabahLoc = ctrl._resolveModernLocationAt(116.971, 4.603);
+    assert(
+      sabahLoc.modernTitle === '马来西亚' && sabahLoc.inModernChina === false,
+      `Sabah [116.971, 4.603] must resolve to 马来西亚, got ${JSON.stringify(sabahLoc)}`
+    );
+    const sabahPrc = ctrl._resolveEraPlaceAt(116.971, 4.603, prcDyn, null, null, undefined, 2026);
+    assert.strictEqual(
+      sabahPrc.polity,
+      '马来西亚',
+      `PRC polity at Sabah [116.971, 4.603] must be 马来西亚, got ${sabahPrc.polity}`
+    );
+
+    for (const [label, lng, lat, expectedTitle] of [
+      ['Brunei', 114.94, 4.9, '文莱'],
+      ['North Kalimantan', 116.5, 3.8, '印度尼西亚'],
+      ['Palawan', 117.86, 9.16, '菲律宾'],
+    ]) {
+      const loc = ctrl._resolveModernLocationAt(lng, lat);
+      assert(
+        loc.modernTitle === expectedTitle && loc.inModernChina === false,
+        `${label} [${lng}, ${lat}] must resolve to ${expectedTitle}, got ${JSON.stringify(loc)}`
+      );
+    }
+
+    for (const [label, lng, lat] of [
+      ['Kota Kinabalu coastal gap', 116.07, 5.98],
+      ['Miri coastal gap', 114.0, 4.4],
+      ['Palawan coastal gap', 118.4, 9.8],
+      ['Open South China Sea', 114.0, 14.0],
+    ]) {
+      const loc = ctrl._resolveModernLocationAt(lng, lat);
+      assert(
+        loc.modernTitle === '' && loc.inModernChina === false,
+        `${label} [${lng}, ${lat}] must not resolve to 海南省, got ${JSON.stringify(loc)}`
+      );
+    }
+
+    for (const [label, lng, lat] of [
+      ['三亚', 109.51, 18.25],
+      ['三沙', 112.331, 16.831],
+      ['永暑礁', 112.89, 9.55],
+      ['黄岩岛', 117.76, 15.18],
+      ['曾母暗沙', 112.27, 3.97],
+      ['中建岛', 111.2, 15.78],
+    ]) {
+      const loc = ctrl._resolveModernLocationAt(lng, lat);
+      assert(
+        loc.modernTitle === '海南省' && loc.inModernChina === true,
+        `${label} [${lng}, ${lat}] must resolve to 海南省, got ${JSON.stringify(loc)}`
+      );
+    }
+
+    const sabahBanner = ctrl._resolvePlaceLoreBanner(116.971, 4.603, null, '马来西亚', []);
+    assert(
+      !sabahBanner || !String(sabahBanner.desc || '').includes('南海诸岛海域重镇'),
+      `Non-China low-latitude location must not emit 南海诸岛海域重镇 fallback, got ${JSON.stringify(sabahBanner)}`
+    );
+  }
+
 }
 
 module.exports = { runTraceGenealogySuite };
