@@ -433,13 +433,20 @@
                             (foldAscii(n).length >= 4 && qFold.includes(foldAscii(n)))))
                     );
             if (matched) {
+              const passYear =
+                yr !== undefined && yr !== null
+                  ? yr
+                  : p.focusYear !== undefined
+                    ? p.focusYear
+                    : this.year;
+              const loc = this._passLocation(p, passYear);
               return {
                 kind: 'pass',
                 name: p.ancientZh,
-                modern: p.modernZh || '',
-                lng: p.coord[0],
-                lat: p.coord[1],
-                coord: p.coord,
+                modern: loc.modernZh || '',
+                lng: loc.coord[0],
+                lat: loc.coord[1],
+                coord: loc.coord,
                 zoom: 2.6,
               };
             }
@@ -996,7 +1003,7 @@
         cLat,
         160
       );
-      const matchedPassHit = this._findNearbyPass(cLng, cLat, 30);
+      const matchedPassHit = this._findNearbyPass(cLng, cLat, 30, year);
       const matchedPass =
         matchedPassHit && !(closestOverall && closestOverall.km < matchedPassHit.km)
           ? matchedPassHit.pass
@@ -1008,7 +1015,18 @@
         eraHit.modernLoc.modernTitle,
         closestOverall
       );
-      const rawLore = this._resolvePlaceLoreBanner(cLng, cLat, matchedPass, identityModern, null);
+      const matchedPassLoc = matchedPass
+        ? matchedPassHit.loc || this._passLocation(matchedPass, year)
+        : null;
+      const rawLore = this._resolvePlaceLoreBanner(
+        cLng,
+        cLat,
+        matchedPass,
+        identityModern,
+        null,
+        year,
+        matchedPassLoc
+      );
       const lore =
         rawLore && this.locale === 'zh-tw'
           ? {

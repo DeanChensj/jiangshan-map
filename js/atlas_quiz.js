@@ -415,6 +415,7 @@
           const dIdx = this._findDynastyIndex(focusY);
           const d = this.dynasties[dIdx] || this.dynasties[0];
           if (!d || d.key === 'prc') continue;
+          const loc = this._passLocation(p, focusY);
           baseTiers[0].push({
             dynasty: d,
             tier: 0,
@@ -422,16 +423,16 @@
             settlement: {
               ancient: this._passName(p, focusY, 'zh'),
               ancientEn: this._passName(p, focusY, 'en'),
-              modern: p.modernZh,
-              modernEn: p.modernEn,
-              coord: p.coord,
+              modern: loc.modernZh,
+              modernEn: loc.modernEn,
+              coord: loc.coord,
               appear: p.appear,
               vanish: p.vanish,
               focusYear: focusY,
               isPass: true,
               passKey: p.key,
-              remark: `${p.rangeZh} · ${p.chokepointZh}`,
-              remarkEn: `${p.rangeEn} — ${p.chokepointEn}`,
+              remark: `${loc.rangeZh} · ${p.chokepointZh}`,
+              remarkEn: `${loc.rangeEn} — ${p.chokepointEn}`,
             },
           });
         }
@@ -1402,9 +1403,10 @@
       }
       for (const p of HistoricalAtlasController.STRATEGIC_PASSES || []) {
         if (!p || !Array.isArray(p.coord) || !isActiveAtYear(p)) continue;
+        const loc = this._passLocation(p, year);
         const passNameZh = this._passName(p, year, 'zh');
-        if (isSameAsAnswer(p.coord, passNameZh)) continue;
-        const dKm = this.projector.greatCircleKm(guessGeo, p.coord);
+        if (isSameAsAnswer(loc.coord, passNameZh)) continue;
+        const dKm = this.projector.greatCircleKm(guessGeo, loc.coord);
         if (dKm < bestKm) {
           bestKm = dKm;
           bestHit = { kind: 'pass', item: p, rawAnc: passNameZh };
@@ -1440,10 +1442,11 @@
         let modEn = '';
         if (bestHit.kind === 'pass') {
           const p = bestHit.item;
+          const loc = this._passLocation(p, year);
           ancZh = stripClean(bestHit.rawAnc);
           ancEn = stripClean(this._passName(p, year, 'en'));
-          modZh = p.modernZh || '';
-          modEn = p.modernEn || (modZh ? this.trModernCity(modZh) : '');
+          modZh = loc.modernZh || '';
+          modEn = loc.modernEn || (modZh ? this.trModernCity(modZh) : '');
         } else {
           const s = bestHit.item;
           ancZh = stripClean(bestHit.rawAnc);
