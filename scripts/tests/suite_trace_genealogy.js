@@ -1928,7 +1928,7 @@ async function runTraceGenealogySuite(ctx) {
       gaoEvs.length === 6 &&
         gao534 &&
         gao534.siteZh === '邺' &&
-        Math.hypot(gao534.coord[0] - 114.391, gao534.coord[1] - 36.101) < 0.05,
+        Math.hypot(gao534.coord[0] - 114.351, gao534.coord[1] - 36.321) < 0.05,
       `Expected Gao Huan to collect 6 events with 534 CE split to Ye (邺), got ${JSON.stringify(gao534 && { siteZh: gao534.siteZh, coord: gao534.coord })}`
     );
     const ywtEvs = ctrl._collectPersonEvents(ywtProfile);
@@ -3279,6 +3279,171 @@ async function runTraceGenealogySuite(ctx) {
     assert(
       dengzhouHit && dengzhouHit.modern === '山东烟台蓬莱',
       `登州 must resolve to 山东烟台蓬莱, got ${JSON.stringify(dengzhouHit)}`
+    );
+  }
+
+  // 23ac. Regression guard (errata #53): Borneo/Palawan/Malay states must not be mislabeled 海南省; SCS islands/reefs still resolve to 海南省
+  {
+    const sabahLoc = ctrl._resolveModernLocationAt(116.971, 4.603);
+    assert(
+      sabahLoc.modernTitle === '马来西亚' && sabahLoc.inModernChina === false,
+      `Sabah [116.971, 4.603] must resolve to 马来西亚, got ${JSON.stringify(sabahLoc)}`
+    );
+    const sabahPrc = ctrl._resolveEraPlaceAt(116.971, 4.603, prcDyn, null, null, undefined, 2026);
+    assert.strictEqual(
+      sabahPrc.polity,
+      '马来西亚',
+      `PRC polity at Sabah [116.971, 4.603] must be 马来西亚, got ${sabahPrc.polity}`
+    );
+
+    for (const [label, lng, lat, expectedTitle] of [
+      ['Brunei', 114.94, 4.9, '文莱'],
+      ['North Kalimantan', 116.5, 3.8, '印度尼西亚'],
+      ['Palawan', 117.86, 9.16, '菲律宾'],
+    ]) {
+      const loc = ctrl._resolveModernLocationAt(lng, lat);
+      assert(
+        loc.modernTitle === expectedTitle && loc.inModernChina === false,
+        `${label} [${lng}, ${lat}] must resolve to ${expectedTitle}, got ${JSON.stringify(loc)}`
+      );
+    }
+
+    for (const [label, lng, lat] of [
+      ['Kota Kinabalu coastal gap', 116.07, 5.98],
+      ['Miri coastal gap', 114.0, 4.4],
+      ['Palawan coastal gap', 118.4, 9.8],
+      ['Open South China Sea', 114.0, 14.0],
+    ]) {
+      const loc = ctrl._resolveModernLocationAt(lng, lat);
+      assert(
+        loc.modernTitle === '' && loc.inModernChina === false,
+        `${label} [${lng}, ${lat}] must not resolve to 海南省, got ${JSON.stringify(loc)}`
+      );
+    }
+
+    for (const [label, lng, lat] of [
+      ['三亚', 109.51, 18.25],
+      ['三沙', 112.331, 16.831],
+      ['永暑礁', 112.89, 9.55],
+      ['黄岩岛', 117.76, 15.18],
+      ['曾母暗沙', 112.27, 3.97],
+      ['中建岛', 111.2, 15.78],
+    ]) {
+      const loc = ctrl._resolveModernLocationAt(lng, lat);
+      assert(
+        loc.modernTitle === '海南省' && loc.inModernChina === true,
+        `${label} [${lng}, ${lat}] must resolve to 海南省, got ${JSON.stringify(loc)}`
+      );
+    }
+
+    const sabahBanner = ctrl._resolvePlaceLoreBanner(116.971, 4.603, null, '马来西亚', []);
+    assert(
+      !sabahBanner || !String(sabahBanner.desc || '').includes('南海诸岛海域重镇'),
+      `Non-China low-latitude location must not emit 南海诸岛海域重镇 fallback, got ${JSON.stringify(sabahBanner)}`
+    );
+  }
+
+  // 23ad. Regression guard: Mongolia neighbor coverage, Yaksa/Langya/Liugongdao coords, and cross-border identity guard
+  {
+    assert(
+      snapshots.neighbors.some((n) => n.title === '蒙古国'),
+      'snapshots.neighbors must include 蒙古国'
+    );
+    for (const [label, lng, lat] of [
+      ['乌兰巴托', 106.91, 47.92],
+      ['哈拉和林', 102.851, 47.201],
+      ['科布多', 91.64, 48.01],
+      ['燕然山', 101.5, 47.5],
+      ['狼居胥山', 109, 48],
+    ]) {
+      const loc = ctrl._resolveModernLocationAt(lng, lat);
+      assert(
+        loc.modernTitle === '蒙古国' && loc.inModernChina === false,
+        `${label} [${lng}, ${lat}] must resolve to 蒙古国, got ${JSON.stringify(loc)}`
+      );
+      const prcHit = ctrl._resolveEraPlaceAt(lng, lat, prcDyn, null, loc, undefined, 2026);
+      assert.strictEqual(
+        prcHit.polity,
+        '蒙古国',
+        `PRC polity at ${label} [${lng}, ${lat}] must be 蒙古国, got ${prcHit.polity}`
+      );
+    }
+    const erenhotLoc = ctrl._resolveModernLocationAt(111.98, 43.65);
+    assert(
+      erenhotLoc.modernTitle === '内蒙古自治区' && erenhotLoc.inModernChina === true,
+      `二连浩特 must remain 内蒙古自治区, got ${JSON.stringify(erenhotLoc)}`
+    );
+    const kyzylLoc = ctrl._resolveModernLocationAt(94.45, 51.72);
+    assert(
+      kyzylLoc.modernTitle === '俄罗斯' && kyzylLoc.inModernChina === false,
+      `克孜勒 must remain 俄罗斯, got ${JSON.stringify(kyzylLoc)}`
+    );
+
+    const qingDyn = dynasties.find((d) => d.key === 'qing');
+    const yaksaSt = qingDyn && (qingDyn.settlements || []).find((s) => s.ancient === '雅克萨');
+    assert(yaksaSt, 'Missing qing settlement 雅克萨');
+    const yaksaLoc = ctrl._resolveModernLocationAt(yaksaSt.coord[0], yaksaSt.coord[1]);
+    assert(
+      yaksaLoc.modernTitle === '俄罗斯' && yaksaLoc.inModernChina === false,
+      `雅克萨 ${JSON.stringify(yaksaSt.coord)} must resolve to 俄罗斯, got ${JSON.stringify(yaksaLoc)}`
+    );
+
+    const langyaGaz = loreData.PLACE_GAZETTEER.find((g) => g.name === '琅琊');
+    assert(langyaGaz, 'Missing gazetteer entry 琅琊');
+    const langyaLoc = ctrl._resolveModernLocationAt(langyaGaz.coord[0], langyaGaz.coord[1]);
+    assert(
+      langyaLoc.modernTitle === '山东省' && langyaLoc.inModernChina === true,
+      `琅琊 ${JSON.stringify(langyaGaz.coord)} must resolve to 山东省, got ${JSON.stringify(langyaLoc)}`
+    );
+    const lgdEv = (loreData.PLACE_LANDMARK_EVENTS || []).find((e) => e.id === 'qing:1895');
+    assert(lgdEv, 'Missing landmark event qing:1895');
+    const lgdLoc = ctrl._resolveModernLocationAt(lgdEv.coord[0], lgdEv.coord[1]);
+    assert(
+      lgdLoc.modernTitle === '山东省' && lgdLoc.inModernChina === true,
+      `刘公岛 qing:1895 ${JSON.stringify(lgdEv.coord)} must resolve to 山东省, got ${JSON.stringify(lgdLoc)}`
+    );
+
+    const canon = ctrl._getCanonicalPlaces();
+    const blagoNear = ctrl._findNearestSettlement(canon, 127.53, 50.28, 160);
+    assert.strictEqual(
+      ctrl._resolveModernIdentity(127.53, 50.28, '', '俄罗斯', blagoNear),
+      '',
+      'Blagoveshchensk (Russia) must not inherit cross-border identity 黑河'
+    );
+    const sinuijuNear = ctrl._findNearestSettlement(canon, 124.4, 40.1, 160);
+    assert.strictEqual(
+      ctrl._resolveModernIdentity(124.4, 40.1, '', '', sinuijuNear),
+      '',
+      'Sinuiju (DPRK) must not inherit cross-border identity 丹东'
+    );
+    const pyongyangNear = ctrl._findNearestSettlement(canon, 125.75, 39.04, 160);
+    assert(
+      ctrl._resolveModernIdentity(125.75, 39.04, '', '朝鲜', pyongyangNear).length > 0,
+      'Pyongyang must keep its own same-country modern identity'
+    );
+    const khNear = ctrl._findNearestSettlement(canon, 102.851, 47.201, 160);
+    assert.strictEqual(
+      ctrl._resolveModernIdentity(102.851, 47.201, '', '蒙古国', khNear),
+      '哈拉和林',
+      'Karakorum under 蒙古国 must strip duplicate trailing （蒙古国）'
+    );
+    const ubNear = ctrl._findNearestSettlement(canon, 106.91, 47.92, 160);
+    assert.strictEqual(
+      ctrl._resolveModernIdentity(106.91, 47.92, '', '蒙古国', ubNear),
+      '乌兰巴托',
+      'Ulaanbaatar under 蒙古国 must strip trailing （外蒙古）'
+    );
+    const yaksaNear = ctrl._findNearestSettlement(canon, yaksaSt.coord[0], yaksaSt.coord[1], 160);
+    assert.strictEqual(
+      ctrl._resolveModernIdentity(yaksaSt.coord[0], yaksaSt.coord[1], '', '俄罗斯', yaksaNear),
+      '阿尔巴津',
+      'Yaksa under 俄罗斯 must strip duplicate trailing （俄罗斯）'
+    );
+    const lgdNear = ctrl._findNearestSettlement(canon, 122.12, 37.5, 160);
+    assert.strictEqual(
+      ctrl._resolveModernIdentity(122.12, 37.5, '', '山东省', lgdNear),
+      '威海',
+      'Liugongdao / Weihaiwei modern identity must be clean 威海 without lease note'
     );
   }
 
