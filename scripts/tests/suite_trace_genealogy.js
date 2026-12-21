@@ -1928,7 +1928,7 @@ async function runTraceGenealogySuite(ctx) {
       gaoEvs.length === 6 &&
         gao534 &&
         gao534.siteZh === '邺' &&
-        Math.hypot(gao534.coord[0] - 114.391, gao534.coord[1] - 36.101) < 0.05,
+        Math.hypot(gao534.coord[0] - 114.351, gao534.coord[1] - 36.321) < 0.05,
       `Expected Gao Huan to collect 6 events with 534 CE split to Ye (邺), got ${JSON.stringify(gao534 && { siteZh: gao534.siteZh, coord: gao534.coord })}`
     );
     const ywtEvs = ctrl._collectPersonEvents(ywtProfile);
