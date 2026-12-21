@@ -1066,9 +1066,11 @@ async function runQuizSuite(ctx) {
     const suiPick = { dynasty: suiDynTest, settlement: suiDynTest.settlements[0], tier: 0 };
     qCtrl.year = suiDynTest.focusYear;
     qCtrl.locale = 'zh';
-    const inlandZh = qCtrl._describeLocateGuess([98.0, 51.0], suiPick, 1800);
+    const mnZh = qCtrl._describeLocateGuess([98.0, 51.0], suiPick, 1800);
+    assert.strictEqual(mnZh, '今蒙古国境内', `Expected Mongolia ZH label 今蒙古国境内, got: ${mnZh}`);
+    const inlandZh = qCtrl._describeLocateGuess([100.0, 64.0], suiPick, 2800);
     qCtrl.locale = 'en';
-    const inlandEn = qCtrl._describeLocateGuess([98.0, 51.0], suiPick, 1800);
+    const inlandEn = qCtrl._describeLocateGuess([100.0, 64.0], suiPick, 2800);
     assert.strictEqual(inlandZh, '境外', `Expected inland outside-realms ZH fallback 境外, got: ${inlandZh}`);
     assert.strictEqual(inlandEn, 'Outside realms', `Expected inland outside-realms EN fallback, got: ${inlandEn}`);
 

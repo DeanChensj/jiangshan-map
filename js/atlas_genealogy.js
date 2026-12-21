@@ -573,7 +573,21 @@
       const provPrefix = [provStem, provStem.slice(0, 2)].find(
         (p) => p && p.length >= 2 && raw.startsWith(p) && raw.length > p.length + 1
       );
-      return (provPrefix ? raw.slice(provPrefix.length) : raw).replace(/^[·/、\s]+/, '');
+      let res = (provPrefix ? raw.slice(provPrefix.length) : raw).replace(/^[·/、\s]+/, '');
+      if (modernTitle) {
+        const trailMatch = res.match(/（([^）]+)）$/);
+        if (trailMatch) {
+          const inner = trailMatch[1].trim();
+          if (
+            inner === modernTitle ||
+            (provStem && inner === provStem) ||
+            (modernTitle === '蒙古国' && inner === '外蒙古')
+          ) {
+            res = res.slice(0, trailMatch.index).trim();
+          }
+        }
+      }
+      return res;
     }
 
     _resolveModernLocationAt(lng, lat) {
@@ -1027,6 +1041,22 @@
      * nearest settlement within the same 25 km "即此地" radius used by the per-dynasty rows, qualifies.
      * A leading province already shown as the modern title is dropped ("湖南岳阳" -> "岳阳").
      */
+    _isSameModernCountry(lngA, latA, coordB) {
+      if (!Array.isArray(coordB)) return true;
+      const locA = this._resolveModernLocationAt(lngA, latA);
+      const locB = this._resolveModernLocationAt(coordB[0], coordB[1]);
+      if (locA.inModernChina !== locB.inModernChina) return false;
+      if (
+        !locA.inModernChina &&
+        locA.modernTitle &&
+        locB.modernTitle &&
+        locA.modernTitle !== locB.modernTitle
+      ) {
+        return false;
+      }
+      return true;
+    }
+
     _resolveModernIdentity(lng, lat, traceLabel, modernTitle, closestOverall) {
       const IDENTITY_KM = 25;
       const labelLower = String(traceLabel || '').toLowerCase();
@@ -1034,15 +1064,18 @@
         HistoricalAtlasController.PLACE_GAZETTEER.find(
           (g) =>
             Array.isArray(g.coord) &&
+            this._isSameModernCountry(lng, lat, g.coord) &&
             this.projector.greatCircleKm([lng, lat], g.coord) <= IDENTITY_KM &&
             (this.projector.greatCircleKm([lng, lat], g.coord) <= 3 ||
               (labelLower &&
                 [g.name, ...(g.aliases || [])].some((n) => String(n).toLowerCase() === labelLower)))
         ) || null;
+      const nearSameCountry = Boolean(
+        closestOverall && closestOverall.s && this._isSameModernCountry(lng, lat, closestOverall.s.coord)
+      );
       const isDirectSettlementHit =
-        closestOverall &&
+        nearSameCountry &&
         closestOverall.km <= 3 &&
-        closestOverall.s &&
         closestOverall.s.modern &&
         (!gazHit ||
           !labelLower ||
@@ -1056,7 +1089,7 @@
         ? closestOverall.s.modern
         : gazHit && gazHit.modern
           ? gazHit.modern
-          : closestOverall && closestOverall.km <= IDENTITY_KM && closestOverall.s.modern
+          : nearSameCountry && closestOverall.km <= IDENTITY_KM && closestOverall.s.modern
             ? closestOverall.s.modern
             : '';
       return this._stripModernProvincePrefix(raw, modernTitle);
@@ -1638,7 +1671,11 @@
                   ? this.trModernCity(near.s.rawModern)
                   : this.trModernCity(rawNearAnc)
                 : this.trTerm(rawNearAnc);
-            if (near.km < 25) {
+            const isDirectNearCity =
+              near.km < 25 &&
+              ((d.key !== 'prc' && d.key !== 'roc') ||
+                this._isSameModernCountry(lng, lat, near.s.coord));
+            if (isDirectNearCity) {
               const directPrefix =
                 d.key === 'prc'
                   ? this.locale === 'en'
