@@ -1705,6 +1705,10 @@
         }
         if (p.modernZh && p.modernEn) map[p.modernZh] = p.modernEn;
         if (p.rangeZh && p.rangeEn) map[p.rangeZh] = p.rangeEn;
+        for (const loc of p.eraLocations || []) {
+          if (loc && loc.modernZh && loc.modernEn) map[loc.modernZh] = loc.modernEn;
+          if (loc && loc.rangeZh && loc.rangeEn) map[loc.rangeZh] = loc.rangeEn;
+        }
         if (p.chokepointZh && p.chokepointEn) map[p.chokepointZh] = p.chokepointEn;
       }
       // 2b. Settlement era-dependent names
@@ -4281,6 +4285,35 @@
       return locale === 'en' ? p.ancientEn : this._zh(p.ancientZh);
     }
 
+    _passLocation(p, year = this.year) {
+      if (!p) return null;
+      if (Array.isArray(p.eraLocations)) {
+        for (const loc of p.eraLocations) {
+          if (
+            (loc.from === undefined || year >= loc.from) &&
+            (loc.until === undefined || year < loc.until)
+          ) {
+            return {
+              coord: loc.coord || p.coord,
+              modernZh: loc.modernZh || p.modernZh,
+              modernEn: loc.modernEn || p.modernEn,
+              rangeZh: loc.rangeZh || p.rangeZh,
+              rangeEn: loc.rangeEn || p.rangeEn,
+              align: loc.align || p.align || 'r',
+            };
+          }
+        }
+      }
+      return {
+        coord: p.coord,
+        modernZh: p.modernZh,
+        modernEn: p.modernEn,
+        rangeZh: p.rangeZh,
+        rangeEn: p.rangeEn,
+        align: p.align || 'r',
+      };
+    }
+
     _settlementAncient(item, year = this.year) {
       if (!item) return '';
       if (Array.isArray(item.eraNames)) {
@@ -4309,12 +4342,16 @@
           return item.eraNames ? `${base}${this._settlementAncient(item, year)}` : base;
         })
         .join('');
-      const pMask = HistoricalAtlasController.STRATEGIC_PASSES.map((p) =>
-        (p.appear !== undefined && year < p.appear) ||
-        (p.vanish !== undefined && year >= p.vanish)
-          ? '0'
-          : this._passName(p, year, 'zh')
-      ).join('|');
+      const pMask = HistoricalAtlasController.STRATEGIC_PASSES.map((p) => {
+        if (
+          (p.appear !== undefined && year < p.appear) ||
+          (p.vanish !== undefined && year >= p.vanish)
+        ) {
+          return '0';
+        }
+        const loc = this._passLocation(p, year);
+        return `${this._passName(p, year, 'zh')}@${loc.coord[0]},${loc.coord[1]}`;
+      }).join('|');
       return `${sMask}:${pMask}`;
     }
 
@@ -4424,14 +4461,15 @@
             (p.vanish === undefined || this.year < p.vanish)
         );
         for (const p of activePasses) {
-          const [px, py] = this.projector.toScreen(p.coord[0], p.coord[1]);
+          const loc = this._passLocation(p, this.year);
+          const [px, py] = this.projector.toScreen(loc.coord[0], loc.coord[1]);
           const hasNearMilestone = (dynasty.milestones || []).some(
             (m) =>
               Math.abs(m.year - this.year) <= 8 &&
-              this._milestoneCoords(m).some((mc) => this.projector.greatCircleKm(p.coord, mc) <= 42)
+              this._milestoneCoords(m).some((mc) => this.projector.greatCircleKm(loc.coord, mc) <= 42)
           );
           const hasNearTrace =
-            this.activeTrace && this.projector.greatCircleKm(p.coord, this.activeTrace) <= 32;
+            this.activeTrace && this.projector.greatCircleKm(loc.coord, this.activeTrace) <= 32;
           const cls = [
             'settlement-node',
             'is-pass',
@@ -4452,13 +4490,13 @@
           pNode.dataset.passKey = p.key;
           const passDisplay = this._passName(p, this.year, this.locale);
           pNode.dataset.ancient = passDisplay;
-          pNode.dataset.modern = this.locale === 'en' ? p.modernEn : this._zh(p.modernZh);
-          pNode.dataset.remark = this.locale === 'en' ? p.rangeEn : this._zh(p.rangeZh);
+          pNode.dataset.modern = this.locale === 'en' ? loc.modernEn : this._zh(loc.modernZh);
+          pNode.dataset.remark = this.locale === 'en' ? loc.rangeEn : this._zh(loc.rangeZh);
           pNode.dataset.chokepoint =
             (this.locale === 'en' ? p.chokepointEn : this._zh(p.chokepointZh || '')) || '';
-          pNode.dataset.lng = String(p.coord[0]);
-          pNode.dataset.lat = String(p.coord[1]);
-          pNode.dataset.prefAlign = p.align || 'r';
+          pNode.dataset.lng = String(loc.coord[0]);
+          pNode.dataset.lat = String(loc.coord[1]);
+          pNode.dataset.prefAlign = loc.align || 'r';
           pNode.dataset.tier = 'pass';
 
           this._svgNode(
@@ -4469,7 +4507,7 @@
             },
             pNode
           );
-          const align = p.align || 'r';
+          const align = loc.align || 'r';
           const anchor = align === 'l' ? 'end' : align === 'b' ? 'middle' : 'start';
           const dx = align === 'l' ? -5.6 : align === 'b' ? 0 : 5.6;
           const dy1 = align === 'b' ? 9.8 : align === 't' ? -4.5 : 2.8;

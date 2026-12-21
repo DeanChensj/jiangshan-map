@@ -1733,6 +1733,34 @@ async function runSearchRuntimeSuite(ctx) {
         assert.strictEqual(ctrl._passName(meiguan, -210, 'zh'), '横浦关');
         assert.strictEqual(ctrl._passName(meiguan, 800, 'zh'), '梅关');
 
+        // Era-specific pass locations (_passLocation): Yumen Pass (Han Dunhuang -> Sui-Tang Guazhou) and Hangu Pass (Qin Lingbao -> Han Xin'an)
+        const yumenPass = sandbox.window.ATLAS_LORE_DATA.STRATEGIC_PASSES.find((p) => p.key === 'yumenguan');
+        const hanguPass = sandbox.window.ATLAS_LORE_DATA.STRATEGIC_PASSES.find((p) => p.key === 'hanguguan');
+        assert.deepStrictEqual(Array.from(ctrl._passLocation(yumenPass, -102).coord), [93.86, 40.35]);
+        assert.strictEqual(ctrl._passLocation(yumenPass, -102).modernZh, '甘肃敦煌西北');
+        assert.deepStrictEqual(Array.from(ctrl._passLocation(yumenPass, 611).coord), [96.35, 40.55]);
+        assert.strictEqual(ctrl._passLocation(yumenPass, 611).modernZh, '甘肃瓜州东（双塔水库）');
+        assert.deepStrictEqual(Array.from(ctrl._passLocation(hanguPass, -241).coord), [110.92, 34.63]);
+        assert.deepStrictEqual(Array.from(ctrl._passLocation(hanguPass, -100).coord), [112.14, 34.73]);
+        assert.strictEqual(ctrl._passLocation(hanguPass, -100).modernZh, '河南新安');
+        const yumen611 = ctrl.resolvePlace('玉门关', 611);
+        assert(yumen611 && yumen611.coord[0] === 96.35 && yumen611.coord[1] === 40.55, `Expected 玉门关 at 611 to resolve to [96.35,40.55], got ${JSON.stringify(yumen611)}`);
+        const hangu100 = ctrl.resolvePlace('函谷关', 100);
+        assert(hangu100 && hangu100.coord[0] === 112.14 && hangu100.coord[1] === 34.73, `Expected 函谷关 at 100 to resolve to [112.14,34.73], got ${JSON.stringify(hangu100)}`);
+        const xihanDyn = ctrl.dynasties.find((d) => d.key === 'xihan');
+        assert.notStrictEqual(
+          ctrl._settlementMask(xihanDyn, -120),
+          ctrl._settlementMask(xihanDyn, -100),
+          '_settlementMask must change across -114 when Hangu Pass relocates from Lingbao to Xin\'an'
+        );
+        // Pinning a relocated pass site and switching dynasties keeps heading/lore bound to the pinned site
+        const ymOldInTang = ctrl._findNearbyPass(93.86, 40.35, 30, 741);
+        assert(ymOldInTang && ymOldInTang.pass.key === 'yumenguan' && ymOldInTang.loc.modernZh === '甘肃敦煌西北');
+        const ymNewInHan = ctrl._findNearbyPass(96.35, 40.55, 30, -102);
+        assert(ymNewInHan && ymNewInHan.pass.key === 'yumenguan' && ymNewInHan.loc.modernZh === '甘肃瓜州东（双塔水库）');
+        const hgOldInHan = ctrl._findNearbyPass(110.92, 34.63, 30, -100);
+        assert(hgOldInHan && hgOldInHan.pass.key === 'hanguguan' && hgOldInHan.loc.modernZh === '河南灵宝');
+
         for (const [aliasQ, yr, expAnc] of [
           ['鲁都', -403, '曲阜'],
           ['曾国', -403, '随'],
