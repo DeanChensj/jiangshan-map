@@ -258,10 +258,44 @@ async function runStoryPerfSuite(ctx) {
     // labelled at 西州 only for 670–679 (whether it moved there again in 686 is disputed).
     const anxiSeat = tangDyn.settlements.find((s) => s.ancient === '安西都护府');
     const xizhouItem = tangDyn.settlements.find((s) => s.ancient === '西州');
-    for (const [yr, kucha, xizhou] of [[669, '安西都护府', '西州'], [673, '龟兹', '西州（安西都护府）'], [681, '安西都护府', '西州'], [688, '龟兹', '西州'], [692, '安西都护府', '西州']]) {
+    const beitingSeat = tangDyn.settlements.find((s) => s.ancient === '北庭都护府');
+    for (const [yr, kucha, xizhou] of [[650, '龟兹', '西州（安西都护府）'], [669, '安西都护府', '西州'], [673, '龟兹', '西州（安西都护府）'], [681, '安西都护府', '西州'], [688, '龟兹', '西州'], [692, '安西都护府', '西州']]) {
       assert.strictEqual(ctrl._settlementAncient(anxiSeat, yr), kucha);
       assert.strictEqual(ctrl._settlementAncient(xizhouItem, yr), xizhou);
     }
+    assert.strictEqual(ctrl._settlementAncient(beitingSeat, 669), '庭州');
+    assert.strictEqual(ctrl._settlementAncient(beitingSeat, 705), '北庭都护府');
+
+    // Tang Fuzhou / Quanzhou name migration (711 CE): early Tang 泉州 sits at modern Fuzhou until 711
+    const fuzhouTang = tangDyn.settlements.find((s) => s.ancient === '福州');
+    const quanzhouTang = tangDyn.settlements.find((s) => s.ancient === '泉州');
+    assert.strictEqual(ctrl._settlementAncient(fuzhouTang, 650), '泉州');
+    assert.strictEqual(ctrl._settlementAncient(fuzhouTang, 705), '泉州');
+    assert.strictEqual(ctrl._settlementAncient(fuzhouTang, 715), '闽州');
+    assert.strictEqual(ctrl._settlementAncient(fuzhouTang, 741), '福州');
+    assert.strictEqual(quanzhouTang.appear, 699);
+    assert.strictEqual(ctrl._settlementAncient(quanzhouTang, 705), '武荣州');
+    assert.strictEqual(ctrl._settlementAncient(quanzhouTang, 715), '泉州');
+    assert.strictEqual(ctrl._settlementAncient(quanzhouTang, 741), '泉州');
+
+    // Northern Song Taiyuan: destroyed 979, rebuilt at Tangmingzhen 982 (并州 -> 太原府 in 1059)
+    const beisongDyn = ctrl.dynasties.find((d) => d.key === 'beisong');
+    const tyOld = beisongDyn.settlements.find((s) => s.ancient === '太原');
+    const tyNew = beisongDyn.settlements.find((s) => s.ancient === '太原府');
+    assert(tyOld && tyOld.vanish === 979, 'beisong: old 太原 must vanish in 979');
+    assert(tyNew && tyNew.appear === 982, 'beisong: rebuilt 太原府 must appear in 982');
+    assert.strictEqual(ctrl._settlementAncient(tyNew, 1000), '并州');
+    assert.strictEqual(ctrl._settlementAncient(tyNew, 1100), '太原府');
+
+    // Yecheng (Linzhang) through Northern & Southern Dynasties -> Xiangzhou (Anyang) in Sui (580 CE)
+    for (const dk of ['donghan', 'sanguo', 'xijin', 'dongjin', 'nanbei']) {
+      const d = ctrl.dynasties.find((x) => x.key === dk);
+      const ye = d.settlements.find((s) => s.ancient === '邺' || s.ancient === '邺城');
+      assert(ye && ye.modern === '邯郸·临漳' && ye.coord[0] === 114.351 && ye.coord[1] === 36.321, `${dk}: 邺/邺城 must sit at Linzhang [114.351,36.321]`);
+    }
+    const suiDyn = ctrl.dynasties.find((d) => d.key === 'sui');
+    const suiXiang = suiDyn.settlements.find((s) => s.ancient === '相州');
+    assert(suiXiang && suiXiang.modern === '安阳' && suiXiang.coord[0] === 114.391 && suiXiang.coord[1] === 36.101, 'sui: 相州 must sit at Anyang [114.391,36.101]');
 
     ctrl.locale = 'zh';
     const wzInspZh = ctrl.inspect({ year: 695, place: '洛阳' });
