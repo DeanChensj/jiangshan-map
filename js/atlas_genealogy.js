@@ -874,7 +874,11 @@
         const setReg = (...names) => {
           for (const n of names) {
             const found = snap.regions.find((r) => r.title === n);
-            if (found) {
+            if (
+              found &&
+              (MercatorProjector.pointInShape(lng, lat, found.shape) ||
+                this._minVertexDistSq(lng, lat, found.shape) <= 3.5 * 3.5)
+            ) {
               regionObjs.length = 0;
               regionObjs.push(found);
               return true;
@@ -891,7 +895,7 @@
           ['珠崖郡', '儋耳郡', '朱崖洲'].includes(prefTitle)
         ) {
           setReg('交州');
-        } else if (dynKey === 'sui') {
+        } else if (dynKey === 'sui' && (!polity || polity === '隋')) {
           if (
             [
               '蒋州', '润州', '丹阳郡', '毗陵郡', '吴郡', '吴州', '苏州', '余杭郡', '杭州',
@@ -911,7 +915,7 @@
           ) {
             setReg('淮海诸郡');
           }
-        } else if (dynKey === 'tang') {
+        } else if (dynKey === 'tang' && (!polity || polity === '唐')) {
           if (
             [
               '润州', '常州', '苏州', '宣州', '杭州', '越州', '湖州', '睦州',
@@ -930,7 +934,7 @@
           } else if (['振州', '儋州', '琼州', '崖州', '万安州'].includes(prefTitle)) {
             setReg('岭南道');
           }
-        } else if (dynKey === 'wudai') {
+        } else if (dynKey === 'wudai' && polity !== '辽' && polity !== '契丹') {
           if (
             polity === '吴越' ||
             [
@@ -953,7 +957,10 @@
           ) {
             setReg('淮南');
           }
-        } else if (dynKey === 'beisong' || dynKey === 'nansong') {
+        } else if (
+          (dynKey === 'beisong' || dynKey === 'nansong') &&
+          (!polity || /^北?南?宋/.test(polity))
+        ) {
           if (
             [
               '江宁府', '建康府', '太平州', '宣州', '宁国府', '池州', '徽州',
