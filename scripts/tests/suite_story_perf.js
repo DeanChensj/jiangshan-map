@@ -2511,6 +2511,16 @@ async function runStoryPerfSuite(ctx) {
                 bioLore.innerHTML.includes('Silk Road'),
               'Curated journey #genealogy-lore must render EN biography inside .pass-lore-desc'
             );
+            ctrl.locale = 'zh';
+            ctrl.openPersonChronicle('zhaotuo', -1);
+            assert(bioLore.innerHTML.includes('对汉称王，国内仍沿用帝号'),
+              'Zhao Tuo biography must distinguish domestic and diplomatic titles');
+            ctrl.locale = 'en';
+            ctrl._renderPersonChronicleCard(true);
+            assert(bioLore.innerHTML.includes('addressed Han as king but retained the imperial title at home'),
+              'The English Zhao Tuo biography must preserve the same distinction');
+            ctrl.locale = 'zh';
+            ctrl.openPersonChronicle('zhangqian', -1);
             // Cache key must include lore_detail load state so async hydration refreshes bio prose
             ctrl.locale = 'zh';
             detailReady = false;
