@@ -5758,6 +5758,7 @@ window.EN_LOCALE = {
     "雅砻河谷重镇泽当（乃东），1955年后设山南专区": "Zedang (Tsetang / Nedong), key town in the Yarlung Valley; Shannan Prefecture formed after 1955",
     "民国西康省会（原打箭炉）": "Provincial capital of Xikang during the ROC (formerly Dajianlu)",
     "民国延吉县，图们江流域重镇；1952年设延边朝鲜族自治区": "Yanji County in the Tumen River basin during the ROC; Yanbian Prefecture established in 1952",
+    "治所乌兰浩特旧称王爷庙，1947年5月内蒙古自治政府在此成立": "Seat Ulanhot (formerly Wangyemiao), where the Inner Mongolia Autonomous Government was founded in May 1947",
     "民国思茅县，滇南茶马贸易重镇；2007年改称普洱市": "Simao County, southern Yunnan Tea-Horse trade hub during the ROC; renamed Pu'er City in 2007",
     "郢都（江陵）": "Yingdu (Jiangling)",
     "函谷关（灵宝）": "Hangu Pass (Lingbao)",

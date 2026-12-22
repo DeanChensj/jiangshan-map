@@ -1471,6 +1471,7 @@ window.ATLAS_EVENT_PINYIN = {
     ["saerhuzhizhanhounuerhachichengshengjixigongketielingwei","mingliaobeibianfangzhouranwajie","saerhuzhizhanhounuerhachichengshengjixigongketielingweimingliaobeibianfangzhouranwajie","tielingwei"],
     ["yongzhengshiniantiaosuolun","dawoerzhubuzhufanghulunbeier","zhuchenghailaergushoudongbeibianchui","yongzhengshiniantiaosuolundawoerzhubuzhufanghulunbeierzhuchenghailaergushoudongbeibianchui","hulunbeiercheng","hailaer"],
     ["qingshunzhiliunianbianeerduosiliuqisheyikezhaomeng","shidaifengsichengjisihanbabaishi","qingshunzhiliunianbianeerduosiliuqisheyikezhaomengshidaifengsichengjisihanbabaishi","yikezhaomeng","eerduosi"],
+    ["yue","rineimengguzizhizhengfuzaiwangyemiaochengli","weizhongguoshougeminzuquyuzizhizhengquan","rineimengguzizhizhengfuzaiwangyemiaochengliweizhongguoshougeminzuquyuzizhizhengquan","wangyemiao","jinxinganmengwulanhaote"],
     ["taizhouxuezhewanggenshetanjiangxuechuangli","taizhouxuepai","chang","baixingriyongjidao","fengxingdongnan","taizhouxuezhewanggenshetanjiangxuechuanglitaizhouxuepaichangbaixingriyongjidaofengxingdongnan","taizhou"],
     ["yue","rihuadongjunquhaijunzaijiangsutaizhoubaimamiaoxuangaochengli","renminhaijunzicidansheng","rihuadongjunquhaijunzaijiangsutaizhoubaimamiaoxuangaochenglirenminhaijunzicidansheng","taizhoubaimamiao"],
     ["nanqishirenxietiaorenxuanchengtaishou","zhuxietiaolou","zuoshanshuimingpian","kaiyongmingshifengyidaizhixian","nanqishirenxietiaorenxuanchengtaishouzhuxietiaolouzuoshanshuimingpiankaiyongmingshifengyidaizhixian","xuancheng"],

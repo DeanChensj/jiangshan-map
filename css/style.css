@@ -4675,6 +4675,35 @@ html[lang="en"] .topic-inline-link {
   visibility: hidden;
 }
 
+#scrubber-viewport.is-zoomed #scrubber-ticks {
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  border-radius: 4px;
+  transition: background-color 0.15s ease;
+}
+
+#scrubber-viewport.is-zoomed #scrubber-ticks:hover {
+  background: rgba(94, 77, 57, 0.08);
+}
+
+#scrubber-viewport.is-zoomed #scrubber-ticks span {
+  pointer-events: none;
+}
+
+#scrubber-viewport.is-panning,
+#scrubber-viewport.is-panning #scrubber-track,
+#scrubber-viewport.is-panning #scrubber-ticks {
+  cursor: grabbing;
+}
+
+#scrubber-dock.is-challenge-locked #scrubber-ticks {
+  pointer-events: none;
+  cursor: default;
+}
+
 .year-stepper {
   display: inline-flex;
   align-items: center;
