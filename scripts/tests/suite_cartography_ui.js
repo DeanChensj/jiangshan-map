@@ -2558,6 +2558,60 @@ async function runCartographyUiSuite(ctx) {
       const trackCss = styleCss.match(/#scrubber-track\s*\{[^}]*\}/)?.[0] || '';
       assert(railWrapCss.includes('-webkit-user-select: none'), '#scrubber-rail-wrap must include -webkit-user-select: none');
       assert(trackCss.includes('-webkit-user-select: none'), '#scrubber-track must include -webkit-user-select: none');
+
+      // h. Zoomed timeline panning via tick-strip left-drag and rail right/middle-drag
+      const ticksEl = nodes['scrubber-ticks'];
+      const selectedYear = navCtrl.year;
+      navCtrl._setScrubberView(0.25, 0.75);
+      assert.strictEqual(ticksEl.title, '拖动刻度（或右键/中键拖进度条）平移 · 双击复原', 'Zoomed ticks must advertise pan hint');
+      let vpCmPrevented = false;
+      viewport.handlers.contextmenu({ preventDefault() { vpCmPrevented = true; } });
+      assert.strictEqual(vpCmPrevented, true, 'Zoomed viewport contextmenu must preventDefault for right-drag pan');
+      let vpMmPrevented = false;
+      viewport.handlers.mousedown({ button: 1, preventDefault() { vpMmPrevented = true; } });
+      assert.strictEqual(vpMmPrevented, true, 'Zoomed viewport middle mousedown must preventDefault');
+
+      // Left-drag tick strip pans view naturally without moving selected year
+      viewport.handlers.pointerdown({ pointerId: 31, pointerType: 'mouse', button: 0, clientX: 500, target: ticksEl, cancelable: true, preventDefault() {} });
+      assert(viewport.classList.contains('is-panning'), 'Tick-strip drag must add is-panning class');
+      viewport.handlers.pointermove({ pointerId: 31, pointerType: 'mouse', clientX: 300, cancelable: true, preventDefault() {} });
+      // content.clientWidth = 2000, dx = -200 => start = 0.25 + 0.1 = 0.35
+      checkView(0.35, 0.85, 'Dragging ticks left reveals later dynasties');
+      assert.strictEqual(navCtrl.year, selectedYear, 'Tick-strip pan must preserve selected year');
+      // Clamp to right boundary
+      viewport.handlers.pointermove({ pointerId: 31, pointerType: 'mouse', clientX: -1000, cancelable: true, preventDefault() {} });
+      checkView(0.5, 1, 'Tick-strip pan must clamp to timeline end');
+      viewport.handlers.pointerup({ pointerId: 31 });
+      assert(!viewport.classList.contains('is-panning'), 'Releasing tick-strip pan must clear is-panning class');
+
+      // Right-button and middle-button drag on rail pan without moving year
+      for (const btn of [2, 1]) {
+        navCtrl._setScrubberView(0.25, 0.75);
+        viewport.handlers.pointerdown({ pointerId: 32 + btn, pointerType: 'mouse', button: btn, clientX: 200, target: trackEl, cancelable: true, preventDefault() {} });
+        assert(viewport.classList.contains('is-panning'), `Mouse button ${btn} drag on rail must start pan`);
+        viewport.handlers.pointermove({ pointerId: 32 + btn, pointerType: 'mouse', clientX: 400, cancelable: true, preventDefault() {} });
+        checkView(0.15, 0.65, `Mouse button ${btn} drag right reveals earlier dynasties`);
+        assert.strictEqual(navCtrl.year, selectedYear, `Mouse button ${btn} pan must preserve selected year`);
+        viewport.handlers.pointerup({ pointerId: 32 + btn });
+        assert(!viewport.classList.contains('is-panning'), `Releasing button ${btn} pan must clear is-panning`);
+      }
+
+      // Challenge mode locks pan
+      navCtrl._setScrubberView(0.25, 0.75);
+      navCtrl.challenge = {};
+      viewport.handlers.pointerdown({ pointerId: 35, pointerType: 'mouse', button: 0, clientX: 500, target: ticksEl, cancelable: true, preventDefault() {} });
+      assert(!viewport.classList.contains('is-panning'), 'Challenge mode must lock tick-strip pan');
+      navCtrl.challenge = null;
+
+      // Reset clears pan hint and ignores overview pan
+      nodes['scrubber-rail-wrap'].handlers.dblclick();
+      assert.strictEqual(ticksEl.title, '', 'Resetting timeline to 1× must clear ticks pan hint');
+      viewport.handlers.pointerdown({ pointerId: 36, pointerType: 'mouse', button: 0, clientX: 500, target: ticksEl, cancelable: true, preventDefault() {} });
+      assert(!viewport.classList.contains('is-panning'), 'Overview 1× must ignore tick-strip pan');
+
+      // CSS hooks for zoomed tick-strip drag cursor
+      assert(styleCss.includes('#scrubber-viewport.is-zoomed #scrubber-ticks'), 'style.css must style zoomed #scrubber-ticks');
+      assert(styleCss.includes('#scrubber-viewport.is-panning'), 'style.css must style #scrubber-viewport.is-panning');
     } finally {
       sandbox.document = prevDoc;
       sandbox.setTimeout = saved.st;
