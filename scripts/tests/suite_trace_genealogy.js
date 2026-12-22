@@ -3471,6 +3471,53 @@ async function runTraceGenealogySuite(ctx) {
     );
   }
 
+  // Liao/Jin homonymous prefectures (泰州/苏州/通州/etc.) must not be overridden with Song circuits.
+  {
+    const beisong = dynasties.find((d) => d.key === 'beisong');
+    const nansong = dynasties.find((d) => d.key === 'nansong');
+    const bsSnap = snapshots.s_beisong_b0;
+    const nsSnap = snapshots.s_nansong_a0;
+    const resolveRegions = (lng, lat, dyn, snap, year) => {
+      const r = ctrl._resolveEraPlaceAt(lng, lat, dyn, snap, ctrl._resolveModernLocationAt(lng, lat), undefined, year);
+      return {
+        polity: r.polity,
+        regions: (r.regionObjs || []).map((o) => o.title),
+        prefs: (r.prefObjs || []).map((o) => o.title),
+        raw: r,
+      };
+    };
+    const hingganBs = resolveRegions(122.041, 46.081, beisong, bsSnap, 1100);
+    assert(
+      !hingganBs.regions.includes('淮南路'),
+      `Hinggan League in Northern Song (Liao 泰州) must not resolve to 淮南路, got ${JSON.stringify(hingganBs.regions)}`
+    );
+    const hingganNs = resolveRegions(122.041, 46.081, nansong, nsSnap, 1200);
+    assert(
+      hingganNs.regions.includes('北京路') && !hingganNs.regions.includes('淮南路'),
+      `Hinggan League in Southern Song (Jin) must keep 北京路, got ${JSON.stringify(hingganNs.regions)}`
+    );
+    const jinzhouBs = resolveRegions(122.01, 39.33, beisong, bsSnap, 1100);
+    assert(
+      !jinzhouBs.regions.includes('两浙路'),
+      `Dalian Jinzhou in Northern Song (Liao 苏州) must not resolve to 两浙路, got ${JSON.stringify(jinzhouBs.regions)}`
+    );
+    const tongzhouNs = resolveRegions(116.87, 39.98, nansong, nsSnap, 1200);
+    assert(
+      tongzhouNs.regions.includes('燕京路') && !tongzhouNs.regions.includes('淮南路'),
+      `Beijing Tongzhou in Southern Song (Jin 通州) must keep 燕京路, got ${JSON.stringify(tongzhouNs.regions)}`
+    );
+    const jsTaizhouBs = resolveRegions(119.92, 32.46, beisong, bsSnap, 1100);
+    assert(
+      jsTaizhouBs.regions.includes('淮南路'),
+      `Jiangsu Taizhou in Northern Song must keep 淮南路, got ${JSON.stringify(jsTaizhouBs.regions)}`
+    );
+    const jsSuzhouBs = resolveRegions(120.62, 31.30, beisong, bsSnap, 1100);
+    assert(
+      jsSuzhouBs.regions.includes('两浙路'),
+      `Jiangsu Suzhou in Northern Song must keep 两浙路, got ${JSON.stringify(jsSuzhouBs.regions)}`
+    );
+  }
+
 }
 
 module.exports = { runTraceGenealogySuite };
