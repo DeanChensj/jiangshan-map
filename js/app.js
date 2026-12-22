@@ -7585,10 +7585,11 @@
     _bindScrubberNavigator() {
       if (this.embed) return;
       const railWrap = this._id('scrubber-rail-wrap'), viewport = this._id('scrubber-viewport'), content = this._id('scrubber-content');
-      const track = this._id('scrubber-track');
+      const track = this._id('scrubber-track'), ticks = this._id('scrubber-ticks');
       if (!railWrap || !viewport || !content || !track) return;
       this._scrubberView = { start: 0, end: 1 };
-      let hoverPoint = null, hintTarget = null;
+      this._scrubberPanning = false;
+      let hoverPoint = null, hintTarget = null, panState = null;
       const baseTitle = (target) => {
         const label = target === track ? '' : target.getAttribute('aria-label');
         return label ? `${label} · ${this._scrubberMouseHint()}` : this._scrubberMouseHint();
@@ -7610,7 +7611,7 @@
         }
       };
       const updateHover = (e) => {
-        if (e.pointerType !== 'mouse') return;
+        if (panState || e.pointerType !== 'mouse') return;
         hoverPoint = { clientX: e.clientX, clientY: e.clientY };
         syncEdgeHint(e.target);
       };
@@ -7620,8 +7621,63 @@
           : null;
         syncEdgeHint(target);
       };
+      const panId = (e) => (e && e.pointerId !== undefined ? e.pointerId : 'pan');
+      const endPan = (e) => {
+        if (!panState || panId(e) !== panState.id) return;
+        panState = null;
+        this._scrubberPanning = false;
+        viewport.classList.remove('is-panning');
+        refreshHover();
+      };
+      viewport.addEventListener('contextmenu', (e) => {
+        if (viewport.classList.contains('is-zoomed') || panState) e.preventDefault();
+      });
+      viewport.addEventListener('mousedown', (e) => {
+        if (e.button === 1 && !this.challenge && viewport.classList.contains('is-zoomed')) e.preventDefault();
+      });
+      if (ticks) {
+        ticks.addEventListener('touchstart', (e) => {
+          if (viewport.classList.contains('is-zoomed') && e.cancelable !== false) e.preventDefault();
+        }, { passive: false });
+        ticks.addEventListener('selectstart', (e) => { e.preventDefault(); });
+      }
+      viewport.addEventListener('pointerdown', (e) => {
+        if (this.challenge || this._scrubberPointerDown || panState) return;
+        const v = this._scrubberView;
+        if (!v || v.end - v.start >= 1) return;
+        const isSecondaryMouse = e.pointerType === 'mouse' && (e.button === 1 || e.button === 2);
+        const onTicks = Boolean(ticks && (e.target === ticks || (typeof ticks.contains === 'function' && ticks.contains(e.target))));
+        const isTicksPrimary = onTicks && (e.pointerType !== 'mouse' || e.button === 0);
+        if (!isSecondaryMouse && !isTicksPrimary) return;
+        if (e.cancelable !== false) e.preventDefault();
+        if (this.playing || this.personTimer) this.stopAutoplay();
+        panState = {
+          id: panId(e),
+          startX: e.clientX,
+          startView: v.start,
+          span: v.end - v.start,
+          width: content.clientWidth || viewport.clientWidth || 1,
+        };
+        this._scrubberPanning = true;
+        viewport.classList.add('is-panning');
+        syncEdgeHint(null);
+        try { viewport.setPointerCapture && viewport.setPointerCapture(e.pointerId); } catch (_) {}
+      });
       viewport.addEventListener('pointerover', updateHover);
-      viewport.addEventListener('pointermove', updateHover);
+      viewport.addEventListener('pointermove', (e) => {
+        if (panState) {
+          if (panId(e) !== panState.id) return;
+          if (e.cancelable !== false) e.preventDefault();
+          const dx = e.clientX - panState.startX;
+          const nextStart = panState.startView - dx / panState.width;
+          this._setScrubberView(nextStart, nextStart + panState.span);
+          return;
+        }
+        updateHover(e);
+      });
+      viewport.addEventListener('pointerup', endPan);
+      viewport.addEventListener('pointercancel', endPan);
+      viewport.addEventListener('lostpointercapture', endPan);
       viewport.addEventListener('pointerleave', () => { hoverPoint = null; syncEdgeHint(null); });
       railWrap.addEventListener('dblclick', () => {
         if (this.challenge) return;
@@ -7637,7 +7693,7 @@
         refreshHover();
       });
       railWrap.addEventListener('wheel', (e) => {
-        if (this.challenge || this._scrubberPointerDown || e.ctrlKey || e.metaKey) return;
+        if (this.challenge || this._scrubberPointerDown || this._scrubberPanning || e.ctrlKey || e.metaKey) return;
         const dm = e.deltaMode;
         if (!Number.isFinite(e.deltaY) || !e.deltaY || Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return;
         if (e.shiftKey) {
@@ -7704,6 +7760,7 @@
       content.style.width = span < 1 ? `${100 / span}%` : '';
       viewport.scrollLeft = start * content.clientWidth;
       if (Math.abs(span - oldSpan) > 0.000001) this._fitBandLabels();
+      this._syncScrubberTicksTitle();
       this._syncZoomTicks();
       this._positionScrubberBubble(this._yearToProgress(this.year));
     }
@@ -7816,6 +7873,19 @@
         : this._zh('滚轮缩放，双击复原');
     }
 
+    _scrubberTicksPanHint() {
+      return this.locale === 'en'
+        ? 'Drag ticks (or right/middle-drag rail) to pan · Double-click to reset'
+        : this._zh('拖动刻度（或右键/中键拖进度条）平移 · 双击复原');
+    }
+
+    _syncScrubberTicksTitle() {
+      const ticks = this._id('scrubber-ticks');
+      if (!ticks) return;
+      const v = this._scrubberView;
+      ticks.title = !this.embed && v && v.end - v.start < 1 ? this._scrubberTicksPanHint() : '';
+    }
+
     _refreshBandLabels() {
       const cells = this._id('dynasty-bands').children;
       const tickNodes = this._id('scrubber-ticks').children;
@@ -7852,6 +7922,7 @@
               : `${end}`;
       }
       this._fitBandLabels();
+      this._syncScrubberTicksTitle();
       this._syncZoomTicks();
     }
 
