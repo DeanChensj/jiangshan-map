@@ -2699,7 +2699,7 @@ window.DYNASTY_DATA = [
       {"ancient":"鄂尔多斯","modern":"鄂尔多斯","coord":[109.781,39.611],"tier":2},
       {"ancient":"呼伦贝尔","modern":"呼伦贝尔","coord":[119.761,49.211],"tier":2},
       {"ancient":"乌兰察布","modern":"乌兰察布","coord":[113.131,41.001],"tier":2},
-      {"ancient":"兴安盟","modern":"兴安盟","coord":[122.041,46.081],"tier":2},
+      {"ancient":"兴安盟","modern":"兴安盟","coord":[122.041,46.081],"tier":2,"remark":"治所乌兰浩特旧称王爷庙，1947年5月内蒙古自治政府在此成立"},
       {"ancient":"鞍山","modern":"鞍山","coord":[122.991,41.111],"tier":2},
       {"ancient":"本溪","modern":"本溪","coord":[123.771,41.301],"tier":2},
       {"ancient":"丹东","modern":"丹东","coord":[124.221,40.131],"tier":2},
