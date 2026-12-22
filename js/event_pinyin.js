@@ -892,7 +892,7 @@ window.ATLAS_EVENT_PINYIN = {
     ["qinhuiwenwangjiwei","shangyangchubenshangyiqibingbaiwangyutongdi","ran","qinfaweibai","qinhuiwenwangjiweishangyangchubenshangyiqibingbaiwangyutongdiranqinfaweibai","shangyi","tongdi"],
     ["sunbinziweituoxianruqi","yi","tianjisaima","shangzhongxiasizhiceshouqiweiwangbaiweijunshi","sunbinziweituoxianruqiyitianjisaimashangzhongxiasizhiceshouqiweiwangbaiweijunshi","linzi"],
     ["quyuanrenchuhuaiwangzuotucaonixianling","lijianlianqikangqinzaochanbeishu","zuo","lisao","quyuanrenchuhuaiwangzuotucaonixianlinglijianlianqikangqinzaochanbeishuzuolisao","yingdu"],
-    ["quyuanjijianwuguo","chuhuaiwangfuwuguanzhihuiweiqinsuokouliu","kesixianyang","quyuanjijianwuguochuhuaiwangfuwuguanzhihuiweiqinsuokouliukesixianyang","wuguan"],
+    ["shiji","zaiquyuanquanzu","chuhuaiwangfuwuguanbeikou","qian","nianzuyuqin","shijizaiquyuanquanzuchuhuaiwangfuwuguanbeikouqian","wuguan"],
     ["quyuanliufangyuanxiangxingyinzepan","zuo","jiuge","shejiang","tianwen","quyuanliufangyuanxiangxingyinzepanzuojiugeshejiangtianwen","xupu","canglang"],
     ["yiquezhizhan","qinjiangbaiqibishijixu","zhanshouhanweilianjunershisiwan","bawucheng","yiquezhizhanqinjiangbaiqibishijixuzhanshouhanweilianjunershisiwanbawucheng","yique","longmen"],
     ["huayangzhizhan","baiqijixingjuntuxizhaoweilianjun","zhanshoushisanwan","chenzhaozuerwanyuhe","huayangzhizhanbaiqijixingjuntuxizhaoweilianjunzhanshoushisanwanchenzhaozuerwanyuhe","huayang"],
