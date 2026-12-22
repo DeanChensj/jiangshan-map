@@ -112,6 +112,30 @@ async function runTraceGenealogySuite(ctx) {
       `Missing required PLACE_LANDMARK_EVENTS entry ${dk}:${yr}`
     );
   }
+  const imEvent = loreData.PLACE_LANDMARK_EVENTS.find((ev) => ev.id === 'roc:1947b');
+  assert(
+    imEvent &&
+      imEvent.dynastyKey === 'roc' &&
+      imEvent.year === 1947 &&
+      imEvent.month === 5 &&
+      imEvent.site.includes('王爷庙') &&
+      imEvent.site.includes('乌兰浩特') &&
+      imEvent.siteEn.includes('Wangyemiao') &&
+      imEvent.siteEn.includes('Ulanhot'),
+    'Missing or malformed roc:1947b Inner Mongolia Autonomous Government landmark event'
+  );
+  const imPrcDyn = sandbox.window.DYNASTY_DATA.find((d) => d.key === 'prc');
+  const hinggan = imPrcDyn && (imPrcDyn.settlements || []).find((s) => s.modern === '兴安盟');
+  assert(
+    hinggan &&
+      hinggan.remark &&
+      hinggan.remark.includes('王爷庙') &&
+      hinggan.remark.includes('1947年5月') &&
+      sandbox.window.EN_LOCALE &&
+      sandbox.window.EN_LOCALE.dict &&
+      sandbox.window.EN_LOCALE.dict[hinggan.remark],
+    'PRC settlement 兴安盟 must include 1947 Wangyemiao remark and its English translation'
+  );
   for (const sk of ['s_ming_b']) {
     const mingPol = snapshots[sk].polities.find((p) => p.title === '明');
     assert(
