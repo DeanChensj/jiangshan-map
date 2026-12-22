@@ -458,3 +458,22 @@ test('pinyin keys stay in event entries and the existing index is reused across 
   controller();
   assert.equal(JSON.stringify(generated), sourceBefore, 'landmark merging must not mutate generated source rows');
 });
+
+test('the 299 BCE Wu Pass landmark remains searchable and keeps both dates in Qu Yuan’s route', () => {
+  const ctrl = controller();
+  const profile = w.ATLAS_LORE_DATA.PERSON_PROFILES.find(p => p.key === 'quyuan');
+  assert(profile, 'Qu Yuan profile exists');
+  const stops = ctrl._collectPersonEvents(profile).filter(e => e.year === -299 && e.siteZh === '武关');
+  assert.equal(stops.length, 1);
+  const [stop] = stops;
+  assert.deepEqual(Array.from(stop.coord), [109.94, 33.79]);
+  assert.match(stop.textZh, /武关被扣，前296年卒于秦/);
+  assert.match(stop.textZh, /《史记》载屈原劝阻/);
+  assert.match(stop.textEn, /Qin seized him at Wu Pass\. He died in Qin in 296 BCE/);
+  assert.match(stop.textEn, /Shiji: Qu Yuan warned King Huai/);
+  for (const query of ['武关', 'wuguan', 'Wu Pass']) {
+    const hit = ctrl._queryQuickSearch(query).find(h => h.kind === 'event' && h.rawYear === -299);
+    assert(hit, query);
+    assert.deepEqual(Array.from(hit.coord), Array.from(stop.coord), query);
+  }
+});
