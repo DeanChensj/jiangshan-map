@@ -372,7 +372,7 @@ window.ATLAS_EVENT_PINYIN = {
     ],
     "beisong": [
       ["dianqiandudianjianzhaokuangyinfadongchenqiaobingbian","huishikaifengshouhouzhougongdishanwei","jianlibeisong","dianqiandudianjianzhaokuangyinfadongchenqiaobingbianhuishikaifengshouhouzhougongdishanweijianlibeisong","chenqiaoyi"],
-      ["songtaizu","beijiushibingquan","dingzhongwenqingwu","jishetongpan","zhuanyunshishoudifangquan","songtaizubeijiushibingquandingzhongwenqingwujishetongpanzhuanyunshishoudifangquan","kaifeng"],
+      ["songtaizu","beijiushibingquan","dingchongwenyiwuzhiji","jishetongpan","zhuanyunshishoudifangquan","songtaizubeijiushibingquandingchongwenyiwuzhijijishetongpanzhuanyunshishoudifangquan","kaifeng"],
       ["murongyanzhaojiadaomieguo","beisongpingdingjingnanyuhunan","murongyanzhaojiadaomieguobeisongpingdingjingnanyuhunan","jiangling"],
       ["wangquanbingongruchengdumiehoushumengchangxiang","huaruifurenfushitanwangguo","wangquanbingongruchengdumiehoushumengchangxianghuaruifurenfushitanwangguo","chengdu"],
       ["panmeishuaisongjunkeguangzhou","liuchangxiang","nanhanwang","panmeishuaisongjunkeguangzhouliuchangxiangnanhanwang","xingwangfu","guangzhou"],
