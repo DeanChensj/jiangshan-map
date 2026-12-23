@@ -16,6 +16,7 @@
   "event:qing:1766": [{ "w": "qingshigao", "loc": "卷76 地理志二十三 新疆 塔尔巴哈台直隶厅 乾隆三十一年自雅尔移筑绥靖城" }],
   "event:qing:1774": [{ "w": "qingshigao", "loc": "卷485 列传二百七十二 文苑二 姚鼐传" }],
   "event:qing:1795": [{ "w": "qingshigao", "loc": "卷15 高宗本纪六 乾隆六十年正月苗民起事；卷330 福康安传" }],
+  "event:qing:1842d": [{ "w": "qingshigao", "loc": "卷369 列传一百五十六 林则徐传 道光二十一年遣戍伊犁、兴修水利", "url": "https://zh.wikisource.org/wiki/清史稿/卷369" }],
   "event:qing:1853b": [{ "w": "qingshigao", "loc": "卷123 食货志四 盐法 咸丰三年川盐济楚" }],
   "event:qing:1855": [{ "w": "qingshigao", "loc": "卷127 河渠志二 咸丰五年铜瓦厢决口，河夺大清河由利津入海" }],
   "event:qing:1855b": [{ "w": "qingshigao", "loc": "卷20 文宗本纪 咸丰五年黔苗起事；卷420 列传二百七 席宝田传" }],
@@ -44,6 +45,7 @@
   "milestone:qing:1791": [{ "w": "chengweiyuan_xu", "loc": "乾隆五十六年（1791）辛亥萃文书屋木活字本程伟元序" }],
   "milestone:qing:1853": [{ "w": "qingshigao", "loc": "卷20 文宗本纪 咸丰三年二月乙酉 太平军克江宁", "url": "https://zh.wikisource.org/wiki/清史稿/卷20" }],
   "milestone:qing:1872": [{ "w": "qingshigao", "loc": "卷149 交通志四 轮船 同治十一年；卷411 李鸿章传", "url": "https://zh.wikisource.org/wiki/清史稿/卷149" }],
+  "milestone:qing:1887": [{ "w": "qingshigao", "loc": "卷71 志四十六 地理十八 台湾", "url": "https://zh.wikisource.org/wiki/清史稿/卷71" }],
   "milestone:qing:1902": [{ "w": "qingshigao", "loc": "卷24 德宗本纪二 光绪二十七年至二十八年袁世凯署理并实授直隶总督兼北洋大臣", "url": "https://zh.wikisource.org/wiki/清史稿/卷24" }, { "w": "qingshigao", "loc": "卷132 志一百七 兵三 防军陆军 编练北洋新军", "url": "https://zh.wikisource.org/wiki/清史稿/卷132" }],
   "milestone:qing:1904": [{ "w": "qingshigao", "loc": "卷24 德宗本纪二 光绪三十年日俄构兵于辽东，清廷宣布局外中立", "url": "https://zh.wikisource.org/wiki/清史稿/卷24" }]
 }
