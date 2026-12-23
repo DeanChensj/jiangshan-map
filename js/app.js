@@ -6213,6 +6213,8 @@
       if (heading) heading.textContent = this.uiStr('events_h', '重大事件');
       const seatLabel = this._id('txt-seat-label');
       if (seatLabel) seatLabel.textContent = this.uiStr('capital_k', '都城');
+      const seatRow = this._id('dynasty-seat-row');
+      if (seatRow && seatRow.classList) seatRow.classList.remove('is-hidden');
       const titleEl = this._id('dynasty-title');
       if (titleEl && titleEl.classList) titleEl.classList.remove('is-long');
     }
