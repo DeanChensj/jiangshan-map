@@ -21,7 +21,7 @@ Create a file when it gets its first reference; do not commit empty files.
 | Key | Data |
 | --- | --- |
 | `milestone:<dynasty>:<year>` | `DYNASTY_DATA[].milestones` in `js/map_data.js` |
-| `event:<id>` | `PLACE_LANDMARK_EVENTS[].id` in `js/lore_data.js` |
+| `event:<id>` | `PLACE_LANDMARK_EVENTS[].id` in `js/lore_detail.js` |
 | `journey:<key>:<year>` | `HISTORICAL_JOURNEYS[].stops`; a second stop in the same year gets `-2`, `-3` |
 | `person:<key>` | `PERSON_PROFILES` |
 

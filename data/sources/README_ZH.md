@@ -21,7 +21,7 @@
 | 键 | 对应数据 |
 | --- | --- |
 | `milestone:<dynasty>:<year>` | `js/map_data.js` 中 `DYNASTY_DATA[].milestones` |
-| `event:<id>` | `js/lore_data.js` 中 `PLACE_LANDMARK_EVENTS[].id` |
+| `event:<id>` | `js/lore_detail.js` 中 `PLACE_LANDMARK_EVENTS[].id` |
 | `journey:<key>:<year>` | `HISTORICAL_JOURNEYS[].stops`；同一行迹同年的第二站起加 `-2`、`-3` |
 | `person:<key>` | `PERSON_PROFILES` |
 
