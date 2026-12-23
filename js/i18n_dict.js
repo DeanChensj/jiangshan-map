@@ -978,7 +978,7 @@ window.EN_LOCALE = {
       "Shenyang"
     ],
     "roc:1937": [
-      "Marco Polo Bridge sparks total war; Shanghai & Nanjing fall, government moves to Chongqing",
+      "Marco Polo Bridge sparks war; after Shanghai, capital moves to Chongqing, Nanjing Massacre",
       "Lugou Bridge · Shanghai · Chongqing"
     ],
     "roc:1940": [
@@ -1443,7 +1443,7 @@ window.EN_LOCALE = {
     ],
     "qing:1895": [
       "Defeated by Japan, Qing sends Li Hongzhang to sign the Treaty of Shimonoseki, ceding Taiwan",
-      "Taiwanfu (Tainan)"
+      "Tainanfu (Tainan)"
     ],
     "roc:1915": [
       "As Yuan Shikai restores monarchy, Cai E rises in Yunnan to launch the National Protection War",
@@ -1494,7 +1494,7 @@ window.EN_LOCALE = {
       "Jinzhou / Xuzhou / Beiping"
     ],
     "roc:1949": [
-      "PLA crosses the Yangtze and captures Nanjing; the Nationalist government retreats to Taipei",
+      "PLA takes Nanjing; Nationalist government moves via Guangzhou, Chongqing & Chengdu to Taipei",
       "Nanjing"
     ],
     "prc:1951": [
@@ -1858,7 +1858,7 @@ window.EN_LOCALE = {
       "Kulun (Ulaanbaatar)"
     ],
     "roc:1947": [
-      "After peace talks collapse into full civil war, Liu–Deng forces thrust into the Dabie Mountains",
+      "Amid full civil war, the Liu–Deng Army crosses the Yellow River into the Dabie Mountains",
       "Dabie Mountains"
     ],
     "xihan:-91": [
@@ -2106,7 +2106,7 @@ window.EN_LOCALE = {
       "Zhennan Pass (Pingxiang, Guangxi)"
     ],
     "qing:1887": [
-      "Taiwan becomes a full province under Governor Liu Mingchuan, who builds railways and telegraphs",
+      "Taiwan province takes effect (decreed 1885); Liu Mingchuan builds railways and telegraphs",
       "Taipei"
     ],
     "qing:1905": [
@@ -3378,7 +3378,7 @@ window.EN_LOCALE = {
     "伊犁将军驻地（1762 年设）": "Seat of the General of Ili (est. 1762)",
     "1727 年设驻藏大臣": "Seat of the Qing Imperial Resident in Tibet (from 1727)",
     "库伦办事大臣": "Seat of the Imperial Resident at Urga",
-    "1683 年施琅平台后设府；1895 年割让日本": "Prefecture founded after Shi Lang pacified Taiwan in 1683; ceded to Japan in 1895",
+    "1683 年施琅平台后设府，1887 年台湾建省分治改称台南府；1895 年割让日本": "Prefecture founded after Shi Lang pacified Taiwan in 1683, renamed Tainan Prefecture upon 1887 provincial reorganization; ceded to Japan in 1895",
     "郑成功驱逐荷兰人后据台": "Held by Koxinga after expelling the Dutch",
     "1858 年《瑷珲条约》": "Site of the 1858 Treaty of Aigun",
     "1685—86 年雅克萨之战": "Site of the Sino-Russian Siege of Albazin (1685–86)",
