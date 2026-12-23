@@ -2549,6 +2549,16 @@ async function runSearchRuntimeSuite(ctx) {
               );
             }
           }
+          // The Nanyue overview distinguishes the domestic title from diplomatic titulature.
+          ctrl.jumpToYear(-180);
+          ctrl.openPolity('南越');
+          assert.strictEqual(ctrl.activePolity.key, 'nanyue');
+          assert(polEls.get('dynasty-summary').textContent.includes('对汉称王，国内仍沿用帝号'));
+          ctrl.locale = 'en';
+          ctrlProto._renderChroniclePane.call(ctrl, ctrl.dynasties[ctrl.dynastyIdx]);
+          assert(polEls.get('dynasty-summary').textContent.includes('retained the imperial title at home while addressing Han as king'));
+          ctrl.locale = 'zh';
+          ctrl.closePolity();
           // Bare-name monarch with personKey (松赞干布) must render as clickable link in Chinese mode
           const prevLocaleSaved = ctrl.locale;
           try {
