@@ -2070,22 +2070,26 @@ async function runSearchRuntimeSuite(ctx) {
         // CUJ 43: Polity focus — per-regime profile (割据/并立政权) inside the chronicle pane
         const polProfiles = loreData.POLITY_PROFILES || [];
         assert(polProfiles.length >= 105, `Expected >= 105 curated polity profiles, got ${polProfiles.length}`);
+        const NON_DYNASTIC_POLITIES = new Set(['jiefangqu']);
         const polKeySet = new Set();
         for (const p of polProfiles) {
           assert(!polKeySet.has(p.key), `Duplicate polity key ${p.key}`);
           polKeySet.add(p.key);
+          const nonDynastic = NON_DYNASTIC_POLITIES.has(p.key);
           assert(
-            p.zh && p.en && p.seatZh && p.seatEn && p.summaryZh && p.summaryEn && p.from <= p.to,
+            p.zh && p.en && (nonDynastic || (p.seatZh && p.seatEn)) && p.summaryZh && p.summaryEn && p.from <= p.to,
             `Polity ${p.key} must define bilingual name, seat, summary and a valid span`
           );
           assert(
-            !/[\u4e00-\u9fff]/.test(`${p.en}${p.seatEn}${p.summaryEn}${p.rulersEn || ''}`),
+            !/[\u4e00-\u9fff]/.test(`${p.en}${p.seatEn || ''}${p.summaryEn}${p.rulersEn || ''}`),
             `Polity ${p.key} English fields must be CJK-free`
           );
           const pDesc = { ...p, curated: true };
           assert(
-            Boolean(ctrl._polityRulers(pDesc)),
-            `Polity ${p.key} must expose non-empty ruler lineage via rulersZh/rulersEn or monarchPrefix`
+            nonDynastic ? !ctrl._polityRulers(pDesc) : Boolean(ctrl._polityRulers(pDesc)),
+            nonDynastic
+              ? `Polity ${p.key} must not expose a ruler/dynasty lineage`
+              : `Polity ${p.key} must expose non-empty ruler lineage via rulersZh/rulersEn or monarchPrefix`
           );
           const pEvents = ctrl._polityEvents(pDesc);
           assert(
