@@ -2465,7 +2465,8 @@ window.DYNASTY_DATA = [
       {"until":1938,"snap":"s_roc"},
       {"until":1945,"snap":"s_roc_1938"},
       {"until":1946,"snap":"s_roc_c"},
-      {"until":1949,"snap":"s_roc_d"}
+      {"until":1948,"snap":"s_roc_d"},
+      {"until":1949,"snap":"s_roc_1948"}
     ]
   },
   {

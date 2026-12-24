@@ -2631,17 +2631,17 @@
       if (titleEl && titleEl.classList) titleEl.classList.toggle('is-long', name.length > (en ? 18 : 4));
       setText('dynasty-span', desc.curated ? span : `${span}${en ? ' (on map)' : '（图中所见）'}`);
       // Uncurated regimes have no verified capital; label the row as the era instead.
+      const seatText = desc.curated
+        ? en
+          ? desc.seatEn || desc.seatZh || ''
+          : this._zh(desc.seatZh || '')
+        : en
+          ? fallbackMeta.seatEn
+          : this._zh(fallbackMeta.seatZh);
       setText('txt-seat-label', desc.curated ? this.uiStr('capital_k', '都城') : en ? 'Era' : this._zh('时代'));
-      setText(
-        'dynasty-seat',
-        desc.curated
-          ? en
-            ? desc.seatEn || desc.seatZh
-            : this._zh(desc.seatZh)
-          : en
-            ? fallbackMeta.seatEn
-            : this._zh(fallbackMeta.seatZh)
-      );
+      setText('dynasty-seat', seatText);
+      const seatRow = this._id('dynasty-seat-row');
+      if (seatRow && seatRow.classList) seatRow.classList.toggle('is-hidden', !seatText);
       setText(
         'dynasty-summary',
         desc.curated
