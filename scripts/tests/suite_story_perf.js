@@ -2104,6 +2104,26 @@ async function runStoryPerfSuite(ctx) {
         );
       }
 
+      // Xuanzang's curated route must preserve the locations and chronology while
+      // distinguishing the documented companions and the two assemblies.
+      ctrl.openPersonChronicle('xuanzang', -1);
+      const xuanzangStops = ctrl.activePerson.events.filter((e) => e.src === 'J');
+      assert.strictEqual(xuanzangStops.length, 12, 'Xuanzang keeps the twelve existing stops');
+      const xuanzangDeparture = xuanzangStops.find((e) => e.year === 627 && e.siteZh === '长安');
+      const xuanzangGuazhou = xuanzangStops.find((e) => e.year === 627 && e.siteZh === '瓜州');
+      const xuanzangKannauj = xuanzangStops.find((e) => e.year === 642 && e.siteZh === '曲女城');
+      assert(xuanzangDeparture && xuanzangDeparture.textZh.includes('秦州僧孝达同行') &&
+        xuanzangDeparture.textEn.includes('with the monk Xiaoda'), 'The departure was not a literal solo journey');
+      assert(xuanzangGuazhou && xuanzangGuazhou.textZh.includes('分别后独行') &&
+        xuanzangGuazhou.textZh.includes('绕过第五烽') && xuanzangGuazhou.textEn.includes('bypassing the fifth'),
+        'Guazhou must distinguish the guided crossing from the subsequent solo travel');
+      assert(xuanzangKannauj && xuanzangKannauj.textZh.includes('会后另赴钵罗耶伽无遮大施') &&
+        xuanzangKannauj.textEn.includes('separate grand almsgiving at Prayaga'),
+        'Kannauj debate and Prayaga almsgiving must remain distinct');
+      assert.strictEqual(xuanzangKannauj.journeySourceKey, 'journey:xuanzang:642');
+      assert.deepStrictEqual(Array.from(xuanzangKannauj.coord), [79.92, 27.05]);
+      ctrl.closeGenealogyCard();
+
       ctrl.openPersonChronicle('sushi', 5);
       const sushiEvs = ctrl.activePerson.events;
       assert.strictEqual(
