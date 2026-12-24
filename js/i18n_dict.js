@@ -1186,7 +1186,7 @@ window.EN_LOCALE = {
       "Lhasa"
     ],
     "tang:657": [
-      "Su Dingfang defeats Western Tujue; Kunling & Mengchi Protectorates reach the Aral Sea",
+      "Su Dingfang defeats Western Tujue; Kunling & Mengchi extend Tang sway toward the Aral Sea",
       "Beshbalik · Suyab"
     ],
     "tang:668": [
@@ -2800,6 +2800,7 @@ window.EN_LOCALE = {
     "中华民国": "Republic of China",
     "伪满洲国（日占）": "Manchukuo (Japanese puppet)",
     "陕甘宁边区": "Shaan-Gan-Ning Border Region",
+    "解放区": "Liberated Areas",
     "关内日占区": "Japanese-Occupied Zones (China Proper)",
     "中华人民共和国": "People's Republic of China",
     "西域都护府": "Protectorate of the Western Regions",
@@ -4427,7 +4428,7 @@ window.EN_LOCALE = {
     "577 — 581 · 北周灭北齐：周武帝宇文邕统一北方，与江南陈朝南北对峙": "577–581 · Northern Zhou Conquers Northern Qi and Unifies the North vs. Chen",
     "589 — 609 · 隋灭陈一统全国：结束三百年分裂，开凿南北大运河": "589–609 · Sui Conquers Chen & Reunifies China",
     "609 — 616 · 隋炀帝西巡开边：破吐谷浑，置西海、河源、鄯善、且末四郡": "609–616 · Emperor Yang Defeats Tuyuhun & Establishes Four Western Commanderies",
-    "657 — 662 · 苏定方灭西突厥：置昆陵、濛池都护府，唐朝西疆极于咸海": "657–662 · Conquest of Western Tujue; Tang Protectorates Reach the Aral Sea",
+    "657 — 662 · 苏定方灭西突厥：置昆陵、濛池都护府，羁縻威势西及咸海": "657–662 · Conquest of Western Tujue; Kunling & Mengchi Protectorates Extend Tang Sway Toward the Aral Sea",
     "663 — 668 · 吐蕃并吞吐谷浑：禄东赞攻灭吐谷浑，诺曷钵率残部内附凉州，青海高原入吐蕃": "663–668 · Tubo Annexes Tuyuhun; Nuohebo Retreats to Liangzhou & Qinghai Enters Tubo",
     "668 — 670 · 李勣灭高句丽：于平壤置安东都护府，盛唐六大都护府极盛疆域": "668–670 · Conquest of Goguryeo; Andong Protectorate at Pyongyang (Tang Zenith)",
     "670 — 676 · 吐蕃陷安西四镇：大非川兵败，唐罢龟兹、于阗、焉耆、疏勒四镇，安西都护府退治西州": "670–676 · Tibet Takes the Four Garrisons: After Dafeichuan, Tang Gives Up Kucha, Khotan, Karashahr and Kashgar; Anxi Falls Back to Xizhou",
@@ -5269,7 +5270,8 @@ window.EN_LOCALE = {
     "1932 — 1937 · 伪满洲国建立与全面抗战爆发：日本扶植溥仪在长春建伪“满洲国”，东北四省沦陷": "1932–1937 CE · Puppet Manchukuo & Outbreak of Total War: Northeast Four Provinces under Japanese Occupation",
     "1938 — 1944 · 抗战战略相持阶段：国民政府迁都重庆苦撑正面战场，陕甘宁边区与敌后战场并立": "1938–1944 CE · Strategic Stalemate of the War of Resistance: Wartime Capital at Chongqing & Shaan-Gan-Ning Border Region",
     "1945 · 抗战胜利台湾光复：中国收回台湾、澎湖与东北四省，“秋海棠”版图重光": "1945 CE · Victory & Retrocession of Taiwan: Northeast and Taiwan Restored (\"Begonia Leaf\" Map)",
-    "1946 — 1949 · 承认外蒙古独立与解放战争：外蒙古正式脱离中国，版图由“秋海棠”变为“雄鸡”": "1946–1949 CE · Recognition of Outer Mongolian Independence: Map Shifts from \"Begonia Leaf\" to \"Rooster\"",
+    "1946 — 1947 · 承认外蒙古独立与全面内战爆发：外蒙古正式脱离中国，东北、热察、华北山东与陕甘宁解放区连片对峙国统干线": "1946–1947 CE · Recognition of Outer Mongolian Independence & Civil War: Outer Mongolia Separates; Contiguous Liberated Areas Confront Nationalist Corridors",
+    "1948 — 1949 · 三大战役与渡江前夕：东北、华北及江淮成片解放，国共隔长江对峙": "1948–1949 CE · Decisive Campaigns & Eve of the Yangtze Crossing: Liberated Areas & Nationalist China Face Off Across the Yangtze",
     "云中郡": "Yunzhong Commandery",
     "雁门郡": "Yanmen Commandery",
     "右北平郡": "Youbeiping Commandery",
