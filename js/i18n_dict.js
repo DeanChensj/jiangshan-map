@@ -1186,7 +1186,7 @@ window.EN_LOCALE = {
       "Lhasa"
     ],
     "tang:657": [
-      "Su Dingfang defeats Western Tujue; Kunling & Mengchi Protectorates reach the Aral Sea",
+      "Su Dingfang defeats Western Tujue; Kunling & Mengchi extend Tang sway toward the Aral Sea",
       "Beshbalik · Suyab"
     ],
     "tang:668": [
@@ -4427,7 +4427,7 @@ window.EN_LOCALE = {
     "577 — 581 · 北周灭北齐：周武帝宇文邕统一北方，与江南陈朝南北对峙": "577–581 · Northern Zhou Conquers Northern Qi and Unifies the North vs. Chen",
     "589 — 609 · 隋灭陈一统全国：结束三百年分裂，开凿南北大运河": "589–609 · Sui Conquers Chen & Reunifies China",
     "609 — 616 · 隋炀帝西巡开边：破吐谷浑，置西海、河源、鄯善、且末四郡": "609–616 · Emperor Yang Defeats Tuyuhun & Establishes Four Western Commanderies",
-    "657 — 662 · 苏定方灭西突厥：置昆陵、濛池都护府，唐朝西疆极于咸海": "657–662 · Conquest of Western Tujue; Tang Protectorates Reach the Aral Sea",
+    "657 — 662 · 苏定方灭西突厥：置昆陵、濛池都护府，羁縻威势西及咸海": "657–662 · Conquest of Western Tujue; Kunling & Mengchi Protectorates Extend Tang Sway Toward the Aral Sea",
     "663 — 668 · 吐蕃并吞吐谷浑：禄东赞攻灭吐谷浑，诺曷钵率残部内附凉州，青海高原入吐蕃": "663–668 · Tubo Annexes Tuyuhun; Nuohebo Retreats to Liangzhou & Qinghai Enters Tubo",
     "668 — 670 · 李勣灭高句丽：于平壤置安东都护府，盛唐六大都护府极盛疆域": "668–670 · Conquest of Goguryeo; Andong Protectorate at Pyongyang (Tang Zenith)",
     "670 — 676 · 吐蕃陷安西四镇：大非川兵败，唐罢龟兹、于阗、焉耆、疏勒四镇，安西都护府退治西州": "670–676 · Tibet Takes the Four Garrisons: After Dafeichuan, Tang Gives Up Kucha, Khotan, Karashahr and Kashgar; Anxi Falls Back to Xizhou",
