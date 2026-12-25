@@ -238,7 +238,7 @@ window.EN_LOCALE = {
       "Yanzhi Mts. (Hexi)"
     ],
     "xihan:-111": [
-      "Conquest of Nanyue (nine commanderies); Zhangye and Dunhuang founded",
+      "Conquest of Nanyue (seven commanderies, nine with Hainan); Zhangye and Dunhuang founded",
       "Panyu & Dunhuang"
     ],
     "xihan:-108": [
@@ -298,7 +298,7 @@ window.EN_LOCALE = {
       "Luoyang"
     ],
     "donghan:184": [
-      "Zhang Jue launches the Yellow Turban Rebellion; regional governors soon gain power",
+      "Yellow Turban Rebellion begins; court empowers regional governors in 188 CE",
       "Julu"
     ],
     "donghan:189": [
@@ -310,7 +310,7 @@ window.EN_LOCALE = {
       "Chang'an"
     ],
     "donghan:195": [
-      "Sun Ce conquers Jiangdong; amid Li Jue’s strife in Chang’an, Emperor Xian flees to Luoyang",
+      "Sun Ce crosses the Yangtze into Jiangdong; Emperor Xian flees east to Luoyang",
       "Qu'a & Luoyang"
     ],
     "donghan:198": [
@@ -362,7 +362,7 @@ window.EN_LOCALE = {
       "Chang'an · Guanzhong"
     ],
     "xijin:300": [
-      "Sima Lun executes Empress Jia and usurps the throne in 301, sparking rival princes' armies",
+      "Sima Lun kills Empress Jia, usurps & falls in 301, sparking rival princes' armies",
       "Luoyang"
     ],
     "xijin:301": [
@@ -370,7 +370,7 @@ window.EN_LOCALE = {
       "Mianzhu (Chengdu)"
     ],
     "xijin:303": [
-      "After Sima Lun's failed usurpation, Sima Ying at Ye and Sima Yong at Chang'an march on Luoyang",
+      "War of the Eight Princes escalates: Sima Ying at Ye and Sima Yong at Chang'an march on Luoyang",
       "Ye (Anyang)"
     ],
     "xijin:304": [
@@ -590,7 +590,7 @@ window.EN_LOCALE = {
       "Chengdu"
     ],
     "nanbei:557": [
-      "After slaying Wang Sengbian, Chen Baxian founds Chen; Yuwen Tai's son Yuwen Jue founds Zhou",
+      "Chen Baxian (slew Wang Sengbian 555) founds Chen; Yuwen Jue founds Northern Zhou",
       "Jiankang · Chang'an"
     ],
     "nanbei:573": [
@@ -602,7 +602,7 @@ window.EN_LOCALE = {
       "Ye"
     ],
     "sui:581": [
-      "Yang Jian takes Zhou’s abdication to found Sui; builds Daxing, Three Departments & Kaihuang Code",
+      "Yang Jian founds Sui & Three Departments; Daxing (582) & Kaihuang Code (583)",
       "Daxing"
     ],
     "sui:589": [
@@ -786,7 +786,7 @@ window.EN_LOCALE = {
       "Dadu · Sakya"
     ],
     "nansong:1271": [
-      "After defeating Ariq Böke in the succession war, Kublai Khan proclaims the Great Yuan at Dadu",
+      "Having defeated Ariq Böke in 1264, Kublai Khan proclaims the Great Yuan at Dadu",
       "Dadu"
     ],
     "nansong:1273": [
@@ -886,7 +886,7 @@ window.EN_LOCALE = {
       "Mizhi"
     ],
     "ming:1643": [
-      "Li Zicheng takes Xi'an (founding Dashun in 1644); Zhang Xianzhong holds Wuchang as Daxi King",
+      "Li Zicheng takes Xi'an (Dashun 1644); Zhang Xianzhong takes Wuchang (Daxi 1644)",
       "Xi'an · Wuchang"
     ],
     "ming:1644": [
@@ -1054,7 +1054,7 @@ window.EN_LOCALE = {
       "Mt. Langjuxu (Khentii)"
     ],
     "xihan:-118": [
-      "Emperor Wu mints five-zhu coins, monopolizes salt and iron, and adds price stabilization",
+      "Emperor Wu mints five-zhu coins; salt-iron monopoly 119 BCE, price controls 110 BCE",
       "Chang'an"
     ],
     "xihan:-101": [
@@ -1246,7 +1246,7 @@ window.EN_LOCALE = {
       "Shazhou · Guazhou"
     ],
     "tang:859": [
-      "Emperor Xuanzong dies, ending Dazhong stability; Qiu Fu's revolt erupts in eastern Zhejiang",
+      "Emperor Xuanzong dies, ending Dazhong calm; Qiu Fu's revolt erupts late that year",
       "Chang'an · Yuezhou"
     ],
     "wudai:909": [
@@ -1342,7 +1342,7 @@ window.EN_LOCALE = {
       "Diaoyu Fortress (Hechuan)"
     ],
     "yuan:1281": [
-      "Kublai Khan sets up Penghu Inspection Office over Penghu and Ryukyu and launches 2nd Japan raid",
+      "Second Japan raid fails; Zhiyuan-era Penghu Inspection Office is established",
       "Penghu · Quanzhou"
     ],
     "yuan:1287": [
@@ -1394,7 +1394,7 @@ window.EN_LOCALE = {
       "Chengtianfu (Tainan)"
     ],
     "qing:1685": [
-      "Kangxi orders the Siege of Albazin (Yakesa) against Russian Cossack incursions",
+      "First Siege of Albazin (Yakesa): Russians withdraw before returning in 1686",
       "Yakesa (Albazin)"
     ],
     "qing:1720": [
@@ -1474,11 +1474,11 @@ window.EN_LOCALE = {
       "Nanchang · Jinggangshan"
     ],
     "roc:1934": [
-      "Central Red Army departs Ruijin to begin the Long March",
+      "Central Red Army assembles around Ruijin and Yudu to begin the Long March",
       "Ruijin"
     ],
     "roc:1935": [
-      "Zunyi Conference held during the Long March",
+      "Zunyi Conference; Red Army reaches N. Shaanxi Oct. 1935 (Gansu union, 1936)",
       "Zunyi"
     ],
     "roc:1936": [
@@ -1710,11 +1710,11 @@ window.EN_LOCALE = {
       "Woye · Huaihuang Garrisons"
     ],
     "nanbei:537": [
-      "Battle of Shayuan: Yuwen Tai routs Gao Huan’s Eastern Wei army and founds the Fubing system",
+      "Battle of Shayuan: Yuwen Tai routs Gao Huan; Western Wei Fubing develops afterward",
       "Shayuan (Dali)"
     ],
     "sui:615": [
-      "Emperor Yang besieged at Yanmen by Turks; Wagang rebels seize Luokou Granary as revolts spread",
+      "Emperor Yang besieged at Yanmen; Wagang rebels seize Luokou Granary in 617",
       "Yanmen · Luokou"
     ],
     "tang:705": [
@@ -1774,7 +1774,7 @@ window.EN_LOCALE = {
       "Tianjin · Baoding"
     ],
     "qing:1904": [
-      "Russo-Japanese War in Manchuria; Japan seizes Lushun, Dalian & the South Manchuria Railway",
+      "Russo-Japanese War; 1905 Portsmouth Treaty gives Japan Lushun, Dalian & railway",
       "Lushun · Shenyang"
     ],
     "xihan:-8": [
@@ -1814,7 +1814,7 @@ window.EN_LOCALE = {
       "Chanzhou (Puyang)"
     ],
     "nansong:1194": [
-      "Shaoxi Abdication enthrones Ningzong; Yellow River breaches at Yangwu into the Huai",
+      "Ningzong enthroned; Yellow River breaches at Yangwu to reach the sea via the Huai",
       "Lin'an · Yangwu · Huai'an"
     ],
     "qing:1855": [
@@ -1858,7 +1858,7 @@ window.EN_LOCALE = {
       "Kulun (Ulaanbaatar)"
     ],
     "roc:1947": [
-      "Amid full civil war, the Liu–Deng Army crosses the Yellow River into the Dabie Mountains",
+      "After civil war opens June 1946, Liu–Deng Army enters the Dabie Mountains",
       "Dabie Mountains"
     ],
     "xihan:-91": [
@@ -1978,7 +1978,7 @@ window.EN_LOCALE = {
       "Huaihuang (Zhangbei)"
     ],
     "nanbei:580": [
-      "Emperors Wu and Xuan die young; consort-kin regent Yang Jian crushes Yuchi Jiong and razes Ye",
+      "Emperor Xuan dies (after Wu, 578); regent Yang Jian crushes Yuchi Jiong & razes Ye",
       "Ye (Xiangzhou)"
     ],
     "tang:868": [
@@ -1986,7 +1986,7 @@ window.EN_LOCALE = {
       "Xuzhou & Guilin"
     ],
     "tang:885": [
-      "After Zhu Wen defects and Li Keyong breaks Huang Chao, Xizong returns amid rival warlords",
+      "After Zhu Wen defects (882) & Huang Chao falls (884), Xizong returns to Chang'an",
       "Chang'an & Bianzhou"
     ],
     "tang:895": [
@@ -2058,7 +2058,7 @@ window.EN_LOCALE = {
       "Beijing"
     ],
     "qing:1826": [
-      "Jahangir Khoja seizes Kashgar; General Changling marches west and restores Qing rule",
+      "Jahangir Khoja takes Kashgar; Changling marches west, restoring the oasis 1827",
       "Kashgar"
     ],
     "qing:1839": [
@@ -2074,7 +2074,7 @@ window.EN_LOCALE = {
       "Shanghai"
     ],
     "xihan:-110": [
-      "Emperor Wu conquers Minyue and establishes Zhuya and Dan'er commanderies on Hainan Island",
+      "Emperor Wu conquers Minyue; another Hanshu account dates Zhuya & Dan'er here",
       "Dongye (Fuzhou) · Zhuya (Haikou)"
     ],
     "xihan:-61": [
@@ -2094,7 +2094,7 @@ window.EN_LOCALE = {
       "Kucha (Kuqa)"
     ],
     "tang:698": [
-      "Dae Jo-yeong founds the state of Balhae (Bohai) at Mount Dongmou in Jilin",
+      "Dae Jo-yeong founds Zhen at Mt. Dongmou (titled Prince of Bohai by Tang, 713)",
       "Mt. Dongmou (Dunhua, Jilin)"
     ],
     "ming:1413": [
@@ -2222,11 +2222,11 @@ window.EN_LOCALE = {
       "Chenggao & Hong Canal"
     ],
     "xihan:-134": [
-      "Emperor Wu adopts Dong Zhongshu's Confucianism and later Gongsun Hong's Imperial Academy",
+      "Emperor Wu adopts Confucianism & filial recruitment; Imperial Academy opens 124 BCE",
       "Chang'an"
     ],
     "nansong:1207": [
-      "Han Tuozhou's Kaixi Northern Expedition fails; Song and Jin conclude the Treaty of Jiading",
+      "After 1206 Kaixi defeat, Han Tuozhou is executed; Jiading Treaty follows in 1208",
       "Lin'an (Hangzhou)"
     ],
     "nansong:1247": [
@@ -2286,7 +2286,7 @@ window.EN_LOCALE = {
       "Tanzhou · Jiangling"
     ],
     "xihan:6": [
-      "Made Duke of Anhan, Wang Mang seizes power and rules as Acting Emperor over Young Prince Ying",
+      "Wang Mang (Duke of Anhan, 1 CE) installs Young Prince Ying and rules as Acting Emperor",
       "Chang'an"
     ],
     "donghan:216": [
@@ -2306,7 +2306,7 @@ window.EN_LOCALE = {
       "Xunyang · Jiankang"
     ],
     "nanbei:500": [
-      "After bloody court purges under Marquis Donghun, governor Xiao Yan rises in Xiangyang",
+      "After Ming's purges (d. 498), Marquis Donghun kills ministers; Xiao Yan rises",
       "Jiankang · Xiangyang"
     ],
     "nanbei:530": [
@@ -2318,7 +2318,7 @@ window.EN_LOCALE = {
       "Hanling (Ye) · Luoyang"
     ],
     "zhanguo:-272": [
-      "Queen Dowager Xuan slays the Yiqu king at Ganquan, annexing Yiqu and setting 3 commanderies",
+      "Queen Dowager Xuan slays Yiqu's king, annexing Yiqu as Longxi & Beidi commanderies",
       "Xianyang · Yiqu"
     ],
     "dongjin:414": [
@@ -2334,7 +2334,7 @@ window.EN_LOCALE = {
       "Chang'an"
     ],
     "xihan:9": [
-      "Wang Mang enforces archaic land, currency, and monopoly reforms, sparking widespread unrest",
+      "Wang Mang decrees land & servitude reforms, then monopolies in 10 CE; unrest grows",
       "Chang'an"
     ],
     "donghan:39": [
@@ -2425,8 +2425,8 @@ window.EN_LOCALE = {
       "The Qing court issues the Outline of Imperial Constitution; Guangxu and Cixi die within days",
       "Beijing"
     ],
-    "yuan:1295": [
-      "Emperor Chengzong halts overseas campaigns, honors Confucius, and consolidates Yuan governance",
+    "yuan:1294": [
+      "Emperor Chengzong ascends, honors Confucius, halts Annam war; Yuanzhen era 1295",
       "Dadu"
     ],
     "zhanguo:-364": [
@@ -2530,7 +2530,7 @@ window.EN_LOCALE = {
       "Songjiang (Shanghai)"
     ],
     "ming:1553": [
-      "Portuguese merchants lease shore facilities at Macau for maritime trade",
+      "Portuguese traders land at Macau (leasehold 1557), opening Sino-Western trade",
       "Macau"
     ],
     "ming:1578": [
