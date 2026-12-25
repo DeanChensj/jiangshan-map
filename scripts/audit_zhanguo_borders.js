@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /**
  * Warring States (战国) Border Straightness & Historical Anchor Audit
- * Zero external dependencies. Evaluates all 17 zhanguo snapshots for:
+ * Zero external dependencies. Evaluates all 18 zhanguo snapshots for:
  *   1. Geometric straightness: Douglas-Peucker (0.03 deg / 0.08 deg) effective vertex density,
  *      long straight segments (>= threshold km, default 110 km), and axis-aligned latitude/
  *      longitude cuts (>= 80 km).
- *   2. Historical city & pass anchor matrix (~50 primary-source anchors across all 16 phases).
+ *   2. Historical city & pass anchor matrix (~50 primary-source anchors across all 18 phases).
  *   3. Optional git-revision comparison (--compare-git <rev>) & diagnostic SVG export (--svg).
  *
  * Usage:
@@ -28,18 +28,19 @@ const ROOT = path.resolve(__dirname, '..');
 const CORE_ROLES = new Set(['main', 'rival', 'protectorate']);
 const SNAP_ORDER = [
   's_zhanguo_a', 's_zhanguo_a1', 's_zhanguo_a2', 's_zhanguo_b0', 's_zhanguo_b1',
-  's_zhanguo_b', 's_zhanguo_b2', 's_zhanguo_c', 's_zhanguo_c2',
+  's_zhanguo_b', 's_zhanguo_b2a', 's_zhanguo_b2', 's_zhanguo_c', 's_zhanguo_c2',
   's_zhanguo_c3', 's_zhanguo_d', 's_zhanguo_e1', 's_zhanguo_e2',
   's_zhanguo_e3', 's_zhanguo_e4', 's_zhanguo_e5', 's_zhanguo_e6',
 ];
 const SNAP_META = {
-  s_zhanguo_a:  { short: 'a',  year: -403, span: '前403—前376' },
-  s_zhanguo_a1: { short: 'a1', year: -375, span: '前375—前331' },
-  s_zhanguo_a2: { short: 'a2', year: -330, span: '前330—前317' },
-  s_zhanguo_b0: { short: 'b0', year: -316, span: '前316—前307' },
-  s_zhanguo_b1: { short: 'b1', year: -306, span: '前306—前301' },
-  s_zhanguo_b:  { short: 'b',  year: -300, span: '前300—前297' },
-  s_zhanguo_b2: { short: 'b2', year: -296, span: '前296—前279' },
+  s_zhanguo_a:   { short: 'a',   year: -403, span: '前403—前376' },
+  s_zhanguo_a1:  { short: 'a1',  year: -375, span: '前375—前331' },
+  s_zhanguo_a2:  { short: 'a2',  year: -330, span: '前330—前317' },
+  s_zhanguo_b0:  { short: 'b0',  year: -316, span: '前316—前307' },
+  s_zhanguo_b1:  { short: 'b1',  year: -306, span: '前306—前301' },
+  s_zhanguo_b:   { short: 'b',   year: -300, span: '前300—前297' },
+  s_zhanguo_b2a: { short: 'b2a', year: -296, span: '前296—前287' },
+  s_zhanguo_b2:  { short: 'b2',  year: -286, span: '前286—前279' },
   s_zhanguo_c:  { short: 'c',  year: -278, span: '前278—前250' },
   s_zhanguo_c2: { short: 'c2', year: -249, span: '前249—前248' },
   s_zhanguo_c3: { short: 'c3', year: -247, span: '前247—前243' },
@@ -111,8 +112,8 @@ const ZHANGUO_ANCHORS = [
   { name: '荥阳', coord: [113.38, 34.79], kind: 'border', expect: phases(['a', 'c', '韩'], ['c2', 'e6', '秦']), src: '史记·秦本纪（前249韩献成皋巩，秦置三川郡）' },
   { name: '宜阳', coord: [112.18, 34.52], kind: 'border', expect: phases(['a', 'a2', '韩'], ['b0', 'b0', ['韩', '秦']], ['b1', 'e6', '秦']), src: '史记·秦本纪（前307甘茂拔韩宜阳）' },
   { name: '上党', coord: [113.111, 36.191], kind: 'border', expect: phases(['a', 'b2', '韩'], ['c', 'e6', '秦']), src: '史记·白起列传（前260长平之战后秦定上党）' },
-  { name: '宛', coord: [112.531, 33.001], kind: 'border', expect: phases(['a', 'b', '韩'], ['b2', 'b2', ['韩', '秦']], ['c', 'e6', '秦']), src: '史记·秦本纪（前292/291拔宛，前272置南阳郡）' },
-  { name: '穰', coord: [112.09, 32.69], kind: 'border', expect: phases(['a', 'b', '韩'], ['b2', 'b2', ['韩', '秦']], ['c', 'e6', '秦']), src: '史记·穰侯列传（韩穰邑，魏冉封地后归秦南阳郡）' },
+  { name: '宛', coord: [112.531, 33.001], kind: 'border', expect: phases(['a', 'b', '韩'], ['b2a', 'b2', ['韩', '秦']], ['c', 'e6', '秦']), src: '史记·秦本纪（前292/291拔宛，前272置南阳郡）' },
+  { name: '穰', coord: [112.09, 32.69], kind: 'border', expect: phases(['a', 'b', '韩'], ['b2a', 'b2', ['韩', '秦']], ['c', 'e6', '秦']), src: '史记·穰侯列传（韩穰邑，魏冉封地后归秦南阳郡）' },
 
   // 赵与中山
   { name: '晋阳', coord: [112.551, 37.871], kind: 'capital', expect: phases(['a', 'c2', '赵'], ['c3', 'e6', '秦']), src: '史记·秦始皇本纪（前247蒙骜攻赵定太原郡）' },
@@ -120,13 +121,13 @@ const ZHANGUO_ANCHORS = [
   { name: '代', coord: [114.551, 40.151], kind: 'border', expect: phases(['a', 'e1', '赵'], ['e2', 'e5', '代'], ['e6', 'e6', '秦']), src: '史记·赵世家（前228公子嘉奔代，前222王贲灭代）' },
   { name: '云中', coord: [111.201, 40.251], kind: 'border', expect: phases(['a', 'b1', '-'], ['b', 'e1', '赵'], ['e2', 'e5', '代'], ['e6', 'e6', '秦']), src: '史记·赵世家（前300武灵王辟云中；suite_cartography_ui.js）' },
   { name: '九原', coord: [109.84, 40.66], kind: 'border', expect: phases(['a', 'b1', '-'], ['b', 'e1', '赵'], ['e2', 'e5', ['代', '赵', '-']], ['e6', 'e6', '秦']), src: '史记·赵世家（赵置九原郡，阴山南麓）' },
-  { name: '灵寿', coord: [114.381, 38.311], kind: 'capital', expect: phases(['a', 'b', '中山'], ['b2', 'e1', '赵'], ['e2', 'e6', '秦']), src: '史记·赵世家（前296赵灭中山）' },
+  { name: '灵寿', coord: [114.381, 38.311], kind: 'capital', expect: phases(['a', 'b', '中山'], ['b2a', 'e1', '赵'], ['e2', 'e6', '秦']), src: '史记·赵世家（前296赵灭中山）' },
   { name: '井陉', coord: [114.13, 38.03], kind: 'pass', expect: phases(['a', 'e1', '赵'], ['e2', 'e6', '秦']), src: '史记·赵世家·水经注（太行井陉道为赵控中山要冲）' },
 
   // 宋鲁齐燕越
-  { name: '商丘', coord: [115.65, 34.42], kind: 'capital', expect: phases(['a', 'b', '宋'], ['b2', 'e3', '魏'], ['e4', 'e6', '秦']), src: '史记·宋微子世家（前286齐灭宋，魏得商丘）' },
-  { name: '定陶', coord: [115.57, 35.07], kind: 'border', expect: phases(['a', 'b', '宋'], ['b2', 'c3', '齐'], ['d', 'e6', '秦']), src: '史记·货殖列传（陶为宋邑，前286入齐，后入秦）' },
-  { name: '彭城', coord: [117.18, 34.26], kind: 'border', expect: phases(['a', 'b', '宋'], ['b2', 'e4', '楚'], ['e5', 'e6', '秦']), src: '水经注·济水 / suite_cartography_ui.js（宋彭城，前286入楚）' },
+  { name: '商丘', coord: [115.65, 34.42], kind: 'capital', expect: phases(['a', 'b2a', '宋'], ['b2', 'e3', '魏'], ['e4', 'e6', '秦']), src: '史记·宋微子世家（前286齐灭宋，魏得商丘）' },
+  { name: '定陶', coord: [115.57, 35.07], kind: 'border', expect: phases(['a', 'b2a', '宋'], ['b2', 'c3', '齐'], ['d', 'e6', '秦']), src: '史记·货殖列传（陶为宋邑，前286入齐，后入秦）' },
+  { name: '彭城', coord: [117.18, 34.26], kind: 'border', expect: phases(['a', 'b2a', '宋'], ['b2', 'e4', '楚'], ['e5', 'e6', '秦']), src: '水经注·济水 / suite_cartography_ui.js（宋彭城，前286入楚）' },
   { name: '曲阜', coord: [116.99, 35.6], kind: 'capital', expect: phases(['a', 'b2', '鲁'], ['c', 'c', ['鲁', '楚']], ['c2', 'e4', '楚'], ['e5', 'e6', '秦']), src: '史记·鲁周公世家（前256迁鲁于莒，前249楚灭鲁）' },
   { name: '临淄', coord: [118.351, 36.821], kind: 'capital', expect: phases(['a', 'e6', '齐']), src: '史记·田敬仲完世家（齐都，前221乃亡）' },
   { name: '即墨', coord: [120.451, 36.391], kind: 'border', expect: phases(['a', 'e6', '齐']), src: '史记·田单列传（齐东重镇）' },
@@ -919,7 +920,7 @@ function main(argv) {
     }
     console.log(`  汇总: PASS=${entry.anchors.counts.PASS}, NEAR_BORDER=${entry.anchors.counts.NEAR_BORDER}, WRONG_POLITY=${entry.anchors.counts.WRONG_POLITY}, OUTSIDE_ALL=${entry.anchors.counts.OUTSIDE_ALL}`);
   } else {
-    console.log('=== 战国 16 期快照直线度与锚点总览 ===');
+    console.log(`=== 战国 ${SNAP_ORDER.length} 期快照直线度与锚点总览 ===`);
     const summaryRows = SNAP_ORDER.map((sk) => {
       const r = report[sk];
       const cmp = r.compareStraight;
