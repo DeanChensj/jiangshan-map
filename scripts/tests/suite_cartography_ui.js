@@ -5002,6 +5002,43 @@ async function runCartographyUiSuite(ctx) {
     assert(titlesOf('s_qing_f').has('法属印度支那'));
     assert(titlesOf('s_qing_g').has('旅大（俄租 · 1905日占）') && !titlesOf('s_qing_g').has('旅大（俄租）'));
   }
+
+  // PR-3A regression: Northern Song 清源军 (960-977) retracted to Quanzhou-Zhangzhou western border
+  {
+    const hasPol = (sk, title, lng, lat) => {
+      const p = (snapshots[sk].polities || []).find((x) => x.title === title);
+      return Boolean(p && pointInShape(lng, lat, p.shape));
+    };
+    for (const [sk, westOwner] of [
+      ['s_beisong_a0', '南唐'],
+      ['s_beisong_a', '南唐'],
+      ['s_beisong_a2', '南唐'],
+      ['s_beisong_a3', '南唐'],
+      ['s_beisong_a4', '宋'],
+    ]) {
+      for (const [label, lng, lat] of [
+        ['寻乌东', 115.95, 25.15],
+        ['武平', 116.1, 25.1],
+        ['上杭', 116.42, 25.05],
+        ['永定', 116.73, 24.72],
+      ]) {
+        assert(
+          hasPol(sk, westOwner, lng, lat) && !hasPol(sk, '清源军', lng, lat),
+          `${sk}: ${label} ([${lng}, ${lat}]) must belong to ${westOwner}, not 清源军`
+        );
+      }
+      for (const [label, lng, lat] of [
+        ['龙岩', 117.03, 25.09],
+        ['漳州', 117.65, 24.51],
+        ['泉州', 118.67, 24.87],
+      ]) {
+        assert(
+          hasPol(sk, '清源军', lng, lat),
+          `${sk}: ${label} ([${lng}, ${lat}]) must remain inside 清源军`
+        );
+      }
+    }
+  }
 }
 
 module.exports = { runCartographyUiSuite };
