@@ -4764,12 +4764,12 @@ async function runCartographyUiSuite(ctx) {
         hasPolPt('s_zhanguo_a2', '秦', 110.92, 34.63),
       'Shaoliang (Hexi Commandery) must belong to 魏 in s_zhanguo_a & s_zhanguo_a1 (-403..-331 BCE) and transfer to 秦 in s_zhanguo_a2 (-330 BCE), while Hangu Pass ([110.92, 34.63]) is held by 秦 as its eastern gate from s_zhanguo_a onward'
     );
-    for (const sk of ['s_zhanguo_a', 's_zhanguo_a1', 's_zhanguo_a2', 's_zhanguo_b0', 's_zhanguo_b1', 's_zhanguo_b']) {
+    for (const sk of ['s_zhanguo_a', 's_zhanguo_a1', 's_zhanguo_a2', 's_zhanguo_b0', 's_zhanguo_b1', 's_zhanguo_b', 's_zhanguo_b2a']) {
       assert(
         hasPolPt(sk, '宋', 115.65, 34.42) &&
           hasPolPt(sk, '宋', 115.57, 35.07) &&
           hasPolPt(sk, '宋', 117.18, 34.26),
-        `${sk} (-403..-286 BCE) must include State of Song (宋) covering Shangqiu, Dingtao, and Pengcheng`
+        `${sk} (-403..-287 BCE) must include State of Song (宋) covering Shangqiu, Dingtao, and Pengcheng`
       );
     }
     for (const sk of ['s_zhanguo_b2', 's_zhanguo_c', 's_zhanguo_c2', 's_zhanguo_d', 's_zhanguo_e1', 's_zhanguo_e2', 's_zhanguo_e3']) {
@@ -4797,6 +4797,7 @@ async function runCartographyUiSuite(ctx) {
       's_zhanguo_b0',
       's_zhanguo_b1',
       's_zhanguo_b',
+      's_zhanguo_b2a',
       's_zhanguo_b2',
       's_zhanguo_c',
       's_zhanguo_c2',
@@ -4814,7 +4815,7 @@ async function runCartographyUiSuite(ctx) {
         `${sk} (-330..-222 BCE) must place Langya ([119.98, 35.65]) inside 齐 rather than 楚`
       );
     }
-    for (const sk of ['s_zhanguo_b', 's_zhanguo_b2', 's_zhanguo_c', 's_zhanguo_c2', 's_zhanguo_c3', 's_zhanguo_d', 's_zhanguo_e1']) {
+    for (const sk of ['s_zhanguo_b', 's_zhanguo_b2a', 's_zhanguo_b2', 's_zhanguo_c', 's_zhanguo_c2', 's_zhanguo_c3', 's_zhanguo_d', 's_zhanguo_e1']) {
       assert(
         hasPolPt(sk, '赵', 111.201, 40.251) && hasPolPt(sk, '赵', 114.551, 40.151),
         `${sk} (-300..-229 BCE) must include both Yunzhong and Dai inside 赵`

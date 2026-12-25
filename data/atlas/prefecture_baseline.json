@@ -226,5 +226,6 @@
   "s_xihan_d2": { "overlap": 8, "outside": 856 },
   "s_donghan_a0": { "overlap": 12, "outside": 852 },
   "s_qin_206": { "overlap": 11, "outside": 43 },
-  "s_roc_1948": { "overlap": 282, "outside": 1360 }
+  "s_roc_1948": { "overlap": 282, "outside": 1360 },
+  "s_zhanguo_b2a": { "overlap": 0, "outside": 3 }
 }

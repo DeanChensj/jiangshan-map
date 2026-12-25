@@ -1743,7 +1743,7 @@ async function runApiSearchSuite(ctx) {
         ? 3
         : sk === 's_zhanguo_b0' || sk === 's_zhanguo_b1'
           ? 6
-          : sk === 's_zhanguo_b' || sk === 's_zhanguo_b2'
+          : sk === 's_zhanguo_b' || sk === 's_zhanguo_b2a' || sk === 's_zhanguo_b2'
             ? 14
             : 16;
     assert(
@@ -1758,6 +1758,7 @@ async function runApiSearchSuite(ctx) {
       snapshots.s_zhanguo_b0.prefectures.length === 6 &&
       snapshots.s_zhanguo_b1.prefectures.length === 6 &&
       snapshots.s_zhanguo_b.prefectures.length === 14 &&
+      snapshots.s_zhanguo_b2a.prefectures.length === 14 &&
       snapshots.s_zhanguo_b2.prefectures.length === 15 &&
       snapshots.s_zhanguo_c.prefectures.length === 20 &&
       snapshots.s_zhanguo_c2.prefectures.length === 21 &&
@@ -1953,6 +1954,7 @@ async function runApiSearchSuite(ctx) {
       snapshots.s_zhanguo_b.prefectures.some((p) => p.title === '上谷郡') &&
       snapshots.s_zhanguo_b.prefectures.some((p) => p.title === '代郡') &&
       !snapshots.s_zhanguo_b.prefectures.some((p) => p.title === '河东郡') &&
+      !snapshots.s_zhanguo_b2a.prefectures.some((p) => p.title === '河东郡') &&
       snapshots.s_zhanguo_b2.prefectures.some((p) => p.title === '河东郡') &&
       !snapshots.s_zhanguo_b2.prefectures.some((p) => p.title === '陇西郡') &&
       snapshots.s_zhanguo_c.prefectures.some((p) => p.title === '陇西郡') &&

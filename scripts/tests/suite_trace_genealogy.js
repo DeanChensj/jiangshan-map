@@ -1251,12 +1251,21 @@ async function runTraceGenealogySuite(ctx) {
       snapshots.s_zhanguo_b1.polities.some((p) => p.title === '中山'),
     's_zhanguo_b1 (-306..-301 BCE) must annex 越 into 楚 while keeping 宋 and 中山 independent'
   );
-  assert.strictEqual(ctrl._resolveSnapKey(zgDynRef, -296), 's_zhanguo_b2', 'zhanguo at -296 BCE must resolve to s_zhanguo_b2');
+  assert.strictEqual(ctrl._resolveSnapKey(zgDynRef, -296), 's_zhanguo_b2a', 'zhanguo at -296 BCE must resolve to s_zhanguo_b2a');
+  assert.strictEqual(ctrl._resolveSnapKey(zgDynRef, -287), 's_zhanguo_b2a', 'zhanguo at -287 BCE must resolve to s_zhanguo_b2a');
+  assert(
+    !snapshots.s_zhanguo_b2a.polities.some((p) => p.title === '中山') &&
+      snapshots.s_zhanguo_b2a.polities.some((p) => p.title === '宋') &&
+      pointInShape(115.65, 34.42, snapshots.s_zhanguo_b2a.polities.find((p) => p.title === '宋').shape) &&
+      pointInShape(112.201, 30.351, snapshots.s_zhanguo_b2a.polities.find((p) => p.title === '楚').shape),
+    's_zhanguo_b2a (-296..-287 BCE) must annex 中山 into 赵 while keeping 宋 (with Shangqiu) independent and Yingdu inside 楚'
+  );
+  assert.strictEqual(ctrl._resolveSnapKey(zgDynRef, -286), 's_zhanguo_b2', 'zhanguo at -286 BCE must resolve to s_zhanguo_b2');
   assert(
     !snapshots.s_zhanguo_b2.polities.some((p) => p.title === '中山') &&
       !snapshots.s_zhanguo_b2.polities.some((p) => p.title === '宋') &&
       pointInShape(112.201, 30.351, snapshots.s_zhanguo_b2.polities.find((p) => p.title === '楚').shape),
-    's_zhanguo_b2 (-296..-279 BCE) must annex 中山 into 赵 and partition 宋 while keeping Yingdu ([112.201, 30.351]) inside 楚 prior to -278 BCE'
+    's_zhanguo_b2 (-286..-279 BCE) must annex 中山 into 赵 and partition 宋 while keeping Yingdu ([112.201, 30.351]) inside 楚 prior to -278 BCE'
   );
   }
 
