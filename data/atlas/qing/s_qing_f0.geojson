@@ -25,7 +25,7 @@
       "布哈拉汗国",
       "俄罗斯帝国",
       "s_qing_d/暹罗",
-      "法属印度支那",
+      "交趾支那（法属）",
       "朝鲜"
     ],
     "regionRef": "s_qing_f",
@@ -7954,9 +7954,9 @@
     },
     {
       "type": "Feature",
-      "id": "法属印度支那",
+      "id": "交趾支那（法属）",
       "properties": {
-        "title": "法属印度支那",
+        "title": "交趾支那（法属）",
         "tint": null,
         "role": "neighbor",
         "anchor": [104.35, 11.49]

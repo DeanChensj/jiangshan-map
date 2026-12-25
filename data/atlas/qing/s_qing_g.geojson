@@ -2,7 +2,7 @@
   "type": "FeatureCollection",
   "license": "Approximate historical boundaries for illustration, not surveyed borders. When reusing, credit Jiangshan Atlas (https://github.com/DeanChensj/jiangshan-map) and the sources in data/atlas/README.md. Prefecture-level (郡/州/府) boundaries derive from CHGIS V6 and the Hartwell China Historical GIS: academic, non-commercial use only; do not redistribute; not licensed under GPL-3.0.",
   "snapshot": {
-    "caption": "1898 — 1912 · 戊戌瓜分狂潮与晚清危局：德租胶州湾、俄租旅大、英租威海卫与九龙新界",
+    "caption": "1898 — 1912 · 戊戌瓜分狂潮与晚清危局：德租胶州湾、旅大（俄租→1905日占）、英租威海卫与九龙新界",
     "note": "府州政区：覆盖内地十八省及东北",
     "prefRef": "s_qing_g0",
     "polities": [
@@ -10,7 +10,7 @@
       "s_qing_g0/台湾（日占）",
       "胶州湾（德租）",
       "威海卫（英租）",
-      "旅大（俄租）",
+      "旅大（俄租 · 1905日占）",
       "九龙新界（英租）",
       "s_qing_g0/日本帝国",
       "s_qing_g0/不丹",
@@ -2310,9 +2310,9 @@
     },
     {
       "type": "Feature",
-      "id": "旅大（俄租）",
+      "id": "旅大（俄租 · 1905日占）",
       "properties": {
-        "title": "旅大（俄租）",
+        "title": "旅大（俄租 · 1905日占）",
         "role": "rival",
         "tint": "#3d6b7c",
         "anchor": [121.45, 38.95]
