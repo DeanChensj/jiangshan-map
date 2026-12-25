@@ -4969,6 +4969,39 @@ async function runCartographyUiSuite(ctx) {
       assert.strictEqual(inpYear.getAttribute('max'), String(ctrl.maxYear), 'inp-year max must sync with ctrl.maxYear');
     }
   }
+
+  // Batch 2 regressions: settlement appear/eraNames calibration & anachronistic neighbor/lease labels
+  {
+    const findSt = (dk, ancient) => (dynasties.find((d) => d.key === dk).settlements || []).find((s) => s.ancient === ancient);
+    assert.strictEqual(findSt('xihan', '临羌').appear, -61, 'xihan 临羌 must appear in -61 BCE');
+    assert.strictEqual(ctrl._settlementAncient(findSt('sui', '东都洛阳'), 581), '洛阳');
+    assert.strictEqual(ctrl._settlementAncient(findSt('sui', '江都'), 581), '广陵');
+    assert.strictEqual(ctrl._settlementAncient(findSt('sui', '涿郡'), 581), '幽州');
+    assert.strictEqual(ctrl._settlementAncient(findSt('tang', '北都太原'), 618), '太原');
+    assert.strictEqual(ctrl._settlementAncient(findSt('tang', '安北都护府'), 650), '燕然都护府');
+    assert.strictEqual(ctrl._settlementAncient(findSt('tang', '安北都护府'), 665), '瀚海都护府');
+    assert.strictEqual(ctrl._settlementAncient(findSt('tang', '单于大都护府'), 650), '云中都护府');
+    assert.strictEqual(ctrl._settlementAncient(findSt('ming', '顺天府'), 1368), '北平府');
+    assert.strictEqual(findSt('ming', '嘉峪关').appear, 1372);
+    assert.strictEqual(findSt('ming', '山海关').appear, 1381);
+    assert.strictEqual(findSt('ming', '土木堡').appear, 1449);
+    assert.strictEqual(findSt('ming', '贵阳府').appear, 1413);
+    assert.strictEqual(ctrl._settlementAncient(findSt('ming', '贵阳府'), 1450), '贵州');
+
+    const titlesOf = (sk) => new Set((snapshots[sk].polities || []).map((p) => p.title));
+    assert(titlesOf('s_zhanguo_a').has('阿拉伯诸部') && titlesOf('s_qin').has('阿拉伯诸部'));
+    for (const sk of Object.keys(snapshots)) {
+      assert(!titlesOf(sk).has('大食诸部'), `${sk} must not use anachronistic 大食诸部`);
+    }
+    assert(titlesOf('s_tang_0').has('东印度诸邦') && !titlesOf('s_tang_0').has('波罗王朝'));
+    assert(titlesOf('s_tang_a5').has('波罗王朝'));
+    assert(titlesOf('s_nanbei_0').has('犍陀罗诸邦') && titlesOf('s_nanbei_0').has('笈多帝国'));
+    assert(titlesOf('s_nanbei_d1').has('北印度诸邦') && !titlesOf('s_nanbei_d1').has('笈多帝国'));
+    assert(!titlesOf('s_sui_c').has('扶南') && !titlesOf('s_sui_d').has('扶南'));
+    assert(titlesOf('s_qing_f0').has('交趾支那（法属）') && titlesOf('s_qing_1876').has('交趾支那（法属）'));
+    assert(titlesOf('s_qing_f').has('法属印度支那'));
+    assert(titlesOf('s_qing_g').has('旅大（俄租 · 1905日占）') && !titlesOf('s_qing_g').has('旅大（俄租）'));
+  }
 }
 
 module.exports = { runCartographyUiSuite };
