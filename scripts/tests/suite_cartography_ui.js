@@ -4945,6 +4945,30 @@ async function runCartographyUiSuite(ctx) {
     );
     }
   }
+
+  // Batch 1 regressions: BCE-to-CE caption strip, Western Han year-8 era, and PRC 2026 upper bound
+  {
+    const stripped = ctrl._stripLegendCaptionYear('前 60 — 公元 8 · 设西域都护府：西域三十六国正式纳入版图');
+    assert.strictEqual(
+      stripped,
+      '设西域都护府：西域三十六国正式纳入版图',
+      `BCE-to-CE legend caption must strip both endpoints cleanly, got: ${stripped}`
+    );
+    const xihanDyn = dynasties.find((d) => d.key === 'xihan');
+    const yr8Span = ctrl._resolveEraSpan(8, xihanDyn);
+    assert(
+      yr8Span && yr8Span[1] === '西汉居摄',
+      `Year 8 CE in Western Han must resolve to 西汉居摄 (not 初始), got: ${JSON.stringify(yr8Span)}`
+    );
+    const prcDyn = dynasties.find((d) => d.key === 'prc');
+    assert.strictEqual(prcDyn && prcDyn.toYear, 2026, 'PRC toYear must be 2026 to match inp-year and SEO bounds');
+    assert.strictEqual(ctrl.maxYear, 2026, 'Controller maxYear must be 2026');
+    const inpYear = ctrl._id('inp-year');
+    if (inpYear && typeof inpYear.getAttribute === 'function') {
+      ctrl._applyLocale();
+      assert.strictEqual(inpYear.getAttribute('max'), String(ctrl.maxYear), 'inp-year max must sync with ctrl.maxYear');
+    }
+  }
 }
 
 module.exports = { runCartographyUiSuite };

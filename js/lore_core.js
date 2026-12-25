@@ -56,7 +56,6 @@ window.ATLAS_LORE_DATA = Object.assign(window.ATLAS_LORE_DATA || {}, {
     [-2,"西汉元寿",1,"西汉哀帝","Emp. Ai"],
     [1,"西汉元始",1,"西汉平帝","Emp. Ping"],
     [6,"西汉居摄",1,"西汉孺子婴","Ruzi Ying"],
-    [8,"西汉初始",1,"西汉孺子婴","Ruzi Ying"],
     [9,"新莽始建国",1,"新莽王莽","Wang Mang"],
     [14,"新莽天凤",1,"新莽王莽","Wang Mang"],
     [20,"新莽地皇",1,"新莽王莽","Wang Mang"],
