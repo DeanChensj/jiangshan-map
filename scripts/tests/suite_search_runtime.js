@@ -2563,6 +2563,16 @@ async function runSearchRuntimeSuite(ctx) {
           assert(polEls.get('dynasty-summary').textContent.includes('retained the imperial title at home while addressing Han as king'));
           ctrl.locale = 'zh';
           ctrl.closePolity();
+          // The Song overview preserves the 286 BCE conquest year and attributes the tripartite campaign to the Shiji account.
+          ctrl.jumpToYear(-300);
+          ctrl.openPolityByKey('song_state');
+          assert.strictEqual(ctrl.activePolity.key, 'song_state');
+          assert(polEls.get('dynasty-summary').textContent.includes('前286年齐灭宋；《史记·宋微子世家》另载齐、魏、楚伐宋并三分其地'));
+          ctrl.locale = 'en';
+          ctrlProto._renderChroniclePane.call(ctrl, ctrl.dynasties[ctrl.dynastyIdx]);
+          assert(polEls.get('dynasty-summary').textContent.includes('Qi conquered Song in 286 BCE; the Shiji’s account of Song’s ruling house also records a campaign and partition by Qi, Wei and Chu'));
+          ctrl.locale = 'zh';
+          ctrl.closePolity();
           // Bare-name monarch with personKey (松赞干布) must render as clickable link in Chinese mode
           const prevLocaleSaved = ctrl.locale;
           try {
