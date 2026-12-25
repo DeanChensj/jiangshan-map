@@ -2153,6 +2153,7 @@ async function runSearchRuntimeSuite(ctx) {
           ['党项（定难军）', 900, 'xixia'],
           ['西凉', 405, 'xiliang_li'],
           ['清源军', 965, 'qingyuanjun'],
+          ['伪齐', 1135, 'weiqi'],
         ]) {
           const r = ctrl._resolvePolity(title, yr);
           assert(r.curated && r.key === expKey, `Title "${title}" at ${yr} must resolve to ${expKey}, got ${r.key}`);
