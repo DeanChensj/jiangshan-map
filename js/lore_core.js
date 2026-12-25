@@ -889,6 +889,7 @@ window.ATLAS_LORE_DATA = Object.assign(window.ATLAS_LORE_DATA || {}, {
     {"key":"beihan","zh":"北汉","en":"Northern Han","titles":["北汉"],"from":951,"to":979,"seatZh":"太原","seatEn":"Taiyuan"},
     {"key":"xixia","zh":"西夏","en":"Western Xia","titles":["西夏","党项（定难军）"],"from":1038,"to":1227,"matchFrom":881,"seatZh":"兴庆府（中兴府）","seatEn":"Xingqing (Zhongxing)","aliases":["大夏（西夏）","党项","Tangut"]},
     {"key":"jin_jurchen","zh":"金","en":"Jin (Jurchen)","titles":["金"],"from":1115,"to":1234,"seatZh":"会宁府 → 中都（1153）→ 汴京（1214）","seatEn":"Huining → Zhongdu (1153) → Bianjing (1214)","aliases":["大金","女真","金国","Jurchen"]},
+    {"key":"weiqi","zh":"伪齐（刘豫）","en":"Puppet Qi (Liu Yu)","titles":["伪齐"],"from":1130,"to":1137,"seatZh":"大名府 → 东平府 → 汴京（开封）","seatEn":"Daming → Dongping → Bianjing (Kaifeng)","aliases":["大齐（刘豫）","刘齐","刘豫"]},
     {"key":"mongol","zh":"大蒙古国","en":"Mongol Empire","titles":["大蒙古国"],"from":1206,"to":1271,"seatZh":"哈拉和林（1235 起）","seatEn":"Karakorum (from 1235)","aliases":["蒙古","蒙古帝国","Mongol"]},
     {"key":"dayuan_rise","zh":"大元（灭宋之战）","en":"Great Yuan (Conquest of Song)","titles":["元"],"from":1271,"to":1279,"matchTo":1278,"seatZh":"大都（北京）· 上都（开平）","seatEn":"Dadu (Beijing) & Shangdu","aliases":["元朝初立"]},
     {"key":"chenhan","zh":"陈汉（天完）","en":"Chen Han (Tianwan)","titles":["天完 · 陈友谅","天完"],"from":1351,"to":1364,"seatZh":"蕲水 → 江州（九江）→ 武昌","seatEn":"Qishui → Jiangzhou (Jiujiang) → Wuchang","aliases":["天完","大汉（陈友谅）"]},
