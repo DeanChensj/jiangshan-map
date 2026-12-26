@@ -1378,9 +1378,24 @@ async function runQuizSuite(ctx) {
           shareTextZh.includes('今日同卷（2026.12.13）') &&
             shareTextZh.includes('100 / 100') &&
             shareTextZh.includes('● ● ● ● ●') &&
+            shareTextZh.includes('最佳第 1 题') &&
+            shareTextZh.includes('今日全网同 5 题，来比比地望：') &&
             shareTextZh.includes('?quiz=locate'),
           `Unexpected Daily Locate share text: ${shareTextZh}`
         );
+        assert(
+          !getQuizEl('challenge-verdict').innerHTML.includes('challenge-star-link') &&
+            !getQuizEl('challenge-verdict').innerHTML.includes('github.com'),
+          'Finished quiz card must omit the GitHub star link'
+        );
+        qCtrl.locale = 'zh-tw';
+        const shareTextTw = qCtrl._formatQuizShareText();
+        assert(
+          shareTextTw.includes('最佳第 1 題') &&
+            shareTextTw.includes('今日全網同 5 題，來比比地望：'),
+          `Unexpected ZH-TW Daily Locate share text: ${shareTextTw}`
+        );
+        qCtrl.locale = 'zh';
         const firstAnc = qCtrl.challenge.deck[0].settlement.ancient;
         assert.strictEqual(
           shareTextZh.includes(firstAnc),
@@ -1644,6 +1659,8 @@ async function runQuizSuite(ctx) {
         assert(
           eraShareEn.includes('Daily (2026.12.13)') &&
             eraShareEn.includes('Era Guess 95 / 100') &&
+            (eraShareEn.includes('All 5 exact') || eraShareEn.includes('Best: Q')) &&
+            eraShareEn.includes('Same 5 maps today — beat my score:') &&
             eraShareEn.includes('?quiz=era'),
           `Unexpected EN Daily Era share text: ${eraShareEn}`
         );
