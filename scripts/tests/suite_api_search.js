@@ -1,11 +1,25 @@
 'use strict';
 
 const assert = require('assert');
-const { execFileSync } = require('child_process');
+const { execFileSync, spawnSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const { buildRegionBoundaryReference } = require('./boundary_worker');
+
+function resolvePythonExecutable() {
+  const candidates = process.platform === 'win32' ? ['python3', 'python', 'py'] : ['python3', 'python'];
+  for (const candidate of candidates) {
+    const probe = spawnSync(candidate, ['--version'], { stdio: 'ignore', windowsHide: true });
+    if (!probe.error && probe.status === 0) return candidate;
+  }
+  throw new Error(`Python executable not found. Tried: ${candidates.join(', ')}`);
+}
+
+const PYTHON_EXEC_OPTIONS = {
+  encoding: 'utf8',
+  env: { ...process.env, PYTHONUTF8: '1', PYTHONIOENCODING: 'utf-8' },
+};
 
 async function runApiSearchSuite(ctx) {
   const {
@@ -575,10 +589,11 @@ async function runApiSearchSuite(ctx) {
 
   // CUJ 9k: Python CLI (skills/jiangshan-atlas/scripts/jiangshan.py) Execution Smoke Test
   if (!FAST_MODE) {
+    const PYTHON_BIN = resolvePythonExecutable();
     const cliOut = execFileSync(
-      'python3',
+      PYTHON_BIN,
       [skillPyPath, '--year', '1079, 1080, 1094, 1097', '--place', '湖州 → 黄州 → 惠州 → 儋州'],
-      { encoding: 'utf8' }
+      PYTHON_EXEC_OPTIONS
     ).trim();
     const decodedCliOut = decodeURIComponent(cliOut);
     assert(
@@ -587,9 +602,9 @@ async function runApiSearchSuite(ctx) {
     );
 
     const chibiCliOut = execFileSync(
-      'python3',
+      PYTHON_BIN,
       [skillPyPath, '--event', 'chibi', '--stop', '4', '--inspect'],
-      { encoding: 'utf8' }
+      PYTHON_EXEC_OPTIONS
     ).trim();
     assert(
       chibiCliOut.includes('URL: https://deanchen.me/jiangshan-map/?event=chibi&stop=4'),
@@ -607,9 +622,9 @@ async function runApiSearchSuite(ctx) {
     );
 
     const personChibiOut = execFileSync(
-      'python3',
+      PYTHON_BIN,
       [skillPyPath, '--person', 'chibi', '--inspect'],
-      { encoding: 'utf8' }
+      PYTHON_EXEC_OPTIONS
     ).trim();
     const personChibiMatch = personChibiOut.match(/^Inspect:\s*(.+)$/m);
     assert(personChibiMatch, `Missing Inspect line in --person chibi output: ${personChibiOut}`);
@@ -622,8 +637,8 @@ async function runApiSearchSuite(ctx) {
     );
 
     const inspectLiBai = (...flags) => JSON.parse(execFileSync(
-      'python3', [skillPyPath, '--person', 'libai', '--stop', '8', '--inspect', ...flags],
-      { encoding: 'utf8' }
+      PYTHON_BIN, [skillPyPath, '--person', 'libai', '--stop', '8', '--inspect', ...flags],
+      PYTHON_EXEC_OPTIONS
     ).match(/^Inspect:\s*(.+)$/m)[1]);
     const plainLiBai = inspectLiBai('--lang', 'en');
     const citedLiBai = inspectLiBai('--lang', 'en', '--sources');
@@ -648,8 +663,8 @@ async function runApiSearchSuite(ctx) {
     // Both views of Weishui use the same map year and retain their existing stop links.
     for (const [mode, key, stop] of [['person', 'hanxin', 5], ['event', 'chuhan', 7]]) {
       const out = execFileSync(
-        'python3', [skillPyPath, `--${mode}`, key, '--stop', String(stop), '--inspect'],
-        { encoding: 'utf8' }
+        PYTHON_BIN, [skillPyPath, `--${mode}`, key, '--stop', String(stop), '--inspect'],
+        PYTHON_EXEC_OPTIONS
       );
       const match = out.match(/^Inspect:\s*(.+)$/m);
       assert(match, `Missing Inspect line for ${key} stop ${stop}`);
@@ -660,9 +675,9 @@ async function runApiSearchSuite(ctx) {
     }
 
     const polityCliOut = execFileSync(
-      'python3',
+      PYTHON_BIN,
       [skillPyPath, '--polity', 'houtang'],
-      { encoding: 'utf8' }
+      PYTHON_EXEC_OPTIONS
     ).trim();
     assert(
       polityCliOut.includes('URL: https://deanchen.me/jiangshan-map/?polity=houtang'),
