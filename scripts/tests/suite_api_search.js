@@ -16,7 +16,6 @@ function resolvePythonExecutable() {
   throw new Error(`Python executable not found. Tried: ${candidates.join(', ')}`);
 }
 
-const PYTHON_BIN = resolvePythonExecutable();
 const PYTHON_EXEC_OPTIONS = {
   encoding: 'utf8',
   env: { ...process.env, PYTHONUTF8: '1', PYTHONIOENCODING: 'utf-8' },
@@ -590,6 +589,7 @@ async function runApiSearchSuite(ctx) {
 
   // CUJ 9k: Python CLI (skills/jiangshan-atlas/scripts/jiangshan.py) Execution Smoke Test
   if (!FAST_MODE) {
+    const PYTHON_BIN = resolvePythonExecutable();
     const cliOut = execFileSync(
       PYTHON_BIN,
       [skillPyPath, '--year', '1079, 1080, 1094, 1097', '--place', '湖州 → 黄州 → 惠州 → 儋州'],
