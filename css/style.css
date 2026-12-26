@@ -9348,6 +9348,15 @@ html.has-mirror-banner #atlas-shell {
   color: var(--text-main);
 }
 
+@media (max-width: 1180px) {
+  #workspace-body:not(.is-pane-collapsed) #annotate-bar .annot-btn-lbl {
+    display: none;
+  }
+  #workspace-body:not(.is-pane-collapsed) #annotate-bar #act-annot-export.is-flash .annot-btn-lbl {
+    display: inline;
+  }
+}
+
 #annotate-pin-editor {
   position: absolute;
   z-index: 12;

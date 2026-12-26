@@ -4112,8 +4112,23 @@ async function runSearchRuntimeSuite(ctx) {
             !annotSrc.includes('annot-caret'),
           'atlas_annotate.js must not retain removed drop marker style or marker submenu'
         );
+        assert(
+          annotSrc.includes('act-annot-export') &&
+            annotSrc.includes('exportAnnotatedMap') &&
+            annotSrc.includes('deanchen.me/jiangshan-map') &&
+            annotSrc.includes('html[lang=') &&
+            annotSrc.includes('clearTimeout(st._exportTimer)') &&
+            annotSrc.includes('loadExportAssetDataUrl') &&
+            annotSrc.includes("clone.classList.remove('is-terrain-pending')"),
+          'atlas_annotate.js must expose #act-annot-export PNG export with inline terrain relief, locale CSS rewrite, timer cleanup, and restrained site watermark'
+        );
         const styleSrc = fs.readFileSync(path.join(ROOT, 'css', 'style.css'), 'utf8');
         assert(!styleSrc.includes('#annotate-marker-menu'), 'css/style.css must remove #annotate-marker-menu styles');
+        assert(
+          styleSrc.includes('@media (max-width: 1180px)') &&
+            styleSrc.includes('#annotate-bar .annot-btn-lbl'),
+          'css/style.css must collapse #annotate-bar button labels on narrow desktop viewports'
+        );
         const mobileBlock = styleSrc.slice(styleSrc.indexOf('@media (max-width: 900px)'));
         assert(
           /#act-person-compare\s*\{\s*display:\s*none;\s*\}/.test(mobileBlock),

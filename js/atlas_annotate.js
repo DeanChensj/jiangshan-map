@@ -9,6 +9,206 @@
 (function () {
   'use strict';
 
+  const TERRAIN_ASSET_PATH = 'assets/terrain_relief.webp';
+  const EXPORT_SERIF =
+    '"Noto Serif SC", "Songti SC", "STSong", "SimSun", "NSimSun", "Noto Serif CJK SC", Georgia, serif';
+  const EXPORT_SANS =
+    '"Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif';
+  const XLINK_NS = 'http://www.w3.org/1999/xlink';
+  const exportAssetDataUrlCache = new Map();
+
+  function loadExportAssetDataUrl(href) {
+    if (!href || typeof href !== 'string') return Promise.resolve(null);
+    if (href.startsWith('data:')) return Promise.resolve(href);
+    if (exportAssetDataUrlCache.has(href)) return exportAssetDataUrlCache.get(href);
+
+    const promise = (async () => {
+      if (typeof fetch === 'function' && typeof FileReader === 'function') {
+        try {
+          const res = await fetch(href);
+          if (res && res.ok) {
+            const rawBlob = await res.blob();
+            let blob = rawBlob;
+            if (!blob.type || blob.type === 'application/octet-stream') {
+              const cleanHref = href.split(/[?#]/)[0].toLowerCase();
+              const inferred = cleanHref.endsWith('.webp')
+                ? 'image/webp'
+                : cleanHref.endsWith('.png')
+                  ? 'image/png'
+                  : cleanHref.endsWith('.jpg') || cleanHref.endsWith('.jpeg')
+                    ? 'image/jpeg'
+                    : '';
+              if (inferred) blob = new Blob([rawBlob], { type: inferred });
+            }
+            const dataUrl = await new Promise((resolve) => {
+              const reader = new FileReader();
+              reader.onloadend = () =>
+                resolve(typeof reader.result === 'string' && reader.result.startsWith('data:') ? reader.result : null);
+              reader.onerror = () => resolve(null);
+              reader.readAsDataURL(blob);
+            });
+            if (dataUrl) return dataUrl;
+          }
+        } catch (_) {
+          // Fall back to Image -> canvas below (e.g. file:// or custom image loaders).
+        }
+      }
+      if (typeof Image === 'undefined' || typeof document === 'undefined') return null;
+      return new Promise((resolve) => {
+        const img = new Image();
+        let settled = false;
+        const finish = (val) => {
+          if (settled) return;
+          settled = true;
+          resolve(val);
+        };
+        const timer = setTimeout(() => finish(null), 3500);
+        img.onload = () => {
+          clearTimeout(timer);
+          try {
+            const nw = img.naturalWidth || img.width;
+            const nh = img.naturalHeight || img.height;
+            if (!nw || !nh) return finish(null);
+            const c = document.createElement('canvas');
+            c.width = nw;
+            c.height = nh;
+            const ctx = c.getContext('2d');
+            ctx.drawImage(img, 0, 0, nw, nh);
+            finish(c.toDataURL('image/png'));
+          } catch (_) {
+            finish(null);
+          }
+        };
+        img.onerror = () => {
+          clearTimeout(timer);
+          finish(null);
+        };
+        img.src = href;
+      });
+    })().then((val) => {
+      if (!val) exportAssetDataUrlCache.delete(href);
+      return val;
+    });
+
+    exportAssetDataUrlCache.set(href, promise);
+    return promise;
+  }
+
+  function collectExportStyles(docLang) {
+    if (typeof document === 'undefined' || !document.styleSheets) return '';
+    const targetLang = String(docLang || '').toLowerCase();
+    const chunks = [];
+    const walk = (rules) => {
+      if (!rules) return;
+      for (const rule of rules) {
+        const t = rule.type;
+        if (t === 5 || t === 3 || t === 7 || t === 8) continue; // skip @font-face, @import, @keyframes
+        if (t === 4) {
+          // @media
+          const mq = rule.conditionText || (rule.media && rule.media.mediaText) || '';
+          let ok = true;
+          if (mq && typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+            try {
+              ok = window.matchMedia(mq).matches;
+            } catch (_) {
+              ok = false;
+            }
+          }
+          if (ok) walk(rule.cssRules);
+          continue;
+        }
+        let css = rule.cssText;
+        if (!css) continue;
+        // Rewrite #viewport-frame prefix onto the cloned #atlas-svg root so active
+        // state/focus/legend/annotation styles evaluate identically inside SVG-as-Image.
+        if (css.indexOf('#viewport-frame') >= 0) {
+          css = css.replace(/#viewport-frame\b/g, '#atlas-svg');
+        }
+        if (css.indexOf('html[lang=') >= 0) {
+          let matchedLang = false;
+          css = css.replace(/html\[lang=["']?([^"'\]]+)["']?\]/gi, (_, lang) => {
+            if (targetLang && lang.toLowerCase() === targetLang) {
+              matchedLang = true;
+              return '#atlas-svg';
+            }
+            return '.__export-skip-lang__';
+          });
+          if (!matchedLang) continue;
+          css = css.replace(/#atlas-svg\s+#atlas-svg\b/g, '#atlas-svg');
+        }
+        chunks.push(css);
+      }
+    };
+    for (const sheet of document.styleSheets) {
+      try {
+        walk(sheet.cssRules);
+      } catch (_) {
+        // Ignore cross-origin sheets.
+      }
+    }
+    return chunks.join('\n');
+  }
+
+  function loadSvgAsImage(svgText) {
+    return new Promise((resolve, reject) => {
+      if (typeof Blob === 'undefined' || typeof URL === 'undefined' || typeof Image === 'undefined') {
+        reject(new Error('SVG rasterization unavailable'));
+        return;
+      }
+      const blob = new Blob([svgText], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const img = new Image();
+      const cleanup = () => {
+        try {
+          URL.revokeObjectURL(url);
+        } catch (_) {}
+      };
+      const timer = setTimeout(() => {
+        cleanup();
+        reject(new Error('SVG rasterization timed out'));
+      }, 6000);
+      img.onload = () => {
+        clearTimeout(timer);
+        if (typeof img.decode === 'function') {
+          img.decode().then(
+            () => {
+              cleanup();
+              resolve(img);
+            },
+            () => {
+              cleanup();
+              resolve(img);
+            }
+          );
+        } else {
+          cleanup();
+          resolve(img);
+        }
+      };
+      img.onerror = (err) => {
+        clearTimeout(timer);
+        cleanup();
+        reject(err || new Error('SVG rasterization failed'));
+      };
+      img.src = url;
+    });
+  }
+
+  function drawRoundedRectPath(ctx, x, y, w, h, r) {
+    const rad = Math.min(r, w * 0.5, h * 0.5);
+    ctx.beginPath();
+    ctx.moveTo(x + rad, y);
+    ctx.lineTo(x + w - rad, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+    ctx.lineTo(x + w, y + h - rad);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+    ctx.lineTo(x + rad, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+    ctx.lineTo(x, y + rad);
+    ctx.quadraticCurveTo(x, y, x + rad, y);
+    ctx.closePath();
+  }
+
   const INKS = [
     { id: 'vermilion', hex: '#b5452f', en: 'Vermilion', zh: '朱砂' },
     { id: 'indigo', hex: '#2c5d7c', en: 'Indigo', zh: '靛青' },
@@ -238,6 +438,26 @@
         });
         bar.appendChild(clearBtn);
 
+        const exportBtn = createEl('button', 'annot-btn annot-act-btn');
+        exportBtn.id = 'act-annot-export';
+        exportBtn.type = 'button';
+        const exportIco = createSvgEl('svg', {
+          class: 'btn-svg',
+          viewBox: '0 0 16 16',
+          width: '13',
+          height: '13',
+          'aria-hidden': 'true',
+        });
+        exportIco.innerHTML =
+          '<path d="M8 2.4v7.6M5.2 7.2L8 10l2.8-2.8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 11.4v1.6a.9.9 0 0 0 .9.9h8.2a.9.9 0 0 0 .9-.9v-1.6" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>';
+        exportBtn.appendChild(exportIco);
+        exportBtn.appendChild(createEl('span', 'annot-btn-lbl'));
+        exportBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          this.exportAnnotatedMap();
+        });
+        bar.appendChild(exportBtn);
+
         const closeBtn = createEl('button', 'annot-close-btn');
         closeBtn.id = 'act-annot-close';
         closeBtn.type = 'button';
@@ -438,6 +658,18 @@
         const lbl = clearBtn.querySelector('.annot-btn-lbl');
         if (lbl) lbl.textContent = this._annotText('Clear', '清空');
       }
+      const exportBtn = this._id('act-annot-export');
+      if (exportBtn) {
+        exportBtn.disabled = Boolean(st._exporting);
+        exportBtn.classList.toggle('is-flash', Boolean(st._exportFlash));
+        exportBtn.title = this._annotText('Export current map as PNG', '导出当前标注舆图（PNG）');
+        const lbl = exportBtn.querySelector('.annot-btn-lbl');
+        if (lbl && !st._exportFlash) {
+          lbl.textContent = st._exporting
+            ? this._annotText('Saving…', '导出中…')
+            : this._annotText('Export', '导出');
+        }
+      }
       const closeBtn = this._id('act-annot-close');
       if (closeBtn) {
         const closeLbl = this._annotText('Close toolbar (keeps drawings on map)', '收起工具栏（保留图上标注）');
@@ -503,6 +735,13 @@
       const st = this._ensureAnnotState();
       this._cancelActiveAnnotGesture();
       this._commitItemEditor(true);
+      if (st._exportTimer) {
+        clearTimeout(st._exportTimer);
+        st._exportTimer = null;
+      }
+      st._exportFlash = false;
+      const exportBtn = this._id('act-annot-export');
+      if (exportBtn && exportBtn.classList) exportBtn.classList.remove('is-flash');
       st.open = false;
       st.spacePan = false;
       this.setAnnotateTool('pan');
@@ -991,6 +1230,308 @@
       st.items.push({ id: `annot-${++st.seq}`, type: 'stroke', color: dr.color, el: dr.el });
       this._updateAnnotateUi();
       return true;
+    }
+
+    _getExportTitleText() {
+      const dyn = this.dynasties && this.dynasties[this.dynastyIdx];
+      const yr =
+        typeof this.formatYear === 'function'
+          ? this.formatYear(this.year)
+          : String(this.year || '');
+      const dynLbl = dyn
+        ? this.locale === 'en'
+          ? typeof this.dynastyName === 'function'
+            ? this.dynastyName(dyn)
+            : dyn.title || ''
+          : typeof this.dynastyTitle === 'function'
+            ? this.dynastyTitle(dyn)
+            : dyn.title || ''
+        : '';
+      const raw = dynLbl ? `${yr} · ${dynLbl}` : yr;
+      return this.locale === 'en' ? raw : this._zh(raw);
+    }
+
+    _paintExportOverlays(ctx, cw, ch) {
+      const scale = cw / 1440;
+      const pad = Math.round(22 * Math.max(0.85, Math.min(1.25, scale)));
+      const titleText = this._getExportTitleText();
+      if (titleText) {
+        const fontSize = Math.round(16 * Math.max(0.88, Math.min(1.18, scale)));
+        ctx.save();
+        ctx.font = `600 ${fontSize}px ${EXPORT_SERIF}`;
+        const tw = ctx.measureText(titleText).width;
+        const px = Math.round(14 * Math.max(0.85, Math.min(1.15, scale)));
+        const h = Math.round(fontSize * 1.9);
+        const w = Math.ceil(tw + px * 2);
+        drawRoundedRectPath(ctx, pad, pad, w, h, 8);
+        ctx.fillStyle = 'rgba(250, 246, 237, 0.9)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(139, 108, 76, 0.34)';
+        ctx.lineWidth = Math.max(1, 1.2 * scale);
+        ctx.stroke();
+        ctx.fillStyle = '#2b2622';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(titleText, pad + px, pad + h * 0.5 + 0.5);
+        ctx.restore();
+      }
+
+      // Subtle antique colophon watermark at bottom-right.
+      const wmScale = Math.max(0.85, Math.min(1.2, scale));
+      const sealSize = Math.round(18 * wmScale);
+      const textSize = Math.round(12.5 * wmScale);
+      const wmText =
+        this.locale === 'en'
+          ? 'Jiangshan Atlas · deanchen.me/jiangshan-map'
+          : this._zh('江山时序 · deanchen.me/jiangshan-map');
+      ctx.save();
+      ctx.font = `500 ${textSize}px ${EXPORT_SANS}`;
+      const wmW = ctx.measureText(wmText).width;
+      const gap = Math.round(7 * wmScale);
+      const innerPx = Math.round(10 * wmScale);
+      const boxH = Math.round(28 * wmScale);
+      const boxW = Math.ceil(sealSize + gap + wmW + innerPx * 2);
+      const bx = cw - pad - boxW;
+      const by = ch - pad - boxH;
+      drawRoundedRectPath(ctx, bx, by, boxW, boxH, 6);
+      ctx.fillStyle = 'rgba(250, 246, 237, 0.78)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(139, 108, 76, 0.22)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      const sx = bx + innerPx;
+      const sy = by + (boxH - sealSize) * 0.5;
+      drawRoundedRectPath(ctx, sx, sy, sealSize, sealSize, 3);
+      ctx.fillStyle = 'rgba(181, 69, 47, 0.88)';
+      ctx.fill();
+      ctx.fillStyle = '#faf6ed';
+      ctx.font = `700 ${Math.round(10 * wmScale)}px ${EXPORT_SERIF}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(this._zh('江'), sx + sealSize * 0.5, sy + sealSize * 0.5 + 0.5);
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = 'rgba(43, 38, 34, 0.74)';
+      ctx.font = `500 ${textSize}px ${EXPORT_SANS}`;
+      ctx.fillText(wmText, sx + sealSize + gap, by + boxH * 0.5 + 0.5);
+      ctx.restore();
+    }
+
+    async _renderAnnotatedMapCanvas({ includeTerrain = true } = {}) {
+      if (!this.svg || typeof document === 'undefined' || typeof XMLSerializer === 'undefined') {
+        return null;
+      }
+      this._commitItemEditor(true);
+      if (typeof this._commitStageTransform === 'function') this._commitStageTransform();
+      const rect = this.svg.getBoundingClientRect();
+      const cam = this.camera || { x: 0, y: 0, w: 1000, h: 700 };
+      const aspect = rect.width > 0 && rect.height > 0 ? rect.width / rect.height : cam.w / cam.h;
+      const scale =
+        rect.width > 0 && rect.height > 0
+          ? Math.min(rect.width / cam.w, rect.height / cam.h)
+          : 1;
+      const visW = rect.width > 0 ? rect.width / scale : cam.w;
+      const visH = rect.height > 0 ? rect.height / scale : cam.h;
+      const visX = cam.x - (visW - cam.w) * 0.5;
+      const visY = cam.y - (visH - cam.h) * 0.5;
+
+      const cw = Math.min(2400, Math.max(1200, Math.round((rect.width || 960) * 2)));
+      const ch = Math.max(400, Math.round(cw / aspect));
+
+      const clone = this.svg.cloneNode(true);
+      clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+      clone.setAttribute('xmlns:xlink', XLINK_NS);
+      clone.setAttribute('width', String(cw));
+      clone.setAttribute('height', String(ch));
+      clone.setAttribute('viewBox', `${visX.toFixed(2)} ${visY.toFixed(2)} ${visW.toFixed(2)} ${visH.toFixed(2)}`);
+      if (this.viewportFrame && this.viewportFrame.className) {
+        const baseCls = clone.getAttribute('class') || '';
+        clone.setAttribute('class', `${baseCls} ${this.viewportFrame.className}`.trim());
+      }
+      clone.classList.remove('is-camera-moving');
+
+      const grpTerrain = this._id('grp-terrain');
+      const terrainVisible = Boolean(
+        includeTerrain && (!grpTerrain || !grpTerrain.classList.contains('is-hidden'))
+      );
+      if (terrainVisible) {
+        const reliefClone = clone.querySelector('#terrain-relief-img');
+        const reliefSrc =
+          (reliefClone &&
+            (reliefClone.getAttribute('href') ||
+              reliefClone.getAttributeNS(XLINK_NS, 'href') ||
+              reliefClone.getAttribute('data-href'))) ||
+          TERRAIN_ASSET_PATH;
+        const reliefDataUrl = reliefClone ? await loadExportAssetDataUrl(reliefSrc) : null;
+
+        const tileClones = Array.from(clone.querySelectorAll('.terrain-tile'));
+        const tileTasks = [];
+        for (const tileEl of tileClones) {
+          if (!tileEl.classList.contains('is-loaded')) {
+            if (tileEl.parentNode) tileEl.parentNode.removeChild(tileEl);
+            continue;
+          }
+          const tx = parseFloat(tileEl.getAttribute('x')) || 0;
+          const ty = parseFloat(tileEl.getAttribute('y')) || 0;
+          const tw = parseFloat(tileEl.getAttribute('width')) || 0;
+          const th = parseFloat(tileEl.getAttribute('height')) || 0;
+          const inView =
+            tw > 0 &&
+            th > 0 &&
+            tx < visX + visW &&
+            tx + tw > visX &&
+            ty < visY + visH &&
+            ty + th > visY;
+          const tileSrc =
+            tileEl.getAttribute('href') || tileEl.getAttributeNS(XLINK_NS, 'href') || '';
+          if (!inView || !tileSrc) {
+            if (tileEl.parentNode) tileEl.parentNode.removeChild(tileEl);
+            continue;
+          }
+          tileTasks.push(
+            loadExportAssetDataUrl(tileSrc).then((dataUrl) => {
+              if (!dataUrl) {
+                if (tileEl.parentNode) tileEl.parentNode.removeChild(tileEl);
+                return;
+              }
+              tileEl.setAttribute('href', dataUrl);
+              tileEl.setAttributeNS(XLINK_NS, 'xlink:href', dataUrl);
+            })
+          );
+        }
+        if (tileTasks.length) await Promise.all(tileTasks);
+
+        if (reliefClone && reliefDataUrl) {
+          reliefClone.setAttribute('href', reliefDataUrl);
+          reliefClone.setAttributeNS(XLINK_NS, 'xlink:href', reliefDataUrl);
+          reliefClone.removeAttribute('data-href');
+          reliefClone.removeAttribute('data-href-mobile');
+          clone.classList.remove('is-terrain-pending');
+          clone.classList.add('terrain-active');
+        } else {
+          for (const imgEl of clone.querySelectorAll('image')) {
+            if (imgEl.parentNode) imgEl.parentNode.removeChild(imgEl);
+          }
+          clone.classList.remove('terrain-active');
+        }
+      } else {
+        for (const imgEl of clone.querySelectorAll('image')) {
+          if (imgEl.parentNode) imgEl.parentNode.removeChild(imgEl);
+        }
+      }
+
+      // Drop any stray external <image> nodes that could block SVG-as-Image rasterization.
+      for (const imgEl of clone.querySelectorAll('image')) {
+        const href = imgEl.getAttribute('href') || imgEl.getAttributeNS(XLINK_NS, 'href') || '';
+        if (!href.startsWith('data:') && imgEl.parentNode) {
+          imgEl.parentNode.removeChild(imgEl);
+        }
+      }
+
+      const docLang =
+        (document.documentElement && document.documentElement.getAttribute('lang')) || '';
+      const styleText = collectExportStyles(docLang);
+      if (styleText) {
+        const styleEl = document.createElementNS('http://www.w3.org/2000/svg', 'style');
+        styleEl.textContent = styleText;
+        const defs = clone.querySelector('defs') || clone;
+        defs.insertBefore(styleEl, defs.firstChild);
+      }
+
+      const svgText = new XMLSerializer().serializeToString(clone);
+      const svgImg = await loadSvgAsImage(svgText);
+
+      const oceanEl = this._id('ocean-bg');
+      let oceanFill = '#e8e3d6';
+      if (oceanEl && typeof window !== 'undefined' && typeof window.getComputedStyle === 'function') {
+        const fill = window.getComputedStyle(oceanEl).fill;
+        if (fill && fill !== 'none') oceanFill = fill;
+      }
+
+      const canvas = document.createElement('canvas');
+      canvas.width = cw;
+      canvas.height = ch;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = oceanFill;
+      ctx.fillRect(0, 0, cw, ch);
+      ctx.drawImage(svgImg, 0, 0, cw, ch);
+      this._paintExportOverlays(ctx, cw, ch);
+      const dataUrl = canvas.toDataURL('image/png');
+      return { canvas, dataUrl, width: cw, height: ch };
+    }
+
+    async exportAnnotatedMap(opts = {}) {
+      const st = this._ensureAnnotState();
+      if (st._exporting) return null;
+      st._exporting = true;
+      this._updateAnnotateUi();
+      const exportBtn = this._id('act-annot-export');
+      const flashLabel = (en, zh) => {
+        if (!exportBtn) return;
+        const lbl = exportBtn.querySelector('.annot-btn-lbl');
+        if (lbl) lbl.textContent = this._annotText(en, zh);
+        st._exportFlash = true;
+        if (exportBtn.classList) exportBtn.classList.add('is-flash');
+        if (st._exportTimer) clearTimeout(st._exportTimer);
+        st._exportTimer = setTimeout(() => {
+          st._exportTimer = null;
+          st._exportFlash = false;
+          if (exportBtn.classList) exportBtn.classList.remove('is-flash');
+          this._updateAnnotateUi();
+        }, 1800);
+      };
+      try {
+        const res = await this._renderAnnotatedMapCanvas(opts);
+        if (!res || !res.dataUrl) {
+          flashLabel('Failed', '导出失败');
+          return null;
+        }
+        if (opts.download !== false && typeof document !== 'undefined') {
+          const yrTag =
+            this.year < 0 ? `bce${Math.abs(Math.round(this.year))}` : `${Math.round(this.year || 0)}`;
+          let href = res.dataUrl;
+          let revokeUrl = '';
+          if (
+            res.canvas &&
+            typeof res.canvas.toBlob === 'function' &&
+            typeof URL !== 'undefined' &&
+            typeof URL.createObjectURL === 'function'
+          ) {
+            const pngBlob = await new Promise((resolve) => {
+              try {
+                res.canvas.toBlob((b) => resolve(b || null), 'image/png');
+              } catch (_) {
+                resolve(null);
+              }
+            });
+            if (pngBlob) {
+              revokeUrl = URL.createObjectURL(pngBlob);
+              href = revokeUrl;
+            }
+          }
+          const a = document.createElement('a');
+          a.download = `jiangshan-map-${yrTag}.png`;
+          a.href = href;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          if (revokeUrl) {
+            setTimeout(() => {
+              try {
+                URL.revokeObjectURL(revokeUrl);
+              } catch (_) {}
+            }, 10000);
+          }
+        }
+        flashLabel('Saved', '已保存');
+        return res;
+      } catch (_) {
+        flashLabel('Failed', '导出失败');
+        return null;
+      } finally {
+        st._exporting = false;
+        if (!st._exportFlash) this._updateAnnotateUi();
+      }
     }
   }
 
