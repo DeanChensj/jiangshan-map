@@ -11,7 +11,7 @@
       "s_dongjin_397/南凉",
       "北凉",
       "s_dongjin_397/后凉",
-      "西凉",
+      "西凉（400立）",
       "后燕",
       "南燕",
       "s_donghan_d1/百济",
@@ -932,9 +932,9 @@
     },
     {
       "type": "Feature",
-      "id": "西凉",
+      "id": "西凉（400立）",
       "properties": {
-        "title": "西凉",
+        "title": "西凉（400立）",
         "role": "rival",
         "tint": "#4a6fa5",
         "anchor": [96, 40.15]

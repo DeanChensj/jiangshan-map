@@ -9,7 +9,7 @@
       "s_tang_a2/唐",
       "s_tang_a2b/安西都护府",
       "昆陵、濛池都护府",
-      "安北都护府",
+      "燕然都护府",
       "s_tang_a1b/吐谷浑",
       "s_tang_a1b/吐蕃",
       "s_tang_a0/六诏",
@@ -38,18 +38,18 @@
     ],
     "regions": [
       "s_tang_a1/关内道",
-      "s_tang_0/河南道",
+      "s_tang_a1/河南道",
       "s_tang_a1/河东道",
       "s_tang_a1/河北道",
-      "s_tang_0/山南东道",
-      "s_tang_0/山南西道",
+      "s_tang_a1/山南东道",
+      "s_tang_a1/山南西道",
       "s_tang_a1/陇右道",
-      "s_tang_0/淮南道",
+      "s_tang_a1/淮南道",
       "s_tang_a2/江南东道",
-      "s_tang_0/江南西道",
-      "s_tang_0/黔中道",
-      "s_tang_0/剑南道",
-      "s_tang_0/岭南道"
+      "s_tang_a1/江南西道",
+      "s_tang_a1/黔中道",
+      "s_tang_a1/剑南道",
+      "s_tang_a1/岭南道"
     ]
   },
   "features": [
@@ -595,9 +595,9 @@
     },
     {
       "type": "Feature",
-      "id": "安北都护府",
+      "id": "燕然都护府",
       "properties": {
-        "title": "安北都护府",
+        "title": "燕然都护府",
         "tint": "#c6952b",
         "role": "protectorate",
         "anchor": [106.5, 45.8]

@@ -502,7 +502,7 @@ async function runCartographyUiSuite(ctx) {
         ['s_dongjin_a', '前凉'],
         ['s_dongjin_c', '前秦'],
         ['s_dongjin_385', '后凉'],
-        ['s_dongjin_399', '西凉'],
+        ['s_dongjin_399', '西凉（400立）'],
         ['s_nanbei_0', '北凉'],
         ['s_nanbei_a', '北魏'],
         ['s_nanbei_d', '西魏'],
@@ -864,7 +864,7 @@ async function runCartographyUiSuite(ctx) {
           hasPolAt('s_xihan_e', '更始', 112.55, 37.87) &&
           !hasPolAt('s_sui_c', '吐蕃', 99.82, 36.85) &&
           !hasPolAt('s_sui_c', '吐谷浑', 99.82, 36.85) &&
-          hasPolAt('s_tang_a4', '安北都护府', 101.05, 41.95) &&
+          hasPolAt('s_tang_a4', '瀚海·安北都护府（669）', 101.05, 41.95) &&
           !hasPolAt('s_tang_a4', '唐', 101.05, 41.95) &&
           hasPolAt('s_xihan_d2', '赤眉军', 118.83, 35.58) &&
           hasPolAt('s_xihan_d2', '绿林军', 113.07, 31.05) &&
@@ -951,8 +951,8 @@ async function runCartographyUiSuite(ctx) {
     assert(yeNB && Array.isArray(yeNB.capitalPeriods), 'nanbei: 邺 must define capitalPeriods');
     assert.strictEqual(
       JSON.stringify(yeNB.capitalPeriods),
-      JSON.stringify([[534, 577]]),
-      'nanbei: 邺 capitalPeriods must be [[534, 577]]'
+      JSON.stringify([[534, 576]]),
+      'nanbei: 邺 capitalPeriods must be [[534, 576]]'
     );
 
     const changanNB = findSt('长安');
@@ -975,16 +975,16 @@ async function runCartographyUiSuite(ctx) {
     assert(jinyangNB && Array.isArray(jinyangNB.capitalPeriods), 'nanbei: 晋阳 must define capitalPeriods');
     assert.strictEqual(
       JSON.stringify(jinyangNB.capitalPeriods),
-      JSON.stringify([[534, 577]]),
-      'nanbei: 晋阳 capitalPeriods must be [[534, 577]]'
+      JSON.stringify([[534, 576]]),
+      'nanbei: 晋阳 capitalPeriods must be [[534, 576]]'
     );
 
     const tongwanNB = findSt('统万城');
     assert(tongwanNB && Array.isArray(tongwanNB.capitalPeriods), 'nanbei: 统万城 must define capitalPeriods');
     assert.strictEqual(
       JSON.stringify(tongwanNB.capitalPeriods),
-      JSON.stringify([[420, 427]]),
-      'nanbei: 统万城 capitalPeriods must be [[420, 427]]'
+      JSON.stringify([[420, 426]]),
+      'nanbei: 统万城 capitalPeriods must be [[420, 426]]'
     );
 
     const guzangNB = findSt('姑臧');
@@ -1108,9 +1108,9 @@ async function runCartographyUiSuite(ctx) {
     assert(suiD, 'Missing s_sui_d');
     const findPol = (snap, title) => (snap.polities || []).find((p) => p.title === title);
 
-    const tangInSuiD = findPol(suiD, '唐（李渊）');
-    assert(tangInSuiD && pointInShape(108.941, 34.341, tangInSuiD.shape), 's_sui_d: Chang\'an must be inside 唐（李渊）');
-    assert(tangInSuiD && pointInShape(112.551, 37.871, tangInSuiD.shape), 's_sui_d: Taiyuan must be inside 唐（李渊）');
+    const tangInSuiD = findPol(suiD, '李渊（唐王）');
+    assert(tangInSuiD && pointInShape(108.941, 34.341, tangInSuiD.shape), 's_sui_d: Chang\'an must be inside 李渊（唐王）');
+    assert(tangInSuiD && pointInShape(112.551, 37.871, tangInSuiD.shape), 's_sui_d: Taiyuan must be inside 李渊（唐王）');
 
     const suiInSuiD = findPol(suiD, '隋');
     assert(suiInSuiD && pointInShape(112.451, 34.621, suiInSuiD.shape), 's_sui_d: Luoyang must remain inside 隋');
@@ -3670,10 +3670,10 @@ async function runCartographyUiSuite(ctx) {
       '南海郡 must only appear in s_qin (-214 BCE) after Qin conquers Lingnan, restoring 36 commanderies in s_qin_a'
     );
     assert(
-      hasPt('s_qin_a', '南越', 113.261, 23.131) &&
-        hasPt('s_qin_a', '南越', 110.291, 25.271) &&
+      hasPt('s_qin_a', '岭南百越', 113.261, 23.131) &&
+        hasPt('s_qin_a', '岭南百越', 110.291, 25.271) &&
         !hasPt('s_qin_a', '秦', 113.261, 23.131) &&
-        hasPt('s_qin_b', '南越', 113.261, 23.131) &&
+        hasPt('s_qin_b', '岭南百越', 113.261, 23.131) &&
         hasPt('s_qin', '秦', 113.261, 23.131) &&
         hasPt('s_qin', '秦', 110.291, 25.271),
       'Lingnan (Panyu & Guilin) must belong to Nanyue in s_qin_a/s_qin_b (-221..-214 BCE) and Qin in s_qin (-214..-206 BCE)'
@@ -3761,7 +3761,8 @@ async function runCartographyUiSuite(ctx) {
       'Central and southern Jiangxi (Gan River basin) must not leave a hollow gap between Qin/Chu/Han and Nanyue/Minyue'
     );
     for (const sk of ['s_qin_d', 's_qin_chuhan', 's_xihan_a', 's_xihan_a2', 's_xihan_b1', 's_xihan_b2']) {
-      const ny = snapshots[sk].polities.find((p) => p.title === '南越');
+      const nyTitle = sk === 's_qin_d' ? '南海（赵佗）' : '南越';
+      const ny = snapshots[sk].polities.find((p) => p.title === nyTitle);
       const my = snapshots[sk].polities.find((p) => p.title === '闽越');
       assert(
         ny && ny.role === 'rival' && ny.tint === '#7d5a38' && my && my.role === 'rival' && my.tint === '#9b7653',
@@ -4977,7 +4978,7 @@ async function runCartographyUiSuite(ctx) {
     }
     // Eastern Jin / Sixteen Kingdoms border fixes: Yalu/Goguryeo, Sichuan-Guizhou, Hanshui-Dabie, Shazhou west
     for (const [sk, nePol] of [
-      ['s_dongjin_317', '前燕'],
+      ['s_dongjin_317', '慕容鲜卑'],
       ['s_dongjin_a', '前燕'],
       ['s_dongjin_b', '前燕'],
       ['s_dongjin_373', '前秦'],
@@ -5050,7 +5051,8 @@ async function runCartographyUiSuite(ctx) {
     assert.strictEqual(ctrl._settlementAncient(findSt('tang', '北都太原'), 618), '太原');
     assert.strictEqual(ctrl._settlementAncient(findSt('tang', '安北都护府'), 650), '燕然都护府');
     assert.strictEqual(ctrl._settlementAncient(findSt('tang', '安北都护府'), 665), '瀚海都护府');
-    assert.strictEqual(ctrl._settlementAncient(findSt('tang', '单于大都护府'), 650), '云中都护府');
+    assert.strictEqual(ctrl._settlementAncient(findSt('tang', '单于大都护府'), 657), '单于都护府');
+    assert.strictEqual(ctrl._settlementAncient(findSt('tang', '单于大都护府'), 663), '云中都护府');
     assert.strictEqual(ctrl._settlementAncient(findSt('ming', '顺天府'), 1368), '北平府');
     assert.strictEqual(findSt('ming', '嘉峪关').appear, 1372);
     assert.strictEqual(findSt('ming', '山海关').appear, 1381);
@@ -5143,6 +5145,54 @@ async function runCartographyUiSuite(ctx) {
       snapshots.s_donghan_e1.caption.includes('平定关中') && !snapshots.s_donghan_e1.caption.includes('平定关陇'),
       `s_donghan_e1 caption must say 平定关中: ${snapshots.s_donghan_e1.caption}`
     );
+  }
+
+  // Batch 2A regression: Warring States-Tang anachronistic labels & capital stars
+  {
+    const polTitles = (sk) => new Set((snapshots[sk].polities || []).map((p) => p.title));
+    const regTitles = (sk) => new Set((snapshots[sk].regions || []).map((r) => r.title));
+    const findSt = (dk, ancient) => (dynasties.find((d) => d.key === dk).settlements || []).find((s) => s.ancient === ancient);
+
+    // Warring States & Qin
+    assert(!regTitles('s_zhanguo_a').has('上郡') && regTitles('s_zhanguo_a2').has('上郡'));
+    assert(!polTitles('s_zhanguo_a').has('南越') && polTitles('s_zhanguo_a').has('岭南百越'));
+    assert(!polTitles('s_zhanguo_a').has('闽越') && polTitles('s_zhanguo_a').has('闽越诸部'));
+    for (const cmd of ['会稽郡', '鄣郡', '东海郡', '泗水郡']) {
+      assert(!regTitles('s_zhanguo_e5').has(cmd), `s_zhanguo_e5 must not have ${cmd}`);
+    }
+    assert(polTitles('s_qin_d').has('南海（赵佗）') && !polTitles('s_qin_d').has('南越'));
+    assert(polTitles('s_qin_chuhan').has('南越'));
+
+    // Western & Eastern Han
+    assert.strictEqual((snapshots.s_xihan_a.regions || []).length, 0);
+    assert(polTitles('s_xihan_a').has('古朝鲜（前194卫氏）') && !polTitles('s_xihan_a').has('卫氏朝鲜'));
+    assert(regTitles('s_xihan_b').has('交趾刺史部') && !regTitles('s_xihan_b').has('交州'));
+    assert(regTitles('s_donghan').has('交趾刺史部') && regTitles('s_donghan_d').has('交州'));
+
+    // Three Kingdoms, Western & Eastern Jin, Northern & Southern Dynasties
+    assert(!regTitles('s_sanguo_b').has('广州') && regTitles('s_sanguo_c').has('广州'));
+    assert(!regTitles('s_sanguo_c').has('宁州') && regTitles('s_sanguo_c').has('南中'));
+    assert(!regTitles('s_xijin_a').has('江州') && !regTitles('s_xijin_a').has('湘州'));
+    assert(regTitles('s_xijin').has('江州') && !regTitles('s_xijin').has('湘州'));
+    assert.strictEqual(findSt('dongjin', '统万城').appear, 413);
+    assert.strictEqual(JSON.stringify(findSt('nanbei', '邺').capitalPeriods), JSON.stringify([[534, 576]]));
+    assert.strictEqual(JSON.stringify(findSt('nanbei', '晋阳').capitalPeriods), JSON.stringify([[534, 576]]));
+    assert.strictEqual(findSt('nanbei', '伏俟城').appear, 540);
+    assert(findSt('dongjin', '仇池') && findSt('nanbei', '仇池'));
+
+    // Sui & Tang
+    assert(regTitles('s_sui_a').has('关中诸州') && !regTitles('s_sui_a').has('雍州诸郡'));
+    assert.strictEqual((snapshots.s_tang_0.regions || []).length, 0);
+    assert(polTitles('s_tang_a2').has('漠北铁勒（647置燕然）'));
+    assert(polTitles('s_tang_a3').has('燕然都护府'));
+    assert(polTitles('s_tang_a3b').has('瀚海都护府'));
+    assert(polTitles('s_tang_a4').has('瀚海·安北都护府（669）'));
+    assert(!snapshots.s_tang_a4.caption.includes('六大都护府'));
+    assert(ctrl._isSettlementCapital(findSt('tang', '益州'), 881));
+    assert(polTitles('s_tang_d1').has('河西回鹘部') && polTitles('s_tang_d2').has('甘州回鹘'));
+    assert.strictEqual(ctrl._polityProfileFor('西凉（400立）', 399)?.key, 'xiliang_li');
+    assert.strictEqual(ctrl._polityProfileFor('漠北铁勒（647置燕然）', 640)?.key, 'anbei_duhufu');
+    assert.strictEqual(ctrl._polityProfileFor('河西回鹘部', 881)?.key, 'ganzhou_uyghur');
   }
 }
 
