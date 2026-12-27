@@ -1737,7 +1737,7 @@ window.EN_LOCALE = {
       "Kaifeng"
     ],
     "beisong:1088": [
-      "Shen Kuo writes Dream Pool Essays in Runzhou, recording the magnetic compass",
+      "For his atlas, Shen Kuo may choose his home, later writing Dream Pool Essays at Mengxi Garden",
       "Runzhou (Zhenjiang)"
     ],
     "beisong:1094": [
