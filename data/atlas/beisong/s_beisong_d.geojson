@@ -2,7 +2,7 @@
   "type": "FeatureCollection",
   "license": "Approximate historical boundaries for illustration, not surveyed borders. When reusing, credit Jiangshan Atlas (https://github.com/DeanChensj/jiangshan-map) and the sources in data/atlas/README.md. Prefecture-level (郡/州/府) boundaries derive from CHGIS V6 and the Hartwell China Historical GIS: academic, non-commercial use only; do not redistribute; not licensed under GPL-3.0.",
   "snapshot": {
-    "caption": "1125 — 1127 · 金灭辽：金军尽占北方，耶律大石西迁建西辽",
+    "caption": "1125 — 1127 · 金灭辽：金军尽占北方，耶律大石率部西迁（1132 建西辽）",
     "note": "府州政区：北宋东部诸路与辽五京道",
     "prefRef": "s_beisong_b",
     "polities": [
@@ -31,7 +31,7 @@
       "s_beisong_a0/普腊蒂哈腊",
       "s_beisong_a0/高昌回鹘",
       "s_wudai_a/流求",
-      "西辽"
+      "耶律大石"
     ],
     "regions": [
       "s_beisong_b0/京畿路",
@@ -1176,9 +1176,9 @@
     },
     {
       "type": "Feature",
-      "id": "西辽",
+      "id": "耶律大石",
       "properties": {
-        "title": "西辽",
+        "title": "耶律大石",
         "tint": null,
         "role": "neighbor",
         "anchor": [73.87, 44.84]

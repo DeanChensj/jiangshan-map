@@ -34,8 +34,8 @@
       "s_ming_b0/女真诸部"
     ],
     "regions": [
-      "北直隶",
-      "s_ming_0a/南直隶",
+      "北平",
+      "s_ming_0a/直隶",
       "s_ming_0a/山东",
       "s_ming_0c/山西",
       "s_ming_0a/河南",
@@ -48,7 +48,7 @@
       "s_ming_0a/广东",
       "s_ming_0d/广西",
       "s_ming_0d/云南",
-      "s_ming_0d/贵州",
+      "s_ming_0d/贵州都司",
       "辽东都司"
     ]
   },
@@ -2576,9 +2576,9 @@
     },
     {
       "type": "Feature",
-      "id": "北直隶",
+      "id": "北平",
       "properties": {
-        "title": "北直隶",
+        "title": "北平",
         "category": "直隶",
         "anchor": [115.68, 38.91]
       },

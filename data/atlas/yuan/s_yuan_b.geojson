@@ -8,11 +8,11 @@
     "regionRef": "s_yuan",
     "polities": [
       "元",
-      "天完 · 陈友谅",
-      "吴（朱元璋）",
+      "天完 · 陈汉",
+      "朱元璋",
       "宋（韩林儿）",
       "周（张士诚）",
-      "夏（明玉珍）",
+      "明玉珍",
       "s_yuan_a/阿伊努",
       "s_yuan_a/锡兰",
       "s_xihan_b/马斯喀特",
@@ -36,19 +36,19 @@
     ],
     "regions": [
       "s_yuan_a/中书省（腹里）",
-      "s_nansong_g/岭北行省",
-      "s_nansong_g/辽阳行省",
-      "s_yuan_a/河南江北行省",
+      "s_yuan/岭北行省",
+      "s_yuan/辽阳行省",
+      "s_yuan/河南江北行省",
       "s_nansong_g/陕西行省",
-      "s_nansong_g/四川行省",
-      "s_yuan_a/甘肃行省",
+      "s_yuan/四川行省",
+      "s_yuan/甘肃行省",
       "s_yuan_a/云南行省",
-      "s_yuan_a/江浙行省",
+      "s_yuan/江浙行省",
       "s_yuan_a/江西行省",
       "s_yuan_a/湖广行省",
       "s_yuan/宣政院辖地",
-      "s_yuan_a/征东行省",
-      "s_yuan_a/北庭都护府~2"
+      "s_yuan/征东行省",
+      "s_yuan/北庭都护府~2"
     ]
   },
   "features": [
@@ -3631,9 +3631,9 @@
     },
     {
       "type": "Feature",
-      "id": "天完 · 陈友谅",
+      "id": "天完 · 陈汉",
       "properties": {
-        "title": "天完 · 陈友谅",
+        "title": "天完 · 陈汉",
         "role": "rival",
         "tint": "#c98a2b",
         "anchor": [113.8, 28.5]
@@ -4261,9 +4261,9 @@
     },
     {
       "type": "Feature",
-      "id": "吴（朱元璋）",
+      "id": "朱元璋",
       "properties": {
-        "title": "吴（朱元璋）",
+        "title": "朱元璋",
         "role": "rival",
         "tint": "#b23a3a",
         "anchor": [118.5, 31.2]
@@ -5193,9 +5193,9 @@
     },
     {
       "type": "Feature",
-      "id": "夏（明玉珍）",
+      "id": "明玉珍",
       "properties": {
-        "title": "夏（明玉珍）",
+        "title": "明玉珍",
         "role": "rival",
         "tint": "#6b5b95",
         "anchor": [105.5, 30.2]

@@ -271,23 +271,23 @@
       "兴和路",
       "和林路",
       "亦集乃路",
-      "北庭都护府"
+      "别失八里~pref"
     ],
     "regions": [
       "中书省（腹里）",
-      "s_nansong_g/岭北行省",
-      "s_nansong_g/辽阳行省",
-      "河南江北行省",
+      "s_nansong_g/和林宣慰司",
+      "s_nansong_g/辽东",
+      "河南",
       "s_nansong_g/陕西行省",
-      "s_nansong_g/四川行省",
-      "甘肃行省",
+      "s_nansong_g/四川",
+      "河西",
       "云南行省",
-      "江浙行省",
+      "江淮行省",
       "江西行省",
       "湖广行省",
       "总制院辖地",
-      "征东行省",
-      "北庭都护府~2"
+      "高丽",
+      "别失八里"
     ]
   },
   "features": [
@@ -26374,9 +26374,9 @@
     },
     {
       "type": "Feature",
-      "id": "北庭都护府",
+      "id": "别失八里~pref",
       "properties": {
-        "title": "北庭都护府",
+        "title": "别失八里",
         "role": "secondary",
         "anchor": [89.18, 44],
         "tint": "#7f8c8d"
@@ -27891,9 +27891,9 @@
     },
     {
       "type": "Feature",
-      "id": "河南江北行省",
+      "id": "河南",
       "properties": {
-        "title": "河南江北行省",
+        "title": "河南",
         "category": "行省",
         "anchor": [115.62, 33.59]
       },
@@ -28782,9 +28782,9 @@
     },
     {
       "type": "Feature",
-      "id": "甘肃行省",
+      "id": "河西",
       "properties": {
-        "title": "甘肃行省",
+        "title": "河西",
         "category": "行省",
         "anchor": [104.22, 37.98]
       },
@@ -29657,9 +29657,9 @@
     },
     {
       "type": "Feature",
-      "id": "江浙行省",
+      "id": "江淮行省",
       "properties": {
-        "title": "江浙行省",
+        "title": "江淮行省",
         "category": "行省",
         "anchor": [118.79, 27.56]
       },
@@ -34231,9 +34231,9 @@
     },
     {
       "type": "Feature",
-      "id": "征东行省",
+      "id": "高丽",
       "properties": {
-        "title": "征东行省",
+        "title": "高丽",
         "role": "secondary",
         "anchor": [126.55, 37.97],
         "tint": "#6a8caf"
@@ -35046,9 +35046,9 @@
     },
     {
       "type": "Feature",
-      "id": "北庭都护府~2",
+      "id": "别失八里",
       "properties": {
-        "title": "北庭都护府",
+        "title": "别失八里",
         "role": "secondary",
         "anchor": [89.18, 44],
         "tint": "#b88b58"

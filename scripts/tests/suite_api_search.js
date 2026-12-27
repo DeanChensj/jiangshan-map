@@ -2109,7 +2109,7 @@ async function runApiSearchSuite(ctx) {
   assert.strictEqual(ctrl._resolveSnapKey(mingDyn, 1643), 's_ming_c2', 'Ming at 1643 CE must resolve to s_ming_c2');
   if (!FAST_MODE) {
     const ming1643 = snapshots.s_ming_c2.polities.find((p) => p.title === '明');
-    const dashun1643 = snapshots.s_ming_c2.polities.find((p) => p.title === '大顺');
+    const dashun1643 = snapshots.s_ming_c2.polities.find((p) => p.title === '李自成');
     const daxi1643 = snapshots.s_ming_c2.polities.find((p) => p.title === '大西');
     assert(
       ming1643 && pointInShape(116.401, 39.901, ming1643.shape) && pointInShape(104.071, 30.571, ming1643.shape),

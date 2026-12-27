@@ -30,25 +30,25 @@
       "s_yuan_a/素可泰",
       "s_yuan_1335/日本（南北朝）",
       "s_yuan_a/瑠求",
-      "周（张士诚）",
+      "东吴（张士诚）",
       "s_yuan_b/方国珍",
       "s_ming_0a/高丽"
     ],
     "regions": [
       "s_yuan_a/中书省（腹里）",
-      "s_nansong_g/岭北行省",
-      "s_nansong_g/辽阳行省",
-      "s_yuan_a/河南江北行省",
+      "s_yuan/岭北行省",
+      "s_yuan/辽阳行省",
+      "s_yuan/河南江北行省",
       "s_nansong_g/陕西行省",
-      "s_nansong_g/四川行省",
-      "s_yuan_a/甘肃行省",
+      "s_yuan/四川行省",
+      "s_yuan/甘肃行省",
       "s_yuan_a/云南行省",
-      "s_yuan_a/江浙行省",
+      "s_yuan/江浙行省",
       "s_yuan_a/江西行省",
       "s_yuan_a/湖广行省",
       "s_yuan/宣政院辖地",
-      "s_yuan_a/征东行省",
-      "s_yuan_a/北庭都护府~2"
+      "s_yuan/征东行省",
+      "s_yuan/北庭都护府~2"
     ]
   },
   "features": [
@@ -5650,9 +5650,9 @@
     },
     {
       "type": "Feature",
-      "id": "周（张士诚）",
+      "id": "东吴（张士诚）",
       "properties": {
-        "title": "周（张士诚）",
+        "title": "东吴（张士诚）",
         "role": "rival",
         "anchor": [120.3, 31.3],
         "tint": "#3f8f6a"

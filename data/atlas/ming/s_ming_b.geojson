@@ -34,8 +34,8 @@
       "s_ming_b0/女真诸部"
     ],
     "regions": [
-      "s_ming_a0/北直隶",
-      "s_ming_0a/南直隶",
+      "s_ming_b0/北直隶",
+      "s_ming_a2/南直隶",
       "s_ming_0a/山东",
       "s_ming_0b/山西",
       "s_ming_0a/河南",
@@ -48,7 +48,7 @@
       "s_ming_0a/广东",
       "s_ming_0d/广西",
       "s_ming_0d/云南",
-      "s_ming_0d/贵州",
+      "s_ming_1409/贵州",
       "s_ming_a0/辽东都司"
     ],
     "prefectures": [

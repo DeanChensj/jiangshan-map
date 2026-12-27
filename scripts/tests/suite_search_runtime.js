@@ -2383,7 +2383,7 @@ async function runSearchRuntimeSuite(ctx) {
             `Japanese-occupied Taiwan must render occupied territory copy, got ${polEls.get('dynasty-seat').textContent}`
           );
           ctrl.jumpToYear(1730);
-          ctrl.openPolity('西藏（驻藏大臣）');
+          ctrl.openPolity('西藏');
           assert(
             polEls.get('dynasty-seat').textContent.includes('边疆辖区') &&
               !polEls.get('dynasty-seat').textContent.includes('并立政权'),

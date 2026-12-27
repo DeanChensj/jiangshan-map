@@ -11,7 +11,7 @@
       "吴",
       "s_wudai_a/吴越",
       "s_wudai_a/闽",
-      "s_wudai_a/南汉",
+      "s_wudai_b1/南汉",
       "s_wudai_a/马楚",
       "s_beisong_a0/荆南",
       "s_wudai_a/黔中诸部（羁縻）",
@@ -51,10 +51,10 @@
       "s_wudai_a/凉州（六谷部）"
     ],
     "regions": [
-      "s_wudai_b1/河南道",
-      "关西道",
-      "河东道",
-      "河北道",
+      "s_wudai_b1/河南",
+      "关西",
+      "河东",
+      "河北",
       "s_wudai_a/淮南",
       "s_wudai_a/江西",
       "s_wudai_a/江东",
@@ -5331,9 +5331,9 @@
     },
     {
       "type": "Feature",
-      "id": "河东道",
+      "id": "河东",
       "properties": {
-        "title": "河东道",
+        "title": "河东",
         "category": "道",
         "anchor": [112.16, 37.13]
       },
@@ -5670,9 +5670,9 @@
     },
     {
       "type": "Feature",
-      "id": "河北道",
+      "id": "河北",
       "properties": {
-        "title": "河北道",
+        "title": "河北",
         "category": "道",
         "anchor": [114.95, 37.33]
       },
@@ -6046,9 +6046,9 @@
     },
     {
       "type": "Feature",
-      "id": "关西道",
+      "id": "关西",
       "properties": {
-        "title": "关西道",
+        "title": "关西",
         "category": "道",
         "anchor": [107.23, 35.67]
       },
