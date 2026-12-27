@@ -477,3 +477,28 @@ test('the 299 BCE Wu Pass landmark remains searchable and keeps both dates in Qu
     assert.deepEqual(Array.from(hit.coord), Array.from(stop.coord), query);
   }
 });
+
+
+test('the 385 CE Mount Wujiang landmark distinguishes capture from Fu Jian’s death', () => {
+  const ctrl = controller();
+  const profile = w.ATLAS_LORE_DATA.PERSON_PROFILES.find(p => p.key === 'fujian');
+  assert(profile);
+  const stops = ctrl._collectPersonEvents(profile).filter(e => e.year === 385 && e.siteZh === '五将山（岐山）');
+  assert.equal(stops.length, 1);
+  const [stop] = stops;
+  assert.deepEqual(Array.from(stop.coord), [107.72, 34.48]);
+  const landmark = w.HistoricalAtlasController.PLACE_LANDMARK_EVENTS.find(lm => lm.id === 'dongjin:385');
+  assert(landmark);
+  assert.equal(landmark.zh, '前秦苻坚于五将山为后秦将吴忠擒，后为姚苌杀于新平佛寺；394年前秦亡');
+  assert.equal(landmark.en, "Fu Jian seized at Wujiang by Yao Chang's general Wu Zhong, then slain at Xinping temple; Former Qin ends 394");
+  // Person route retains both relevant clauses, not the later historical context.
+  assert.equal(stop.textZh, '前秦苻坚于五将山为后秦将吴忠擒，后为姚苌杀于新平佛寺');
+  assert.equal(stop.textEn, "Fu Jian seized at Wujiang by Yao Chang's general Wu Zhong, then slain at Xinping temple");
+  assert.match(profile.descZh, /385年于五将山为后秦将吴忠所擒，后被姚苌杀于新平佛寺/);
+  assert.match(profile.descEn, /In 385, Yao Chang's general Wu Zhong captured him at Mount Wujiang and Yao Chang later had him killed at a Buddhist temple in Xinping/);
+  for (const query of ['五将山', 'wujiangshan', 'Mount Wujiang']) {
+    const hit = ctrl._queryQuickSearch(query).find(h => h.kind === 'event' && h.rawYear === 385 && h.titleZh.includes('五将山'));
+    assert(hit, query);
+    assert.deepEqual(Array.from(hit.coord), [107.72, 34.48], query);
+  }
+});
