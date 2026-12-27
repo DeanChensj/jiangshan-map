@@ -177,7 +177,7 @@ test('event searches distinguish return, official title, and frugality readings'
     ['qingyaobofu', -167, '轻徭薄赋'],
     ['shengyibofu', 409, '省役薄赋'],
     ['yilingbozang', 220, '遗令薄葬'],
-    ['biān jiào zhāo wén', 1063, '馆阁编校昭文'],
+    ['jiayoubanian', 1063, '嘉祐八年'],
     ['gu cheng jin mo yu ni sha', 1642, '古城尽没于泥沙'],
     ['shahuhang', 1037, '苏轼生于眉州眉山纱縠行'],
     ['chongkaisilu', 73, '重开丝路'],
@@ -197,11 +197,11 @@ test('event searches distinguish return, official title, and frugality readings'
   }
   const otherSenses = buildIndex([], [
     {zh: '还在路上'}, {zh: '长达三年'}, {zh: '纸很薄'}, {zh: '改编校歌'}, {zh: '六合之内'}, {zh: '没有洪水'},
-    {zh: '调整曲调'}, {zh: '调和诸味'},
+    {zh: '调整曲调'}, {zh: '调和诸味'}, {zh: '馆阁编校昭文'},
   ]);
   assert.deepEqual(otherSenses.landmarks, [
     ['haizailushang'], ['changdasannian'], ['zhihenbao'], ['gaibianxiaoge'], ['liuhezhinei'], ['meiyouhongshui'],
-    ['tiaozhengqudiao'], ['tiaohezhuwei'],
+    ['tiaozhengqudiao'], ['tiaohezhuwei'], ['guangebianjiaozhaowen'],
   ]);
 });
 test('phrase readings keep other senses when adjacent characters form different words', () => {
