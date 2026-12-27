@@ -52,6 +52,7 @@
   "shiqubaoji3": { "zh": "清内府编纂《石渠宝笈三编》", "en": "Shiqu Baoji Sanbian (Third Catalog of the Qing Imperial Painting & Calligraphy Collection)", "kind": "primary" },
   "shishuoxinyu": { "zh": "刘义庆《世说新语》", "en": "Liu Yiqing, Shishuo Xinyu", "kind": "primary", "url": "https://zh.wikisource.org/wiki/世說新語" },
   "shuijingzhu": { "zh": "郦道元《水经注》", "en": "Li Daoyuan, Commentary on the Water Classic (Shuijing Zhu)", "kind": "primary", "url": "https://zh.wikisource.org/wiki/水經注" },
+  "shuowenjiezi": { "zh": "许慎《说文解字》", "en": "Xu Shen, Shuowen Jiezi", "kind": "primary", "url": "https://zh.wikisource.org/wiki/說文解字" },
   "songgaosengzhuan": { "zh": "赞宁《宋高僧传》", "en": "Zanning, Song Biographies of Eminent Monks", "kind": "primary", "url": "https://zh.wikisource.org/wiki/宋高僧傳" },
   "songshi": { "zh": "脱脱等《宋史》", "en": "Tuotuo et al., History of Song (Song Shi)", "kind": "primary", "url": "https://zh.wikisource.org/wiki/宋史" },
   "songshu": { "zh": "沈约《宋书》", "en": "Shen Yue, Book of Song (Song Shu)", "kind": "primary", "url": "https://zh.wikisource.org/wiki/宋書" },
