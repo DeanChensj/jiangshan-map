@@ -4439,13 +4439,13 @@ async function runCartographyUiSuite(ctx) {
         !snapshots.s_beisong_d.regions.some((r) => r.title.endsWith('道')),
       's_beisong_d (1125–1127) must include Western Liao and rename former Liao circuits from 道 to Jin 路'
     );
-    for (const sk of ['s_beisong_a3', 's_beisong_a4', 's_beisong_a5', 's_beisong_b0', 's_beisong_b', 's_beisong_b1', 's_beisong_b2', 's_beisong_c', 's_beisong_d', 's_nansong_1127', 's_nansong_1130', 's_nansong_a0', 's_nansong_a', 's_nansong_b0', 's_nansong_c', 's_nansong_d', 's_nansong_e0', 's_nansong_e', 's_nansong_b', 's_nansong_f', 's_nansong_g']) {
+    for (const sk of ['s_beisong_a3', 's_beisong_a4', 's_beisong_a5', 's_beisong_b0', 's_beisong_b', 's_beisong_b1', 's_beisong_b2', 's_beisong_c', 's_beisong_d', 's_nansong_1127', 's_nansong_1130', 's_nansong_1134', 's_nansong_a0', 's_nansong_a', 's_nansong_b0', 's_nansong_c', 's_nansong_d', 's_nansong_e0', 's_nansong_e', 's_nansong_b', 's_nansong_f', 's_nansong_g']) {
       assert(
         hasRegPt(sk, '广南西路', 109.577, 19.521),
         `${sk} must include Hainan Island ([109.577, 19.521]) inside 广南西路`
       );
     }
-    for (const sk of ['s_beisong_a0', 's_beisong_a', 's_beisong_a2', 's_beisong_a3', 's_beisong_a4', 's_beisong_a5', 's_beisong_b0', 's_beisong_b', 's_beisong_b1', 's_beisong_b2', 's_beisong_c', 's_beisong_d', 's_nansong_1127', 's_nansong_1130', 's_nansong_a0', 's_nansong_a', 's_nansong_b0', 's_nansong_c', 's_nansong_d', 's_nansong_e0', 's_nansong_e', 's_nansong_b', 's_nansong_f', 's_nansong_g']) {
+    for (const sk of ['s_beisong_a0', 's_beisong_a', 's_beisong_a2', 's_beisong_a3', 's_beisong_a4', 's_beisong_a5', 's_beisong_b0', 's_beisong_b', 's_beisong_b1', 's_beisong_b2', 's_beisong_c', 's_beisong_d', 's_nansong_1127', 's_nansong_1130', 's_nansong_1134', 's_nansong_a0', 's_nansong_a', 's_nansong_b0', 's_nansong_c', 's_nansong_d', 's_nansong_e0', 's_nansong_e', 's_nansong_b', 's_nansong_f', 's_nansong_g']) {
       const prefs = snapshots[sk].prefectures || [];
       assert(
         prefs.length >= 130 &&
@@ -4465,7 +4465,7 @@ async function runCartographyUiSuite(ctx) {
         hasPolPt('s_nansong_c', '金', 103.83, 36.06),
       's_nansong_c (1215–1227) must keep Lintao Circuit (Lintaofu & Lanzhou) inside Jin rather than a disconnected Mongol exclave'
     );
-    for (const sk of ['s_nansong_1127', 's_nansong_1130', 's_nansong_a0', 's_nansong_a', 's_nansong_b0', 's_nansong_c', 's_nansong_d', 's_nansong_e0']) {
+    for (const sk of ['s_nansong_1127', 's_nansong_1130', 's_nansong_1134', 's_nansong_a0', 's_nansong_a', 's_nansong_b0', 's_nansong_c', 's_nansong_d', 's_nansong_e0']) {
       assert(
         !hasPolPt(sk, '吐蕃诸部', 103.861, 35.381) && !hasPolPt(sk, '吐蕃诸部', 103.83, 36.06),
         `${sk} must not overlap 吐蕃诸部 onto Lintaofu or Lanzhou`
@@ -4474,7 +4474,9 @@ async function runCartographyUiSuite(ctx) {
     const nansongDyn = dynasties.find((d) => d.key === 'nansong');
     assert.strictEqual(ctrl._resolveSnapKey(nansongDyn, 1130), 's_nansong_1127', 'nansong 1130 must resolve to s_nansong_1127');
     assert.strictEqual(ctrl._resolveSnapKey(nansongDyn, 1131), 's_nansong_1130', 'nansong 1131 must resolve to s_nansong_1130');
-    assert.strictEqual(ctrl._resolveSnapKey(nansongDyn, 1134), 's_nansong_a0', 'nansong 1134 must resolve to s_nansong_a0');
+    assert.strictEqual(ctrl._resolveSnapKey(nansongDyn, 1134), 's_nansong_1134', 'nansong 1134 must resolve to s_nansong_1134');
+    assert.strictEqual(ctrl._resolveSnapKey(nansongDyn, 1137), 's_nansong_1134', 'nansong 1137 must resolve to s_nansong_1134');
+    assert.strictEqual(ctrl._resolveSnapKey(nansongDyn, 1138), 's_nansong_a0', 'nansong 1138 must resolve to s_nansong_a0');
     assert.strictEqual(ctrl._resolveSnapKey(nansongDyn, 1141), 's_nansong_a', 'nansong 1141 must resolve to s_nansong_a');
     for (const [label, x, y] of [
       ['西安', 108.94, 34.34],
@@ -4502,13 +4504,52 @@ async function runCartographyUiSuite(ctx) {
       ['唐州', 112.83, 32.69],
       ['邓州', 112.09, 32.69],
       ['信阳', 114.07, 32.13],
+      ['大名府', 115.15, 36.28],
+      ['德州', 116.30, 37.45],
       ['西安', 108.94, 34.34],
+      ['凤翔', 107.39, 34.52],
       ['宝鸡', 107.14, 34.36],
+      ['陕州', 111.19, 34.65],
+      ['开封', 114.31, 34.80],
+      ['洛阳', 112.45, 34.62],
+      ['济南', 117.00, 36.67],
     ]) {
       assert(
-        hasPolPt('s_nansong_1130', '金', x, y) && !hasPolPt('s_nansong_1130', '南宋', x, y),
-        `s_nansong_1130 (1131–1134): ${label} must belong to 金 after Fuping and before Yue Fei's 1134 campaign`
+        hasPolPt('s_nansong_1130', '伪齐', x, y) && !hasPolPt('s_nansong_1130', '南宋', x, y) && !hasPolPt('s_nansong_1130', '金', x, y),
+        `s_nansong_1130 (1131–1133): ${label} must belong to 伪齐 after Fuping and before Yue Fei's 1134 campaign`
       );
+    }
+    for (const [label, x, y] of [
+      ['太原', 112.55, 37.87],
+      ['真定', 114.57, 38.14],
+      ['邢州', 114.50, 37.07],
+      ['相州', 114.35, 36.10],
+      ['河间', 116.10, 38.44],
+      ['沧州', 116.86, 38.30],
+      ['析津府', 116.401, 39.901],
+      ['延安', 109.49, 36.59],
+      ['庆阳', 107.64, 36.01],
+      ['兰州', 103.83, 36.06],
+    ]) {
+      assert(
+        hasPolPt('s_nansong_1130', '金', x, y) && !hasPolPt('s_nansong_1130', '伪齐', x, y) &&
+          hasPolPt('s_nansong_1134', '金', x, y) && !hasPolPt('s_nansong_1134', '伪齐', x, y),
+        `s_nansong_1130/1134: ${label} must remain in 金 north/west of Puppet Qi`
+      );
+    }
+    for (const [label, x, y] of [
+      ['和尚原(audit)', 107.14, 34.26],
+      ['和尚原(map_data)', 107.10, 34.33],
+      ['大散关', 107.11, 34.22],
+      ['商州', 109.94, 33.87],
+      ['秦州', 105.721, 34.581],
+    ]) {
+      for (const sk of ['s_nansong_1130', 's_nansong_1134', 's_nansong_a0']) {
+        assert(
+          hasPolPt(sk, '南宋', x, y) && !hasPolPt(sk, '金', x, y) && !hasPolPt(sk, '伪齐', x, y),
+          `${sk}: ${label} must belong to 南宋 (Wu Jie's Qinling defense line)`
+        );
+      }
     }
     for (const [label, x, y] of [
       ['襄阳', 112.14, 32.01],
@@ -4519,10 +4560,39 @@ async function runCartographyUiSuite(ctx) {
       ['信阳', 114.07, 32.13],
     ]) {
       assert(
+        hasPolPt('s_nansong_1134', '南宋', x, y) && !hasPolPt('s_nansong_1134', '伪齐', x, y) && !hasPolPt('s_nansong_1134', '金', x, y),
+        `s_nansong_1134 (1134–1137): ${label} must belong to 南宋 after Yue Fei's 1134 campaign`
+      );
+      assert(
         hasPolPt('s_nansong_a0', '南宋', x, y) && !hasPolPt('s_nansong_a0', '金', x, y),
-        `s_nansong_a0 (1134–1141): ${label} must belong to 南宋 after Yue Fei's 1134 campaign`
+        `s_nansong_a0 (1138–1140): ${label} must belong to 南宋 after Jin abolished Puppet Qi`
       );
     }
+    for (const [label, x, y] of [
+      ['大名府', 115.15, 36.28],
+      ['德州', 116.30, 37.45],
+      ['西安', 108.94, 34.34],
+      ['凤翔', 107.39, 34.52],
+      ['宝鸡', 107.14, 34.36],
+      ['陕州', 111.19, 34.65],
+      ['开封', 114.31, 34.80],
+      ['洛阳', 112.45, 34.62],
+      ['济南', 117.00, 36.67],
+    ]) {
+      assert(
+        hasPolPt('s_nansong_1134', '伪齐', x, y) && !hasPolPt('s_nansong_1134', '金', x, y),
+        `s_nansong_1134 (1134–1137): ${label} must belong to 伪齐`
+      );
+      assert(
+        hasPolPt('s_nansong_a0', '金', x, y) && !hasPolPt('s_nansong_a0', '南宋', x, y),
+        `s_nansong_a0 (1138–1140): ${label} must belong to 金 directly`
+      );
+    }
+    assert(
+      !snapshots.s_nansong_a0.polities.some((p) => p.title === '伪齐') &&
+        hasPolPt('s_nansong_a0', '金', 112.55, 37.87),
+      's_nansong_a0 (1138–1140) must omit Puppet Qi and place Taiyuan in Jin'
+    );
     assert(
       hasPolPt('s_nansong_1130', '南宋', 112.19, 30.35) &&
         hasPolPt('s_nansong_1130', '南宋', 113.69, 31.26) &&
@@ -4547,7 +4617,7 @@ async function runCartographyUiSuite(ctx) {
         hasPrefPt('s_nansong_1127', '析津府', 116.401, 39.901),
       's_nansong_1127 (1127–1130, pre-Fuping) must retain Song Shaanxi circuits (永兴军路/秦凤路/熙河路) and name Beijing as Yanjing Circuit / Xijinfu'
     );
-    for (const sk of ['s_nansong_1130', 's_nansong_a0']) {
+    for (const sk of ['s_nansong_1130', 's_nansong_1134', 's_nansong_a0']) {
       assert(
         hasPolPt(sk, '南宋', 105.721, 34.581) &&
           hasRegPt(sk, '利州路', 105.721, 34.581) &&
@@ -4692,7 +4762,7 @@ async function runCartographyUiSuite(ctx) {
         `${sk} must extend ${polName} (${eastReg} / ${northReg}) beyond the modern Heilongjiang–Ussuri border to the Sea of Japan and Lower Amur without overlapping 蒙古诸部`
       );
     }
-    for (const sk of ['s_nansong_1127', 's_nansong_1130', 's_nansong_a0', 's_nansong_a', 's_nansong_b0']) {
+    for (const sk of ['s_nansong_1127', 's_nansong_1130', 's_nansong_1134', 's_nansong_a0', 's_nansong_a', 's_nansong_b0']) {
       assert(
         hasPolPt(sk, '金', 133.5, 44.8) &&
           hasPolPt(sk, '金', 136.0, 48.8) &&
@@ -4764,12 +4834,12 @@ async function runCartographyUiSuite(ctx) {
         hasPolPt('s_zhanguo_a2', '秦', 110.92, 34.63),
       'Shaoliang (Hexi Commandery) must belong to 魏 in s_zhanguo_a & s_zhanguo_a1 (-403..-331 BCE) and transfer to 秦 in s_zhanguo_a2 (-330 BCE), while Hangu Pass ([110.92, 34.63]) is held by 秦 as its eastern gate from s_zhanguo_a onward'
     );
-    for (const sk of ['s_zhanguo_a', 's_zhanguo_a1', 's_zhanguo_a2', 's_zhanguo_b0', 's_zhanguo_b1', 's_zhanguo_b']) {
+    for (const sk of ['s_zhanguo_a', 's_zhanguo_a1', 's_zhanguo_a2', 's_zhanguo_b0', 's_zhanguo_b1', 's_zhanguo_b', 's_zhanguo_b2a']) {
       assert(
         hasPolPt(sk, '宋', 115.65, 34.42) &&
           hasPolPt(sk, '宋', 115.57, 35.07) &&
           hasPolPt(sk, '宋', 117.18, 34.26),
-        `${sk} (-403..-286 BCE) must include State of Song (宋) covering Shangqiu, Dingtao, and Pengcheng`
+        `${sk} (-403..-287 BCE) must include State of Song (宋) covering Shangqiu, Dingtao, and Pengcheng`
       );
     }
     for (const sk of ['s_zhanguo_b2', 's_zhanguo_c', 's_zhanguo_c2', 's_zhanguo_d', 's_zhanguo_e1', 's_zhanguo_e2', 's_zhanguo_e3']) {
@@ -4797,6 +4867,7 @@ async function runCartographyUiSuite(ctx) {
       's_zhanguo_b0',
       's_zhanguo_b1',
       's_zhanguo_b',
+      's_zhanguo_b2a',
       's_zhanguo_b2',
       's_zhanguo_c',
       's_zhanguo_c2',
@@ -4814,7 +4885,7 @@ async function runCartographyUiSuite(ctx) {
         `${sk} (-330..-222 BCE) must place Langya ([119.98, 35.65]) inside 齐 rather than 楚`
       );
     }
-    for (const sk of ['s_zhanguo_b', 's_zhanguo_b2', 's_zhanguo_c', 's_zhanguo_c2', 's_zhanguo_c3', 's_zhanguo_d', 's_zhanguo_e1']) {
+    for (const sk of ['s_zhanguo_b', 's_zhanguo_b2a', 's_zhanguo_b2', 's_zhanguo_c', 's_zhanguo_c2', 's_zhanguo_c3', 's_zhanguo_d', 's_zhanguo_e1']) {
       assert(
         hasPolPt(sk, '赵', 111.201, 40.251) && hasPolPt(sk, '赵', 114.551, 40.151),
         `${sk} (-300..-229 BCE) must include both Yunzhong and Dai inside 赵`
@@ -4943,6 +5014,135 @@ async function runCartographyUiSuite(ctx) {
       's_dongjin_c: 前秦 Shazhou western edge must include Dunhuang/Yumenguan without the 91.6E vertical block'
     );
     }
+  }
+
+  // Batch 1 regressions: BCE-to-CE caption strip, Western Han year-8 era, and PRC 2026 upper bound
+  {
+    const stripped = ctrl._stripLegendCaptionYear('前 60 — 公元 8 · 设西域都护府：西域三十六国正式纳入版图');
+    assert.strictEqual(
+      stripped,
+      '设西域都护府：西域三十六国正式纳入版图',
+      `BCE-to-CE legend caption must strip both endpoints cleanly, got: ${stripped}`
+    );
+    const xihanDyn = dynasties.find((d) => d.key === 'xihan');
+    const yr8Span = ctrl._resolveEraSpan(8, xihanDyn);
+    assert(
+      yr8Span && yr8Span[1] === '西汉居摄',
+      `Year 8 CE in Western Han must resolve to 西汉居摄 (not 初始), got: ${JSON.stringify(yr8Span)}`
+    );
+    const prcDyn = dynasties.find((d) => d.key === 'prc');
+    assert.strictEqual(prcDyn && prcDyn.toYear, 2026, 'PRC toYear must be 2026 to match inp-year and SEO bounds');
+    assert.strictEqual(ctrl.maxYear, 2026, 'Controller maxYear must be 2026');
+    const inpYear = ctrl._id('inp-year');
+    if (inpYear && typeof inpYear.getAttribute === 'function') {
+      ctrl._applyLocale();
+      assert.strictEqual(inpYear.getAttribute('max'), String(ctrl.maxYear), 'inp-year max must sync with ctrl.maxYear');
+    }
+  }
+
+  // Batch 2 regressions: settlement appear/eraNames calibration & anachronistic neighbor/lease labels
+  {
+    const findSt = (dk, ancient) => (dynasties.find((d) => d.key === dk).settlements || []).find((s) => s.ancient === ancient);
+    assert.strictEqual(findSt('xihan', '临羌').appear, -61, 'xihan 临羌 must appear in -61 BCE');
+    assert.strictEqual(ctrl._settlementAncient(findSt('sui', '东都洛阳'), 581), '洛阳');
+    assert.strictEqual(ctrl._settlementAncient(findSt('sui', '江都'), 581), '广陵');
+    assert.strictEqual(ctrl._settlementAncient(findSt('sui', '涿郡'), 581), '幽州');
+    assert.strictEqual(ctrl._settlementAncient(findSt('tang', '北都太原'), 618), '太原');
+    assert.strictEqual(ctrl._settlementAncient(findSt('tang', '安北都护府'), 650), '燕然都护府');
+    assert.strictEqual(ctrl._settlementAncient(findSt('tang', '安北都护府'), 665), '瀚海都护府');
+    assert.strictEqual(ctrl._settlementAncient(findSt('tang', '单于大都护府'), 650), '云中都护府');
+    assert.strictEqual(ctrl._settlementAncient(findSt('ming', '顺天府'), 1368), '北平府');
+    assert.strictEqual(findSt('ming', '嘉峪关').appear, 1372);
+    assert.strictEqual(findSt('ming', '山海关').appear, 1381);
+    assert.strictEqual(findSt('ming', '土木堡').appear, 1449);
+    assert.strictEqual(findSt('ming', '贵阳府').appear, 1413);
+    assert.strictEqual(ctrl._settlementAncient(findSt('ming', '贵阳府'), 1450), '贵州');
+
+    const titlesOf = (sk) => new Set((snapshots[sk].polities || []).map((p) => p.title));
+    assert(titlesOf('s_zhanguo_a').has('阿拉伯诸部') && titlesOf('s_qin').has('阿拉伯诸部'));
+    for (const sk of Object.keys(snapshots)) {
+      assert(!titlesOf(sk).has('大食诸部'), `${sk} must not use anachronistic 大食诸部`);
+    }
+    assert(titlesOf('s_tang_0').has('东印度诸邦') && !titlesOf('s_tang_0').has('波罗王朝'));
+    assert(titlesOf('s_tang_a5').has('波罗王朝'));
+    assert(titlesOf('s_nanbei_0').has('犍陀罗诸邦') && titlesOf('s_nanbei_0').has('笈多帝国'));
+    assert(titlesOf('s_nanbei_d1').has('北印度诸邦') && !titlesOf('s_nanbei_d1').has('笈多帝国'));
+    assert(!titlesOf('s_sui_c').has('扶南') && !titlesOf('s_sui_d').has('扶南'));
+    assert(titlesOf('s_qing_f0').has('交趾支那（法属）') && titlesOf('s_qing_1876').has('交趾支那（法属）'));
+    assert(titlesOf('s_qing_f').has('法属印度支那'));
+    assert(titlesOf('s_qing_g').has('旅大（俄租 · 1905日占）') && !titlesOf('s_qing_g').has('旅大（俄租）'));
+  }
+
+  // PR-3A regression: Northern Song 清源军 (960-977) retracted to Quanzhou-Zhangzhou western border
+  {
+    const hasPol = (sk, title, lng, lat) => {
+      const p = (snapshots[sk].polities || []).find((x) => x.title === title);
+      return Boolean(p && pointInShape(lng, lat, p.shape));
+    };
+    for (const [sk, westOwner] of [
+      ['s_beisong_a0', '南唐'],
+      ['s_beisong_a', '南唐'],
+      ['s_beisong_a2', '南唐'],
+      ['s_beisong_a3', '南唐'],
+      ['s_beisong_a4', '宋'],
+    ]) {
+      for (const [label, lng, lat] of [
+        ['寻乌东', 115.95, 25.15],
+        ['武平', 116.1, 25.1],
+        ['上杭', 116.42, 25.05],
+        ['永定', 116.73, 24.72],
+      ]) {
+        assert(
+          hasPol(sk, westOwner, lng, lat) && !hasPol(sk, '清源军', lng, lat),
+          `${sk}: ${label} ([${lng}, ${lat}]) must belong to ${westOwner}, not 清源军`
+        );
+      }
+      for (const [label, lng, lat] of [
+        ['龙岩', 117.03, 25.09],
+        ['漳州', 117.65, 24.51],
+        ['泉州', 118.67, 24.87],
+      ]) {
+        assert(
+          hasPol(sk, '清源军', lng, lat),
+          `${sk}: ${label} ([${lng}, ${lat}]) must remain inside 清源军`
+        );
+      }
+    }
+  }
+
+  // Batch 1 regression: Warring States-Qing chronology & copy errata
+  {
+    const dynOf = (key) => dynasties.find((d) => d.key === key);
+    const msOf = (dKey, year) => dynOf(dKey).milestones.find((m) => m.year === year);
+
+    const zgSeat = dynOf('zhanguo').seat;
+    assert(!zgSeat.startsWith('咸阳'), `zhanguo.seat must not start with 咸阳: ${zgSeat}`);
+    for (const cap of ['雍城', '栎阳', '咸阳', '洛阳']) {
+      assert(zgSeat.includes(cap), `zhanguo.seat must include ${cap}: ${zgSeat}`);
+    }
+
+    assert(msOf('xihan', -195).headline.includes('前196'));
+    assert(!msOf('xihan', -91).headline.includes('太史令'));
+    assert(msOf('donghan', 211).headline.includes('平定关中') && msOf('donghan', 211).headline.includes('214'));
+    assert(!msOf('sanguo', 255).headline.includes('司马懿卒后'));
+    assert(msOf('dongjin', 395).headline.includes('397'));
+    assert(msOf('dongjin', 399).headline.includes('天师道'));
+    assert(msOf('dongjin', 404).headline.startsWith('刘裕京口起兵讨平篡晋'));
+    assert(!msOf('nansong', 1275).headline.includes('南返冬都'));
+    assert(msOf('qing', 1669).headline.includes('1661'));
+    assert(msOf('qing', 1750).headline.includes('次年'));
+    assert(msOf('qing', 1787).headline.includes('次年'));
+    assert(msOf('qing', 1792).headline.includes('次年'));
+    assert(msOf('qing', 1876).headline.includes('1877—1878'));
+
+    assert(
+      snapshots.s_donghan_b0.caption.includes('（40）'),
+      `s_donghan_b0 caption must note (40) for Lu Fang: ${snapshots.s_donghan_b0.caption}`
+    );
+    assert(
+      snapshots.s_donghan_e1.caption.includes('平定关中') && !snapshots.s_donghan_e1.caption.includes('平定关陇'),
+      `s_donghan_e1 caption must say 平定关中: ${snapshots.s_donghan_e1.caption}`
+    );
   }
 }
 

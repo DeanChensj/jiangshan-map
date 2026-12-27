@@ -289,6 +289,48 @@
         })
         .join(' ');
       const url = `https://deanchen.me/jiangshan-map/?quiz=${isEra ? 'era' : 'locate'}`;
+      const modeZh = isEra ? '看图断代' : '舆图寻址';
+      const headZh =
+        q.isDaily && q.dailyDate
+          ? `江山时序 · 今日同卷（${formatDailyDateDot(q.dailyDate)}）`
+          : '江山时序 · 舆图小试';
+      const metricZh = isEra
+        ? `均差 ${Math.round(hist.reduce((a, e) => a + (Number(e.errYears) || 0), 0) / Math.max(1, hist.length))} 年`
+        : `均差 ${Math.round(hist.reduce((a, e) => a + (Number(e.km) || 0), 0) / Math.max(1, hist.length))} km`;
+      let bestLineEn = '';
+      let bestLineZh = '';
+      if (hist.length) {
+        let bestIdx = 1;
+        if (isEra) {
+          let bestErr = Number(hist[0].errYears) || 0;
+          let allExact = bestErr === 0;
+          for (let i = 1; i < hist.length; i++) {
+            const err = Number(hist[i].errYears) || 0;
+            if (err !== 0) allExact = false;
+            if (err < bestErr) {
+              bestErr = err;
+              bestIdx = i + 1;
+            }
+          }
+          bestLineEn = allExact
+            ? `All ${hist.length} exact`
+            : `Best: Q${bestIdx} (${bestErr === 0 ? 'exact' : `${Math.round(bestErr)} yr`})`;
+          bestLineZh = allExact
+            ? `${hist.length} 题全中当期`
+            : `最佳第 ${bestIdx} 题（${bestErr === 0 ? '正中当期' : `${Math.round(bestErr)}年差`}）`;
+        } else {
+          let bestKm = Number(hist[0].km) || 0;
+          for (let i = 1; i < hist.length; i++) {
+            const km = Number(hist[i].km) || 0;
+            if (km < bestKm) {
+              bestKm = km;
+              bestIdx = i + 1;
+            }
+          }
+          bestLineEn = `Best: Q${bestIdx} (${Math.round(bestKm)} km)`;
+          bestLineZh = `最佳第 ${bestIdx} 题（${Math.round(bestKm)} km）`;
+        }
+      }
       if (isEn) {
         const modeLbl = isEra ? 'Era Guess' : 'Pinpoint';
         const head =
@@ -298,17 +340,21 @@
         const metric = isEra
           ? `mean ${Math.round(hist.reduce((a, e) => a + (Number(e.errYears) || 0), 0) / Math.max(1, hist.length))} yr`
           : `mean ${Math.round(hist.reduce((a, e) => a + (Number(e.km) || 0), 0) / Math.max(1, hist.length))} km`;
-        return `${head}\n${modeLbl} ${q.score} / ${total} · ${rankShort} (${metric})\n${dots}\n${url}`;
+        const dotRow = bestLineEn ? `${dots} | ${bestLineEn}` : dots;
+        const cta =
+          q.isDaily && q.dailyDate
+            ? `Same 5 maps today — beat my score: ${url}`
+            : `Try ${modeLbl}: ${url}`;
+        return `${head}\n${modeLbl} ${q.score} / ${total} · ${rankShort} (${metric})\n${dotRow}\n${cta}`;
       }
-      const modeZh = isEra ? '看图断代' : '舆图寻址';
-      const headZh =
+      const dotRowZh = bestLineZh ? `${dots}｜${bestLineZh}` : dots;
+      const ctaZh =
         q.isDaily && q.dailyDate
-          ? `江山时序 · 今日同卷（${formatDailyDateDot(q.dailyDate)}）`
-          : '江山时序 · 舆图小试';
-      const metricZh = isEra
-        ? `均差 ${Math.round(hist.reduce((a, e) => a + (Number(e.errYears) || 0), 0) / Math.max(1, hist.length))} 年`
-        : `均差 ${Math.round(hist.reduce((a, e) => a + (Number(e.km) || 0), 0) / Math.max(1, hist.length))} km`;
-      return this._zh(`${headZh}\n${modeZh} ${q.score} / ${total} · ${rankShort}（${metricZh}）\n${dots}\n${url}`);
+          ? isEra
+            ? `今日全网同 5 题，来比比眼力：${url}`
+            : `今日全网同 5 题，来比比地望：${url}`
+          : `来试试${modeZh}：${url}`;
+      return this._zh(`${headZh}\n${modeZh} ${q.score} / ${total} · ${rankShort}（${metricZh}）\n${dotRowZh}\n${ctaZh}`);
     }
 
     _copyQuizShareText(btnEl) {
@@ -1897,12 +1943,8 @@
       this._id('challenge-question').innerHTML = renderQuestion(q, rank, total);
       const resultEl = this._id('challenge-result');
       if (resultEl && resultEl.classList) resultEl.classList.remove('is-hidden');
-      const starCta = escHtml(
-        this.uiStr('quiz_star_cta', '喜欢这个小挑战？去 GitHub 点颗 ★ Star')
-      );
       this._id('challenge-verdict').innerHTML =
-        `<span class="challenge-finish-verdict"><span>${escHtml(againMsg)}</span>` +
-        `<a class="challenge-star-link" href="https://github.com/DeanChensj/jiangshan-map" target="_blank" rel="noopener noreferrer">${starCta}</a></span>`;
+        `<span class="challenge-finish-verdict"><span>${escHtml(againMsg)}</span></span>`;
       if (typeof afterVerdict === 'function') afterVerdict();
 
       const copyBtn = this._id('act-copy-quiz-text');

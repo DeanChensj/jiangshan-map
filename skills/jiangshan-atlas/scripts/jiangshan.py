@@ -412,6 +412,8 @@ process.stdout.write(JSON.stringify(res));
         env=env,
         capture_output=True,
         text=True,
+        encoding="utf-8",
+        errors="replace",
         check=False,
     )
     if proc.returncode == 0 and proc.stdout.strip():
@@ -451,6 +453,8 @@ process.stdout.write(JSON.stringify(res));
         env=_chrome_env(),
         capture_output=True,
         text=True,
+        encoding="utf-8",
+        errors="replace",
         check=False,
     )
     if proc.returncode != 0:

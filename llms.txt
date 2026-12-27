@@ -108,7 +108,7 @@ For person inspections, `person.span` (solo) and `person.profiles[].span` (multi
 | `ming` | 明 / Ming | `1368` to `1644` | 应天府(南京) → 顺天府(北京) |
 | `qing` | 清 / Qing | `1644` to `1912` | 京师顺天府 (今北京) |
 | `roc` | 中华民国 / Republic of China | `1912` to `1949` | 北京(北洋) · 南京(国民政府) · 重庆(陪都) |
-| `prc` | 中华人民共和国 / Modern China | `1949` to `2027` | 北京 |
+| `prc` | 中华人民共和国 / Modern China | `1949` to `2026` | 北京 |
 
 ## 4. Static Topic Monographs & Encyclopedia Index (静态专题图志入口)
 

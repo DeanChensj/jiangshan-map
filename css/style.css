@@ -3236,17 +3236,6 @@ html[lang="en"] #gesture-guide {
   gap: 3px;
 }
 
-.challenge-star-link {
-  color: var(--vermilion);
-  text-decoration: none;
-  font-size: 12px;
-  font-weight: 500;
-}
-
-.challenge-star-link:hover {
-  text-decoration: underline;
-}
-
 /* Era Guess Quiz Controls & Dock */
 #viewport-frame.is-era-challenge.is-challenge-answered:not(.is-challenge-finished) #challenge-question {
   display: none;
@@ -9357,6 +9346,15 @@ html.has-mirror-banner #atlas-shell {
 .annot-close-btn:hover {
   background: rgba(43, 38, 34, 0.08);
   color: var(--text-main);
+}
+
+@media (max-width: 1180px) {
+  #workspace-body:not(.is-pane-collapsed) #annotate-bar .annot-btn-lbl {
+    display: none;
+  }
+  #workspace-body:not(.is-pane-collapsed) #annotate-bar #act-annot-export.is-flash .annot-btn-lbl {
+    display: inline;
+  }
 }
 
 #annotate-pin-editor {

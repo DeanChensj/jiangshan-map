@@ -998,6 +998,7 @@ async function runCoreDataSuite(ctx) {
     'setAnnotateTool',
     'undoAnnotation',
     'clearAnnotations',
+    'exportAnnotatedMap',
     '_onAnnotPointerDown',
     '_onAnnotPointerMove',
     '_onAnnotPointerUp',
