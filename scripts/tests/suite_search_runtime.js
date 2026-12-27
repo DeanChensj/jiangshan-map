@@ -1650,6 +1650,25 @@ async function runSearchRuntimeSuite(ctx) {
             `Expected "${pKey}" to collect >=${minStops} stops, got ${stops.length}`
           );
         }
+        // Exact five stops and their static source links remain present; 1075 geography is deferred.
+        {
+          const prof = loreData.PERSON_PROFILES.find((p) => p.key === 'shenkuo');
+          const stops = ctrl._collectPersonEvents(prof);
+          const { resolvePersonEventSourceKey } = require('../topics/pages/person');
+          for (const [year, phrase] of [[1063, '许将榜'], [1072, '卫朴'], [1075, '使契丹图抄'], [1081, '石油烟煤'], [1088, '梦溪笔谈']]) {
+            const id = `beisong:${year}`;
+            const lm = loreData.PLACE_LANDMARK_EVENTS.find((e) => e.id === id);
+            const stop = stops.find((e) => e.year === year && e.src === (year === 1088 ? 'M' : 'L') && e.textZh === lm.zh);
+            assert(stop && stop.textZh.includes(phrase), `Missing corrected Shen Kuo stop ${id}`);
+            if (year !== 1088) assert.deepStrictEqual(Array.from(stop.coord), Array.from(lm.coord));
+            assert.strictEqual(resolvePersonEventSourceKey(prof, stop, new Map(), loreData), `${year === 1088 ? 'milestone' : 'event'}:${id}`);
+            if (year === 1088) {
+              const standalone = { ...stop, src: 'L', coord: lm.coord, textZh: lm.zh };
+              assert.strictEqual(resolvePersonEventSourceKey(prof, standalone, new Map(), loreData), `event:${id}`);
+            }
+            assert(ctrl._queryQuickSearch(phrase).some((h) => h.kind === 'event' && h.year === year), phrase);
+          }
+        }
         ctrl.openPersonChronicle('羊祜,杜预', -1);
         assert(
           ctrl.activePerson &&
