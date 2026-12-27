@@ -7,12 +7,12 @@
     "polities": [
       "清",
       "s_ming_b0/菲律宾",
-      "马来亚（英属）",
+      "马来诸邦",
       "s_qing_a00/荷属东印度",
       "s_qing_d/阿曼",
       "柬埔寨",
       "s_qing_d/交趾支那",
-      "越南（阮朝）",
+      "越南",
       "s_qing_d/阿拉干",
       "缅甸",
       "s_qing_d/康提",
@@ -33,8 +33,8 @@
     "prefRef": "s_qing_1755",
     "regions": [
       "s_qing_a00/直隶~qing_g1",
-      "s_qing_a00/江苏~qing_g1",
-      "s_qing_a00/安徽~qing_g1",
+      "s_qing_a1/江苏~qing_g1",
+      "s_qing_a1/安徽~qing_g1",
       "s_qing_a00/山东~qing_g1",
       "s_qing_a00/山西~qing_g1",
       "s_qing_a00/河南~qing_g1",
@@ -42,8 +42,8 @@
       "s_qing_d/甘肃~qing_g3",
       "s_qing_a00/浙江~qing_g1",
       "s_qing_a00/江西~qing_g1",
-      "s_qing_a00/湖北~qing_g1",
-      "s_qing_a00/湖南~qing_g1",
+      "s_qing_a1/湖北~qing_g1",
+      "s_qing_a1/湖南~qing_g1",
       "s_qing_d/四川~qing_g3",
       "s_qing_a00/福建~qing_g1",
       "s_qing_a00/广东~qing_g1",
@@ -51,7 +51,7 @@
       "s_qing_d/云南~qing_g3",
       "s_qing_a00/贵州~qing_g1",
       "s_qing_a00/盛京~qing_g1",
-      "s_qing_a00/吉林~qing_g1",
+      "s_qing_d/吉林~qing_g1",
       "s_qing_b/黑龙江~qing_g1c",
       "s_qing_d/乌里雅苏台~qing_g3",
       "s_qing_d/伊犁（新疆）~qing_g3",
@@ -2940,9 +2940,9 @@
     },
     {
       "type": "Feature",
-      "id": "马来亚（英属）",
+      "id": "马来诸邦",
       "properties": {
-        "title": "马来亚（英属）",
+        "title": "马来诸邦",
         "tint": null,
         "role": "neighbor",
         "anchor": [116.68, 4.45]
@@ -8701,9 +8701,9 @@
     },
     {
       "type": "Feature",
-      "id": "越南（阮朝）",
+      "id": "越南",
       "properties": {
-        "title": "越南（阮朝）",
+        "title": "越南",
         "tint": null,
         "role": "neighbor",
         "anchor": [106.79, 16.84]

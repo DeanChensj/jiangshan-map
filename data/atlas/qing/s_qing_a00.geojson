@@ -321,17 +321,17 @@
     ],
     "regions": [
       "直隶~qing_g1",
-      "江苏~qing_g1",
-      "安徽~qing_g1",
+      "江南东~qing_g1",
+      "江南西~qing_g1",
       "山东~qing_g1",
       "山西~qing_g1",
       "河南~qing_g1",
       "陕西~qing_g1",
-      "甘肃~qing_g1",
+      "陇右~qing_g1",
       "浙江~qing_g1",
       "江西~qing_g1",
-      "湖北~qing_g1",
-      "湖南~qing_g1",
+      "湖广北~qing_g1",
+      "湖广南~qing_g1",
       "四川~qing_g1",
       "福建~qing_g1",
       "广东~qing_g1",
@@ -339,8 +339,8 @@
       "云南~qing_g1",
       "贵州~qing_g1",
       "盛京~qing_g1",
-      "吉林~qing_g1",
-      "黑龙江~qing_g1"
+      "宁古塔~qing_g1",
+      "索伦部~qing_g1"
     ]
   },
   "features": [
@@ -29704,9 +29704,9 @@
     },
     {
       "type": "Feature",
-      "id": "江苏~qing_g1",
+      "id": "江南东~qing_g1",
       "properties": {
-        "title": "江苏",
+        "title": "江南东",
         "category": "省",
         "anchor": [119.87, 32.89]
       },
@@ -30318,9 +30318,9 @@
     },
     {
       "type": "Feature",
-      "id": "安徽~qing_g1",
+      "id": "江南西~qing_g1",
       "properties": {
-        "title": "安徽",
+        "title": "江南西",
         "category": "省",
         "anchor": [117.16, 32.02]
       },
@@ -33598,9 +33598,9 @@
     },
     {
       "type": "Feature",
-      "id": "甘肃~qing_g1",
+      "id": "陇右~qing_g1",
       "properties": {
-        "title": "甘肃",
+        "title": "陇右",
         "category": "省",
         "anchor": [105.84, 36.24]
       },
@@ -35724,9 +35724,9 @@
     },
     {
       "type": "Feature",
-      "id": "湖北~qing_g1",
+      "id": "湖广北~qing_g1",
       "properties": {
-        "title": "湖北",
+        "title": "湖广北",
         "category": "省",
         "anchor": [112.89, 31.16]
       },
@@ -36489,9 +36489,9 @@
     },
     {
       "type": "Feature",
-      "id": "湖南~qing_g1",
+      "id": "湖广南~qing_g1",
       "properties": {
-        "title": "湖南",
+        "title": "湖广南",
         "category": "省",
         "anchor": [111.37, 27.38]
       },
@@ -43242,9 +43242,9 @@
     },
     {
       "type": "Feature",
-      "id": "吉林~qing_g1",
+      "id": "宁古塔~qing_g1",
       "properties": {
-        "title": "吉林",
+        "title": "宁古塔",
         "category": "将军辖区",
         "anchor": [133.63, 44.69]
       },
@@ -44714,9 +44714,9 @@
     },
     {
       "type": "Feature",
-      "id": "黑龙江~qing_g1",
+      "id": "索伦部~qing_g1",
       "properties": {
-        "title": "黑龙江",
+        "title": "索伦部",
         "category": "将军辖区",
         "anchor": [131.18, 48.94]
       },

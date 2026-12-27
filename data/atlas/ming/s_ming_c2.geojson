@@ -2,12 +2,12 @@
   "type": "FeatureCollection",
   "license": "Approximate historical boundaries for illustration, not surveyed borders. When reusing, credit Jiangshan Atlas (https://github.com/DeanChensj/jiangshan-map) and the sources in data/atlas/README.md. Prefecture-level (郡/州/府) boundaries derive from CHGIS V6 and the Hartwell China Historical GIS: academic, non-commercial use only; do not redistribute; not licensed under GPL-3.0.",
   "snapshot": {
-    "caption": "1643 — 1644 · 李自成破潼关入秦与张献忠据湖广：大顺据秦豫、大西据湘鄂",
+    "caption": "1643 — 1644 · 李自成破潼关入秦与张献忠据湖广：李自成据秦豫（1644 建大顺）、大西据湘鄂",
     "note": "两京十三布政使司：李自成据秦豫鄂北，张献忠据湖广",
     "polities": [
       "明",
       "清",
-      "大顺",
+      "李自成",
       "大西",
       "s_ming_a/马来诸苏丹国",
       "s_ming_a/朝鲜",
@@ -37,8 +37,8 @@
     ],
     "prefRef": "s_ming_b",
     "regions": [
-      "s_ming_a0/北直隶",
-      "s_ming_0a/南直隶",
+      "s_ming_b0/北直隶",
+      "s_ming_a2/南直隶",
       "s_ming_0a/山东",
       "s_ming_0b/山西",
       "s_ming_0a/河南",
@@ -51,7 +51,7 @@
       "s_ming_0a/广东",
       "s_ming_0d/广西",
       "s_ming_0d/云南",
-      "s_ming_0d/贵州"
+      "s_ming_1409/贵州"
     ]
   },
   "features": [
@@ -1850,9 +1850,9 @@
     },
     {
       "type": "Feature",
-      "id": "大顺",
+      "id": "李自成",
       "properties": {
-        "title": "大顺",
+        "title": "李自成",
         "role": "rival",
         "tint": "#c86428",
         "anchor": [108.5, 35.5]

@@ -1208,7 +1208,7 @@ async function runStoryPerfSuite(ctx) {
 
     for (const [sid, title, maxPieces] of [
       ['s_yuan_b', '元', 3],
-      ['s_yuan_b', '天完 · 陈友谅', 1],
+      ['s_yuan_b', '天完 · 陈汉', 1],
       ['s_yuan_c', '元', 4],
       ['s_yuan_c', '吴（朱元璋）', 1],
       ['s_ming_0a', '北元', 1],

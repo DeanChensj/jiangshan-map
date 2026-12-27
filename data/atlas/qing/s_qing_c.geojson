@@ -2,11 +2,11 @@
   "type": "FeatureCollection",
   "license": "Approximate historical boundaries for illustration, not surveyed borders. When reusing, credit Jiangshan Atlas (https://github.com/DeanChensj/jiangshan-map) and the sources in data/atlas/README.md. Prefecture-level (郡/州/府) boundaries derive from CHGIS V6 and the Hartwell China Historical GIS: academic, non-commercial use only; do not redistribute; not licensed under GPL-3.0.",
   "snapshot": {
-    "caption": "1720 — 1755 · 驱准入藏与平定青海：设驻藏大臣、西宁办事大臣，《恰克图条约》",
+    "caption": "1720 — 1755 · 驱准入藏与平定青海：1720 清军入藏，1724 设西宁办事大臣，1727 始设驻藏大臣",
     "note": "府州政区：覆盖内地十八省及东北",
     "polities": [
       "清",
-      "西藏（驻藏大臣）",
+      "西藏",
       "s_ming_b0/菲律宾",
       "s_qing_b/锡兰",
       "s_qing_a00/马来诸邦",
@@ -36,8 +36,8 @@
     ],
     "regions": [
       "s_qing_a00/直隶~qing_g1",
-      "s_qing_a00/江苏~qing_g1",
-      "s_qing_a00/安徽~qing_g1",
+      "s_qing_a1/江苏~qing_g1",
+      "s_qing_a1/安徽~qing_g1",
       "s_qing_a00/山东~qing_g1",
       "s_qing_a00/山西~qing_g1",
       "s_qing_a00/河南~qing_g1",
@@ -45,8 +45,8 @@
       "甘肃~qing_g2",
       "s_qing_a00/浙江~qing_g1",
       "s_qing_a00/江西~qing_g1",
-      "s_qing_a00/湖北~qing_g1",
-      "s_qing_a00/湖南~qing_g1",
+      "s_qing_a1/湖北~qing_g1",
+      "s_qing_a1/湖南~qing_g1",
       "四川~qing_g2",
       "s_qing_a00/福建~qing_g1",
       "s_qing_a00/广东~qing_g1",
@@ -54,7 +54,7 @@
       "云南~qing_g2",
       "s_qing_a00/贵州~qing_g1",
       "s_qing_a00/盛京~qing_g1",
-      "s_qing_a00/吉林~qing_g1",
+      "s_qing_a00/宁古塔~qing_g1",
       "s_qing_b/黑龙江~qing_g1c",
       "s_qing_b/乌里雅苏台~qing_g1c",
       "s_qing_b1/台湾"
@@ -3141,9 +3141,9 @@
     },
     {
       "type": "Feature",
-      "id": "西藏（驻藏大臣）",
+      "id": "西藏",
       "properties": {
-        "title": "西藏（驻藏大臣）",
+        "title": "西藏",
         "tint": "#d4a017",
         "role": "protectorate",
         "anchor": [90.99, 32.65]

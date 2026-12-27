@@ -40,17 +40,17 @@
     "prefRef": "s_qing_a0",
     "regions": [
       "s_qing_a00/直隶~qing_g1",
-      "s_qing_a00/江苏~qing_g1",
-      "s_qing_a00/安徽~qing_g1",
+      "s_qing_a00/江南东~qing_g1",
+      "s_qing_a00/江南西~qing_g1",
       "s_qing_a00/山东~qing_g1",
       "s_qing_a00/山西~qing_g1",
       "s_qing_a00/河南~qing_g1",
       "s_qing_a00/陕西~qing_g1",
-      "s_qing_a00/甘肃~qing_g1",
+      "s_qing_a00/陇右~qing_g1",
       "s_qing_a00/浙江~qing_g1",
       "s_qing_a00/江西~qing_g1",
-      "s_qing_a00/湖北~qing_g1",
-      "s_qing_a00/湖南~qing_g1",
+      "s_qing_a00/湖广北~qing_g1",
+      "s_qing_a00/湖广南~qing_g1",
       "s_qing_a00/四川~qing_g1",
       "s_qing_a00/福建~qing_g1",
       "s_qing_a00/广东~qing_g1",
@@ -58,8 +58,8 @@
       "s_qing_a00/云南~qing_g1",
       "s_qing_a00/贵州~qing_g1",
       "s_qing_a00/盛京~qing_g1",
-      "s_qing_a00/吉林~qing_g1",
-      "s_qing_a00/黑龙江~qing_g1"
+      "s_qing_a00/宁古塔~qing_g1",
+      "s_qing_a00/索伦部~qing_g1"
     ]
   },
   "features": [
