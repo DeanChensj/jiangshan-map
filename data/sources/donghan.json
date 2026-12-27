@@ -1,5 +1,6 @@
 {
   "event:donghan:102": [{ "w": "houhanshu", "loc": "卷47 班超传 永元十二年上疏求归；十四年八月至洛阳、九月卒", "url": "https://zh.wikisource.org/wiki/後漢書/卷47#班超", "note": "上疏年份本传作永元十二年（100），《通鉴考异》另举十三年（101）之说；十四年（102）八月抵洛阳、九月卒" }],
+  "event:donghan:166": [{ "w": "houhanshu", "loc": "卷88 西域传 大秦国 延熹九年安敦遣使自日南徼外奉献", "url": "https://zh.wikisource.org/wiki/後漢書/卷88" }],
   "event:donghan:187": [{ "w": "sgz", "loc": "卷49 吴书四 士燮传 领交趾太守，中原丧乱而交州独安", "url": "https://zh.wikisource.org/wiki/三國志/卷49" }],
   "event:donghan:191": [{ "w": "houhanshu", "loc": "卷9 帝纪第九 孝献帝 （初平）三年春正月 袁绍及公孙瓒战于界桥，瓒军大败", "url": "https://zh.wikisource.org/wiki/後漢書/卷9" }, { "w": "zztj", "loc": "卷60 汉纪五十二 初平三年正月 追至界桥，瓒敛兵还战，义复破之，遂到瓒营，拔其牙门，馀众皆走", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷060" }],
   "event:donghan:191c": [{ "w": "sgz", "loc": "卷8 魏书八 张鲁传 据汉中行五斗米道，置祭酒、义舍", "url": "https://zh.wikisource.org/wiki/三國志/卷08" }],
@@ -35,7 +36,12 @@
   "event:donghan:215b": [{ "w": "sgz", "loc": "卷54 吴书 鲁肃传 鲁肃住益阳，与关羽单刀俱会，备遂割湘水为界", "url": "https://zh.wikisource.org/wiki/三國志/卷54" }, { "w": "zztj", "loc": "卷67 汉纪五十九 建安二十年 刘备与孙权分荆州，以湘水为界", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷067" }],
   "event:donghan:216": [{ "w": "sgz", "loc": "卷1 魏书 武帝纪 建安二十年省云中、定襄、五原、朔方郡合以为新兴郡；二十一年五月进爵魏王、七月南单于呼厨泉来朝因留于邺", "url": "https://zh.wikisource.org/wiki/三國志/卷01" }, { "w": "houhanshu", "loc": "卷89 南匈奴传 建安二十一年呼厨泉入朝，曹操因留之，使右贤王去卑监其国", "url": "https://zh.wikisource.org/wiki/後漢書/卷89" }, { "w": "zztj", "loc": "卷67 汉纪五十九 建安二十一年七月分其众为五部，居并州境内", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷067" }],
   "event:donghan:219g": [{ "w": "sgz", "loc": "卷40 蜀书 刘封传 建安二十四年取房陵、上庸、西城三郡" }],
+  "event:donghan:25": [{ "w": "houhanshu", "loc": "卷1上 光武帝纪上 建武元年六月即位、冬十月定都洛阳", "url": "https://zh.wikisource.org/wiki/後漢書/卷1上" }],
+  "event:donghan:25b": [{ "w": "houhanshu", "loc": "卷13 隗嚣公孙述列传 建武元年四月自立天子、号成家建元龙兴；建武十二年十一月败亡", "url": "https://zh.wikisource.org/wiki/後漢書/卷13" }],
+  "event:donghan:32": [{ "w": "houhanshu", "loc": "卷23 窦融列传 建武八年夏车驾与窦融五郡之兵会高平第一", "url": "https://zh.wikisource.org/wiki/後漢書/卷23" }],
+  "event:donghan:57": [{ "w": "houhanshu", "loc": "卷85 东夷列传 倭 建武中元二年倭奴国奉贡朝贺，光武赐印绶", "url": "https://zh.wikisource.org/wiki/後漢書/卷85" }, { "w": "houhanshu", "loc": "卷1下 光武帝纪下 中元二年倭奴国奉献", "url": "https://zh.wikisource.org/wiki/後漢書/卷1下" }],
   "event:donghan:68": [{ "w": "luoyangqielanji", "loc": "卷4 城西 白马寺", "url": "https://zh.wikisource.org/wiki/洛陽伽藍記/卷四" }, { "w": "weishu", "loc": "卷114 释老志 白马负经而至 汉因立白马寺于洛城雍门西", "url": "https://zh.wikisource.org/wiki/魏書/卷114", "note": "二书皆未载建寺确年" }],
+  "event:donghan:69": [{ "w": "houhanshu", "loc": "卷86 南蛮西南夷列传 哀牢夷 永平十二年柳貌遣子内属、置永昌郡", "url": "https://zh.wikisource.org/wiki/後漢書/卷86" }],
   "event:donghan:73": [{ "w": "houhanshu", "loc": "卷47 班超传 于阗王广德杀匈奴使者", "url": "https://zh.wikisource.org/wiki/後漢書/卷47#班超" }, { "w": "zztj", "loc": "卷45 汉纪三十七 永平十六年", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷045" }],
   "event:donghan:73b": [{ "w": "houhanshu", "loc": "卷47 班超传 鄯善王广纳子为质", "url": "https://zh.wikisource.org/wiki/後漢書/卷47#班超", "note": "所指为古鄯善国，史料未载会见确切城址，现点位仅作示意" }, { "w": "zztj", "loc": "卷45 汉纪三十七 永平十六年", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷045" }],
   "event:donghan:94": [{ "w": "houhanshu", "loc": "卷47 班超传 永元六年讨焉耆", "url": "https://zh.wikisource.org/wiki/後漢書/卷47#班超", "note": "年份从《后汉书》卷47、卷88作永元六年（94）；袁宏《后汉纪》卷13另系于永元七年春三月" }],
@@ -59,6 +65,14 @@
   "milestone:donghan:29": [{ "w": "houhanshu", "loc": "卷1上 光武帝纪上 建武五年窦融遣使归附，耿弇平张步，交趾牧邓让率七郡归附", "url": "https://zh.wikisource.org/wiki/後漢書/卷001上" }, { "w": "houhanshu", "loc": "卷17 岑彭传 岑彭移檄江南，交趾牧邓让率江夏等七郡遣使贡献", "url": "https://zh.wikisource.org/wiki/後漢書/卷017" }, { "w": "houhanshu", "loc": "卷19 耿弇传 建武五年十月克临淄降张步定齐地", "url": "https://zh.wikisource.org/wiki/後漢書/卷019" }, { "w": "houhanshu", "loc": "卷23 窦融传 建武五年遣长史刘钧奉书归汉", "url": "https://zh.wikisource.org/wiki/後漢書/卷023" }, { "w": "zztj", "loc": "卷41 汉纪三十三 建武五年", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷041" }],
   "milestone:donghan:32": [{ "w": "houhanshu", "loc": "卷1下 光武帝纪下 建武八年亲征隗嚣至高平第一城，十年十月平隗纯定陇右", "url": "https://zh.wikisource.org/wiki/後漢書/卷001下" }, { "w": "houhanshu", "loc": "卷13 隗嚣传 建武八年光武会窦融合围隗嚣，十年平陇右", "url": "https://zh.wikisource.org/wiki/後漢書/卷013" }, { "w": "zztj", "loc": "卷42 汉纪三十四 建武八年、十年", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷042" }],
   "milestone:donghan:36": [{ "w": "houhanshu", "loc": "卷1下 光武帝纪下 建武十二年十一月大司马吴汉克成都，公孙述重伤卒，巴蜀平", "url": "https://zh.wikisource.org/wiki/後漢書/卷001下" }, { "w": "houhanshu", "loc": "卷13 公孙述传 建武十二年吴汉破公孙述平蜀", "url": "https://zh.wikisource.org/wiki/後漢書/卷013" }, { "w": "houhanshu", "loc": "卷18 吴汉传 建武十二年攻拔成都灭公孙述", "url": "https://zh.wikisource.org/wiki/後漢書/卷018" }, { "w": "zztj", "loc": "卷43 汉纪三十五 建武十二年", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷043" }],
+  "milestone:donghan:39": [{ "w": "houhanshu", "loc": "卷1下 光武帝纪下 建武十五年六月后诏州郡检核垦田和户口；十六年度田不实", "url": "https://zh.wikisource.org/wiki/後漢書/卷1下" }],
+  "milestone:donghan:43": [{ "w": "houhanshu", "loc": "卷24 马援列传 建武十八年出征交趾、十九年平定", "url": "https://zh.wikisource.org/wiki/後漢書/卷24" }, { "w": "shuijingzhu", "loc": "卷36 引《林邑记》建武十九年马援树铜柱于象林南界", "url": "https://zh.wikisource.org/wiki/水經注/36" }],
+  "milestone:donghan:48": [{ "w": "houhanshu", "loc": "卷89 南匈奴列传 建武二十四年比立呼韩邪单于；二十六年徙西河美稷", "url": "https://zh.wikisource.org/wiki/後漢書/卷89" }],
   "milestone:donghan:57": [{ "w": "houhanshu", "loc": "卷1下 光武帝纪下 中元二年正月、二月；卷85 东夷列传 倭传", "url": "https://zh.wikisource.org/wiki/後漢書/卷001下" }],
-  "milestone:donghan:68": [{ "w": "weishu", "loc": "卷114 释老志 白马负经而至 汉因立白马寺于洛城雍门西", "url": "https://zh.wikisource.org/wiki/魏書/卷114", "note": "二书皆未载建寺确年" }, { "w": "luoyangqielanji", "loc": "卷4 城西 白马寺", "url": "https://zh.wikisource.org/wiki/洛陽伽藍記/卷四" }]
+  "milestone:donghan:68": [{ "w": "weishu", "loc": "卷114 释老志 白马负经而至 汉因立白马寺于洛城雍门西", "url": "https://zh.wikisource.org/wiki/魏書/卷114", "note": "二书皆未载建寺确年" }, { "w": "luoyangqielanji", "loc": "卷4 城西 白马寺", "url": "https://zh.wikisource.org/wiki/洛陽伽藍記/卷四" }],
+  "milestone:donghan:69": [{ "w": "houhanshu", "loc": "卷76 循吏列传 王景 永平十二年夏修渠筑堤、十三年夏渠成", "url": "https://zh.wikisource.org/wiki/後漢書/卷76" }],
+  "milestone:donghan:73": [{ "w": "houhanshu", "loc": "卷47 班梁列传 班超 永平十六年窦固出征、班超使西域", "url": "https://zh.wikisource.org/wiki/後漢書/卷47" }, { "w": "houhanshu", "loc": "卷88 西域传 永平十六年取伊吾、复通西域；次年置都护", "url": "https://zh.wikisource.org/wiki/後漢書/卷88" }],
+  "milestone:donghan:89": [{ "w": "houhanshu", "loc": "卷23 窦融列传 窦宪 永元元年稽落山、燕然勒铭", "url": "https://zh.wikisource.org/wiki/後漢書/卷23" }, { "w": "houhanshu", "loc": "卷4 孝和孝殇帝纪 永元元年夏六月稽落山、燕然山", "url": "https://zh.wikisource.org/wiki/後漢書/卷4" }],
+  "milestone:donghan:91": [{ "w": "houhanshu", "loc": "卷4 孝和孝殇帝纪 永元三年金微山", "url": "https://zh.wikisource.org/wiki/後漢書/卷4" }, { "w": "houhanshu", "loc": "卷23 窦融列传 窦宪 永元三年遣耿夔击北匈奴", "url": "https://zh.wikisource.org/wiki/後漢書/卷23" }],
+  "milestone:donghan:97": [{ "w": "houhanshu", "loc": "卷88 西域传 安息国 永元九年遣甘英使大秦、抵条支临海而返", "url": "https://zh.wikisource.org/wiki/後漢書/卷88" }]
 }
