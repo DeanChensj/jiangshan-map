@@ -3135,10 +3135,10 @@ async function runTraceGenealogySuite(ctx) {
     const gy250 = ctrl._resolveEraPlaceAt(106.24, 36.01, getDyn('sanguo'), snapshots.s_sanguo, null, undefined, 250);
     assert(gy250.polity === '魏' && gy250.regionObjs.some((r) => r.title === '雍州'), 's_sanguo 固原 must still bridge border sliver to 雍州');
 
-    for (const [dk, sk, yr] of [
-      ['xihan', 's_xihan_b', -100],
-      ['donghan', 's_donghan', 100],
-      ['dongjin', 's_dongjin_c', 383],
+    for (const [dk, sk, yr, expectedReg] of [
+      ['xihan', 's_xihan_b', -100, '交趾刺史部'],
+      ['donghan', 's_donghan', 100, '交趾刺史部'],
+      ['dongjin', 's_dongjin_c', 383, '交州'],
     ]) {
       for (const [city, lng, lat] of [
         ['三亚', 109.51, 18.25],
@@ -3146,8 +3146,8 @@ async function runTraceGenealogySuite(ctx) {
       ]) {
         const hit = ctrl._resolveEraPlaceAt(lng, lat, getDyn(dk), snapshots[sk], null, undefined, yr);
         assert(
-          hit.regionObjs.some((r) => r.title === '交州'),
-          `${sk} ${city} must map to 交州 (got ${hit.regionObjs.map((r) => r.title).join(',')})`
+          hit.regionObjs.some((r) => r.title === expectedReg),
+          `${sk} ${city} must map to ${expectedReg} (got ${hit.regionObjs.map((r) => r.title).join(',')})`
         );
       }
     }

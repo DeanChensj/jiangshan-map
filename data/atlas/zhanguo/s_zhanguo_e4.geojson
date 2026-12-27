@@ -10,8 +10,8 @@
       "s_zhanguo_c2/楚",
       "s_zhanguo_e3/燕",
       "s_zhanguo_e2/代",
-      "s_zhanguo_a/南越",
-      "s_zhanguo_a/闽越",
+      "s_zhanguo_a/岭南百越",
+      "s_zhanguo_a/闽越诸部",
       "s_zhanguo_a/狮子国",
       "s_zhanguo_a/安息",
       "s_zhanguo_a/阿拉伯诸部",
@@ -37,7 +37,7 @@
     "prefectures": [
       "s_zhanguo_a/关中（内史）",
       "s_zhanguo_c/陇西郡",
-      "s_zhanguo_a/上郡",
+      "s_zhanguo_a2/上郡",
       "s_zhanguo_b2/河东郡",
       "s_zhanguo_a/上党郡",
       "s_zhanguo_c2/太原郡",
@@ -66,7 +66,7 @@
     "regions": [
       "s_zhanguo_a/关中（内史）",
       "s_zhanguo_c/陇西郡",
-      "s_zhanguo_a/上郡",
+      "s_zhanguo_a2/上郡",
       "s_zhanguo_b2/河东郡",
       "s_zhanguo_a/上党郡",
       "s_zhanguo_c2/太原郡",

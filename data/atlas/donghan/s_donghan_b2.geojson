@@ -30,19 +30,19 @@
       "s_zhanguo_a/岛夷诸部"
     ],
     "regions": [
-      "s_xihan_b2/司隶",
-      "s_xihan_a/豫州",
-      "s_xihan_a/冀州",
-      "s_xihan_a/兖州",
-      "s_xihan_a/徐州",
-      "s_xihan_a/青州",
-      "s_xihan_b3a/荆州",
+      "s_xihan_b/司隶",
+      "s_xihan_b/豫州",
+      "s_xihan_b/冀州",
+      "s_xihan_b/兖州",
+      "s_xihan_b/徐州",
+      "s_xihan_b/青州",
+      "s_xihan_b/荆州",
       "s_donghan_a/扬州",
-      "s_xihan_b3/益州",
+      "s_xihan_b/益州",
       "s_donghan_a/凉州",
-      "s_xihan_b2/并州",
+      "s_xihan_b/并州",
       "s_donghan_a/幽州",
-      "s_xihan_b3a/交州"
+      "s_xihan_b/交趾刺史部"
     ]
   },
   "features": [

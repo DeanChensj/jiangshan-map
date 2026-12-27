@@ -37,18 +37,18 @@
     ],
     "regions": [
       "s_tang_a1/关内道",
-      "s_tang_0/河南道",
+      "s_tang_a1/河南道",
       "s_tang_a1/河东道",
       "s_tang_a4/河北道",
-      "s_tang_0/山南东道",
-      "s_tang_0/山南西道",
+      "s_tang_a1/山南东道",
+      "s_tang_a1/山南西道",
       "s_tang_a/陇右道",
-      "s_tang_0/淮南道",
-      "s_tang_0/江南东道",
-      "s_tang_0/江南西道",
-      "s_tang_0/黔中道",
-      "s_tang_0/剑南道",
-      "s_tang_0/岭南道"
+      "s_tang_a1/淮南道",
+      "s_tang_a1/江南东道",
+      "s_tang_a1/江南西道",
+      "s_tang_a1/黔中道",
+      "s_tang_a1/剑南道",
+      "s_tang_a1/岭南道"
     ]
   },
   "features": [

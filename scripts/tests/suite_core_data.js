@@ -495,7 +495,11 @@ async function runCoreDataSuite(ctx) {
   for (const c of corridors) {
     assert(enLocale.corridors && enLocale.corridors[c.key], `Missing English translation for corridor ${c.key}`);
   }
-  const zhouExceptions = new Set(['贵州', '北朝幽州', '曹魏徐州', '南阳邓州', '酒泉瓜州']);
+  const zhouExceptions = new Set([
+    '贵州', '北朝幽州', '曹魏徐州', '南阳邓州', '酒泉瓜州',
+    '关中诸州', '陇右诸州', '河东诸州', '河北诸州', '河南诸州', '海岱诸州',
+    '淮海诸州', '江表诸州', '荆襄诸州', '梁益诸州', '岭南诸州', '辽东诸州',
+  ]);
   for (const [zhKey, enVal] of Object.entries((enLocale && enLocale.dict) || {})) {
     if (zhKey.length >= 2 && zhKey.length <= 4 && zhKey.endsWith('州') && !zhouExceptions.has(zhKey)) {
       assert(

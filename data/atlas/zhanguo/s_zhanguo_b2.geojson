@@ -15,8 +15,8 @@
       "楚",
       "s_zhanguo_b/燕",
       "s_zhanguo_a/义渠",
-      "s_zhanguo_a/南越",
-      "s_zhanguo_a/闽越",
+      "s_zhanguo_a/岭南百越",
+      "s_zhanguo_a/闽越诸部",
       "s_zhanguo_a/狮子国",
       "s_zhanguo_b0/塞琉古王国",
       "s_zhanguo_a/阿拉伯诸部",
@@ -41,7 +41,7 @@
     ],
     "prefectures": [
       "s_zhanguo_a/关中（内史）",
-      "s_zhanguo_a/上郡",
+      "s_zhanguo_a2/上郡",
       "河东郡",
       "s_zhanguo_a/上党郡",
       "s_zhanguo_b/代郡",
@@ -58,7 +58,7 @@
     ],
     "regions": [
       "s_zhanguo_a/关中（内史）",
-      "s_zhanguo_a/上郡",
+      "s_zhanguo_a2/上郡",
       "河东郡",
       "s_zhanguo_a/上党郡",
       "s_zhanguo_b/代郡",

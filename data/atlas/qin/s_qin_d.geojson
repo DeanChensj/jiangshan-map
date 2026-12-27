@@ -9,7 +9,7 @@
       "s_qin_c/赵、代",
       "s_qin_c/齐",
       "s_qin_c/燕",
-      "南越~2",
+      "南海（赵佗）~2",
       "s_qin_c/闽越",
       "s_qin/狮子国",
       "s_qin/安息",
@@ -60,8 +60,8 @@
       "s_zhanguo_b0/巴郡",
       "s_zhanguo_c/南郡",
       "s_zhanguo_e5/九江郡",
-      "s_zhanguo_e5/鄣郡",
-      "s_zhanguo_e5/会稽郡",
+      "s_zhanguo_e6/鄣郡",
+      "s_zhanguo_e6/会稽郡",
       "s_zhanguo_c/黔中郡",
       "s_zhanguo_e5/长沙郡",
       "s_qin/闽中郡",
@@ -71,8 +71,8 @@
       "s_qin_a/云中郡",
       "s_qin_a/雁门郡",
       "s_qin_a/右北平郡",
-      "s_zhanguo_e5/东海郡",
-      "s_zhanguo_e5/泗水郡"
+      "s_qin_a/东海郡",
+      "s_zhanguo_e6/泗水郡"
     ],
     "regions": [
       "s_zhanguo_a/关中（内史）",
@@ -102,16 +102,16 @@
       "s_zhanguo_b0/巴郡",
       "s_zhanguo_c/南郡",
       "s_zhanguo_e5/九江郡",
-      "s_zhanguo_e5/鄣郡",
-      "s_zhanguo_e5/会稽郡",
+      "s_zhanguo_e6/鄣郡",
+      "s_zhanguo_e6/会稽郡",
       "s_zhanguo_c/黔中郡",
       "s_zhanguo_e5/长沙郡",
       "s_qin/闽中郡",
       "s_qin/南海郡",
       "s_qin/象郡",
       "s_qin/桂林郡",
-      "s_zhanguo_e5/东海郡",
-      "s_zhanguo_e5/泗水郡",
+      "s_qin_a/东海郡",
+      "s_zhanguo_e6/泗水郡",
       "s_qin_a/云中郡",
       "s_qin_a/雁门郡",
       "s_qin_a/右北平郡"
@@ -3267,9 +3267,9 @@
     },
     {
       "type": "Feature",
-      "id": "南越",
+      "id": "南海（赵佗）",
       "properties": {
-        "title": "南越",
+        "title": "南海（赵佗）",
         "role": "rival",
         "tint": "#7d5a38",
         "anchor": [110.3, 24.2]
@@ -4733,9 +4733,9 @@
     },
     {
       "type": "Feature",
-      "id": "南越~2",
+      "id": "南海（赵佗）~2",
       "properties": {
-        "title": "南越",
+        "title": "南海（赵佗）",
         "role": "rival",
         "tint": "#7d5a38",
         "anchor": [114.5, 24]

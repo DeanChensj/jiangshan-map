@@ -31,18 +31,18 @@
       "流求"
     ],
     "regions": [
-      "雍州诸郡",
-      "陇右诸郡",
-      "河东诸郡",
-      "河北诸郡",
-      "河南诸郡",
-      "海岱诸郡",
-      "淮海诸郡",
-      "江表诸郡",
-      "荆襄诸郡",
-      "梁益诸郡",
-      "岭南诸郡",
-      "辽东诸郡"
+      "关中诸州",
+      "陇右诸州",
+      "河东诸州",
+      "河北诸州",
+      "河南诸州",
+      "海岱诸州",
+      "淮海诸州",
+      "江表诸州",
+      "荆襄诸州",
+      "梁益诸州",
+      "岭南诸州",
+      "辽东诸州"
     ]
   },
   "features": [
@@ -8205,10 +8205,10 @@
     },
     {
       "type": "Feature",
-      "id": "雍州诸郡",
+      "id": "关中诸州",
       "properties": {
-        "title": "雍州诸郡",
-        "category": "郡区",
+        "title": "关中诸州",
+        "category": "州区",
         "anchor": [107.81, 37.55]
       },
       "geometry": {
@@ -8705,10 +8705,10 @@
     },
     {
       "type": "Feature",
-      "id": "陇右诸郡",
+      "id": "陇右诸州",
       "properties": {
-        "title": "陇右诸郡",
-        "category": "郡区",
+        "title": "陇右诸州",
+        "category": "州区",
         "anchor": [103.03, 36.72]
       },
       "geometry": {
@@ -9454,10 +9454,10 @@
     },
     {
       "type": "Feature",
-      "id": "河东诸郡",
+      "id": "河东诸州",
       "properties": {
-        "title": "河东诸郡",
-        "category": "郡区",
+        "title": "河东诸州",
+        "category": "州区",
         "anchor": [112.46, 37.66]
       },
       "geometry": {
@@ -9804,10 +9804,10 @@
     },
     {
       "type": "Feature",
-      "id": "河北诸郡",
+      "id": "河北诸州",
       "properties": {
-        "title": "河北诸郡",
-        "category": "郡区",
+        "title": "河北诸州",
+        "category": "州区",
         "anchor": [115.59, 38.68]
       },
       "geometry": {
@@ -10140,10 +10140,10 @@
     },
     {
       "type": "Feature",
-      "id": "河南诸郡",
+      "id": "河南诸州",
       "properties": {
-        "title": "河南诸郡",
-        "category": "郡区",
+        "title": "河南诸州",
+        "category": "州区",
         "anchor": [113.07, 33.88]
       },
       "geometry": {
@@ -10540,10 +10540,10 @@
     },
     {
       "type": "Feature",
-      "id": "海岱诸郡",
+      "id": "海岱诸州",
       "properties": {
-        "title": "海岱诸郡",
-        "category": "郡区",
+        "title": "海岱诸州",
+        "category": "州区",
         "anchor": [117.99, 36.28]
       },
       "geometry": {
@@ -11008,10 +11008,10 @@
     },
     {
       "type": "Feature",
-      "id": "淮海诸郡",
+      "id": "淮海诸州",
       "properties": {
-        "title": "淮海诸郡",
-        "category": "郡区",
+        "title": "淮海诸州",
+        "category": "州区",
         "anchor": [117.87, 33.28]
       },
       "geometry": {
@@ -11371,10 +11371,10 @@
     },
     {
       "type": "Feature",
-      "id": "江表诸郡",
+      "id": "江表诸州",
       "properties": {
-        "title": "江表诸郡",
-        "category": "郡区",
+        "title": "江表诸州",
+        "category": "州区",
         "anchor": [117.05, 27.57]
       },
       "geometry": {
@@ -12359,10 +12359,10 @@
     },
     {
       "type": "Feature",
-      "id": "荆襄诸郡",
+      "id": "荆襄诸州",
       "properties": {
-        "title": "荆襄诸郡",
-        "category": "郡区",
+        "title": "荆襄诸州",
+        "category": "州区",
         "anchor": [111.62, 28.97]
       },
       "geometry": {
@@ -13077,10 +13077,10 @@
     },
     {
       "type": "Feature",
-      "id": "梁益诸郡",
+      "id": "梁益诸州",
       "properties": {
-        "title": "梁益诸郡",
-        "category": "郡区",
+        "title": "梁益诸州",
+        "category": "州区",
         "anchor": [104.91, 29.91]
       },
       "geometry": {
@@ -13783,10 +13783,10 @@
     },
     {
       "type": "Feature",
-      "id": "岭南诸郡",
+      "id": "岭南诸州",
       "properties": {
-        "title": "岭南诸郡",
-        "category": "郡区",
+        "title": "岭南诸州",
+        "category": "州区",
         "anchor": [111.12, 23.32]
       },
       "geometry": {
@@ -14876,10 +14876,10 @@
     },
     {
       "type": "Feature",
-      "id": "辽东诸郡",
+      "id": "辽东诸州",
       "properties": {
-        "title": "辽东诸郡",
-        "category": "郡区",
+        "title": "辽东诸州",
+        "category": "州区",
         "anchor": [121.63, 40.92]
       },
       "geometry": {

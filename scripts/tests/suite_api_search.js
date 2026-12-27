@@ -361,6 +361,7 @@ async function runApiSearchSuite(ctx) {
     const COLOR_CONTRAST_EXEMPT_PAIRS = new Set([
       '伪满洲国|关内日占区',
       '南越|闽越',
+      '南海（赵佗）|闽越',
     ]);
     for (const [sk, snap] of Object.entries(snapshots)) {
       if (!snap || Array.isArray(snap)) continue;
@@ -1026,18 +1027,11 @@ async function runApiSearchSuite(ctx) {
   );
   if (!FAST_MODE) {
     for (const checkSnapKey of [
-      's_zhanguo_a',
+      's_zhanguo_a2',
       's_zhanguo_b0',
       's_qin_a',
       's_qin_b',
       's_qin',
-      's_xihan_a',
-      's_xihan_a2',
-      's_xihan_b1',
-      's_xihan_b2',
-      's_xihan_b3a',
-      's_xihan_b3b',
-      's_xihan_b3',
       's_xihan_b',
       's_donghan',
       's_sanguo',
@@ -1061,7 +1055,7 @@ async function runApiSearchSuite(ctx) {
       const checkSnap = snapshots[checkSnapKey];
       assert(checkSnap && Array.isArray(checkSnap.regions) && checkSnap.regions.length > 0, `Missing regions on ${checkSnapKey}`);
       const regPath = ctrl._buildRegionBoundaryPath(checkSnap);
-      const minPathLen = checkSnapKey === 's_zhanguo_a' ? 150 : 500;
+      const minPathLen = checkSnapKey === 's_zhanguo_a2' ? 150 : 500;
       assert(regPath.length > minPathLen, `Expected non-empty region boundary path on ${checkSnapKey}`);
       const segRe = /([ML])(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/g;
       let m;
@@ -1749,26 +1743,40 @@ async function runApiSearchSuite(ctx) {
   // CUJ 19: Complete Region/Prefecture Hydration & Transition Era Snapshots (Chu-Han, Gengshi/Chimei, Huang Chao & Late Tang Warlords)
   for (const [sk, snap] of Object.entries(snapshots)) {
     if (!snap || Array.isArray(snap) || sk === 's_prc') continue;
-    assert(
-      Array.isArray(snap.regions) && snap.regions.length > 0,
-      `Snapshot ${sk} must have non-empty regions after _hydrateSnapshots(), got ${(snap.regions || []).length}`
-    );
+    const preCircuitSnaps = new Set([
+      's_xihan_a', 's_xihan_a2', 's_xihan_b1', 's_xihan_b2', 's_xihan_b3a', 's_xihan_b3b', 's_xihan_b3',
+      's_tang_0', 's_tang_0b', 's_tang_a0',
+    ]);
+    if (preCircuitSnaps.has(sk)) {
+      assert.strictEqual(
+        (snap.regions || []).length,
+        0,
+        `Pre-circuit snapshot ${sk} must have empty regions`
+      );
+    } else {
+      assert(
+        Array.isArray(snap.regions) && snap.regions.length > 0,
+        `Snapshot ${sk} must have non-empty regions after _hydrateSnapshots(), got ${(snap.regions || []).length}`
+      );
+    }
     const minPref =
-      sk === 's_zhanguo_a' || sk === 's_zhanguo_a1' || sk === 's_zhanguo_a2'
-        ? 3
-        : sk === 's_zhanguo_b0' || sk === 's_zhanguo_b1'
-          ? 6
-          : sk === 's_zhanguo_b' || sk === 's_zhanguo_b2a' || sk === 's_zhanguo_b2'
-            ? 14
-            : 16;
+      sk === 's_zhanguo_a' || sk === 's_zhanguo_a1'
+        ? 2
+        : sk === 's_zhanguo_a2'
+          ? 3
+          : sk === 's_zhanguo_b0' || sk === 's_zhanguo_b1'
+            ? 6
+            : sk === 's_zhanguo_b' || sk === 's_zhanguo_b2a' || sk === 's_zhanguo_b2'
+              ? 14
+              : 16;
     assert(
       Array.isArray(snap.prefectures) && snap.prefectures.length >= minPref,
       `Snapshot ${sk} must have >= ${minPref} prefectures after _hydrateSnapshots(), got ${(snap.prefectures || []).length}`
     );
   }
   assert(
-    snapshots.s_zhanguo_a.prefectures.length === 3 &&
-      snapshots.s_zhanguo_a1.prefectures.length === 3 &&
+    snapshots.s_zhanguo_a.prefectures.length === 2 &&
+      snapshots.s_zhanguo_a1.prefectures.length === 2 &&
       snapshots.s_zhanguo_a2.prefectures.length === 3 &&
       snapshots.s_zhanguo_b0.prefectures.length === 6 &&
       snapshots.s_zhanguo_b1.prefectures.length === 6 &&
@@ -1782,8 +1790,8 @@ async function runApiSearchSuite(ctx) {
       snapshots.s_zhanguo_e1.prefectures.length === 24 &&
       snapshots.s_zhanguo_e2.prefectures.length === 26 &&
       snapshots.s_zhanguo_e4.prefectures.length === 27 &&
-      snapshots.s_zhanguo_e5.prefectures.length === 34 &&
-      snapshots.s_zhanguo_e6.prefectures.length === 34 &&
+      snapshots.s_zhanguo_e5.prefectures.length === 30 &&
+      snapshots.s_zhanguo_e6.prefectures.length === 33 &&
       snapshots.s_qin_a.prefectures.length === 36 &&
       snapshots.s_qin_b.prefectures.length === 37 &&
       snapshots.s_qin.prefectures.length === 41 &&
@@ -2000,9 +2008,10 @@ async function runApiSearchSuite(ctx) {
       `s_zhanguo_a (-403 BCE) must not split State of Yue with post-222 BCE Qin commandery ${anachronistic}`
     );
   }
-  for (const qinSnapKey of ['s_zhanguo_e5', 's_zhanguo_e6', 's_qin_a', 's_qin_b', 's_qin', 's_qin_c', 's_qin_d', 's_qin_206', 's_qin_chuhan']) {
+  for (const qinSnapKey of ['s_zhanguo_e6', 's_qin_a', 's_qin_b', 's_qin', 's_qin_c', 's_qin_d', 's_qin_206', 's_qin_chuhan']) {
     const qSnap = snapshots[qinSnapKey];
-    for (const cmdTitle of ['泗水郡', '东海郡', '鄣郡', '会稽郡']) {
+    const expectedCmds = qinSnapKey === 's_zhanguo_e6' ? ['泗水郡', '鄣郡', '会稽郡'] : ['泗水郡', '东海郡', '鄣郡', '会稽郡'];
+    for (const cmdTitle of expectedCmds) {
       assert(
         qSnap.prefectures.some((p) => p.title === cmdTitle) &&
           qSnap.regions.some((r) => r.title === cmdTitle),

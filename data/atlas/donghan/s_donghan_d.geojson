@@ -5,7 +5,6 @@
     "caption": "204—207 年 · 曹操破邺城与统一北方",
     "note": "204 年曹操引漳水围破邺城、领冀州牧，继而平定青、幽、并三州及乌桓，基本统一北方；南方刘表据荆州、刘璋据益州、孙权统事江东。",
     "prefRef": "s_donghan_123",
-    "regionRef": "s_donghan",
     "polities": [
       "曹操",
       "s_donghan_d1/公孙氏（辽东）",
@@ -33,6 +32,21 @@
       "s_donghan_a/乌孙",
       "s_zhanguo_a/岛夷诸部",
       "s_donghan_b2/南匈奴"
+    ],
+    "regions": [
+      "s_xihan_b/司隶",
+      "s_xihan_b/豫州",
+      "s_xihan_b/冀州",
+      "s_xihan_b/兖州",
+      "s_xihan_b/徐州",
+      "s_xihan_b/青州",
+      "s_xihan_b/荆州",
+      "s_donghan_a/扬州",
+      "s_xihan_b/益州",
+      "s_donghan_c/凉州",
+      "s_donghan_c/并州",
+      "s_donghan_a/幽州",
+      "s_sanguo_a/交州"
     ]
   },
   "features": [

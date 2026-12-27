@@ -894,7 +894,7 @@
           (dynKey === 'xihan' || dynKey === 'donghan' || dynKey === 'dongjin') &&
           ['珠崖郡', '儋耳郡', '朱崖洲'].includes(prefTitle)
         ) {
-          setReg('交州');
+          setReg('交趾刺史部', '交州');
         } else if (dynKey === 'sui' && (!polity || polity === '隋')) {
           if (
             [
@@ -905,7 +905,7 @@
             ].includes(prefTitle) ||
             (loc.modernTitle === '江苏省' && lat <= 32.24 && lng >= 118.6)
           ) {
-            setReg('江表诸郡');
+            setReg('江表诸郡', '江表诸州');
           } else if (
             [
               '江都郡', '扬州', '钟离郡', '濠州', '淮南郡', '寿州', '庐江郡', '庐州',
@@ -913,7 +913,7 @@
               '楚州', '弋阳郡', '光州', '蕲春郡', '蕲州',
             ].includes(prefTitle)
           ) {
-            setReg('淮海诸郡');
+            setReg('淮海诸郡', '淮海诸州');
           }
         } else if (dynKey === 'tang' && (!polity || polity === '唐')) {
           if (

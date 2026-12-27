@@ -212,7 +212,7 @@ window.ATLAS_EVENT_PINYIN = {
       ["tuobaguizishengleqiandupingcheng","zhengshichengdi","beiweidaowudi","tuobaguizishengleqiandupingchengzhengshichengdibeiweidaowudi","pingcheng","datong"],
       ["nanyanmurongdedingduguanggu","sunentianshidaoqishixijuanjiangdongbajun","dongyaomenfazhengzhi","nanyanmurongdedingduguanggusunentianshidaoqishixijuanjiangdongbajundongyaomenfazhengzhi","guanggu","kuaiji"],
       ["liuyujingkouqibingtaopingcuanjinjianchudehuanxuanfujin","cinianqiaozongjuchengdujianqiaoshu","liuyujingkouqibingtaopingcuanjinjianchudehuanxuanfujincinianqiaozongjuchengdujianqiaoshu","jingkou","jiankang","chengdu"],
-      ["helianboboyushuofangjianhuxia","fengbaxiongdiyulongchengshihouyanmurongxi","yonggaoyunjianbeiyan","helianboboyushuofangjianhuxiafengbaxiongdiyulongchengshihouyanmurongxiyonggaoyunjianbeiyan","tongwancheng","longcheng"],
+      ["helianboboyushuofangjianhuxia","fengbaxiongdiyulongchengshihouyanmurongxi","yonggaoyunjianbeiyan","helianboboyushuofangjianhuxiafengbaxiongdiyulongchengshihouyanmurongxiyonggaoyunjianbeiyan","shuofang","longcheng"],
       ["liuyubeifagongpoguanggu","mienanyan","liuyubeifagongpoguanggumienanyan","guanggu","qingzhou"],
       ["liuyuqianzhulingshixizhengpingdingqiaoshu","shoufubashu","liuyuqianzhulingshixizhengpingdingqiaoshushoufubashu","chengdu"],
       ["xiqinqifuchipanxipoledumienanliang","beiliangjuqumengxunqianduguzangchenghexiwang","xiqinqifuchipanxipoledumienanliangbeiliangjuqumengxunqianduguzangchenghexiwang","ledu","guzang"],
