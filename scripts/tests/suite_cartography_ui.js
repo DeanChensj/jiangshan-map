@@ -5109,6 +5109,41 @@ async function runCartographyUiSuite(ctx) {
       }
     }
   }
+
+  // Batch 1 regression: Warring States-Qing chronology & copy errata
+  {
+    const dynOf = (key) => dynasties.find((d) => d.key === key);
+    const msOf = (dKey, year) => dynOf(dKey).milestones.find((m) => m.year === year);
+
+    const zgSeat = dynOf('zhanguo').seat;
+    assert(!zgSeat.startsWith('咸阳'), `zhanguo.seat must not start with 咸阳: ${zgSeat}`);
+    for (const cap of ['雍城', '栎阳', '咸阳', '洛阳']) {
+      assert(zgSeat.includes(cap), `zhanguo.seat must include ${cap}: ${zgSeat}`);
+    }
+
+    assert(msOf('xihan', -195).headline.includes('前196'));
+    assert(!msOf('xihan', -91).headline.includes('太史令'));
+    assert(msOf('donghan', 211).headline.includes('平定关中') && msOf('donghan', 211).headline.includes('214'));
+    assert(!msOf('sanguo', 255).headline.includes('司马懿卒后'));
+    assert(msOf('dongjin', 395).headline.includes('397'));
+    assert(msOf('dongjin', 399).headline.includes('天师道'));
+    assert(msOf('dongjin', 404).headline.startsWith('刘裕京口起兵讨平篡晋'));
+    assert(!msOf('nansong', 1275).headline.includes('南返冬都'));
+    assert(msOf('qing', 1669).headline.includes('1661'));
+    assert(msOf('qing', 1750).headline.includes('次年'));
+    assert(msOf('qing', 1787).headline.includes('次年'));
+    assert(msOf('qing', 1792).headline.includes('次年'));
+    assert(msOf('qing', 1876).headline.includes('1877—1878'));
+
+    assert(
+      snapshots.s_donghan_b0.caption.includes('（40）'),
+      `s_donghan_b0 caption must note (40) for Lu Fang: ${snapshots.s_donghan_b0.caption}`
+    );
+    assert(
+      snapshots.s_donghan_e1.caption.includes('平定关中') && !snapshots.s_donghan_e1.caption.includes('平定关陇'),
+      `s_donghan_e1 caption must say 平定关中: ${snapshots.s_donghan_e1.caption}`
+    );
+  }
 }
 
 module.exports = { runCartographyUiSuite };
