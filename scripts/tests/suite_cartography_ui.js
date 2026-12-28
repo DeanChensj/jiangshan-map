@@ -3738,14 +3738,30 @@ async function runCartographyUiSuite(ctx) {
         hasPt('s_xihan_b3a', '汉', 111.28, 23.48) &&
         hasPt('s_xihan_b3a', '闽越', 119.3, 26.08) &&
         !hasPt('s_xihan_b3a', '汉', 109.577, 19.521) &&
-        hasPt('s_xihan_b3a', '西南夷（滇、夜郎）', 102.751, 24.671) &&
+        hasPt('s_xihan_b3a', '滇', 102.751, 24.671) &&
         hasPt('s_xihan_b3b', '汉', 119.3, 26.08) &&
         hasPt('s_xihan_b3b', '汉', 109.577, 19.521) &&
-        hasPt('s_xihan_b3b', '西南夷（滇、夜郎）', 102.751, 24.671) &&
+        hasPt('s_xihan_b3b', '滇', 102.751, 24.671) &&
         hasPt('s_xihan_b3', '汉', 102.751, 24.671) &&
         hasPt('s_xihan_b3', '汉', 102.26, 27.89),
       '4-stage Western Han expansion (-111 Nanyue -> -110 Minyue & Hainan -> -109 Southwest Yi/Yizhou -> -108 Wiman Joseon) must match milestones'
     );
+    for (const sk of ['s_zhanguo_a', 's_qin', 's_xihan_a', 's_xihan_b3a', 's_xihan_b3b']) {
+      assert(
+        hasPt(sk, '滇', 102.751, 24.671) &&
+          hasPt(sk, '夜郎', 105.95, 26.25) &&
+          hasPt(sk, '邛都', 102.26, 27.89),
+        `${sk} must contain Southwest Yi polities 滇, 夜郎, and 邛都 at their core sites`
+      );
+    }
+    for (const [sk, snap] of Object.entries(snapshots)) {
+      if (/^s_(zhanguo|qin|xihan)_?/.test(sk)) {
+        assert(
+          !snap.polities.some((p) => p.title === '泰人诸部'),
+          `${sk} must not label Southwest China as 泰人诸部`
+        );
+      }
+    }
     assert(
       hasPt('s_qin_a', '秦', 115.5, 27.5) &&
         hasPt('s_qin_b', '秦', 115.5, 27.5) &&
