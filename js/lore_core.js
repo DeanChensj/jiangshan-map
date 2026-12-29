@@ -710,7 +710,7 @@ window.ATLAS_LORE_DATA = Object.assign(window.ATLAS_LORE_DATA || {}, {
     {"key":"hanwudi","zh":"汉武帝","en":"Emperor Wu of Han","courtesyZh":"刘彻 · 雄才大略","courtesyEn":"Liu Che","dynastyKey":"xihan","span":[-156,-87],"aliases":["刘彻","汉世宗","刘彘"],"evCount":23},
     {"key":"zhangqian","zh":"张骞","en":"Zhang Qian","courtesyZh":"博望侯 · 凿空西域","courtesyEn":"Marquis of Bowang","dynastyKey":"xihan","span":[-164,-114],"spanUnknown":"birth","journeyKey":"zhangqian","aliases":["博望侯","张子文"],"evCount":9},
     {"key":"huoqubing","zh":"霍去病","en":"Huo Qubing","courtesyZh":"冠军侯 · 大司马骠骑将军","courtesyEn":"Marquis Guanjun","dynastyKey":"xihan","span":[-140,-117],"journeyKey":"huoqubing","aliases":["冠军侯","骠骑将军"],"evCount":8},
-    {"key":"simaqian","zh":"司马迁","en":"Sima Qian","courtesyZh":"太史公 · 字子长","courtesyEn":"Grand Historian","dynastyKey":"xihan","span":[-145,-86],"spanUnknown":"death","aliases":["子长","太史公","司马子长"],"evCount":6},
+    {"key":"simaqian","zh":"司马迁","en":"Sima Qian","courtesyZh":"太史公 · 字子长","courtesyEn":"Grand Historian","dynastyKey":"xihan","span":[-145,-86],"spanUnknown":"death","aliases":["子长","太史公","司马子长"],"evCount":13},
     {"key":"wangmang","zh":"王莽","en":"Wang Mang","courtesyZh":"新朝皇帝 · 字巨君","courtesyEn":"Founder of Xin Dynasty","dynastyKey":"xihan","span":[-45,23],"aliases":["新莽"],"evCount":7},
     {"key":"liuxiu","zh":"刘秀","en":"Liu Xiu","courtesyZh":"汉光武帝 · 字文叔","courtesyEn":"Emperor Guangwu of Han","dynastyKey":"donghan","span":[-5,57],"aliases":["汉光武帝","光武帝","刘文叔","萧王"],"evCount":9},
     {"key":"banchao","zh":"班超","en":"Ban Chao","courtesyZh":"定远侯 · 字仲升","courtesyEn":"Protector-General of Western Regions","dynastyKey":"donghan","span":[32,102],"aliases":["定远侯","班仲升"],"evCount":5},

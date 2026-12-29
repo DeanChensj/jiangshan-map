@@ -314,15 +314,33 @@ async function runSearchRuntimeSuite(ctx) {
       const wuEvents = ctrl._collectPersonEvents(hanwudi);
       assert.deepStrictEqual(
         Array.from(simaEvents, (ev) => [ev.year, ev.siteZh]),
-        [[-145, '夏阳龙门（韩城）'], [-126, '会稽（绍兴）'], [-110, '河洛之间'], [-104, '长安'], [-99, '长安'], [-91, '长安']],
-        'Sima Qian must keep six ordered events, with the third stop in Heluo, not on Mount Tai'
+        [
+          [-145, '夏阳龙门（韩城）'],
+          [-126, '会稽'],
+          [-126, '九疑山'],
+          [-126, '长沙国罗县（汨罗）'],
+          [-126, '鲁（曲阜）'],
+          [-126, '彭城'],
+          [-126, '长安'],
+          [-111, '邛都'],
+          [-110, '河洛之间'],
+          [-109, '东郡瓠子（河南濮阳）'],
+          [-104, '长安'],
+          [-99, '长安'],
+          [-91, '长安'],
+        ],
+        'Sima Qian must keep the southern tour, southwest mission, Heluo meeting, and Huzi breach in order'
       );
-      assert.strictEqual(simaEvents[2].journeySourceKey, 'journey:simaqian:-110');
-      assert(simaEvents[2].textZh.includes('具体会面地点未详') && simaEvents[2].textEn.includes('exact meeting site is unknown'));
+      assert.strictEqual(JSON.stringify(simaEvents[6].via), '[[115.65,34.44],[112.53,33],[110.33,33.62]]', 'Southern tour returns via Liang, Nanyang, and Wu Pass');
+      assert.strictEqual(simaEvents[6].journeySourceKey, 'journey:simaqian:-126-6');
+      assert.strictEqual(simaEvents[8].journeySourceKey, 'journey:simaqian:-110');
+      assert.strictEqual(simaEvents[9].journeySourceKey, 'journey:simaqian:-109');
+      assert(simaEvents[8].textZh.includes('具体会面地点未详') && simaEvents[8].textEn.includes('exact meeting site is unknown'));
       const taishan = wuEvents.find((ev) => ev.year === -110 && ev.siteZh === '泰山');
       assert.strictEqual(wuEvents.length, 23);
       assert(taishan && taishan.month === 4 && !taishan.textZh.includes('司马'), 'Emperor Wu retains the distinct Mount Tai rites');
-      assert(!Object.hasOwn(simaqian.stops[0], 'month'), 'The Heluo meeting has no independently established month');
+      const heluoStop = simaqian.stops.find((st) => st.year === -110);
+      assert(!Object.hasOwn(heluoStop, 'month'), 'The Heluo meeting has no independently established month');
       const comparedSimaWu = ctrl._buildPersonTracksAndEvents([simaqian, hanwudi]);
       for (const site of ['河洛之间', '泰山']) {
         const stop = comparedSimaWu.events.find((ev) => ev.year === -110 && ev.siteZh === site);
