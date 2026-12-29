@@ -318,13 +318,13 @@ async function runSearchRuntimeSuite(ctx) {
           [-145, '夏阳龙门（韩城）'],
           [-126, '会稽'],
           [-126, '九疑山'],
-          [-126, '长沙国罗县（汨罗）'],
-          [-126, '鲁（曲阜）'],
+          [-126, '长沙罗县'],
+          [-126, '曲阜'],
           [-126, '彭城'],
           [-126, '长安'],
           [-111, '邛都'],
           [-110, '河洛之间'],
-          [-109, '东郡瓠子（河南濮阳）'],
+          [-109, '东郡瓠子'],
           [-104, '长安'],
           [-99, '长安'],
           [-91, '长安'],
@@ -333,6 +333,12 @@ async function runSearchRuntimeSuite(ctx) {
       );
       assert.strictEqual(JSON.stringify(simaEvents[6].via), '[[115.65,34.44],[112.53,33],[110.33,33.62]]', 'Southern tour returns via Liang, Nanyang, and Wu Pass');
       assert.strictEqual(simaEvents[6].journeySourceKey, 'journey:simaqian:-126-6');
+      assert.deepStrictEqual(
+        Array.from(ctrl._getSoloStepOriginCoord({ profile: simaqian, isMulti: false }, simaEvents, 7, simaEvents[7]) || []),
+        [108.93, 34.27],
+        'Southwest mission (-111) keeps Chang\'an origin despite >6-year gap so its Hanzhong–Chengdu via renders'
+      );
+      assert.strictEqual(JSON.stringify(simaEvents[8].via), '[[104.07,30.67],[107.03,33.07],[110.25,34.58]]', 'Heluo return (-110) routes past Tongguan rather than piercing Chang\'an pins');
       assert.strictEqual(simaEvents[8].journeySourceKey, 'journey:simaqian:-110');
       assert.strictEqual(simaEvents[9].journeySourceKey, 'journey:simaqian:-109');
       assert(simaEvents[8].textZh.includes('具体会面地点未详') && simaEvents[8].textEn.includes('exact meeting site is unknown'));
@@ -1667,6 +1673,25 @@ async function runSearchRuntimeSuite(ctx) {
             stops.length >= minStops,
             `Expected "${pKey}" to collect >=${minStops} stops, got ${stops.length}`
           );
+        }
+        // Exact five stops and their static source links remain present; 1075 geography is deferred.
+        {
+          const prof = loreData.PERSON_PROFILES.find((p) => p.key === 'shenkuo');
+          const stops = ctrl._collectPersonEvents(prof);
+          const { resolvePersonEventSourceKey } = require('../topics/pages/person');
+          for (const [year, phrase] of [[1063, '许将榜'], [1072, '卫朴'], [1075, '使契丹图抄'], [1081, '石油烟煤'], [1088, '梦溪笔谈']]) {
+            const id = `beisong:${year}`;
+            const lm = loreData.PLACE_LANDMARK_EVENTS.find((e) => e.id === id);
+            const stop = stops.find((e) => e.year === year && e.src === (year === 1088 ? 'M' : 'L') && e.textZh === lm.zh);
+            assert(stop && stop.textZh.includes(phrase), `Missing corrected Shen Kuo stop ${id}`);
+            if (year !== 1088) assert.deepStrictEqual(Array.from(stop.coord), Array.from(lm.coord));
+            assert.strictEqual(resolvePersonEventSourceKey(prof, stop, new Map(), loreData), `${year === 1088 ? 'milestone' : 'event'}:${id}`);
+            if (year === 1088) {
+              const standalone = { ...stop, src: 'L', coord: lm.coord, textZh: lm.zh };
+              assert.strictEqual(resolvePersonEventSourceKey(prof, standalone, new Map(), loreData), `event:${id}`);
+            }
+            assert(ctrl._queryQuickSearch(phrase).some((h) => h.kind === 'event' && h.year === year), phrase);
+          }
         }
         ctrl.openPersonChronicle('羊祜,杜预', -1);
         assert(
