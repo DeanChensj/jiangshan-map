@@ -3261,7 +3261,7 @@ window.EN_LOCALE = {
     "卫青收河套后置郡": "Commandery established after Wei Qing retook the Ordos Loop",
     "东汉都城": "Eastern Han capital",
     "光武帝起兵之地，南都": "Rising base of Emperor Guangwu; Southern Capital",
-    "西域长史府驻地附近": "Near the seat of the Chief Clerk of the Western Regions",
+    "班超西域都护府治它乾城": "Seat of Ban Chao's Protectorate of the Western Regions (Taqian)",
     "208 年赤壁之战": "Site of the Battle of Red Cliffs (208 CE)",
     "蜀汉都城": "Capital of Shu Han",
     "曹操霸府所在": "Headquarters of Cao Cao",
