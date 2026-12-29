@@ -289,7 +289,7 @@ window.EN_LOCALE = {
       "Mt. Yanran (Khangai)"
     ],
     "donghan:105": [
-      "Imperial eunuch Cai Lun refines the papermaking process in Luoyang",
+      "Cai Lun presents his improved papermaking method to the Han court",
       "Luoyang"
     ],
     "donghan:166": [
@@ -1077,7 +1077,7 @@ window.EN_LOCALE = {
       "Shule (Kashgar)"
     ],
     "donghan:132": [
-      "Zhang Heng invents the seismoscope and armillary sphere",
+      "Zhang Heng makes his seismoscope, having built an armillary sphere earlier",
       "Luoyang"
     ],
     "donghan:196": [
@@ -1737,7 +1737,7 @@ window.EN_LOCALE = {
       "Kaifeng"
     ],
     "beisong:1088": [
-      "For his atlas, Shen Kuo may choose his home, later writing Dream Pool Essays at Mengxi Garden",
+      "Granted free residence for his atlas, Shen Kuo later writes Dream Pool Essays at Mengxi Garden",
       "Runzhou (Zhenjiang)"
     ],
     "beisong:1094": [
@@ -2465,7 +2465,7 @@ window.EN_LOCALE = {
       "Luoyang"
     ],
     "donghan:100": [
-      "Scholar Xu Shen compiles Shuowen Jiezi, the foundational Chinese dictionary",
+      "Xu Shen of Shaoling dates the Shuowen Jiezi postface to 100; son Xu Chong submits it in 121",
       "Shaoling (Luohe)"
     ],
     "donghan:118": [
@@ -5230,9 +5230,10 @@ window.EN_LOCALE = {
     "640 — 647 · 侯君集平高昌与薛延陀之役：置西州与初设安西都护府（治交河城）": "640–647 CE · Conquest of Gaochang: Establishment of Xizhou & Early Anxi Protectorate at Jiaohe",
     "648 — 656 · 阿史那社尔平龟兹置安西四镇与王玄策破中天竺：西域尽入安西都护府，天竺震动": "648–656 CE · Four Garrisons of Anxi & Wang Xuance in Central India: Tarim Basin Secured",
     "吐蕃（总制院辖）": "Tibet (Zongzhiyuan Jurisdiction)",
+    "斡端宣慰司": "Khotan Pacification Comm.",
     "总制院辖地": "Zongzhiyuan Region (Tibet)",
     "总制院": "Zongzhiyuan",
-    "1279 — 1287 · 崖山灭宋与元初创制：灭南宋统一全国，置总制院统辖吐蕃军政": "1279–1287 CE · Reunification after Yashan & Early Yuan Institutions: Zongzhiyuan Administers Tibet",
+    "1279 — 1287 · 崖山灭宋与元初创制：灭南宋统一全国，置总制院辖吐蕃，设斡端宣慰司并戍曲先": "1279–1287 CE · Reunification after Yashan & Early Yuan Institutions: Zongzhiyuan over Tibet, Khotan Pacification Commission & Kucha Garrison",
     "1288 — 1335 · 大元大一统：1288 年改总制院为宣政院，西藏正式纳入中央宣政院直辖": "1288–1335 CE · Great Yuan Realm: Zongzhiyuan Renamed Xuanzhengyuan (1288) for Direct Rule of Tibet",
     "1335 — 1351 · 元朝后期：伊利汗国解体、日本入南北朝，元廷权臣更迭、黄河屡决": "1335–1351 CE · Late Yuan: the Ilkhanate Breaks Up, Japan Enters the Nanboku-chō Period, Court Strongmen and Yellow River Floods",
     "1367 年 · 朱元璋灭张士诚、降方国珍：尽有江浙，誓师北伐": "1367 CE · Zhu Yuanzhang Destroys Zhang Shicheng and Takes Fang Guozhen's Surrender, Then Launches the Northern Expedition",
@@ -6117,7 +6118,7 @@ window.EN_LOCALE = {
     "西域南道大国，盛产美玉": "Major kingdom on the southern Silk Road renowned for Khotan jade",
     "哀牢内属置永昌郡，博南古道通缅甸天竺重镇": "Yongchang Commandery formed after Ailao's submission in 69 CE, hub on the Bonan Road toward Burma and India",
     "太守孟尝革除采珠弊政，“合浦珠还”典故地": "Where Grand Administrator Meng Chang reformed pearl-diving abuses, inspiring the idiom Return of the Pearls to Hepu",
-    "桂阳郡治郴县，造纸术发明者蔡伦故里": "Seat of Guiyang Commandery and hometown of papermaking innovator Cai Lun",
+    "桂阳郡治郴县，蔡伦本传载其为桂阳人": "Seat of Guiyang Commandery; Cai Lun’s biography names Guiyang as his native commandery",
     "长坂坡与关羽退走麦城古战场": "Historic Three Kingdoms battlefield of Changban Slope and Guan Yu's last stand at Maicheng",
     "光武帝刘秀亲征陇右隗嚣进驻高平第一城": "Where Emperor Guangwu of Han advanced to Gaoping First Fort during his campaign against Wei Xiao",
     "班超服于阗王广德，复通西域南道": "Where Ban Chao won over King Guangde of Khotan to reopen the southern Silk Road",
@@ -6992,7 +6993,7 @@ window.EN_LOCALE = {
     "江浙行省重镇、江南财赋之冠，元末张士诚定都于此": "Premier tax hub of Jiangzhe Province and Jiangnan; capital of Zhang Shicheng's Zhou regime in the late Yuan",
     "河南江北行省淮西重镇，元末红巾军韩林儿龙凤大宋后期都城": "Key Huaixi stronghold in Henan-Jiangbei Province; later capital of Han Lin'er's Red Turban Song regime",
     "征东等处行中书省治所，高丽国王兼领征东行省左丞相": "Seat of the Zhengdong Branch Secretariat, where the King of Goryeo concurrently served as Left Grand Councilor",
-    "1279 — 1287 · 崖山灭宋统一全国、置北庭都护府与征东行省，设总制院辖吐蕃": "1279 — 1287 · Reunification at Yashan, Beiting Protectorate & Zhengdong Province established, Zongzhi Yuan over Tibet",
+    "1279 — 1287 · 崖山灭宋统一全国、置北庭都护府、斡端宣慰司与征东行省，设总制院辖吐蕃": "1279 — 1287 · Reunification at Yashan; Beiting Protectorate, Khotan–Kucha Pacification Commission & Zhengdong Province established; Zongzhi Yuan over Tibet",
     "1288 — 1334 · 改总制院为宣政院、置和林（岭北）行省：中书省与诸行省大一统盛世": "1288 — 1334 · Xuanzheng Yuan & Karakorum (Lingbei) Province established: High Yuan under Central & Branch Secretariats",
     "1335 — 1350 · 元朝后期：伊利汗国解体、日本入南北朝，权臣更迭、黄河屡决，脱脱更化": "1335 — 1350 · Late Yuan: the Ilkhanate breaks up, Japan enters the Nanboku-chō period; court strongmen, Yellow River floods, Toqto'a's reforms",
     "1351 — 1355 · 红巾初起：刘福通颍州举义，徐寿辉建天完，张士诚据高邮、方国珍据浙东": "1351 — 1355 · Early Red Turbans: Liu Futong rises at Yingzhou, Xu Shouhui founds Tianwan, Zhang Shicheng at Gaoyou, Fang Guozhen on Zhejiang coast",

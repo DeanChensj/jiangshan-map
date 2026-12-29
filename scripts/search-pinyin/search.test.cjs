@@ -502,3 +502,37 @@ test('the 385 CE Mount Wujiang landmark distinguishes capture from Fu Jian’s d
     assert.deepEqual(Array.from(hit.coord), [107.72, 34.48], query);
   }
 });
+
+test('Eastern Han science corrections preserve pins and distinguish documented years', () => {
+  const ctrl = controller();
+  const han = w.DYNASTY_DATA.find(d => d.key === 'donghan');
+  const milestones = new Map(han.milestones.map(m => [m.year, m]));
+  const landmarks = new Map(w.HistoricalAtlasController.PLACE_LANDMARK_EVENTS.map(m => [m.id, m]));
+  const xu = landmarks.get('donghan:100');
+  assert.equal(xu.zh, milestones.get(100).headline);
+  assert.equal(xu.en, w.EN_LOCALE.milestones['donghan:100'][0]);
+  assert.match(xu.zh, /叙署永元十二年.*121.*许冲奏上/);
+  assert.deepEqual(Array.from(xu.coord), [114.12, 33.57]);
+  assert.deepEqual(Array.from(milestones.get(100).coord), [114.12, 33.57]);
+  const cai = landmarks.get('donghan:105');
+  assert.match(cai.zh, /桂阳人蔡伦改良造纸法.*奏上朝廷/);
+  assert.deepEqual(Array.from(cai.coord), [113.01, 25.77]);
+  assert.deepEqual(Array.from(milestones.get(105).coord), [112.451, 34.621]);
+  assert.match(milestones.get(132).headline, /地动仪.*此前已作浑天仪/);
+  assert.match(w.EN_LOCALE.milestones['donghan:132'][0], /seismoscope.*armillary sphere earlier/);
+  for (const [query, year, keyword] of [
+    ['说文解字', 100, '许慎'], ['xushen', 100, '许慎'],
+    ['造纸法', 105, '蔡伦'], ['cailun', 105, '蔡伦'],
+    ['地动仪', 132, '张衡'], ['zhangheng', 132, '张衡'],
+  ]) {
+    assert(ctrl._queryQuickSearch(query).some(hit => hit.kind === 'event' &&
+      hit.rawYear === year && hit.titleZh.includes(keyword) && hit.coord), query);
+  }
+  const sources = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/sources/donghan.json'), 'utf8'));
+  for (const key of ['event:donghan:100', 'milestone:donghan:100']) {
+    assert(sources[key].some(s => s.loc.includes('永元困顿之年')));
+    assert(sources[key].some(s => s.loc.includes('建光元年九月')));
+    assert(sources[key].some(s => s.note?.includes('籍贯示意')));
+  }
+  assert(sources['event:donghan:105'][0].note.includes('籍贯示意'));
+});
