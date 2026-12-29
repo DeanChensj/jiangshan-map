@@ -1247,6 +1247,7 @@ window.ATLAS_EVENT_PINYIN = {
     ["baguokongechuandongsanxiayantieshuidao","yinchuguoxibizijiangzhoubeixilangzhong","baguokongechuandongsanxiayantieshuidaoyinchuguoxibizijiangzhoubeixilangzhong","jiangzhou","chongqing"],
     ["qinhuiwenwangzhengyiqu","yiquwangshichengchenyuqin","qinzhiyiquxian","qinhuiwenwangzhengyiquyiquwangshichengchenyuqinqinzhiyiquxian","yiqucheng","qingyang"],
     ["qinchengyiquneiluanfabinggongquyiquershiwucheng","tuodizhijingshuishangyou","qinchengyiquneiluanfabinggongquyiquershiwuchengtuodizhijingshuishangyou","yiqu","longdong"],
+    ["chujiangzhuangqiaoxunjianglvedizhidianchi","yinqinduochuqianzhongdaosaibugui","suibianfucongsuwangdian","chujiangzhuangqiaoxunjianglvedizhidianchiyinqinduochuqianzhongdaosaibuguisuibianfucongsuwangdian","dianchi","kunming"],
     ["qinnanhaijunweizhaotuojianbingguilin","xiangjun","yupanyuchengnanyuewuwang","qinnanhaijunweizhaotuojianbingguilinxiangjunyupanyuchengnanyuewuwang","panyu","guangzhou"],
     ["hangaozuqiandazhongdaifulujiashinanyue","cefengzhaotuoweinanyuewanghejibaiyue","hangaozuqiandazhongdaifulujiashinanyuecefengzhaotuoweinanyuewanghejibaiyue","panyu","guangzhou"],
     ["xinmangshijianguoyuannianwangmangbanxing","wangtian","sishu","cinianjishewujunliuguantuogugaizhi","xinmangshijianguoyuannianwangmangbanxingwangtiansishucinianjishewujunliuguantuogugaizhi","changan"],
