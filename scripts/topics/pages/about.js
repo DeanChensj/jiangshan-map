@@ -135,6 +135,10 @@ ${buildFeatureCardsHtml(cards)}
                 <td>播放或暂停时间轴演进（行迹与沙盘模式下自动逐站巡礼），可配合底部播放栏倍速（0.5×–4×）与语音讲解。</td>
               </tr>
               <tr>
+                <td>${kbd('F')} / ${kbd('T')}</td>
+                <td>${kbd('F')} 一键收起或展开右侧史志、底部时间轴与左下角图例，进入纯净全图视野；${kbd('T')} 单独切换底部时间轴。</td>
+              </tr>
+              <tr>
                 <td>${kbd('Esc')}</td>
                 <td>一键关闭当前展开的「点地溯源」卡片、搜索列表、人物面板或自定义路线。</td>
               </tr>
@@ -421,6 +425,10 @@ ${buildFeatureCardsHtml(cards)}
               <tr>
                 <td>${kbd('Space')}</td>
                 <td>Play or pause timeline evolution (or auto-step figure/event tours), paired with playback speed (0.5×–4×) and speech narration in the bottom bar.</td>
+              </tr>
+              <tr>
+                <td>${kbd('F')} / ${kbd('T')}</td>
+                <td>Press ${kbd('F')} to collapse or restore the chronicle sidebar, bottom timeline, and legend together for a clean full-map view; press ${kbd('T')} to toggle the bottom timeline alone.</td>
               </tr>
               <tr>
                 <td>${kbd('Esc')}</td>
