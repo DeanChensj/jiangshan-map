@@ -6049,6 +6049,16 @@ html[lang="en"] #act-toggle-dock {
   display: block;
   color: var(--vermilion);
   flex-shrink: 0;
+  transition: transform 0.16s ease;
+}
+
+#act-toggle-dock.is-collapsed .td-ico {
+  transform: rotate(180deg);
+}
+
+#act-toggle-dock:not(.is-collapsed) .td-era,
+#act-toggle-dock:not(.is-collapsed) .td-muted {
+  display: none;
 }
 
 #act-toggle-dock:hover {
@@ -6061,7 +6071,7 @@ html[lang="en"] #act-toggle-dock {
 #act-toggle-dock.is-collapsed {
   height: 25px;
   padding: 0 13px;
-  gap: 5px;
+  gap: 4px;
   border-radius: 9px 9px 0 0;
   border-color: rgba(181, 69, 47, 0.36);
   color: var(--text-main);
@@ -6070,17 +6080,21 @@ html[lang="en"] #act-toggle-dock {
   box-shadow: 0 -2px 12px rgba(43, 38, 34, 0.12);
 }
 
+#act-toggle-dock.is-collapsed .td-label {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
 #act-toggle-dock .td-muted {
   color: var(--text-muted);
   font-weight: 400;
-  margin-left: 1px;
 }
 
 html.is-embed #act-toggle-dock,
 html.is-embed #mobile-dock-bar,
 html.is-embed .key-collapse-btn,
 #viewport-frame.has-active-journey #act-toggle-dock,
-#viewport-frame.has-active-challenge.is-era-challenge:not(.is-challenge-finished) #act-toggle-dock,
+#viewport-frame.has-active-challenge:not(.is-challenge-finished) #act-toggle-dock,
 #atlas-shell.is-mobile-search-open #act-toggle-dock {
   display: none !important;
 }
@@ -6092,6 +6106,12 @@ html.is-embed .key-collapse-btn,
 
   #atlas-shell.is-dock-collapsed #scrubber-dock {
     display: none;
+  }
+}
+
+@media (min-width: 901px) and (max-width: 1180px) {
+  #workspace-body:not(.is-pane-collapsed) #map-key:not(.is-legend-collapsed) {
+    bottom: 32px;
   }
 }
 

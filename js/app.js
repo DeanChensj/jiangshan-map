@@ -6441,10 +6441,10 @@
         mobToggle.textContent = this.mobileLegendOpen
           ? this.locale === 'en'
             ? 'Less ▾'
-            : '收起 ▾'
+            : this._zh('收起 ▾')
           : this.locale === 'en'
             ? 'Legend ▴'
-            : '图例 ▴';
+            : this._zh('图例 ▴');
         mobToggle.setAttribute('aria-expanded', this.mobileLegendOpen ? 'true' : 'false');
       };
       syncMobToggleLabel();
@@ -9320,13 +9320,17 @@
       const hideMobLbl = this.locale === 'en' ? 'Hide Bar' : this._zh('收起底栏');
 
       if (btn) {
-        if (isCollapsed) {
-          btn.innerHTML = `<svg class="td-ico" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><polyline points="2.5,7.8 6,4.2 9.5,7.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>${compactEra}</span><span class="td-muted">· ${timelineLbl}</span>`;
-          btn.title = this.locale === 'en' ? 'Show timeline bar (T)' : this._zh('展开底部时间轴（T）');
-        } else {
-          btn.innerHTML = `<svg class="td-ico" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><polyline points="2.5,4.2 6,7.8 9.5,4.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="td-label" id="lbl-toggle-dock">${timelineLbl}</span>`;
-          btn.title = this.locale === 'en' ? 'Hide timeline bar (T)' : this._zh('收起底部时间轴（T）');
-        }
+        const dockEra = this._id('lbl-toggle-dock-era');
+        const dockLbl = this._id('lbl-toggle-dock');
+        if (dockEra) dockEra.textContent = compactEra;
+        if (dockLbl) dockLbl.textContent = timelineLbl;
+        btn.title = isCollapsed
+          ? this.locale === 'en'
+            ? 'Show timeline bar (T)'
+            : this._zh('展开底部时间轴（T）')
+          : this.locale === 'en'
+            ? 'Hide timeline bar (T)'
+            : this._zh('收起底部时间轴（T）');
         btn.classList.toggle('is-collapsed', isCollapsed);
         if (typeof btn.setAttribute === 'function') {
           btn.setAttribute('aria-expanded', isCollapsed ? 'false' : 'true');
@@ -9354,7 +9358,7 @@
 
     toggleScrubberDock(force) {
       if (this.embed) return;
-      if (this.challenge && this.challenge.variant === 'era' && !this.challenge.finished) return;
+      if (this.challenge && !this.challenge.finished) return;
       const next = force !== undefined ? Boolean(force) : !this.dockCollapsed;
       this.dockCollapsed = next;
       if (next) {
@@ -9373,12 +9377,16 @@
           this._legendAutoCollapsed = false;
           this.toggleLegend(false, { auto: true });
         }
+      } else if (!this.dockCollapsed && this._legendAutoCollapsed) {
+        this._legendAutoCollapsed = false;
+        this.toggleLegend(false, { auto: true });
       }
       const shell = this._id('atlas-shell');
       if (shell && shell.classList) {
         shell.classList.toggle('is-dock-collapsed', this.dockCollapsed);
       }
       this._syncToggleDockButton();
+      if (!this.dockCollapsed) this._syncScrubberUi();
       setTimeout(() => {
         this._cameraViewportRect = null;
         this._updateScaleBar();
@@ -9389,7 +9397,7 @@
 
     toggleFullMapChrome() {
       if (this.embed) return;
-      if (this.challenge && this.challenge.variant === 'era' && !this.challenge.finished) return;
+      if (this.challenge && !this.challenge.finished) return;
       if (this._isMobileViewport()) {
         const allCollapsed = Boolean(this.dockCollapsed && this.legendCollapsed);
         this.toggleScrubberDock(!allCollapsed);
@@ -12267,7 +12275,7 @@
           !e.altKey &&
           !e.shiftKey &&
           !this.embed &&
-          !(this.challenge && this.challenge.variant === 'era' && !this.challenge.finished) &&
+          !(this.challenge && !this.challenge.finished) &&
           !this.activeCustomRoute &&
           !(
             this._id('viewport-frame') &&
