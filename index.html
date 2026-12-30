@@ -440,13 +440,13 @@
     })();
   </script>
   <title>江山时序 · 中国历史地图时间轴（战国至现代历代疆域、州郡政区与古今地名沿革）</title>
-  <link rel="stylesheet" href="css/style.css?v=ed5081e1" />
+  <link rel="stylesheet" href="css/style.css?v=15893cdd" />
   <script defer src="js/china_geo_data.js?v=aa50363b"></script>
   <script defer src="js/atlas_boot.js?v=0afa41f6"></script>
   <script defer src="js/map_data.js?v=a8e7e405"></script>
   <script defer src="js/lore_core.js?v=dff77954"></script>
   <script defer id="atlas-app-script"
-    src="js/app.js?v=b41365ae"
+    src="js/app.js?v=cda25766"
     data-v-hant="d6f4f35a"
     data-v-snapshots="2ecb5ffc"
     data-v-quiz-poster="ee8b105d"
@@ -1141,6 +1141,8 @@
 
         <button id="act-toggle-pane" type="button" title="收起编年侧栏（全屏看图）" aria-label="收起或展开编年侧栏"><span class="tp-arrow" aria-hidden="true">›</span><span class="tp-label" id="lbl-toggle-pane">全图</span></button>
 
+        <button id="act-toggle-dock" type="button" title="收起底部时间轴（T）" aria-label="收起底部时间轴" aria-expanded="true"><svg class="td-ico" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><polyline points="2.5,4.2 6,7.8 9.5,4.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="td-label" id="lbl-toggle-dock">时间轴</span></button>
+
         <div id="challenge-card" class="is-hidden" role="region" aria-label="古地名挑战">
           <div class="challenge-top">
             <span id="challenge-mode-title" class="challenge-mode-title">舆图寻址</span>
@@ -1208,6 +1210,10 @@
         <div id="hover-tip" class="is-hidden" role="tooltip"></div>
 
         <div id="gesture-guide">滚轮缩放地图或时间轴 · 拖拽平移 · 点击城名或双击查沿革 · ← → 逐事件（Shift ±10年） · 空格播放</div>
+      </div>
+
+      <div id="mobile-dock-bar">
+        <button id="act-mobile-toggle-dock" class="mob-dock-pill" type="button" aria-label="收起底栏" aria-expanded="true"><svg class="td-ico" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><polyline points="2.5,4.2 6,7.8 9.5,4.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="lbl-mobile-toggle-dock">收起底栏</span></button>
       </div>
 
       <aside id="chronicle-pane" aria-label="历史时期详情">
@@ -1337,6 +1343,12 @@
         <button id="act-mobile-year-go" class="mye-go" type="submit">跳转</button>
         <button id="act-mobile-year-close" class="mye-close" type="button" aria-label="关闭">×</button>
       </form>
+      <button id="scrubber-collapsed-bar" class="scrubber-collapsed-bar" type="button" aria-label="展开时间轴">
+        <svg class="td-ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><polyline points="2.5,7.8 6,4.2 9.5,7.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span id="scrubber-collapsed-era" class="scb-era">前403年 · 战国</span>
+        <span class="scb-dot" aria-hidden="true">·</span>
+        <span id="scrubber-collapsed-hint" class="scb-hint">展开时间轴</span>
+      </button>
     </footer>
   </div>
     <nav id="seo-atlas-directory" class="sr-only-seo" aria-hidden="true" aria-label="中国历代疆域、点人溯事与天下名关索引">

@@ -427,6 +427,9 @@
       this.challenge = null;
       this.paneCollapsed = false;
       this._paneAutoCollapsed = false;
+      this.dockCollapsed = false;
+      this.legendCollapsed = false;
+      this._legendAutoCollapsed = false;
       this._gestureMoved = false;
       this._gestureClicked = false;
       this._gestureGuideTimer = null;
@@ -2774,6 +2777,7 @@
         }
       }
       this._syncTogglePaneButton();
+      this._syncToggleDockButton();
 
       if (!fromBoot || this.locale !== 'zh') {
         this.grpProvNames.querySelectorAll('.province-caption').forEach((node) => {
@@ -6366,8 +6370,13 @@
       this._lastLegendSnap = snap;
       this._lastLegendKey = legendKey;
       this.mapKey.innerHTML = '';
+      this.legendCollapsed = Boolean(this.legendCollapsed);
       this.mobileLegendOpen = Boolean(this.mobileLegendOpen);
-      this.mapKey.classList.toggle('is-mobile-expanded', this.mobileLegendOpen);
+      this.mapKey.classList.toggle('is-legend-collapsed', this.legendCollapsed);
+      this.mapKey.classList.toggle(
+        'is-mobile-expanded',
+        !this.legendCollapsed && this.mobileLegendOpen
+      );
 
       const bar = document.createElement('div');
       bar.className = 'key-phase-bar';
@@ -6422,6 +6431,9 @@
         bar.appendChild(badge);
       }
 
+      const barActions = document.createElement('span');
+      barActions.className = 'key-bar-actions';
+
       const mobToggle = document.createElement('button');
       mobToggle.type = 'button';
       mobToggle.className = 'key-mobile-toggle';
@@ -6438,12 +6450,50 @@
       syncMobToggleLabel();
       mobToggle.addEventListener('click', (e) => {
         e.stopPropagation();
+        if (this._isMobileViewport() && this.dockCollapsed && this.mobileLegendOpen) {
+          this.toggleLegend(true);
+          return;
+        }
         this.mobileLegendOpen = !this.mobileLegendOpen;
         this.mapKey.classList.toggle('is-mobile-expanded', this.mobileLegendOpen);
         syncMobToggleLabel();
       });
-      bar.appendChild(mobToggle);
+      barActions.appendChild(mobToggle);
+
+      const collapseBtn = document.createElement('button');
+      collapseBtn.type = 'button';
+      collapseBtn.className = 'key-collapse-btn';
+      const collapseLabel = this.locale === 'en' ? 'Hide legend' : '收起图例';
+      collapseBtn.title = collapseLabel;
+      collapseBtn.setAttribute('aria-label', collapseLabel);
+      collapseBtn.innerHTML =
+        '<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><polyline points="2.5,4.2 6,7.8 9.5,4.2" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      collapseBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.toggleLegend(true);
+      });
+      barActions.appendChild(collapseBtn);
+
+      bar.appendChild(barActions);
       this.mapKey.appendChild(bar);
+
+      const expandPill = document.createElement('button');
+      expandPill.type = 'button';
+      expandPill.className = 'key-expand-pill';
+      const expandTitle = this.locale === 'en' ? 'Show legend' : '展开图例';
+      expandPill.title = expandTitle;
+      expandPill.setAttribute('aria-label', expandTitle);
+      expandPill.innerHTML = `<svg class="td-ico" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><polyline points="2.5,7.8 6,4.2 9.5,7.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>${
+        this.locale === 'en' ? 'Legend' : '图例'
+      }</span>`;
+      expandPill.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (this._isMobileViewport() && this.dockCollapsed) {
+          this.mobileLegendOpen = true;
+        }
+        this.toggleLegend(false);
+      });
+      this.mapKey.appendChild(expandPill);
 
       if (snap.caption) {
         const h = document.createElement('div');
@@ -8057,6 +8107,7 @@
       const inpYear = this._id('inp-year');
       if (inpYear) inpYear.value = this.year === 0 ? 1 : this.year;
       if (this.embed) this._syncEmbedBadge();
+      this._syncToggleDockButton();
       if (this._lastActiveBandIdx !== this.dynastyIdx) {
         const bandsEl = this._id('dynasty-bands');
         if (bandsEl) {
@@ -9223,10 +9274,144 @@
       }, 240);
     }
 
+    toggleLegend(force, opts = null) {
+      this.legendCollapsed = force !== undefined ? Boolean(force) : !this.legendCollapsed;
+      if (!(opts && opts.auto)) this._legendAutoCollapsed = false;
+      if (this.legendCollapsed) this.mobileLegendOpen = false;
+      if (this.mapKey && this.mapKey.classList) {
+        this.mapKey.classList.toggle('is-legend-collapsed', this.legendCollapsed);
+        this.mapKey.classList.toggle(
+          'is-mobile-expanded',
+          !this.legendCollapsed && Boolean(this.mobileLegendOpen)
+        );
+        const mobBtn = this.mapKey.querySelector('.key-mobile-toggle');
+        if (mobBtn) {
+          mobBtn.setAttribute('aria-expanded', this.mobileLegendOpen ? 'true' : 'false');
+          mobBtn.textContent = this.mobileLegendOpen
+            ? this.locale === 'en'
+              ? 'Less ▾'
+              : this._zh('收起 ▾')
+            : this.locale === 'en'
+              ? 'Legend ▴'
+              : this._zh('图例 ▴');
+        }
+      }
+    }
+
+    _syncToggleDockButton() {
+      const btn = this._id('act-toggle-dock');
+      const mobLbl = this._id('lbl-mobile-toggle-dock');
+      const mobBtn = this._id('act-mobile-toggle-dock');
+      const scb = this._id('scrubber-collapsed-bar');
+      const scbEra = this._id('scrubber-collapsed-era');
+      const scbHint = this._id('scrubber-collapsed-hint');
+
+      const d = this.dynasties && this.dynasties[this.dynastyIdx];
+      const nYr = Math.round(this.year);
+      const yearShort =
+        this.locale === 'en'
+          ? this.formatYear(nYr)
+          : `${nYr <= 0 ? '前' : ''}${Math.abs(nYr || 1)}年`;
+      const dynShort = d ? this.dynastyBadge(d) : '';
+      const compactEra = dynShort ? `${yearShort} · ${dynShort}` : yearShort;
+      const isCollapsed = Boolean(this.dockCollapsed);
+      const timelineLbl = this.locale === 'en' ? 'Timeline' : this._zh('时间轴');
+      const showLbl = this.locale === 'en' ? 'Show Timeline' : this._zh('展开时间轴');
+      const hideMobLbl = this.locale === 'en' ? 'Hide Bar' : this._zh('收起底栏');
+
+      if (btn) {
+        if (isCollapsed) {
+          btn.innerHTML = `<svg class="td-ico" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><polyline points="2.5,7.8 6,4.2 9.5,7.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>${compactEra}</span><span class="td-muted">· ${timelineLbl}</span>`;
+          btn.title = this.locale === 'en' ? 'Show timeline bar (T)' : this._zh('展开底部时间轴（T）');
+        } else {
+          btn.innerHTML = `<svg class="td-ico" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><polyline points="2.5,4.2 6,7.8 9.5,4.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="td-label" id="lbl-toggle-dock">${timelineLbl}</span>`;
+          btn.title = this.locale === 'en' ? 'Hide timeline bar (T)' : this._zh('收起底部时间轴（T）');
+        }
+        btn.classList.toggle('is-collapsed', isCollapsed);
+        if (typeof btn.setAttribute === 'function') {
+          btn.setAttribute('aria-expanded', isCollapsed ? 'false' : 'true');
+          btn.setAttribute(
+            'aria-label',
+            isCollapsed
+              ? `${compactEra} · ${showLbl}`
+              : this.locale === 'en'
+                ? 'Hide timeline bar'
+                : this._zh('收起底部时间轴')
+          );
+        }
+      }
+      if (mobLbl) mobLbl.textContent = hideMobLbl;
+      if (mobBtn && typeof mobBtn.setAttribute === 'function') {
+        mobBtn.setAttribute('aria-label', hideMobLbl);
+        mobBtn.setAttribute('aria-expanded', isCollapsed ? 'false' : 'true');
+      }
+      if (scbEra) scbEra.textContent = compactEra;
+      if (scbHint) scbHint.textContent = showLbl;
+      if (scb && typeof scb.setAttribute === 'function') {
+        scb.setAttribute('aria-label', `${compactEra} · ${showLbl}`);
+      }
+    }
+
+    toggleScrubberDock(force) {
+      if (this.embed) return;
+      if (this.challenge && this.challenge.variant === 'era' && !this.challenge.finished) return;
+      const next = force !== undefined ? Boolean(force) : !this.dockCollapsed;
+      this.dockCollapsed = next;
+      if (next) {
+        if (typeof this._closeMobileYearEditor === 'function') this._closeMobileYearEditor();
+        if (this.mobileChronicleOpen) this.toggleMobileChronicle(false);
+      }
+      // L1: on mobile, auto-collapse legend with bottom bar and restore compact legend when expanding dock
+      if (this._isMobileViewport()) {
+        if (this.dockCollapsed) {
+          if (!this.legendCollapsed) {
+            this._legendAutoCollapsed = true;
+            this.toggleLegend(true, { auto: true });
+          }
+        } else if (this._legendAutoCollapsed || this.legendCollapsed || this.mobileLegendOpen) {
+          this.mobileLegendOpen = false;
+          this._legendAutoCollapsed = false;
+          this.toggleLegend(false, { auto: true });
+        }
+      }
+      const shell = this._id('atlas-shell');
+      if (shell && shell.classList) {
+        shell.classList.toggle('is-dock-collapsed', this.dockCollapsed);
+      }
+      this._syncToggleDockButton();
+      setTimeout(() => {
+        this._cameraViewportRect = null;
+        this._updateScaleBar();
+        if (!this.dockCollapsed) this._syncScrubberUi();
+        if (this.activeMilestone) this._positionMilestoneBalloon();
+      }, 60);
+    }
+
+    toggleFullMapChrome() {
+      if (this.embed) return;
+      if (this.challenge && this.challenge.variant === 'era' && !this.challenge.finished) return;
+      if (this._isMobileViewport()) {
+        const allCollapsed = Boolean(this.dockCollapsed && this.legendCollapsed);
+        this.toggleScrubberDock(!allCollapsed);
+        if (allCollapsed && this.legendCollapsed) this.toggleLegend(false);
+        else if (!allCollapsed && !this.legendCollapsed) this.toggleLegend(true);
+        return;
+      }
+      const allCollapsed = Boolean(this.paneCollapsed && this.dockCollapsed && this.legendCollapsed);
+      const next = !allCollapsed;
+      this._paneAutoCollapsed = false;
+      if (this.paneCollapsed !== next) this.toggleChroniclePane(next);
+      if (this.dockCollapsed !== next) this.toggleScrubberDock(next);
+      if (this.legendCollapsed !== next) this.toggleLegend(next);
+    }
+
     toggleMobileChronicle(force) {
       const wasOpen = Boolean(this.mobileChronicleOpen);
-      this.mobileChronicleOpen =
-        force !== undefined ? force : !this.mobileChronicleOpen;
+      const nextOpen = force !== undefined ? force : !this.mobileChronicleOpen;
+      if (nextOpen && this.dockCollapsed) {
+        this.toggleScrubberDock(false);
+      }
+      this.mobileChronicleOpen = nextOpen;
       // The sheet is a grid row, so toggling it resizes the map over a 0.22s transition.
       if (wasOpen !== this.mobileChronicleOpen) this._mobileSheetToggledAt = Date.now();
       const cur = this.dynasties[this.dynastyIdx];
@@ -11757,6 +11942,18 @@
           }
         });
       }
+      const toggleDockBtn = this._id('act-toggle-dock');
+      if (toggleDockBtn) {
+        toggleDockBtn.addEventListener('click', () => this.toggleScrubberDock());
+      }
+      const mobToggleDockBtn = this._id('act-mobile-toggle-dock');
+      if (mobToggleDockBtn) {
+        mobToggleDockBtn.addEventListener('click', () => this.toggleScrubberDock(true));
+      }
+      const scrubberCollapsedBar = this._id('scrubber-collapsed-bar');
+      if (scrubberCollapsedBar) {
+        scrubberCollapsedBar.addEventListener('click', () => this.toggleScrubberDock(false));
+      }
       const mobChronBtn = this._id('act-mobile-chronicle');
       if (mobChronBtn) {
         mobChronBtn.addEventListener('click', (e) => {
@@ -12063,6 +12260,24 @@
         } else if ((e.key === '-' || e.key === '_') && !e.metaKey && !e.ctrlKey && !e.altKey) {
           e.preventDefault();
           this.zoomBy(1 / 1.35);
+        } else if (
+          (e.key === 't' || e.key === 'T' || e.key === 'f' || e.key === 'F') &&
+          !e.metaKey &&
+          !e.ctrlKey &&
+          !e.altKey &&
+          !e.shiftKey &&
+          !this.embed &&
+          !(this.challenge && this.challenge.variant === 'era' && !this.challenge.finished) &&
+          !this.activeCustomRoute &&
+          !(
+            this._id('viewport-frame') &&
+            this._id('viewport-frame').classList.contains('has-active-journey')
+          ) &&
+          !(e.target && e.target.isContentEditable)
+        ) {
+          e.preventDefault();
+          if (e.key === 'f' || e.key === 'F') this.toggleFullMapChrome();
+          else this.toggleScrubberDock();
         } else if (e.key === 'Home' && !this.challenge) {
           this.jumpToYear(this.minYear);
         } else if (e.key === 'End' && !this.challenge) {
@@ -12616,6 +12831,7 @@
           if (this._lastViewportWidth === undefined || Math.abs(vw - this._lastViewportWidth) > 8) {
             this._rescaleSvgTypography();
             this._syncTogglePaneButton();
+            this._syncToggleDockButton();
           }
           if (
             this.challenge &&
