@@ -5349,6 +5349,30 @@ async function runCartographyUiSuite(ctx) {
       's_qing_a0 (1645–1652) must place Chengdu/Chongqing/Luzhou/Yibin in 南明 while keeping Hanzhong/Guangyuan/Baoning/Nanjing/Fuzhou in 清'
     );
     const kuchaDonghan = (dynasties.find((d) => d.key === 'donghan')?.settlements || []).find((s) => s.ancient === '龟兹');
+    // Guard against verbose 3-4 line legend captions across all snapshots (ZH <= 40.0w, EN <= 120 chars after year prefix)
+    const stripCapYear = (raw) =>
+      String(raw || '')
+        .trim()
+        .replace(
+          /^(?:(?:c\.\s*)?(?:(?:公元前|前|公元)\s*)?\d+\s*(?:BCE|CE|AD)?\s*(?:[—–\-]\s*(?:(?:(?:公元前|前|公元)\s*)?\d+|今|Present))?\s*(?:BCE|CE|AD|年)?)\s*[·：:\-—–]\s*/i,
+          ''
+        );
+    const capDispW = (s) => {
+      let w = 0;
+      for (const ch of s) w += /[\x00-\x7f]/.test(ch) ? 0.52 : 1;
+      return w;
+    };
+    const enCapDict = (enLocale && enLocale.dict) || {};
+    for (const [sk, snap] of Object.entries(snapshots)) {
+      if (!snap || !snap.caption) continue;
+      const zhW = capDispW(stripCapYear(snap.caption));
+      assert(zhW <= 40.0, `Snapshot ${sk} legend caption too wide (${zhW.toFixed(1)}w > 40.0w): ${snap.caption}`);
+      const enCap = enCapDict[snap.caption];
+      if (enCap) {
+        const enLen = stripCapYear(enCap).length;
+        assert(enLen <= 120, `Snapshot ${sk} EN legend caption too long (${enLen}c > 120c): ${enCap}`);
+      }
+    }
     assert(
       kuchaDonghan && !String(kuchaDonghan.remark || '').includes('西域长史府'),
       'Eastern Han Kucha remark must reflect Ban Chao protectorate seat rather than Chief Clerk seat'
