@@ -3389,7 +3389,7 @@
           this.svg.setAttribute('data-dynasty', dynasty.key);
         }
       }
-      if (this.grpGhostDiff) this.grpGhostDiff.innerHTML = '';
+      this._renderGhostDiff(null);
       this._renderSettlements(dynasty);
       this._renderCorridors();
       this._renderMilestones(dynasty);
@@ -6227,33 +6227,70 @@
       if (titleEl && titleEl.classList) titleEl.classList.remove('is-long');
     }
 
-    _renderGhostDiff(refSnap, mode = 'fade') {
+    _paintGhostChange(before, after, from, to, mode) {
+      // A transfer between rivals vanishes if we compare the union of all realms.
+      // Only count protectorates when both maps have the same sole main realm.
+      const main = (snap) => snap.polities.filter((p) => p.role === 'main');
+      const a = main(before), b = main(after);
+      const sole = a.length === 1 && b.length === 1 && a[0].title === b[0].title && a[0].title;
+      const title = this.activePolity ? this._polityPolsInSnap(this.activePolity, before)[0]?.title : sole;
+      if (!title) return;
+      const paths = (snap) => snap.polities.filter((p) =>
+        (p.role !== 'neighbor' && p.title === title) || (title === sole && p.role === 'protectorate')
+      ).map((p) => this.projector.shapeToSvgPath(p.shape)).filter(Boolean).sort();
+      const old = paths(before), now = paths(after);
+      if (!old.length || !now.length || (old.length === now.length && old.every((d, i) => d === now[i]))) return;
+
+      const group = this._svgNode('g', { class: 'ghost-change is-' + mode }, this.grpGhostDiff);
+      const defs = this._svgNode('defs', {}, group);
+      // Each inverse clip removes one opposite shape, even where protectorates overlap.
+      const paint = (source, exclude, kind) => {
+        let layer = group;
+        exclude.forEach((d, i) => {
+          const id = 'ghost-' + kind + i;
+          const clip = this._svgNode('clipPath', { id }, defs);
+          this._svgNode('path', { d: 'M-2000 -2000h6000v6000h-6000Z' + d, 'clip-rule': 'evenodd' }, clip);
+          layer = this._svgNode('g', { 'clip-path': 'url(#' + id + ')' }, layer);
+        });
+        this._svgNode('path', { d: source.join(''), class: 'ghost-' + kind }, layer);
+      };
+      paint(now, old, 'gain');
+      paint(old, now, 'loss');
+
+      const key = document.createElement('div');
+      key.id = 'ghost-key';
+      key.className = 'is-' + mode;
+      const en = this.locale === 'en';
+      key.innerHTML = `<strong>${escHtml(this.trTerm(title))}</strong>
+        <span>${this.formatYear(from, true)} → ${this.formatYear(to, true)}</span>
+        <span class="ghost-gain">${en ? 'Gain' : this._zh('新增')}</span>
+        <span class="ghost-loss">${en ? 'Loss' : this._zh('减少')}</span>`;
+      this.mapKey.appendChild(key);
+      return true;
+    }
+
+    _renderGhostDiff(refSnap, mode = 'fade', refYear) {
       if (!this.grpGhostDiff) return;
       if (this.ghostTimer) {
         clearTimeout(this.ghostTimer);
         this.ghostTimer = null;
       }
       this.grpGhostDiff.innerHTML = '';
+      this._id('ghost-key')?.remove();
       if (!refSnap || !Array.isArray(refSnap.polities)) return;
       const chkPol = this._id('chk-polities');
       if (chkPol && !chkPol.checked) return;
 
       const curSnap = this.lastRenderedSnap;
-      const curNonNeighbors = ((curSnap && curSnap.polities) || []).filter(
-        (p) => p.role !== 'neighbor'
-      );
-      const curPaths = new Set(
-        curNonNeighbors.map((p) => `${p.title}:${this.projector.shapeToSvgPath(p.shape)}`)
-      );
-      const curShapes = new Set(
-        curNonNeighbors.map((p) => this.projector.shapeToSvgPath(p.shape))
-      );
-
+      // Hover points to the destination. After a click the ghost is the origin.
+      const preview = mode === 'preview';
+      const changed = refYear && curSnap && this._findDynastyIndex(refYear) === this.dynastyIdx &&
+        (preview ? this._paintGhostChange(curSnap, refSnap, this.year, refYear, mode)
+                 : this._paintGhostChange(refSnap, curSnap, refYear, this.year, mode));
+      const curShapes = new Set((curSnap?.polities || []).filter((p) => p.role !== 'neighbor')
+        .map((p) => this.projector.shapeToSvgPath(p.shape)));
       const candidates = refSnap.polities.filter((p) => p.role !== 'neighbor');
-      const diffCandidates = candidates.filter((pol) => {
-        const dStr = this.projector.shapeToSvgPath(pol.shape);
-        return dStr && !curPaths.has(`${pol.title}:${dStr}`) && !curShapes.has(dStr);
-      });
+      const diffCandidates = candidates.filter((pol) => !curShapes.has(this.projector.shapeToSvgPath(pol.shape)));
       const listToRender =
         diffCandidates.length > 0
           ? diffCandidates
@@ -6280,26 +6317,22 @@
         }
         count++;
       }
-      if (count > 0 && mode === 'fade') {
-        this.ghostTimer = setTimeout(() => {
-          if (this.grpGhostDiff) this.grpGhostDiff.innerHTML = '';
-          this.ghostTimer = null;
-        }, 2850);
+      if ((count || changed) && mode === 'fade') {
+        this.ghostTimer = setTimeout(() => this._renderGhostDiff(null), 2850);
       }
     }
 
     _clearPreviewGhost() {
       this._previewGhostSnapKey = null;
-      if (!this.grpGhostDiff || this.ghostTimer) return;
-      this.grpGhostDiff.innerHTML = '';
+      if (!this.ghostTimer) this._renderGhostDiff(null);
     }
 
-    _previewStageGhost(snapKey) {
-      if (!snapKey || snapKey === this.activeSnapKey) return;
+    _previewStageGhost(snapKey, year) {
+      if (!snapKey || snapKey === this.activeSnapKey || this.isScrubbing || this.challenge || this.activePerson) return;
       this._previewGhostSnapKey = snapKey;
       const snap = this.snapshots && this.snapshots[snapKey];
       if (snap) {
-        this._renderGhostDiff(snap, 'preview');
+        this._renderGhostDiff(snap, 'preview', year);
       } else if (!this._fullSnapshotsLoaded) {
         this._ensureFullSnapshots().then(() => {
           if (
@@ -6313,7 +6346,7 @@
             return;
           }
           const loaded = this.snapshots && this.snapshots[snapKey];
-          if (loaded) this._renderGhostDiff(loaded, 'preview');
+          if (loaded) this._renderGhostDiff(loaded, 'preview', year);
         });
       }
     }
@@ -6410,7 +6443,7 @@
           const ey = phaseEnd(idx);
           dot.title = `${this.formatYear(sy, true)} — ${this.formatYear(ey, true)}`;
           dot.addEventListener('pointerenter', (e) => {
-            if (e.pointerType !== 'touch' && idx !== pIdx) this._previewStageGhost(ph.snap);
+            if (e.pointerType !== 'touch' && idx !== pIdx) this._previewStageGhost(ph.snap, sy);
           });
           dot.addEventListener('pointerleave', (e) => {
             if (e.pointerType !== 'touch') this._clearPreviewGhost();
@@ -6895,9 +6928,9 @@
         li.addEventListener('pointerenter', (e) => {
           if (e.pointerType === 'touch') return;
           if (targetSnapKey && targetSnapKey !== this.activeSnapKey) {
-            this._previewStageGhost(targetSnapKey);
+            this._previewStageGhost(targetSnapKey, targetY);
           } else if (snapShift && prevSnapKey && prevSnapKey !== this.activeSnapKey) {
-            this._previewStageGhost(prevSnapKey);
+            this._previewStageGhost(prevSnapKey, m.year === dynasty.fromYear ? undefined : prevY);
           }
         });
         li.addEventListener('pointerleave', (e) => {
@@ -7598,7 +7631,7 @@
         if (!this.isScrubbing) {
           this.isScrubbing = true;
           if (this.svg && this.svg.classList) this.svg.classList.add('is-scrubbing');
-          if (this.grpGhostDiff) this.grpGhostDiff.innerHTML = '';
+          this._renderGhostDiff(null);
         }
         pendingX = e.clientX;
         if (mousePan || (hold && hold.z)) {
@@ -8200,6 +8233,9 @@
       let y = Math.max(this.minYear, Math.min(this.maxYear, Math.round(targetYear)));
       if (y === 0) y = this.year < 0 ? 1 : -1;
       const prevIdx = this.dynastyIdx;
+      const prevYear = this.year;
+      this._previewGhostSnapKey = null;
+      if (prevYear !== y && this.grpGhostDiff?.firstChild) this._renderGhostDiff(null);
       this.year = y;
       this._scheduleUrlSync();
       this.dynastyIdx = this._findDynastyIndex(y);
@@ -8241,7 +8277,7 @@
                 this._syncScrubberUi();
               }
               if (!this.playing && !this.isScrubbing && !this.activePerson && prevSnap) {
-                this._renderGhostDiff(prevSnap, 'fade');
+                this._renderGhostDiff(prevSnap, 'fade', prevYear);
               }
             });
           } else if (this.lastRenderedSnap) {
@@ -9197,6 +9233,9 @@
       const rw = rect.width || 1000;
       const rh = rect.height || 700;
       const screenScale = Math.min(rw / this.camera.w, rh / this.camera.h);
+      if (screenScale > 0) {
+        setSvgAttribute(this._id('ghost-hatch'), 'patternTransform', `scale(${(1.1 / screenScale).toFixed(3)})`);
+      }
       const [, centerLat] = this.projector.toGeo(
         this.camera.x + this.camera.w * 0.5,
         this.camera.y + this.camera.h * 0.5
@@ -11883,6 +11922,7 @@
           this.grpPolityLabels.classList.toggle('is-hidden', !e.target.checked);
         }
         if (this.grpGhostDiff) {
+          if (!e.target.checked) this._renderGhostDiff(null);
           this.grpGhostDiff.classList.toggle('is-hidden', !e.target.checked);
         }
         this._rescaleSvgTypography();
@@ -13306,7 +13346,8 @@
         return Number.isFinite(n) ? n : undefined;
       };
       if (
-        q.has('year') ||
+        // A linked boot already rendered the reference map needed by the first preview.
+        (q.has('year') && !skipLinkedYearJump) ||
         q.has('place') ||
         (q.has('lng') && q.has('lat')) ||
         q.has('person') ||
@@ -13314,7 +13355,7 @@
         q.has('journey')
       ) {
         this.lastRenderedSnap = null;
-        if (this.grpGhostDiff) this.grpGhostDiff.innerHTML = '';
+        this._renderGhostDiff(null);
       }
       // Person/event/journey slugs are ASCII Pinyin keys resolved from lore_core.js;
       // only place, hover, and quick-search queries need the English dictionary for Latin terms.

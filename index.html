@@ -440,13 +440,13 @@
     })();
   </script>
   <title>江山时序 · 中国历史地图时间轴（战国至现代历代疆域、州郡政区与古今地名沿革）</title>
-  <link rel="stylesheet" href="css/style.css?v=f044c091" />
+  <link rel="stylesheet" href="css/style.css?v=00879dea" />
   <script defer src="js/china_geo_data.js?v=aa50363b"></script>
   <script defer src="js/atlas_boot.js?v=0afa41f6"></script>
   <script defer src="js/map_data.js?v=97a2e515"></script>
   <script defer src="js/lore_core.js?v=dff77954"></script>
   <script defer id="atlas-app-script"
-    src="js/app.js?v=027e63b0"
+    src="js/app.js?v=e419658d"
     data-v-hant="d6f4f35a"
     data-v-snapshots="4d017d87"
     data-v-quiz-poster="ee8b105d"
@@ -1068,6 +1068,10 @@
               </linearGradient>
               <!-- The snapshot's own polities; prefecture and first-level region lines are clipped to them. -->
               <clipPath id="prefecture-clip" clipPathUnits="userSpaceOnUse"><path id="prefecture-clip-path" /></clipPath>
+              <pattern id="ghost-hatch" width="6" height="6" patternUnits="userSpaceOnUse">
+                <rect width="6" height="6" fill="#d56b48" opacity=".27" />
+                <path d="M-1 1L1 -1M0 6L6 0M5 7L7 5" stroke="#a33720" stroke-width="1.4" opacity=".86" />
+              </pattern>
             </defs>
             <rect id="ocean-bg" x="-2000" y="-2000" width="6000" height="6000" />
             <g id="camera-rig">

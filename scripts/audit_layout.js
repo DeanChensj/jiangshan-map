@@ -131,6 +131,27 @@ window.addEventListener('load', () => {
       ctrl._setScrubberView(0, 1);
       ctrl.jumpToYear(692);
       states.longEra692 = snapshotState();
+
+      // The Tang 741 → 790 overlay must keep the same direction on hover and click.
+      ctrl.jumpToYear(741);
+      const phase = ctrl._resolvePhase(ctrl.dynasties[ctrl.dynastyIdx], 790);
+      const index = ctrl.dynasties[ctrl.dynastyIdx].phases.indexOf(phase);
+      const dot = document.querySelectorAll('.phase-dot')[index];
+      const change = () => ({
+        year: ctrl.year,
+        text: document.getElementById('ghost-key')?.textContent,
+        key: rectOf('#ghost-key'),
+        gain: rectOf('#grp-ghost-diff .ghost-gain'),
+        loss: rectOf('#grp-ghost-diff .ghost-loss'),
+      });
+      const before = rectOf('.key-phase-dots');
+      dot.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }));
+      const hover = change();
+      const after = rectOf('.key-phase-dots');
+      dot.dispatchEvent(new PointerEvent('pointerleave', { pointerType: 'mouse' }));
+      const leave = change();
+      dot.click();
+      states.ghost = { before, after, hover, leave, click: change() };
     }
 
     const out = document.createElement('script');
@@ -197,7 +218,15 @@ function runViewportProbe(chromeBin, tmpHtmlPath, width, height) {
   }
 }
 
-function verifyViewportStates(label, width, height, states) {
+function verifyViewportStates(label, width, height, { ghost, ...states }) {
+  const { before, after, hover, leave, click } = ghost;
+  assert.deepStrictEqual(before, after, `${label}: preview must not move the phase dots`);
+  assert(!leave.key && !leave.gain && !leave.loss, `${label}: preview must clear on pointer leave`);
+  assert(hover.year === 741 && click.year === 790, `${label}: only clicking should change the year`);
+  for (const st of [hover, click]) {
+    assert(st.gain?.width && st.loss?.width && /741.*790/.test(st.text), `${label}: expected 741 to 790 change`);
+    assert(st.key?.width && st.key.left >= 0 && st.key.right <= width, `${label}: change key outside viewport`);
+  }
   for (const [scenario, year] of Object.entries({ zoomedRightEdge: 1756, zoomedLeftEdge: 80, longEra692: 692 })) {
     assert.strictEqual(states[scenario]?.year, year, `${label}: missing timeline scenario ${scenario} for year ${year}`);
   }

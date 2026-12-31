@@ -5812,6 +5812,66 @@ html[lang="en"] .genealogy-list li {
   pointer-events: none;
 }
 
+/* Keep the preview out of the legend flow so hovering never moves the dots. */
+#ghost-key {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  max-width: calc(100vw - 28px);
+  padding: 5px 9px;
+  border: 1px solid var(--hairline);
+  border-radius: 7px;
+  background: rgba(250, 246, 236, .97);
+  box-shadow: var(--card-shadow);
+  font: 600 12px var(--serif-stack);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-main);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+#ghost-key strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#ghost-key span::before {
+  display: inline-block;
+  width: 13px;
+  height: 9px;
+  margin-right: 4px;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+}
+
+.ghost-gain { fill: #098773; fill-opacity: .58; color: #116353; }
+.ghost-loss { fill: url(#ghost-hatch); color: #97391e; }
+#ghost-key .ghost-gain::before { content: ""; background: #6ab7a4; }
+#ghost-key .ghost-loss::before {
+  content: "";
+  background: repeating-linear-gradient(135deg, #f6cbb3 0 3px, #a43d26 3px 4.5px);
+}
+
+#map-key.is-mobile-expanded #ghost-key {
+  position: static;
+  max-width: 100%;
+  font-size: 11px;
+}
+
+.ghost-change.is-fade,
+#ghost-key.is-fade {
+  animation: ghostWash 2.8s ease-out forwards;
+}
+
+@keyframes ghostWash {
+  0%, 48% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
 .polity-ghost-path {
   fill: none;
   stroke-width: 2.4;
