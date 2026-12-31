@@ -289,7 +289,7 @@ window.EN_LOCALE = {
       "Mt. Yanran (Khangai)"
     ],
     "donghan:105": [
-      "Imperial eunuch Cai Lun refines the papermaking process in Luoyang",
+      "Cai Lun presents his improved papermaking method to the Han court",
       "Luoyang"
     ],
     "donghan:166": [
@@ -1077,7 +1077,7 @@ window.EN_LOCALE = {
       "Shule (Kashgar)"
     ],
     "donghan:132": [
-      "Zhang Heng invents the seismoscope and armillary sphere",
+      "Zhang Heng makes his seismoscope, having built an armillary sphere earlier",
       "Luoyang"
     ],
     "donghan:196": [
@@ -1737,7 +1737,7 @@ window.EN_LOCALE = {
       "Kaifeng"
     ],
     "beisong:1088": [
-      "Shen Kuo writes Dream Pool Essays in Runzhou, recording the magnetic compass",
+      "Granted free residence for his atlas, Shen Kuo later writes Dream Pool Essays at Mengxi Garden",
       "Runzhou (Zhenjiang)"
     ],
     "beisong:1094": [
@@ -2465,7 +2465,7 @@ window.EN_LOCALE = {
       "Luoyang"
     ],
     "donghan:100": [
-      "Scholar Xu Shen compiles Shuowen Jiezi, the foundational Chinese dictionary",
+      "Xu Shen of Shaoling dates the Shuowen Jiezi postface to 100; son Xu Chong submits it in 121",
       "Shaoling (Luohe)"
     ],
     "donghan:118": [
@@ -3261,7 +3261,7 @@ window.EN_LOCALE = {
     "卫青收河套后置郡": "Commandery established after Wei Qing retook the Ordos Loop",
     "东汉都城": "Eastern Han capital",
     "光武帝起兵之地，南都": "Rising base of Emperor Guangwu; Southern Capital",
-    "西域长史府驻地附近": "Near the seat of the Chief Clerk of the Western Regions",
+    "班超西域都护府治它乾城": "Seat of Ban Chao's Protectorate of the Western Regions (Taqian)",
     "208 年赤壁之战": "Site of the Battle of Red Cliffs (208 CE)",
     "蜀汉都城": "Capital of Shu Han",
     "曹操霸府所在": "Headquarters of Cao Cao",
@@ -6118,7 +6118,7 @@ window.EN_LOCALE = {
     "西域南道大国，盛产美玉": "Major kingdom on the southern Silk Road renowned for Khotan jade",
     "哀牢内属置永昌郡，博南古道通缅甸天竺重镇": "Yongchang Commandery formed after Ailao's submission in 69 CE, hub on the Bonan Road toward Burma and India",
     "太守孟尝革除采珠弊政，“合浦珠还”典故地": "Where Grand Administrator Meng Chang reformed pearl-diving abuses, inspiring the idiom Return of the Pearls to Hepu",
-    "桂阳郡治郴县，造纸术发明者蔡伦故里": "Seat of Guiyang Commandery and hometown of papermaking innovator Cai Lun",
+    "桂阳郡治郴县，蔡伦本传载其为桂阳人": "Seat of Guiyang Commandery; Cai Lun’s biography names Guiyang as his native commandery",
     "长坂坡与关羽退走麦城古战场": "Historic Three Kingdoms battlefield of Changban Slope and Guan Yu's last stand at Maicheng",
     "光武帝刘秀亲征陇右隗嚣进驻高平第一城": "Where Emperor Guangwu of Han advanced to Gaoping First Fort during his campaign against Wei Xiao",
     "班超服于阗王广德，复通西域南道": "Where Ban Chao won over King Guangde of Khotan to reopen the southern Silk Road",
