@@ -3830,7 +3830,9 @@ async function runCartographyUiSuite(ctx) {
         hasPt('s_xihan_b', '汉', 125.751, 39.031) &&
         hasPt('s_xihan_c', '汉', 125.751, 39.031) &&
         hasPt('s_xihan_d', '新朝', 125.751, 39.031) &&
-        hasPt('s_xihan_b2', '汉', 94.661, 40.141) &&
+        !hasPt('s_xihan_b2', '汉', 94.661, 40.141) &&
+        hasPt('s_xihan_b2', '汉', 98.51, 39.74) &&
+        hasPt('s_xihan_b3a', '汉', 94.661, 40.141) &&
         hasPt('s_xihan_b', '汉', 94.661, 40.141) &&
         hasPt('s_xihan_b', '汉', 100.45, 38.93) &&
         hasPt('s_xihan_c', '汉', 100.45, 38.93) &&
@@ -5263,6 +5265,61 @@ async function runCartographyUiSuite(ctx) {
     assert.strictEqual(ctrl._polityProfileFor('朱元璋', 1356)?.key, 'zhuyuanzhang_wu');
     assert.strictEqual(ctrl._polityProfileFor('明玉珍', 1356)?.key, 'mingxia');
     assert.strictEqual(ctrl._polityProfileFor('李自成', 1643)?.key, 'dashun');
+
+    // Batch 3A: High-ROI long-span polygon calibrations (123–189 CE, 352–370 CE, 121–111 BCE)
+    const ptInPol = (sk, title, lng, lat) => {
+      const p = (snapshots[sk].polities || []).find((x) => x.title === title);
+      return Boolean(p && pointInShape(lng, lat, p.shape));
+    };
+    assert(
+      ptInPol('s_donghan_123', '西域长史府', 89.53, 42.85) &&
+        ptInPol('s_donghan_123', '西域长史府', 93.51, 42.83) &&
+        ptInPol('s_donghan_123', '西域长史府', 88.17, 39.02) &&
+        !ptInPol('s_donghan_123', '西域长史府', 82.96, 41.72) &&
+        !ptInPol('s_donghan_123', '西域长史府', 75.99, 39.47) &&
+        !ptInPol('s_donghan_123', '西域长史府', 79.92, 37.11) &&
+        ptInPol('s_donghan_123', '西域诸国', 82.96, 41.72) &&
+        ptInPol('s_donghan_123', '西域诸国', 75.99, 39.47) &&
+        ptInPol('s_donghan_123', '西域诸国', 79.92, 37.11),
+      's_donghan_123 must limit 西域长史府 to eastern Xinjiang (Turpan/Hami/Loulan) and assign western Tarim to 西域诸国'
+    );
+    assert(
+      ptInPol('s_dongjin_b', '东晋', 112.45, 34.62) &&
+        !ptInPol('s_dongjin_b', '前燕', 112.45, 34.62) &&
+        ptInPol('s_dongjin_b', '前燕', 114.48, 36.25) &&
+        ptInPol('s_dongjin_b', '前燕', 113.85, 34.04) &&
+        ptInPol('s_dongjin_b', '前秦', 111.17, 34.78),
+      's_dongjin_b must place Luoyang in 东晋 while keeping Ye/Xuchang in 前燕 and Hongnong in 前秦'
+    );
+    assert(
+      ptInPol('s_xihan_b2', '汉', 102.64, 37.93) &&
+        ptInPol('s_xihan_b2', '汉', 100.45, 38.93) &&
+        ptInPol('s_xihan_b2', '汉', 98.51, 39.74) &&
+        !ptInPol('s_xihan_b2', '汉', 94.661, 40.141) &&
+        !ptInPol('s_xihan_b2', '汉', 93.86, 40.35),
+      's_xihan_b2 must hold Wuwei/Zhangye/Jiuquan while keeping Dunhuang and Yumen Pass outside 汉 until 111 BCE'
+    );
+    const xihanB2Prefs = new Set((snapshots.s_xihan_b2.prefectures || []).map((p) => p.title));
+    assert(
+      xihanB2Prefs.has('武威郡') &&
+        xihanB2Prefs.has('酒泉郡') &&
+        !xihanB2Prefs.has('张掖郡') &&
+        !xihanB2Prefs.has('敦煌郡') &&
+        !xihanB2Prefs.has('合浦郡') &&
+        !xihanB2Prefs.has('珠崖郡') &&
+        !xihanB2Prefs.has('儋耳郡'),
+      's_xihan_b2 must include Wuwei/Jiuquan commanderies and exclude 111/110 BCE commanderies'
+    );
+    const wallHanHexi = (sandbox.window.CORRIDOR_DATA || []).find((w) => w.key === 'wall_han_hexi');
+    assert(
+      wallHanHexi && wallHanHexi.span[0] === -111,
+      'wall_han_hexi must start in 111 BCE so it does not protrude west into Xiongnu territory in 121 BCE'
+    );
+    const kuchaDonghan = (dynasties.find((d) => d.key === 'donghan')?.settlements || []).find((s) => s.ancient === '龟兹');
+    assert(
+      kuchaDonghan && !String(kuchaDonghan.remark || '').includes('西域长史府'),
+      'Eastern Han Kucha remark must reflect Ban Chao protectorate seat rather than Chief Clerk seat'
+    );
   }
 }
 
