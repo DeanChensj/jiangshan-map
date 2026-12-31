@@ -67,7 +67,7 @@
   "s_beisong_a2": { "overlap": 0, "gap": 6 },
   "s_beisong_a3": { "overlap": 0, "gap": 2 },
   "s_nansong_b0": { "overlap": 3, "gap": 13 },
-  "s_nansong_c": { "overlap": 6, "gap": 18 },
+  "s_nansong_c": { "overlap": 6, "gap": 15 },
   "s_nansong_d": { "overlap": 0, "gap": 32 },
   "s_nansong_g": { "overlap": 0, "gap": 23 },
   "s_qing_g": { "overlap": 6, "gap": 6 },
