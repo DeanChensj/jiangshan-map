@@ -4404,7 +4404,7 @@ window.EN_LOCALE = {
     "咸平府": "Xianping Fu",
     "涿州": "Zhuo Zhou",
     "府州政区：覆盖内地十八省及东北": "Prefectures: covers the 18 interior provinces & Northeast",
-    "府州政区（清末 1911 年）": "Prefectures (Late Qing, 1911)",
+    "省级政区：民国省、特别区与地方": "Provincial Divisions: Republic of China provinces, special administrative areas, and territories",
     "州郡政区：仅覆盖东南核心诸郡": "Commanderies: covers southeastern core commanderies only",
     "府州政区：覆盖两京十三布政使司": "Prefectures: covers the Two Capitals & Thirteen Provinces",
     "路府政区：覆盖内地行省": "Circuits & Prefectures: covers interior provinces",
