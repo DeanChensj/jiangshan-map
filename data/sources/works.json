@@ -1,5 +1,7 @@
 {
   "bainian": { "zh": "中共中央党史和文献研究院《中国共产党一百年大事记》(1921年7月—2021年6月)", "en": "Chronicle of a Century of the Communist Party of China (1921–2021)", "kind": "secondary", "url": "http://www.npc.gov.cn/c2/c30834/202106/t20210628_312170.html" },
+  "baishichangqingji": { "zh": "白居易《白氏长庆集》（四部丛刊本）", "en": "Bai Juyi, Bai Shi Changqing Ji (Sibu Congkan edition)", "kind": "primary" },
+  "baishiwenji": { "zh": "白居易《白氏文集》", "en": "Bai Juyi, Collected Works of Bai Juyi", "kind": "primary", "url": "https://zh.wikisource.org/wiki/白氏文集" },
   "beiqishu": { "zh": "李百药《北齐书》", "en": "Li Baiyao, Book of Northern Qi (Bei Qi Shu)", "kind": "primary", "url": "https://zh.wikisource.org/wiki/北齊書" },
   "beishi": { "zh": "李延寿《北史》", "en": "Li Yanshou, History of the Northern Dynasties (Bei Shi)", "kind": "primary", "url": "https://zh.wikisource.org/wiki/北史" },
   "caoxibiezhuan": { "zh": "《曹溪大师别传》", "en": "Biography of the Great Master of Caoxi", "kind": "primary", "url": "https://zh.wikisource.org/wiki/曹溪大師別傳" },
@@ -72,6 +74,7 @@
   "wangyangmingnianpu": { "zh": "钱德洪等《阳明先生年谱》", "en": "Qian Dehong et al., Chronology of Wang Yangming", "kind": "primary" },
   "weishu": { "zh": "魏收《魏书》", "en": "Wei Shou, Book of Wei (Wei Shu)", "kind": "primary", "url": "https://zh.wikisource.org/wiki/魏書" },
   "wenxiantongkao": { "zh": "马端临《文献通考》", "en": "Ma Duanlin, Wenxian Tongkao", "kind": "primary", "url": "https://zh.wikisource.org/wiki/文獻通考" },
+  "wenyuanyinghua": { "zh": "李昉等《文苑英华》", "en": "Li Fang et al., Finest Flowers of the Garden of Literature (Wenyuan Yinghua)", "kind": "primary", "url": "https://zh.wikisource.org/wiki/文苑英華" },
   "wujunzhi": { "zh": "范成大《吴郡志》", "en": "Fan Chengda, Gazetteer of Wu Commandery (Wu Jun Zhi)", "kind": "primary", "url": "https://zh.wikisource.org/wiki/吳郡志" },
   "wuliande": { "zh": "伍连德等《东三省疫事报告书》（1911年奉天万国鼠疫研究会报告）", "en": "Wu Lien-teh et al., Report of the International Plague Conference, Mukden, April 1911", "kind": "primary" },
   "xiangshanxianshengquanji": { "zh": "《象山先生全集》（四部丛刊本）", "en": "Collected Works of Master Xiangshan (Sibu Congkan Edition)", "kind": "primary" },
@@ -86,6 +89,7 @@
   "xuxiakeyouji": { "zh": "徐霞客《徐霞客游记》", "en": "Xu Xiake, Travel Diaries of Xu Xiake", "kind": "primary", "url": "https://zh.wikisource.org/wiki/徐霞客遊記" },
   "yuanhezhi": { "zh": "李吉甫《元和郡县图志》", "en": "Li Jifu, Yuanhe Junxian Tuzhi (Maps and Records of the Commanderies and Counties of the Yuanhe Era)", "kind": "primary", "url": "https://zh.wikisource.org/wiki/元和郡縣圖志" },
   "yuanshi": { "zh": "宋濂等《元史》", "en": "Song Lian et al., History of Yuan (Yuan Shi)", "kind": "primary", "url": "https://zh.wikisource.org/wiki/元史" },
+  "yuanshichangqingji": { "zh": "元稹《元氏长庆集》（四库全书本）", "en": "Yuan Zhen, Yuan Shi Changqing Ji (Siku Quanshu edition)", "kind": "primary", "url": "https://zh.wikisource.org/wiki/元氏長慶集_(四庫全書本)" },
   "zhmsdsj": { "zh": "韩信夫、刘明逵主编《中华民国史大事记》，中华书局2011年版", "en": "Han Xinfu & Liu Mingkui (eds.), Chronicle of the History of the Republic of China, Zhonghua Book Company, 2011", "kind": "secondary" },
   "zhoushu": { "zh": "令狐德棻等《周书》", "en": "Linghu Defen et al., Book of Zhou (Zhou Shu)", "kind": "primary", "url": "https://zh.wikisource.org/wiki/周書" },
   "zhuzinianpu": { "zh": "王懋竑《朱子年谱》", "en": "Wang Maohong, Chronological Biography of Zhu Xi", "kind": "primary" },
