@@ -4956,25 +4956,7 @@
       const defCam = this._getDefaultCamera();
       const frameSingleCoord = (coord) => {
         if (!coord) return false;
-        if (isMapChange) {
-          const [sx, sy] = this.projector.toScreen(coord[0], coord[1]);
-          const outX = sx < defCam.x + defCam.w * 0.14 || sx > defCam.x + defCam.w * 0.86;
-          const outY = sy < defCam.y + defCam.h * 0.16 || sy > defCam.y + defCam.h * 0.84;
-          if (outX || outY) {
-            this._animateCameraTo({
-              x: Math.max(-180, Math.min(1000 - defCam.w + 140, sx - defCam.w * 0.5)),
-              y: Math.max(-150, Math.min(700 - defCam.h + 120, sy - defCam.h * 0.42)),
-              w: defCam.w,
-              h: defCam.h,
-            });
-            return true;
-          }
-          if (this.camera.w < defCam.w * 0.85) {
-            this.resetCamera();
-            return true;
-          }
-          return false;
-        }
+        if (isMapChange) return this._ensureCoordInView(coord);
         this._panToward(coord[0], coord[1]);
         return true;
       };
@@ -4989,25 +4971,22 @@
           (anchors[this._defaultAnchorIndex(m, anchors)] || anchors[0]).coord;
         return frameSingleCoord(primaryCoord);
       }
-      const minW = isMapChange ? defCam.w : Math.min(defCam.w, isMobile ? 310 : 410);
-      const w = Math.max(minW, Math.min(defCam.w * 1.04, reqW));
+      // A previous click may still be moving the map. Check where it will settle.
+      const cam = this._cameraTarget || this.camera;
+      if (
+        isMapChange &&
+        minX >= cam.x + cam.w * 0.12 &&
+        maxX <= cam.x + cam.w * 0.88 &&
+        minY >= cam.y + cam.h * 0.14 &&
+        maxY <= cam.y + cam.h * 0.86
+      ) {
+        return false;
+      }
+      const minW = isMapChange ? cam.w : Math.min(defCam.w, isMobile ? 310 : 410);
+      const w = Math.max(minW, reqW);
       const h = w * ar;
       const cx = (minX + maxX) * 0.5;
       const cy = (minY + maxY) * 0.5;
-      if (
-        isMapChange &&
-        w <= defCam.w * 1.02 &&
-        minX >= defCam.x + defCam.w * 0.12 &&
-        maxX <= defCam.x + defCam.w * 0.88 &&
-        minY >= defCam.y + defCam.h * 0.14 &&
-        maxY <= defCam.y + defCam.h * 0.86
-      ) {
-        if (this.camera.w < defCam.w * 0.85) {
-          this.resetCamera();
-          return true;
-        }
-        return false;
-      }
       this._animateCameraTo({
         x: Math.max(-180, Math.min(1000 - w + 140, cx - w * 0.5)),
         y: Math.max(-150, Math.min(700 - h + 120, cy - h * 0.45)),
@@ -5018,32 +4997,7 @@
     }
 
     _ensureMilestoneInView(dynasty, m) {
-      if (!m || !this.projector || typeof this._animateCameraTo !== 'function') return false;
-      const anchors = this._getMilestoneAnchors(dynasty, m).filter((a) => a.coord);
-      if (anchors.length <= 1) {
-        return this._ensureCoordInView(anchors[0] ? anchors[0].coord : m.coord);
-      }
-      const defCam = this._getDefaultCamera();
-      const { isContinental } = this._milestoneSpanBounds(anchors, defCam);
-      if (isContinental) {
-        const primaryCoord =
-          (this.activeMilestone &&
-            this.activeMilestone.milestone === m &&
-            this.activeMilestone.anchorCoord) ||
-          (anchors[this._defaultAnchorIndex(m, anchors)] || anchors[0]).coord;
-        return this._ensureCoordInView(primaryCoord);
-      }
-      const cam = this._cameraTarget || this.camera;
-      const anyOut = anchors.some((a) => {
-        const [sx, sy] = this.projector.toScreen(a.coord[0], a.coord[1]);
-        return (
-          sx < cam.x + cam.w * 0.12 ||
-          sx > cam.x + cam.w * 0.88 ||
-          sy < cam.y + cam.h * 0.14 ||
-          sy > cam.y + cam.h * 0.86
-        );
-      });
-      if (!anyOut) return false;
+      if (!m || !m.coord) return false;
       return this._frameMilestoneAnchors(dynasty, m, { isMapChange: true });
     }
 
