@@ -1670,6 +1670,40 @@ async function runApiSearchSuite(ctx) {
       capturedCam && capturedCam.w <= 380,
       `Continental multi-site tang:713 [长安 · 忽汗城] click must focus primary anchor (w<=380) rather than continent zoom, got ${capturedCam && capturedCam.w}`
     );
+    // Follow each dynasty's map changes from a zoomed view, carrying the settled
+    // camera forward. A click can succeed without starting another animation.
+    const focusChange = (dyn, m) => {
+      capturedCam = null;
+      ctrl.openMilestoneBalloon(dyn, m);
+      ctrl._frameMilestoneAnchors(dyn, m, { isMapChange: true });
+      if (capturedCam) ctrl.camera = capturedCam;
+    };
+    const inView = (coord) => {
+      const [x, y] = ctrl.projector.toScreen(...coord);
+      const cam = ctrl.camera;
+      return x > cam.x && x < cam.x + cam.w && y > cam.y && y < cam.y + cam.h;
+    };
+    for (const dyn of dynasties) {
+      ctrl.camera = { x: 450, y: 299, w: 300, h: 252, zoom: 1000 / 300 };
+      for (const m of dyn.milestones) {
+        if (!ctrl._isPhaseChangeYear(dyn, m.year)) continue;
+        const width = ctrl.camera.w;
+        focusChange(dyn, m);
+        const { anchorCoord, anchors } = ctrl.activeMilestone;
+        assert(inView(anchorCoord), `${dyn.key}:${m.year} must show the selected site`);
+        if (anchors.length === 1) {
+          assert.strictEqual(ctrl.camera.w, width, `${dyn.key}:${m.year} must preserve zoom`);
+        }
+      }
+    }
+    // Nearby sites should fit together even when returning from a distant event.
+    ctrl.camera = ctrl._getDefaultCamera();
+    focusChange(dhDyn, dhDyn.milestones.find((m) => m.year === 43));
+    const m25 = dhDyn.milestones.find((m) => m.year === 25);
+    focusChange(dhDyn, m25);
+    assert(m25.siteCoords.every(inView), 'donghan:43 → 25 must show both sites');
+    focusChange(dhDyn, m25);
+    assert(!capturedCam, 'donghan:25 should stay put when both sites are already in view');
     // Mobile measurement & sibling-pin avoidance checks
     ctrl.milestoneBalloon.offsetWidth = 264;
     ctrl.milestoneBalloon.offsetHeight = 96;

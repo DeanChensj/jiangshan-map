@@ -288,6 +288,28 @@ async function load(page, query = '?year=1415') {
     assert(Math.abs(manualTarget - 1000 / 1.35) < 1e-7);
     await settled(page);
     assert(Math.abs(await page.evaluate(() => atlasApp.camera.w) - manualTarget) < 1e-7);
+
+    // Interrupt a chronicle pan while the next event is still in the initial view.
+    await page.evaluate(() => { atlasApp.jumpToYear(692); atlasApp.resetCamera(); });
+    await settled(page);
+    // Dispatch both clicks before the next paint so slower runs cannot advance
+    // the first pan far enough to put the second site outside the current view.
+    const interrupted = await page.locator('#milestone-list li').evaluateAll(entries => {
+      const click = year => entries.find(li => parseInt(li.querySelector('.ev-yr').textContent, 10) === year).click();
+      click(668);
+      const moving = Boolean(atlasApp.flyRaf);
+      click(670);
+      return moving;
+    });
+    assert(interrupted, 'Expected the second click to interrupt the first pan');
+    await settled(page);
+    assert.equal(await page.evaluate(() => atlasApp.year), 670);
+    const pin = await page.locator('.milestone-pin.is-anchor-pin[data-year="670"]:not(.is-secondary-pin) .ev-core').boundingBox();
+    const map = await page.locator('#viewport-frame').boundingBox();
+    assert(pin && pin.x >= map.x && pin.y >= map.y && pin.x + pin.width <= map.x + map.width &&
+      pin.y + pin.height <= map.y + map.height, '668 → 670 must leave the selected site in view');
+    assert(await page.locator('#milestone-balloon:not(.is-offscreen)').filter({ hasText: '670' }).isVisible(),
+      'Missing 670 event balloon after rapid clicks');
     await context.close();
 
     // Native multi-touch pinch, portrait resize, and person-pin typography on mobile.
@@ -316,6 +338,6 @@ async function load(page, query = '?year=1415') {
     if (output) await mp.screenshot({ path: path.join(output, 'mobile-route.png') });
     await mobile.close();
     assert.deepEqual(errors, [], 'Browser errors');
-    console.log('Camera browser checks passed: wheel distance/units/bounds/anchoring, accumulated keys, interrupted flights, batching, settle/halos, pointerup/cancel, hover, resize, snapshot/languages, reset/city hit, mobile pinch/person pins.');
+    console.log('Camera browser checks passed: wheel distance/units/bounds/anchoring, accumulated keys, interrupted flights, rapid chronicle clicks, batching, settle/halos, pointerup/cancel, hover, resize, snapshot/languages, reset/city hit, mobile pinch/person pins.');
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });
