@@ -2,7 +2,7 @@
   "type": "FeatureCollection",
   "license": "Approximate historical boundaries for illustration, not surveyed borders. When reusing, credit Jiangshan Atlas (https://github.com/DeanChensj/jiangshan-map) and the sources in data/atlas/README.md. Prefecture-level (郡/州/府) boundaries derive from CHGIS V6 and the Hartwell China Historical GIS: academic, non-commercial use only; do not redistribute; not licensed under GPL-3.0.",
   "snapshot": {
-    "caption": "23 — 24 · 新亡与更始政权：绿林立刘玄灭莽都宛洛旋迁长安；刘秀徇河北诛王郎自立，赤眉西逼，公孙述据蜀、隗嚣起陇右、窦融守河西",
+    "caption": "23 — 24 · 新亡与更始政权：刘玄灭莽迁长安，刘秀徇河北，赤眉与陇蜀并起",
     "note": "州郡政区：历代州部与郡级政区",
     "regionRef": "s_xihan_d",
     "polities": [

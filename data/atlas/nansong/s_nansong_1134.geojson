@@ -2,7 +2,7 @@
   "type": "FeatureCollection",
   "license": "Approximate historical boundaries for illustration, not surveyed borders. When reusing, credit Jiangshan Atlas (https://github.com/DeanChensj/jiangshan-map) and the sources in data/atlas/README.md. Prefecture-level (郡/州/府) boundaries derive from CHGIS V6 and the Hartwell China Historical GIS: academic, non-commercial use only; do not redistribute; not licensed under GPL-3.0.",
   "snapshot": {
-    "caption": "1134 — 1137 · 岳飞收复襄阳六郡与伪齐并立：岳飞北伐收复襄阳、随、郢、唐、邓、信阳六郡，金直控关中陕西、伪齐仍据旧黄河以南的山东、大名与河南，直至 1137 年底金废刘豫",
+    "caption": "1134 — 1137 · 岳飞收复襄阳六郡：金直控关中陕西，伪齐据河南山东",
     "note": "府州政区：南宋东部诸路与金十九路",
     "prefRef": "s_nansong_a0",
     "polities": [
