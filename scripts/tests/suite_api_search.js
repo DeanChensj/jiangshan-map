@@ -1759,6 +1759,14 @@ async function runApiSearchSuite(ctx) {
         `Snapshot ${sk} must have non-empty regions after _hydrateSnapshots(), got ${(snap.regions || []).length}`
       );
     }
+    if (sk.startsWith('s_roc')) {
+      assert.strictEqual(
+        (snap.prefectures || []).length,
+        0,
+        `ROC snapshot ${sk} must not carry legacy late-Qing prefectures, got ${(snap.prefectures || []).length}`
+      );
+      continue;
+    }
     const minPref =
       sk === 's_zhanguo_a' || sk === 's_zhanguo_a1'
         ? 2
