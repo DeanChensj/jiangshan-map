@@ -2,7 +2,7 @@
   "type": "FeatureCollection",
   "license": "Approximate historical boundaries for illustration, not surveyed borders. When reusing, credit Jiangshan Atlas (https://github.com/DeanChensj/jiangshan-map) and the sources in data/atlas/README.md. Prefecture-level (郡/州/府) boundaries derive from CHGIS V6 and the Hartwell China Historical GIS: academic, non-commercial use only; do not redistribute; not licensed under GPL-3.0.",
   "snapshot": {
-    "caption": "385 — 386 · 西燕入长安、苻丕保晋阳与西秦后凉分立：慕容冲据长安，后秦据北地，乞伏国仁建西秦，吕光入姑臧",
+    "caption": "385 — 386 · 关陇再裂：西燕入长安，苻丕保晋阳，西秦、后凉立",
     "polities": [
       "s_dongjin_384/东晋",
       "西燕",
