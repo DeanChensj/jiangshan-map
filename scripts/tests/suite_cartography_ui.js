@@ -5335,6 +5335,19 @@ async function runCartographyUiSuite(ctx) {
         ptInPol('s_nansong_c', '大蒙古国', 116.401, 39.901),
       's_nansong_c (1215–1227) must keep Shandong inside Jin while Hebei/Shanxi/Zhongdu remain Mongol'
     );
+    assert(
+      ptInPol('s_qing_a0', '南明', 104.07, 30.57) &&
+        !ptInPol('s_qing_a0', '清', 104.07, 30.57) &&
+        ptInPol('s_qing_a0', '南明', 106.55, 29.56) &&
+        ptInPol('s_qing_a0', '南明', 105.44, 28.87) &&
+        ptInPol('s_qing_a0', '南明', 104.64, 28.75) &&
+        ptInPol('s_qing_a0', '清', 107.03, 33.07) &&
+        ptInPol('s_qing_a0', '清', 105.84, 32.44) &&
+        ptInPol('s_qing_a0', '清', 105.97, 31.56) &&
+        ptInPol('s_qing_a0', '清', 118.8, 32.06) &&
+        ptInPol('s_qing_a0', '清', 119.3, 26.08),
+      's_qing_a0 (1645–1652) must place Chengdu/Chongqing/Luzhou/Yibin in 南明 while keeping Hanzhong/Guangyuan/Baoning/Nanjing/Fuzhou in 清'
+    );
     const kuchaDonghan = (dynasties.find((d) => d.key === 'donghan')?.settlements || []).find((s) => s.ancient === '龟兹');
     assert(
       kuchaDonghan && !String(kuchaDonghan.remark || '').includes('西域长史府'),

@@ -84,7 +84,6 @@
   "s_tang_b0a": { "overlap": 0, "gap": 13 },
   "s_tang_b0b": { "overlap": 5, "gap": 25 },
   "s_tang_b0": { "overlap": 0, "gap": 13 },
-  "s_qing_a0": { "overlap": 0, "gap": 1 },
   "s_donghan_d": { "overlap": 13, "gap": 53 },
   "s_donghan_f": { "overlap": 5, "gap": 4 },
   "s_sui_d": { "overlap": 0, "gap": 39 },
