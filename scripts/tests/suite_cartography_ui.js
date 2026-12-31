@@ -4531,9 +4531,6 @@ async function runCartographyUiSuite(ctx) {
       ['信阳', 114.07, 32.13],
       ['大名府', 115.15, 36.28],
       ['德州', 116.30, 37.45],
-      ['西安', 108.94, 34.34],
-      ['凤翔', 107.39, 34.52],
-      ['宝鸡', 107.14, 34.36],
       ['陕州', 111.19, 34.65],
       ['开封', 114.31, 34.80],
       ['洛阳', 112.45, 34.62],
@@ -4555,6 +4552,9 @@ async function runCartographyUiSuite(ctx) {
       ['延安', 109.49, 36.59],
       ['庆阳', 107.64, 36.01],
       ['兰州', 103.83, 36.06],
+      ['西安', 108.94, 34.34],
+      ['凤翔', 107.39, 34.52],
+      ['宝鸡', 107.14, 34.36],
     ]) {
       assert(
         hasPolPt('s_nansong_1130', '金', x, y) && !hasPolPt('s_nansong_1130', '伪齐', x, y) &&
@@ -4596,9 +4596,6 @@ async function runCartographyUiSuite(ctx) {
     for (const [label, x, y] of [
       ['大名府', 115.15, 36.28],
       ['德州', 116.30, 37.45],
-      ['西安', 108.94, 34.34],
-      ['凤翔', 107.39, 34.52],
-      ['宝鸡', 107.14, 34.36],
       ['陕州', 111.19, 34.65],
       ['开封', 114.31, 34.80],
       ['洛阳', 112.45, 34.62],
@@ -4608,6 +4605,16 @@ async function runCartographyUiSuite(ctx) {
         hasPolPt('s_nansong_1134', '伪齐', x, y) && !hasPolPt('s_nansong_1134', '金', x, y),
         `s_nansong_1134 (1134–1137): ${label} must belong to 伪齐`
       );
+      assert(
+        hasPolPt('s_nansong_a0', '金', x, y) && !hasPolPt('s_nansong_a0', '南宋', x, y),
+        `s_nansong_a0 (1138–1140): ${label} must belong to 金 directly`
+      );
+    }
+    for (const [label, x, y] of [
+      ['西安', 108.94, 34.34],
+      ['凤翔', 107.39, 34.52],
+      ['宝鸡', 107.14, 34.36],
+    ]) {
       assert(
         hasPolPt('s_nansong_a0', '金', x, y) && !hasPolPt('s_nansong_a0', '南宋', x, y),
         `s_nansong_a0 (1138–1140): ${label} must belong to 金 directly`
@@ -5314,6 +5321,19 @@ async function runCartographyUiSuite(ctx) {
     assert(
       wallHanHexi && wallHanHexi.span[0] === -111,
       'wall_han_hexi must start in 111 BCE so it does not protrude west into Xiongnu territory in 121 BCE'
+    );
+    assert(
+      ptInPol('s_nansong_c', '金', 117.0, 36.65) &&
+        !ptInPol('s_nansong_c', '大蒙古国', 117.0, 36.65) &&
+        ptInPol('s_nansong_c', '金', 118.48, 36.68) &&
+        ptInPol('s_nansong_c', '金', 117.12, 36.19) &&
+        ptInPol('s_nansong_c', '金', 116.59, 35.41) &&
+        ptInPol('s_nansong_c', '金', 120.75, 37.81) &&
+        ptInPol('s_nansong_c', '大蒙古国', 116.86, 38.3) &&
+        ptInPol('s_nansong_c', '大蒙古国', 114.57, 38.14) &&
+        ptInPol('s_nansong_c', '大蒙古国', 112.55, 37.87) &&
+        ptInPol('s_nansong_c', '大蒙古国', 116.401, 39.901),
+      's_nansong_c (1215–1227) must keep Shandong inside Jin while Hebei/Shanxi/Zhongdu remain Mongol'
     );
     const kuchaDonghan = (dynasties.find((d) => d.key === 'donghan')?.settlements || []).find((s) => s.ancient === '龟兹');
     assert(
