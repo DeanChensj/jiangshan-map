@@ -2,7 +2,7 @@
   "type": "FeatureCollection",
   "license": "Approximate historical boundaries for illustration, not surveyed borders. When reusing, credit Jiangshan Atlas (https://github.com/DeanChensj/jiangshan-map) and the sources in data/atlas/README.md. Prefecture-level (郡/州/府) boundaries derive from CHGIS V6 and the Hartwell China Historical GIS: academic, non-commercial use only; do not redistribute; not licensed under GPL-3.0.",
   "snapshot": {
-    "caption": "1946 — 1947 · 承认外蒙古独立与全面内战爆发：外蒙古正式脱离中国，东北、热察、华北山东与陕甘宁解放区连片对峙国统干线",
+    "caption": "1946 — 1947 · 外蒙古独立与全面内战：东北、华北解放区对峙国统区",
     "note": "府州政区（清末 1911 年）",
     "prefRef": "s_roc",
     "polities": [

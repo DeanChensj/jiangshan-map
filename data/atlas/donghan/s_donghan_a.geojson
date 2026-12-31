@@ -2,7 +2,7 @@
   "type": "FeatureCollection",
   "license": "Approximate historical boundaries for illustration, not surveyed borders. When reusing, credit Jiangshan Atlas (https://github.com/DeanChensj/jiangshan-map) and the sources in data/atlas/README.md. Prefecture-level (郡/州/府) boundaries derive from CHGIS V6 and the Hartwell China Historical GIS: academic, non-commercial use only; do not redistribute; not licensed under GPL-3.0.",
   "snapshot": {
-    "caption": "27 — 35 · 平赤眉定关东与河西归汉：东汉收关中平关东、纳窦融河西五郡夹击陇右隗嚣，唯余陇蜀（34 年平陇、36 年灭蜀）",
+    "caption": "27 — 35 · 平赤眉定关东：东汉纳河西窦融夹击隗嚣，唯余陇蜀（36年一统）",
     "note": "州郡政区：历代州部与郡级政区",
     "prefRef": "s_donghan",
     "polities": [

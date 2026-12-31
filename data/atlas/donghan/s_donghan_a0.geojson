@@ -2,7 +2,7 @@
   "type": "FeatureCollection",
   "license": "Approximate historical boundaries for illustration, not surveyed borders. When reusing, credit Jiangshan Atlas (https://github.com/DeanChensj/jiangshan-map) and the sources in data/atlas/README.md. Prefecture-level (郡/州/府) boundaries derive from CHGIS V6 and the Hartwell China Historical GIS: academic, non-commercial use only; do not redistribute; not licensed under GPL-3.0.",
   "snapshot": {
-    "caption": "25 — 26 · 建武初立与赤眉灭更始：刘秀鄗城称帝定都洛阳（关东尚待削平），赤眉立刘盆子陷长安灭更始，公孙述称成家帝，隗嚣据陇右、窦融守河西",
+    "caption": "25 — 26 · 建武初立：刘秀都洛阳，赤眉灭更始，关东陇蜀未平",
     "note": "州郡政区：历代州部与郡级政区",
     "regionRef": "s_donghan_a",
     "prefRef": "s_donghan",
