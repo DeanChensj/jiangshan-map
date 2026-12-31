@@ -2,7 +2,7 @@
   "type": "FeatureCollection",
   "license": "Approximate historical boundaries for illustration, not surveyed borders. When reusing, credit Jiangshan Atlas (https://github.com/DeanChensj/jiangshan-map) and the sources in data/atlas/README.md. Prefecture-level (郡/州/府) boundaries derive from CHGIS V6 and the Hartwell China Historical GIS: academic, non-commercial use only; do not redistribute; not licensed under GPL-3.0.",
   "snapshot": {
-    "caption": "1127 — 1130 · 宋室南渡与关中尚存：康王赵构南渡称帝，富平之战前南宋仍据关中陕西五路与襄阳六郡，东以黄河潼关及江淮与金对峙",
+    "caption": "1127 — 1130 · 宋室南渡：赵构称帝，富平前仍据关中襄阳，隔淮对金",
     "note": "府州政区：南宋东部诸路与金十九路",
     "prefRef": "s_nansong_a0",
     "polities": [
