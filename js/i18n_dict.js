@@ -2048,10 +2048,6 @@ window.EN_LOCALE = {
       "Qianlong confines Western trade to Canton under the Thirteen Hongs (the Canton System)",
       "Canton (Guangzhou)"
     ],
-    "qing:1787": [
-      "Fuk'anggan relieves Zhuluo (renamed Jiayi); Lin Shuangwen's revolt ends in 1788",
-      "Jiayi (Zhuluo)"
-    ],
     "qing:1791": [
       "Cheng Weiyuan and Gao E print the 120-chapter Dream of the Red Chamber by movable type",
       "Beijing"
