@@ -51,7 +51,7 @@ We welcome contributions of all kinds, including:
     ├── perf_budget.js       # Zero-dependency synchronous script gzip budget check against data/atlas/perf_baseline.json (--check in CI)
     ├── repair_topology.js   # Zero-dependency border repair: snaps core polity borders together and rewrites data/atlas/
     ├── sync_readme_hant.js  # Zero-dependency README_ZH.md → README_ZH_HANT.md generator & drift check (--write / --check)
-    ├── sync_version.js      # Zero-dependency per-asset SHA-256 cache-busting synchronizer for index.html
+    ├── sync_version.js      # Zero-dependency deploy-time SHA-256 cache-busting stamper for index.html (--out / --check / --check-built)
     └── validate_atlas.js    # Zero-dependency automated data integrity, topology & E2E validation suite (--fast / full)
 ```
 
@@ -66,15 +66,9 @@ We welcome contributions of all kinds, including:
    cd jiangshan-map
    python3 -m http.server 8000
    ```
-   Then open `http://localhost:8000` in your browser (or `http://localhost:8000/?lang=en` for English UI). Static SEO pages under `topics/` are generated at deploy time; to preview them locally, run `node scripts/build_seo_topics.js --html-only`.
+   Then open `http://localhost:8000` in your browser (or `http://localhost:8000/?lang=en` for English UI). Static SEO pages under `topics/` and per-asset `?v=` / `data-v-*` cache-busting hashes in `index.html` are injected at deploy time (GitHub Pages workflow and `Dockerfile`); locally, bare paths work out of the box. To preview static topic pages locally, run `node scripts/build_seo_topics.js --html-only`.
 
-2. **Sync Per-Asset Cache-Busting Hashes (After Editing `css/` or `js/`)**:
-   `index.html` stamps each CSS/JS bundle (and lazy-loaded bundle attributes on `#atlas-app-script`) with an 8-character SHA-256 content hash:
-   ```bash
-   node scripts/sync_version.js
-   ```
-
-3. **Run the Automated Validation Suite**:
+2. **Run the Automated Validation Suite**:
    During local iteration on UI, search, or data entries, use `--fast` for ~6-second feedback; before opening a Pull Request, run the full suite to also verify polygon topology, territorial exclusivity, and CLI/MCP smoke tests:
    ```bash
    node scripts/validate_atlas.js --fast   # Fast check: syntax, hashes, schemas, i18n & UI CUJs
@@ -110,7 +104,7 @@ The isolated build tool pins `pinyin-pro`; the browser loads the generated index
 3. **Historical Polities & Regional Boundaries (`data/atlas/`)**:
    - Edit the GeoJSON sources in `data/atlas/`, then rebuild. `js/atlas_snapshots.js` and `js/atlas_boot.js` are generated; do not edit them by hand.
      ```bash
-     node scripts/build_atlas.js           # Normalize formatting, rebuild both bundles, refresh index.html hashes
+     node scripts/build_atlas.js           # Normalize formatting and rebuild both bundles
      node scripts/build_atlas.js --check   # CI: sources formatted and bundles up to date
      ```
    - Each snapshot is `data/atlas/<dynasty>/<snapshotKey>.geojson` (e.g. `zhanguo/s_zhanguo_b.geojson`): a FeatureCollection whose `snapshot` member holds the caption, note and the `polities` / `prefectures` / `regions` feature lists, in display order. A bare id such as `"燕"` names a feature in the same file; `"s_zhanguo_a/齐"` names a feature defined in another snapshot (ids therefore never contain `/`). Each feature is stored once, in the earliest snapshot that uses it, so editing it changes every snapshot that references it; to change a border for one phase only, copy the feature into that snapshot's file under a new id and point the list at it.

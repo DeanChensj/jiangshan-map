@@ -450,12 +450,12 @@ function main(argv) {
     console.log(`✓ ${DATA_DIR}/ is formatted and ${FULL_PATH} / ${BOOT_PATH} are up to date`);
     return 0;
   }
-  const { written, hashesChanged } = writeOutputs();
-  console.log(`✓ ${written ? `${written} file(s) updated` : 'Bundles already up to date'}; index.html hashes ${hashesChanged ? 'updated' : 'unchanged'}`);
+  const { written } = writeOutputs();
+  console.log(`✓ ${written ? `${written} file(s) updated` : 'Bundles already up to date'}`);
   return 0;
 }
 
-/** Writes every generated or normalized file that differs, then refreshes index.html hashes. */
+/** Writes every generated or normalized file that differs. */
 function writeOutputs(rootDir = ROOT, log = console.log) {
   let written = 0;
   for (const [rel, text] of Object.entries(buildOutputs(rootDir))) {
@@ -467,9 +467,7 @@ function writeOutputs(rootDir = ROOT, log = console.log) {
       written++;
     }
   }
-  const { syncIndexHtmlAssetHashes } = require('./sync_version');
-  const { changed } = syncIndexHtmlAssetHashes(rootDir);
-  return { written, hashesChanged: changed };
+  return { written };
 }
 
 if (require.main === module) {
