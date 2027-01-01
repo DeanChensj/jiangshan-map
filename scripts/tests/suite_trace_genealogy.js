@@ -2744,7 +2744,13 @@ async function runTraceGenealogySuite(ctx) {
                 }
                 return null;
               },
-              querySelectorAll: () => [],
+              querySelectorAll(sel) {
+                const actor = sel === '.story-inline-person' && this.innerHTML.match(/data-actor-key="([^"]+)"/);
+                if (!actor) return [];
+                const link = mkDom(`story-actor-${this.dataset.evIdx}`);
+                link.dataset.actorKey = actor[1];
+                return [link];
+              },
               scrollIntoView() {},
             };
             createdRows.push(row);
@@ -2791,6 +2797,17 @@ async function runTraceGenealogySuite(ctx) {
         ctrl.grpJourney = { innerHTML: '' };
         ctrl.grpGenealogy = { innerHTML: '' };
         ctrl._renderPersonPinsOverlay = () => {};
+
+        // A story opened at a specific stop reuses its actor links after stepping.
+        const backToStory = mkDom('act-return-story');
+        assert(ctrl.openPersonChronicle('anshi', 1));
+        nextClickFn();
+        assert.strictEqual(ctrl.activePersonEventIdx, 2);
+        mockElems['story-actor-2'].click();
+        assert(!ctrl.activePerson.profile.isStory);
+        backToStory.click();
+        assert.strictEqual(ctrl.activePerson.profile.key, 'anshi');
+        assert.strictEqual(ctrl.activePersonEventIdx, 2, 'Returning from an actor must restore the selected stop');
 
         // Story -> actor -> closeGenealogyCard -> open unrelated person must NOT leak _returnStoryState
         ctrl._returnStoryState = { key: 'chibi', zh: '赤壁之战', en: 'Battle of Red Cliffs', stopIdx: 2 };

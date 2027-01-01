@@ -3206,12 +3206,14 @@
             e.stopPropagation();
             const aKey = btn.dataset.actorKey;
             if (aKey) {
+              // The same actor links stay mounted while the reader steps through the story.
+              const currentStop = this.activePersonEventIdx;
               this.openPersonChronicle(aKey, {
                 returnStory: {
                   key: profile.key,
                   zh: profile.zh,
                   en: profile.en,
-                  stopIdx: curIdx >= 0 ? curIdx : idx,
+                  stopIdx: currentStop >= 0 ? currentStop : idx,
                 },
               });
             }
