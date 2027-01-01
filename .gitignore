@@ -10,5 +10,11 @@ _shot_*.html
 !/geojson/demo.html
 !/geojson/jiangshan-locate.js
 
+# Native atlas build products and generated geographic bundles
+/ios/.build/
+/ios/JiangshanAtlas/Resources/Atlas/
+/ios/**/*.xcuserstate
+/ios/**/xcuserdata/
 # Generated static SEO topic pages (built by scripts/build_seo_topics.js)
 /topics/*.html
+/public/
