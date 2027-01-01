@@ -3,8 +3,7 @@
   "license": "Approximate historical boundaries for illustration, not surveyed borders. When reusing, credit Jiangshan Atlas (https://github.com/DeanChensj/jiangshan-map) and the sources in data/atlas/README.md. Prefecture-level (郡/州/府) boundaries derive from CHGIS V6 and the Hartwell China Historical GIS: academic, non-commercial use only; do not redistribute; not licensed under GPL-3.0.",
   "snapshot": {
     "caption": "1946 — 1947 · 外蒙古独立与全面内战：东北、华北解放区对峙国统区",
-    "note": "府州政区（清末 1911 年）",
-    "prefRef": "s_roc",
+    "note": "省级政区：民国省、特别区与地方",
     "polities": [
       "中华民国",
       "解放区",
@@ -58,7 +57,8 @@
       "s_roc_a/新疆",
       "s_roc_a/西藏",
       "s_roc_c/台湾"
-    ]
+    ],
+    "prefectures": []
   },
   "features": [
     {
