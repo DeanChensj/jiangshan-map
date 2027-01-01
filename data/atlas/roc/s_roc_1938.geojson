@@ -3,8 +3,7 @@
   "license": "Approximate historical boundaries for illustration, not surveyed borders. When reusing, credit Jiangshan Atlas (https://github.com/DeanChensj/jiangshan-map) and the sources in data/atlas/README.md. Prefecture-level (郡/州/府) boundaries derive from CHGIS V6 and the Hartwell China Historical GIS: academic, non-commercial use only; do not redistribute; not licensed under GPL-3.0.",
   "snapshot": {
     "caption": "1938 — 1944 · 抗战战略相持阶段：国民政府迁都重庆苦撑正面战场，陕甘宁边区与敌后战场并立",
-    "note": "府州政区（清末 1911 年）",
-    "prefRef": "s_roc",
+    "note": "省级政区：民国省、特别区与地方",
     "regions": [
       "s_qing_f0/江苏",
       "s_roc_a/浙江",
@@ -59,7 +58,8 @@
       "s_roc/马斯喀特—阿曼",
       "s_qing_f0/不丹",
       "s_qing_g0/台湾（日占）"
-    ]
+    ],
+    "prefectures": []
   },
   "features": [
     {

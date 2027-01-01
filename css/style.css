@@ -2461,7 +2461,7 @@ html.deeplink-boot #inp-year {
   gap: 0;
 }
 
-#map-key.is-legend-collapsed > :not(.key-expand-pill) {
+#map-key.is-legend-collapsed > :not(.key-expand-pill):not(#ghost-key) {
   display: none !important;
 }
 
@@ -5848,28 +5848,38 @@ html[lang="en"] .genealogy-list li {
   border-radius: 2px;
 }
 
-.ghost-gain { fill: #098773; fill-opacity: .58; color: #116353; }
-.ghost-loss { fill: url(#ghost-hatch); color: #97391e; }
-#ghost-key .ghost-gain::before { content: ""; background: #6ab7a4; }
+.ghost-gain {
+  fill: var(--ghost-gain-tint, #5d554c);
+  fill-opacity: .42;
+  stroke: var(--ghost-gain-tint, #5d554c);
+  stroke-width: 1.35;
+  stroke-opacity: .88;
+  vector-effect: non-scaling-stroke;
+  color: var(--text-main);
+}
+.ghost-loss {
+  fill: url(#ghost-hatch);
+  stroke: #5d554c;
+  stroke-width: .9;
+  stroke-opacity: .38;
+  vector-effect: non-scaling-stroke;
+  color: #5d554c;
+}
+#ghost-key .ghost-gain::before {
+  content: "";
+  background: var(--ghost-gain-tint, #5d554c);
+  opacity: .68;
+  border-color: var(--ghost-gain-tint, #5d554c);
+}
 #ghost-key .ghost-loss::before {
   content: "";
-  background: repeating-linear-gradient(135deg, #f6cbb3 0 3px, #a43d26 3px 4.5px);
+  background: repeating-linear-gradient(135deg, rgba(107, 94, 82, .12) 0 3.4px, rgba(93, 85, 76, .62) 3.4px 4.6px);
 }
 
 #map-key.is-mobile-expanded #ghost-key {
   position: static;
   max-width: 100%;
   font-size: 11px;
-}
-
-.ghost-change.is-fade,
-#ghost-key.is-fade {
-  animation: ghostWash 2.8s ease-out forwards;
-}
-
-@keyframes ghostWash {
-  0%, 48% { opacity: 1; }
-  100% { opacity: 0; }
 }
 
 .polity-ghost-path {

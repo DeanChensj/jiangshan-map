@@ -60,6 +60,19 @@
   const AUTOPLAY_MAP_CHANGE_TICKS = 10;
   const PERSON_AUTOPLAY_STEP_MS = 2600;
   const PLAY_SPEED_STEPS = [1, 2, 4, 0.5];
+  const MULTI_POLITY_DYNASTIES = new Set([
+    'zhanguo',
+    'sanguo',
+    'dongjin',
+    'nanbei',
+    'wudai',
+    'nansong',
+  ]);
+  const UNIFIED_MAIN_GROUPS = {
+    tang: { label: '唐', titles: new Set(['唐', '武周', '唐、岐']) },
+    roc: { label: '中华民国', titles: new Set(['中华民国', '国民政府']) },
+  };
+  const COLLAPSE_FALL_DYNASTIES = new Set(['qin', 'donghan']);
 
   function scrubberEdgeDirection(x, rect, margin = 48) {
     return x < rect.left + margin ? -1 : x > rect.left + rect.width - margin ? 1 : 0;
@@ -4956,25 +4969,7 @@
       const defCam = this._getDefaultCamera();
       const frameSingleCoord = (coord) => {
         if (!coord) return false;
-        if (isMapChange) {
-          const [sx, sy] = this.projector.toScreen(coord[0], coord[1]);
-          const outX = sx < defCam.x + defCam.w * 0.14 || sx > defCam.x + defCam.w * 0.86;
-          const outY = sy < defCam.y + defCam.h * 0.16 || sy > defCam.y + defCam.h * 0.84;
-          if (outX || outY) {
-            this._animateCameraTo({
-              x: Math.max(-180, Math.min(1000 - defCam.w + 140, sx - defCam.w * 0.5)),
-              y: Math.max(-150, Math.min(700 - defCam.h + 120, sy - defCam.h * 0.42)),
-              w: defCam.w,
-              h: defCam.h,
-            });
-            return true;
-          }
-          if (this.camera.w < defCam.w * 0.85) {
-            this.resetCamera();
-            return true;
-          }
-          return false;
-        }
+        if (isMapChange) return this._ensureCoordInView(coord);
         this._panToward(coord[0], coord[1]);
         return true;
       };
@@ -4989,25 +4984,22 @@
           (anchors[this._defaultAnchorIndex(m, anchors)] || anchors[0]).coord;
         return frameSingleCoord(primaryCoord);
       }
-      const minW = isMapChange ? defCam.w : Math.min(defCam.w, isMobile ? 310 : 410);
-      const w = Math.max(minW, Math.min(defCam.w * 1.04, reqW));
+      // A previous click may still be moving the map. Check where it will settle.
+      const cam = this._cameraTarget || this.camera;
+      if (
+        isMapChange &&
+        minX >= cam.x + cam.w * 0.12 &&
+        maxX <= cam.x + cam.w * 0.88 &&
+        minY >= cam.y + cam.h * 0.14 &&
+        maxY <= cam.y + cam.h * 0.86
+      ) {
+        return false;
+      }
+      const minW = isMapChange ? cam.w : Math.min(defCam.w, isMobile ? 310 : 410);
+      const w = Math.max(minW, reqW);
       const h = w * ar;
       const cx = (minX + maxX) * 0.5;
       const cy = (minY + maxY) * 0.5;
-      if (
-        isMapChange &&
-        w <= defCam.w * 1.02 &&
-        minX >= defCam.x + defCam.w * 0.12 &&
-        maxX <= defCam.x + defCam.w * 0.88 &&
-        minY >= defCam.y + defCam.h * 0.14 &&
-        maxY <= defCam.y + defCam.h * 0.86
-      ) {
-        if (this.camera.w < defCam.w * 0.85) {
-          this.resetCamera();
-          return true;
-        }
-        return false;
-      }
       this._animateCameraTo({
         x: Math.max(-180, Math.min(1000 - w + 140, cx - w * 0.5)),
         y: Math.max(-150, Math.min(700 - h + 120, cy - h * 0.45)),
@@ -5018,32 +5010,7 @@
     }
 
     _ensureMilestoneInView(dynasty, m) {
-      if (!m || !this.projector || typeof this._animateCameraTo !== 'function') return false;
-      const anchors = this._getMilestoneAnchors(dynasty, m).filter((a) => a.coord);
-      if (anchors.length <= 1) {
-        return this._ensureCoordInView(anchors[0] ? anchors[0].coord : m.coord);
-      }
-      const defCam = this._getDefaultCamera();
-      const { isContinental } = this._milestoneSpanBounds(anchors, defCam);
-      if (isContinental) {
-        const primaryCoord =
-          (this.activeMilestone &&
-            this.activeMilestone.milestone === m &&
-            this.activeMilestone.anchorCoord) ||
-          (anchors[this._defaultAnchorIndex(m, anchors)] || anchors[0]).coord;
-        return this._ensureCoordInView(primaryCoord);
-      }
-      const cam = this._cameraTarget || this.camera;
-      const anyOut = anchors.some((a) => {
-        const [sx, sy] = this.projector.toScreen(a.coord[0], a.coord[1]);
-        return (
-          sx < cam.x + cam.w * 0.12 ||
-          sx > cam.x + cam.w * 0.88 ||
-          sy < cam.y + cam.h * 0.14 ||
-          sy > cam.y + cam.h * 0.86
-        );
-      });
-      if (!anyOut) return false;
+      if (!m || !m.coord) return false;
       return this._frameMilestoneAnchors(dynasty, m, { isMapChange: true });
     }
 
@@ -6229,22 +6196,93 @@
 
     _paintGhostChange(before, after, from, to, mode) {
       // A transfer between rivals vanishes if we compare the union of all realms.
-      // Only count protectorates when both maps have the same sole main realm.
+      // Unified dynasties auto-highlight the sole main polity; multi-polity eras require
+      // a focused polity (supporting rename chains via activePolity.titles and birth/fall).
+      const curDyn = this.dynasties[this.dynastyIdx];
+      const isMultiPolityEra = Boolean(curDyn && MULTI_POLITY_DYNASTIES.has(curDyn.key));
       const main = (snap) => snap.polities.filter((p) => p.role === 'main');
       const a = main(before), b = main(after);
-      const sole = a.length === 1 && b.length === 1 && a[0].title === b[0].title && a[0].title;
-      const title = this.activePolity ? this._polityPolsInSnap(this.activePolity, before)[0]?.title : sole;
-      if (!title) return;
-      const paths = (snap) => snap.polities.filter((p) =>
-        (p.role !== 'neighbor' && p.title === title) || (title === sole && p.role === 'protectorate')
-      ).map((p) => this.projector.shapeToSvgPath(p.shape)).filter(Boolean).sort();
-      const old = paths(before), now = paths(after);
-      if (!old.length || !now.length || (old.length === now.length && old.every((d, i) => d === now[i]))) return;
+      const mainGroup = !isMultiPolityEra && curDyn ? UNIFIED_MAIN_GROUPS[curDyn.key] : null;
+      const sameTitle = a.length === 1 && b.length === 1 && a[0].title === b[0].title && a[0].title;
+      const equivMain =
+        !sameTitle &&
+        mainGroup &&
+        a.length === 1 &&
+        b.length === 1 &&
+        mainGroup.titles.has(a[0].title) &&
+        mainGroup.titles.has(b[0].title)
+          ? mainGroup
+          : null;
+      const sole = sameTitle || (equivMain && equivMain.label) || null;
+      const activeDesc = this.activePolity || null;
+      const eraFocusTitle = activeDesc ? null : this._eraFocusTitle();
+      const fellSole =
+        !sole &&
+        !activeDesc &&
+        !eraFocusTitle &&
+        curDyn &&
+        COLLAPSE_FALL_DYNASTIES.has(curDyn.key) &&
+        a.length === 1 &&
+        this._isEraMainPolity(a[0].title, curDyn) &&
+        !after.polities.some((p) => p.role !== 'neighbor' && p.title === a[0].title)
+          ? a[0].title
+          : null;
+      const autoSole = !activeDesc && !eraFocusTitle && !isMultiPolityEra ? sole || fellSole : null;
+      if (!activeDesc && !eraFocusTitle && !autoSole) return false;
+
+      const en = this.locale === 'en';
+      const targetTitle = eraFocusTitle || autoSole;
+      const label = activeDesc
+        ? en
+          ? activeDesc.en || this.trTerm(activeDesc.zh)
+          : this._zh(activeDesc.zh)
+        : this.trTerm(targetTitle);
+      const matchesEquiv = Boolean(
+        equivMain &&
+          (autoSole === sole || (eraFocusTitle && equivMain.titles.has(eraFocusTitle)))
+      );
+      const includeProtectorates = Boolean(
+        !isMultiPolityEra &&
+          sole &&
+          (autoSole === sole ||
+            eraFocusTitle === sole ||
+            matchesEquiv ||
+            (activeDesc && activeDesc.titles.includes(sole)))
+      );
+      const matchedPols = (snap) =>
+        activeDesc
+          ? [
+              ...this._polityPolsInSnap(activeDesc, snap),
+              ...(includeProtectorates ? snap.polities.filter((p) => p.role === 'protectorate') : []),
+            ]
+          : snap.polities.filter(
+              (p) =>
+                (p.role !== 'neighbor' &&
+                  (matchesEquiv ? equivMain.titles.has(p.title) : p.title === targetTitle)) ||
+                (includeProtectorates && p.role === 'protectorate')
+            );
+      const oldPols = fellSole
+        ? before.polities.filter((p) => p.role === 'main' || p.role === 'protectorate')
+        : matchedPols(before);
+      const nowPols = fellSole ? [] : matchedPols(after);
+      const pathsOf = (pols) => pols.map((p) => this.projector.shapeToSvgPath(p.shape)).filter(Boolean).sort();
+      const old = pathsOf(oldPols), now = pathsOf(nowPols);
+      if ((!old.length && !now.length) || (old.length === now.length && old.every((d, i) => d === now[i]))) {
+        return false;
+      }
+
+      const gainTint =
+        nowPols.find((p) => p.role !== 'protectorate' && p.tint)?.tint ||
+        oldPols.find((p) => p.role !== 'protectorate' && p.tint)?.tint ||
+        (curDyn && curDyn.tint) ||
+        '#5d554c';
 
       const group = this._svgNode('g', { class: 'ghost-change is-' + mode }, this.grpGhostDiff);
+      if (group && group.style) group.style.setProperty('--ghost-gain-tint', gainTint);
       const defs = this._svgNode('defs', {}, group);
       // Each inverse clip removes one opposite shape, even where protectorates overlap.
       const paint = (source, exclude, kind) => {
+        if (!source.length) return;
         let layer = group;
         exclude.forEach((d, i) => {
           const id = 'ghost-' + kind + i;
@@ -6256,20 +6294,29 @@
       };
       paint(now, old, 'gain');
       paint(old, now, 'loss');
+      if (old.length && this.svg && this.camera && this.camera.w > 0 && this.camera.h > 0) {
+        const rect = this.svg.getBoundingClientRect();
+        const screenScale = Math.min((rect.width || 1000) / this.camera.w, (rect.height || 700) / this.camera.h);
+        if (screenScale > 0) {
+          setSvgAttribute(this._id('ghost-hatch'), 'patternTransform', `scale(${(1.1 / screenScale).toFixed(3)})`);
+        }
+      }
 
-      const key = document.createElement('div');
-      key.id = 'ghost-key';
-      key.className = 'is-' + mode;
-      const en = this.locale === 'en';
-      key.innerHTML = `<strong>${escHtml(this.trTerm(title))}</strong>
-        <span>${this.formatYear(from, true)} → ${this.formatYear(to, true)}</span>
-        <span class="ghost-gain">${en ? 'Gain' : this._zh('新增')}</span>
-        <span class="ghost-loss">${en ? 'Loss' : this._zh('减少')}</span>`;
-      this.mapKey.appendChild(key);
+      if (this.mapKey) {
+        const key = document.createElement('div');
+        key.id = 'ghost-key';
+        key.className = 'is-' + mode;
+        key.style.setProperty('--ghost-gain-tint', gainTint);
+        key.innerHTML = `<strong>${escHtml(label)}</strong>
+          <span>${this.formatYear(from, true)} → ${this.formatYear(to, true)}</span>
+          ${now.length ? `<span class="ghost-gain">${en ? 'Gain' : this._zh('新增')}</span>` : ''}
+          ${old.length ? `<span class="ghost-loss">${en ? 'Loss' : this._zh('减少')}</span>` : ''}`;
+        this.mapKey.appendChild(key);
+      }
       return true;
     }
 
-    _renderGhostDiff(refSnap, mode = 'fade', refYear) {
+    _renderGhostDiff(refSnap, mode = 'fade', refYear, fromPrev = false) {
       if (!this.grpGhostDiff) return;
       if (this.ghostTimer) {
         clearTimeout(this.ghostTimer);
@@ -6282,11 +6329,20 @@
       if (chkPol && !chkPol.checked) return;
 
       const curSnap = this.lastRenderedSnap;
-      // Hover points to the destination. After a click the ghost is the origin.
+      // Hover points to the destination. After a click (or hovering the active snapShift event), the ghost is the origin.
       const preview = mode === 'preview';
-      const changed = refYear && curSnap && this._findDynastyIndex(refYear) === this.dynastyIdx &&
-        (preview ? this._paintGhostChange(curSnap, refSnap, this.year, refYear, mode)
-                 : this._paintGhostChange(refSnap, curSnap, refYear, this.year, mode));
+      if (
+        preview &&
+        refYear &&
+        curSnap &&
+        this._findDynastyIndex(refYear) === this.dynastyIdx
+      ) {
+        if (fromPrev) {
+          this._paintGhostChange(refSnap, curSnap, refYear, this.year, mode);
+        } else {
+          this._paintGhostChange(curSnap, refSnap, this.year, refYear, mode);
+        }
+      }
       const curShapes = new Set((curSnap?.polities || []).filter((p) => p.role !== 'neighbor')
         .map((p) => this.projector.shapeToSvgPath(p.shape)));
       const candidates = refSnap.polities.filter((p) => p.role !== 'neighbor');
@@ -6317,7 +6373,7 @@
         }
         count++;
       }
-      if ((count || changed) && mode === 'fade') {
+      if (count && mode === 'fade') {
         this.ghostTimer = setTimeout(() => this._renderGhostDiff(null), 2850);
       }
     }
@@ -6327,12 +6383,12 @@
       if (!this.ghostTimer) this._renderGhostDiff(null);
     }
 
-    _previewStageGhost(snapKey, year) {
-      if (!snapKey || snapKey === this.activeSnapKey || this.isScrubbing || this.challenge || this.activePerson) return;
+    _previewStageGhost(snapKey, year, fromPrev = false) {
+      if (!snapKey || snapKey === this.activeSnapKey || this.playing || this.isScrubbing || this.challenge || this.activePerson) return;
       this._previewGhostSnapKey = snapKey;
       const snap = this.snapshots && this.snapshots[snapKey];
       if (snap) {
-        this._renderGhostDiff(snap, 'preview', year);
+        this._renderGhostDiff(snap, 'preview', year, fromPrev);
       } else if (!this._fullSnapshotsLoaded) {
         this._ensureFullSnapshots().then(() => {
           if (
@@ -6346,7 +6402,7 @@
             return;
           }
           const loaded = this.snapshots && this.snapshots[snapKey];
-          if (loaded) this._renderGhostDiff(loaded, 'preview', year);
+          if (loaded) this._renderGhostDiff(loaded, 'preview', year, fromPrev);
         });
       }
     }
@@ -6930,7 +6986,7 @@
           if (targetSnapKey && targetSnapKey !== this.activeSnapKey) {
             this._previewStageGhost(targetSnapKey, targetY);
           } else if (snapShift && prevSnapKey && prevSnapKey !== this.activeSnapKey) {
-            this._previewStageGhost(prevSnapKey, m.year === dynasty.fromYear ? undefined : prevY);
+            this._previewStageGhost(prevSnapKey, m.year === dynasty.fromYear ? undefined : prevY, true);
           }
         });
         li.addEventListener('pointerleave', (e) => {
@@ -8277,7 +8333,7 @@
                 this._syncScrubberUi();
               }
               if (!this.playing && !this.isScrubbing && !this.activePerson && prevSnap) {
-                this._renderGhostDiff(prevSnap, 'fade', prevYear);
+                this._renderGhostDiff(prevSnap, 'fade');
               }
             });
           } else if (this.lastRenderedSnap) {
@@ -9233,7 +9289,7 @@
       const rw = rect.width || 1000;
       const rh = rect.height || 700;
       const screenScale = Math.min(rw / this.camera.w, rh / this.camera.h);
-      if (screenScale > 0) {
+      if (screenScale > 0 && this.grpGhostDiff && this.grpGhostDiff.firstChild) {
         setSvgAttribute(this._id('ghost-hatch'), 'patternTransform', `scale(${(1.1 / screenScale).toFixed(3)})`);
       }
       const [, centerLat] = this.projector.toGeo(

@@ -4,7 +4,12 @@ const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
-const { verifyIndexHtmlAssetHashes } = require('../sync_version');
+const {
+  computeAssetHashes,
+  applyHashesToIndexHtml,
+  verifyStampedIndexHtml,
+  verifyIndexHtmlAssetHashes,
+} = require('../sync_version');
 const { generateAllOutputs } = require('../build_seo_topics');
 const { computeIndexHtml, computeSitemapXml } = require('../topics/sync_site');
 const { verifyIndexNowKeyFile, extractSitemapUrls, buildBaiduEndpoint } = require('../push_search_engines');
@@ -700,6 +705,54 @@ async function runCoreDataSuite(ctx) {
     'llms.txt must link to https://deanchen.me/jiangshan-map/topics/index.html'
   );
   verifyIndexHtmlAssetHashes(ROOT, indexHtml, appCode);
+
+  // Deploy-time asset hash stamping & guard checks
+  {
+    const expectedHashes = computeAssetHashes(ROOT);
+    const stamped = applyHashesToIndexHtml(indexHtml, expectedHashes);
+    verifyStampedIndexHtml(ROOT, stamped, expectedHashes);
+    assert.strictEqual(
+      applyHashesToIndexHtml(stamped, expectedHashes),
+      stamped,
+      'applyHashesToIndexHtml must be idempotent when re-run on an already-stamped index.html'
+    );
+    assert.throws(
+      () =>
+        verifyIndexHtmlAssetHashes(
+          ROOT,
+          indexHtml.replace('href="css/style.css"', 'href="css/style.css?v=deadbeef"'),
+          appCode
+        ),
+      /must not commit \?v= hash/,
+      'verifyIndexHtmlAssetHashes must reject committed ?v= hashes in repo index.html'
+    );
+    assert.throws(
+      () =>
+        verifyIndexHtmlAssetHashes(
+          ROOT,
+          indexHtml.replace(
+            'id="atlas-app-script" src="js/app.js"',
+            'id="atlas-app-script" src="js/app.js" data-v-hant="deadbeef"'
+          ),
+          appCode
+        ),
+      /must not commit data-v-\* attributes/,
+      'verifyIndexHtmlAssetHashes must reject committed data-v-* attributes in repo index.html'
+    );
+    assert.throws(
+      () =>
+        verifyStampedIndexHtml(
+          ROOT,
+          stamped.replace(
+            `href="css/style.css?v=${expectedHashes['css/style.css']}"`,
+            'href="css/style.css?v=00000000"'
+          ),
+          expectedHashes
+        ),
+      /Stale or missing asset content hashes/,
+      'verifyStampedIndexHtml must reject tampered or stale hashes'
+    );
+  }
 
   // CRLF regression check for Windows checkouts of index.html & sitemap.xml
   {

@@ -1993,7 +1993,7 @@ window.EN_LOCALE = {
       "Jinyang & Fengxiang"
     ],
     "beisong:1057": [
-      "Ouyang Xiu presides over the 1057 exam, graduating Su Shi, Su Zhe, Zeng Gong, and Zhang Zai",
+      "Ouyang Xiu leads the exam; Su Shi, Su Zhe, Zeng Gong, Zhang Zai, and Cheng Hao pass",
       "Kaifeng"
     ],
     "yuan:1344": [
@@ -4404,7 +4404,7 @@ window.EN_LOCALE = {
     "咸平府": "Xianping Fu",
     "涿州": "Zhuo Zhou",
     "府州政区：覆盖内地十八省及东北": "Prefectures: covers the 18 interior provinces & Northeast",
-    "府州政区（清末 1911 年）": "Prefectures (Late Qing, 1911)",
+    "省级政区：民国省、特别区与地方": "Provincial Divisions: Republic of China provinces, special administrative areas, and territories",
     "州郡政区：仅覆盖东南核心诸郡": "Commanderies: covers southeastern core commanderies only",
     "府州政区：覆盖两京十三布政使司": "Prefectures: covers the Two Capitals & Thirteen Provinces",
     "路府政区：覆盖内地行省": "Circuits & Prefectures: covers interior provinces",
@@ -5655,7 +5655,7 @@ window.EN_LOCALE = {
     "永兴军路陕州": "Shan Zhou in Yongxingjun Circuit",
     "大中祥符元年真宗封禅，改乾封为奉符": "Emperor Zhenzong performed Mt. Tai Fengshan in 1008 CE, renaming Qianfeng to Fengfu",
     "永兴军路商州": "Shang Zhou in Yongxingjun Circuit",
-    "庆历间范仲淹知邓州，作《岳阳楼记》于花洲书院": "Fan Zhongyan governed Deng Zhou and composed Memorial to Yueyang Tower at Huazhou Academy",
+    "庆历五年范仲淹知邓州，六年作《岳阳楼记》": "Fan Zhongyan became prefect of Deng Zhou in 1045 and composed Memorial to Yueyang Tower in 1046",
     "梓州路治": "Seat of Zizhou Circuit",
     "杨氏世守播州": "Hereditary seat of the Yang clan at Bo Zhou",
     "高昌回鹘，王延德出使": "Qocho Uyghur Kingdom visited by Song envoy Wang Yande",
