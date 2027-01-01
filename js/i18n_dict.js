@@ -1412,6 +1412,10 @@ window.EN_LOCALE = {
       "Qing quells Gyurme Namgyal; in 1751 the Kashag forms under joint Amban–Dalai Lama rule",
       "Lhasa"
     ],
+    "qing:1769": [
+      "Sino-Burmese War (1765–69): Fuheng and Agui stall at Kaungton amid disease; truce signed",
+      "Yongchang · Kaungton"
+    ],
     "qing:1771": [
       "Torghut Mongols under Ubashi Khan return from the Volga to Ili",
       "Ili · Chengde"
@@ -6048,6 +6052,7 @@ window.EN_LOCALE = {
     "庆州（庆阳）": "Qing Zhou (Qingyang)",
     "永昌（保山）": "Yongchang (Baoshan)",
     "永昌": "Yongchang",
+    "老官屯": "Kaungton",
     "临安府（建水）": "Lin'an Prefecture (Jianshui)",
     "山南（雅砻）": "Shannan (Yarlung)",
     "雅砻（桑耶）": "Yarlung (Samye)",
