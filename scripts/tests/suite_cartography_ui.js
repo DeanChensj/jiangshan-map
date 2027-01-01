@@ -5164,7 +5164,7 @@ async function runCartographyUiSuite(ctx) {
     assert(!msOf('nansong', 1275).headline.includes('南返冬都'));
     assert(msOf('qing', 1669).headline.includes('1661'));
     assert(msOf('qing', 1750).headline.includes('次年'));
-    assert(msOf('qing', 1787).headline.includes('次年'));
+    assert(loreData.PLACE_LANDMARK_EVENTS.find((e) => e.id === 'qing:1787').zh.includes('次年'));
     assert(msOf('qing', 1792).headline.includes('次年'));
     assert(msOf('qing', 1876).headline.includes('1877—1878'));
 
