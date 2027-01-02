@@ -3837,7 +3837,7 @@ async function runCartographyUiSuite(ctx) {
       const f = snapshots[sk].polities.find((p) => p.title === title);
       return f ? f.role : null;
     };
-    for (const sk of ['s_tang_b0', 's_tang_b1', 's_tang_b2', 's_tang_b', 's_tang_840', 's_tang_c']) {
+    for (const sk of ['s_tang_b0', 's_tang_b1', 's_tang_b2', 's_tang_b', 's_tang_840', 's_tang_c', 's_tang_d1']) {
       assert(
         roleAt(sk, '卢龙') === 'protectorate' &&
           roleAt(sk, '成德') === 'protectorate' &&
@@ -3846,11 +3846,16 @@ async function runCartographyUiSuite(ctx) {
       );
       assert(
         hasPt(sk, '卢龙', 116.4, 39.9) &&
+          hasPt(sk, '卢龙', 118.88, 39.88) &&
+          !hasPt(sk, '卢龙', 120.45, 41.57) &&
+          !hasPt(sk, '唐', 120.45, 41.57) &&
+          !hasPt(sk, '卢龙', 122.2, 41.2) &&
+          !hasPt(sk, '唐', 122.2, 41.2) &&
           hasPt(sk, '成德', 114.57, 38.14) &&
           hasPt(sk, '魏博', 115.15, 36.28) &&
           hasPt(sk, '魏博', 115.98, 36.45) &&
           hasPt(sk, '魏博', 114.06, 35.4),
-        `${sk}: 幽州/恒州/魏州/博州/卫州 must sit inside 卢龙/成德/魏博`
+        `${sk}: 幽州/平州/恒州/魏州/博州/卫州 must sit inside 卢龙/成德/魏博 while post-761 lost Liaoxi (营州/辽河下游) stays outside 卢龙 and 唐`
       );
       for (const [city, pt] of [
         ['汴州', [114.31, 34.8]],
@@ -3862,6 +3867,10 @@ async function runCartographyUiSuite(ctx) {
         ['滑州', [114.52, 35.57]],
         ['德州', [116.36, 37.45]],
       ]) {
+        if (sk === 's_tang_d1' && city === '汴州') {
+          assert(hasPt('s_tang_d1', '大齐', pt[0], pt[1]), 's_tang_d1: 汴州 must belong to 大齐');
+          continue;
+        }
         assert(hasPt(sk, '唐', pt[0], pt[1]), `${sk}: loyal Tang hub ${city} must remain inside 唐`);
       }
     }
