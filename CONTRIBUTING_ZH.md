@@ -24,7 +24,8 @@
 ├── data/sources/            # 大事、事件、行迹与人物的出处（网站不直接加载；大事出处会生成 js/milestone_sources.js）
 ├── js/
 │   ├── app.js               # 核心控制器：墨卡托投影、碰撞避让排布、时间轴、镜头控制与事件绑定
-│   ├── atlas_trace.js       # 点地溯源、点人溯事、双/三人同屏对比与青史行迹子模块
+│   ├── atlas_genealogy.js   # 点地溯源、古今政区沿革与政权小传子模块
+│   ├── atlas_person.js      # 点人溯事、双/三人同屏对比与青史行迹子模块
 │   ├── atlas_search.js      # 全局快搜、帝王年号解析、事件拼音匹配与排序子模块
 │   ├── atlas_api.js         # AI 原生接口（resolvePlace / inspect / locate）、自定义多站路线、URL 深链恢复与 WebMCP 子模块
 │   ├── atlas_track.js       # 匿名按钮与功能点击计数（延迟加载；批量上报到 workers/stats，不使用 cookie，不含个人信息）
@@ -89,6 +90,97 @@ npm test --prefix scripts/search-pinyin
 ```
 
 独立的构建工具固定 `pinyin-pro` 版本，浏览器在检索需要时按需加载生成的索引。索引行与源数据中的史事顺序一致，CI 会检查修改或重排后未更新的产物。历史专名读音修正在 `scripts/search-pinyin/build.cjs` 中维护。新增的史事拼音兜底匹配支持连写、空格、声调符号和 `ü`/`v`（至少四个字母），原有中英文、别名和年号匹配仍优先。标题的全拼也可跨标点匹配。全拼完整匹配优先于部分匹配。直接运行网站及原有地图校验均无需安装 npm 依赖。
+
+## 快速上手：如何添加事件与人物（完整样例）
+
+如果你不熟悉 Git 或 JSON，可以直接开一个 Issue，写清**年份 + 地点 + 史事简述 + 核对过的出处**，维护者会协助录入。想直接提 PR 的话，可以照着下面三组真实样例操作。
+
+### 重大事件 vs 地标事件（地理事件）怎么选？
+
+| 维度 | 重大事件（`milestones`） | 地标事件 / 地理事件（`PLACE_LANDMARK_EVENTS`） |
+|---|---|---|
+| 所在文件 | `js/map_data.js` 对应朝代的 `milestones` 数组 | `js/lore_detail.js` 的 `PLACE_LANDMARK_EVENTS` 数组 |
+| 定位与尺度 | 全朝/全国尺度的编年主线（每朝仅保留几十条：王朝更替、迁都、改变大局的战役、疆域与制度大变） | 单座城池或区域尺度的历史地理节点（地方战役、治水筑城、关隘攻守、边疆开拓等） |
+| 网站展示入口 | 右侧「重大事件」编年列表、时间轴步进/播放，以及点地溯源、政权小传、点人溯事与全局搜索 | 「点地溯源」（单击古城/名关或双击地图）、政权小传（点击政权名）、「点人溯事」与全局搜索 |
+| 英文翻译位置 | `js/i18n_dict.js` 的 `milestones["<朝代>:<年份>"]` | 同条记录里的 `en` 与 `siteEn` 字段 |
+| 出处键格式 | `data/sources/<朝代>.json` 中的 `milestone:<朝代>:<年份>` | `data/sources/<朝代>.json` 中的 `event:<id>` |
+
+拿不准归哪一类时，可以先对照目标朝代已有的 `milestones` 粒度，或先开一个简短 Issue 确认。
+
+### 样例 1：添加一条地标事件（最常见）
+
+以 `nanbei:493`（北魏孝文帝迁都洛阳）为例，只需改 2 处：
+
+1. 在 `js/lore_detail.js` 的 `PLACE_LANDMARK_EVENTS` 数组中添加一行：
+   ```json
+   {"id":"nanbei:493","dynastyKey":"nanbei","year":493,"coord":[112.45,34.62],"site":"洛阳","siteEn":"Luoyang","zh":"北魏孝文帝借南征之名自平城迁都洛阳，全面推行汉化改制","en":"Emperor Xiaowen of Northern Wei moves the capital from Pingcheng to Luoyang for Sinicization"}
+   ```
+   - `id` 格式为 `<dynastyKey>:<year>`；若同朝代同年已有记录，依次加字母 `b`、`c`……（公元前用负数，如 `-350`）；
+   - `coord` 为 `[经度, 纬度]`；
+   - 可选字段 `"persons": ["key"]` 用于显式关联已有历史人物键名。
+2. 在 `data/sources/nanbei.json` 中补上核对过的出处（若书目键尚未在 `data/sources/works.json` 中登记，需先登记）：
+   ```json
+   "event:nanbei:493": [
+     { "w": "weishu", "loc": "卷7下 高祖纪下 太和十七年九月仍定迁都之计，十月告行庙以迁都之意", "url": "https://zh.wikisource.org/wiki/魏書/卷7下" },
+     { "w": "zztj", "loc": "卷138 齐纪四 永明十一年 魏主以南伐为名定迁都洛阳", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷138" }
+   ]
+   ```
+
+### 样例 2：添加一条重大事件
+
+以 `nanbei:534`（东西魏分立）为例，需改 3 处：
+
+1. 在 `js/map_data.js` 对应朝代的 `milestones` 数组中按 `year` 顺序插入：
+   ```json
+   {"year":534,"headline":"武川将宇文泰据长安，魏孝武帝西奔依之；高欢立孝静帝迁邺，东西魏分","site":"洛阳 · 邺 · 长安","coord":[114.351,36.301],"siteCoords":[[112.451,34.621],[114.351,36.301],[108.941,34.341]]}
+   ```
+   - `siteCoords` 为可选字段，仅当 `site` 用 `·` 串联多个地点时填写，与各城一一对应；
+   - `eraRegime` 为可选字段，当事件主角政权不同于定位点所在政权时填写（详见下文第 2 条）。
+2. 在 `js/i18n_dict.js` 的 `milestones` 中补充英文标题与地点：
+   ```json
+   "nanbei:534": [
+     "Wuchuan general Yuwen Tai holds Chang'an; Xiaowu flees to him as Gao Huan splits Wei at Ye",
+     "Luoyang · Ye · Chang'an"
+   ]
+   ```
+3. 在 `data/sources/nanbei.json` 中补上出处：
+   ```json
+   "milestone:nanbei:534": [
+     { "w": "zztj", "loc": "卷156 梁纪十二 中大通六年二月、七月、十月", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷156" }
+   ]
+   ```
+
+### 样例 3：添加一位历史人物
+
+新增人物前请先参阅下文第 6 条的收录标准（建议先开简短 Issue 沟通确认，且不要为凑站点数而往 `PLACE_LANDMARK_EVENTS` 里塞入纯个人仕途或雅集记录）。以 `gaohuan`（高欢）为例，需改 3 处：
+
+1. 注册人物检索条目：若该人物在 `milestones` 与 `PLACE_LANDMARK_EVENTS` 中匹配到 **5 条及以上**事件，放在 `js/lore_core.js` 的 `PERSON_PROFILES`；若 **4 条及以下**，放在 `js/lore_detail.js` 的 `PERSON_PROFILES_LAZY`：
+   ```json
+   {"key":"gaohuan","zh":"高欢","en":"Gao Huan","courtesyZh":"字贺六浑 · 东魏权臣 · 北齐奠基者","courtesyEn":"Paramount General of Eastern Wei","dynastyKey":"nanbei","eraRegimes":["东魏","北魏"],"span":[496,547],"aliases":["高贺六浑","齐神武帝"],"evCount":6}
+   ```
+   - `eraRegimes` 为可选字段，仅用于 `REGIONAL_ERA_TRACKS` 中的并立政权人物；
+   - `evCount` 必须等于实际匹配到的事件数（可先填估计值，再跑 `node scripts/validate_atlas.js --fast`，报错里会直接给出准确数值）。
+2. 在 `js/lore_detail.js` 的 `PERSON_DETAILS` 中补充匹配词与中英文小传：
+   ```json
+   "gaohuan": {"tokens":["高欢"],"descZh":"字贺六浑，渤海蓨县人，世居怀朔镇，东魏权臣、北齐奠基者。起于北魏六镇军旅，信都起兵破尔朱氏后拥立孝静帝迁都邺城，与西魏宇文泰长期对峙东西；卒后子高洋建北齐，追尊神武皇帝。","descEn":"Styled Heliuhun, ancestral native of Tiao in Bohai raised at Huaishuo Garrison. Rising from the Six Garrisons revolts, he toppled the Erzhu clan, moved the Eastern Wei court to Ye, and battled Yuwen Tai, laying the foundation for Northern Qi."}
+   ```
+3. 在 `data/sources/persons.json` 中补上出处：
+   ```json
+   "person:gaohuan": [
+     { "w": "beiqishu", "loc": "卷1–2 帝纪第一、二 神武上 神武下", "url": "https://zh.wikisource.org/wiki/北齊書/卷1" }
+   ]
+   ```
+
+### 改完必跑 4 步校验
+
+```bash
+node scripts/audit_sources.js --fix          # 规范排序 data/sources/ 并重建 js/milestone_sources.js
+npm run build --prefix scripts/search-pinyin # 刷新 js/event_pinyin.js（首次需先运行上文的 npm ci）
+node scripts/audit_sources.js --check        # 确认新增记录均已附出处
+node scripts/validate_atlas.js               # 提交 PR 前跑完整校验（本地调试可用 --fast）
+```
+
+> 提示：如果新增事件里提到了已有核心人物（或加了 `persons` 字段），`validate_atlas.js` 会提示该人物的 `evCount` 需要同步更新并直接给出期望数值，照提示修改 `js/lore_core.js` 或 `js/lore_detail.js` 即可。
 
 ## 史料与数据校勘规范
 
