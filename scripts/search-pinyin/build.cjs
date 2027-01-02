@@ -397,7 +397,6 @@ if (require.main === module) {
     } else console.log('✓ Event title/location pinyin index verified');
   } else {
     fs.writeFileSync(path.join(ROOT, OUTPUT), output);
-    require('../sync_version').syncIndexHtmlAssetHashes(ROOT);
     console.log('✓ Built ' + OUTPUT + ': ' +
       (Object.values(index.milestones).reduce((n, rows) => n + rows.length, 0) + index.landmarks.length) + ' events');
   }

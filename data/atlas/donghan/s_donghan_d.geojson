@@ -2,8 +2,8 @@
   "type": "FeatureCollection",
   "license": "Approximate historical boundaries for illustration, not surveyed borders. When reusing, credit Jiangshan Atlas (https://github.com/DeanChensj/jiangshan-map) and the sources in data/atlas/README.md. Prefecture-level (郡/州/府) boundaries derive from CHGIS V6 and the Hartwell China Historical GIS: academic, non-commercial use only; do not redistribute; not licensed under GPL-3.0.",
   "snapshot": {
-    "caption": "204—207 年 · 曹操破邺城与统一北方",
-    "note": "204 年曹操引漳水围破邺城、领冀州牧，继而平定青、幽、并三州及乌桓，基本统一北方；南方刘表据荆州、刘璋据益州、孙权统事江东。",
+    "caption": "204—208 年 · 曹操统一北方与赤壁前夕",
+    "note": "204 年曹操引漳水围破邺城、领冀州牧，继而平定青、幽、并三州及乌桓，基本统一北方；南方刘表据荆州、刘璋据益州、孙权统事江东，直至 208 年冬赤壁之战爆发。",
     "prefRef": "s_donghan_123",
     "polities": [
       "曹操",

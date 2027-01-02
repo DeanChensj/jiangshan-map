@@ -131,6 +131,50 @@ window.addEventListener('load', () => {
       ctrl._setScrubberView(0, 1);
       ctrl.jumpToYear(692);
       states.longEra692 = snapshotState();
+
+      // Hover previews highlight gains and losses; click jumps keep dashed borders only.
+      ctrl.jumpToYear(741);
+      const phase = ctrl._resolvePhase(ctrl.dynasties[ctrl.dynastyIdx], 790);
+      const index = ctrl.dynasties[ctrl.dynastyIdx].phases.indexOf(phase);
+      const dot = document.querySelectorAll('.phase-dot')[index];
+      const change = () => ({
+        year: ctrl.year,
+        text: document.getElementById('ghost-key')?.textContent,
+        key: rectOf('#ghost-key'),
+        gain: rectOf('#grp-ghost-diff .ghost-gain'),
+        loss: rectOf('#grp-ghost-diff .ghost-loss'),
+      });
+      const before = rectOf('.key-phase-dots');
+      dot.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }));
+      const hover = change();
+      const after = rectOf('.key-phase-dots');
+      ctrl.toggleLegend(true);
+      const collapsedKey = rectOf('#ghost-key');
+      ctrl.toggleLegend(false);
+      dot.dispatchEvent(new PointerEvent('pointerleave', { pointerType: 'mouse' }));
+      const leave = change();
+      dot.click();
+      const click = change();
+
+      // Tang 726 hovering 885 (main title "唐、岐") must keep continuity and show losses.
+      ctrl.jumpToYear(726);
+      const latePhase = ctrl._resolvePhase(ctrl.dynasties[ctrl.dynastyIdx], 885);
+      const lateIdx = ctrl.dynasties[ctrl.dynastyIdx].phases.indexOf(latePhase);
+      const lateDot = document.querySelectorAll('.phase-dot')[lateIdx];
+      lateDot.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }));
+      const lateHover = change();
+      lateDot.dispatchEvent(new PointerEvent('pointerleave', { pointerType: 'mouse' }));
+
+      // Qin -221 hovering -206 (after Qin falls) must highlight the entire realm as lost.
+      ctrl.jumpToYear(-221);
+      const qinFallPhase = ctrl._resolvePhase(ctrl.dynasties[ctrl.dynastyIdx], -206);
+      const qinFallIdx = ctrl.dynasties[ctrl.dynastyIdx].phases.indexOf(qinFallPhase);
+      const qinFallDot = document.querySelectorAll('.phase-dot')[qinFallIdx];
+      qinFallDot.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }));
+      const qinFall = change();
+      qinFallDot.dispatchEvent(new PointerEvent('pointerleave', { pointerType: 'mouse' }));
+
+      states.ghost = { before, after, hover, collapsedKey, leave, click, lateHover, qinFall };
     }
 
     const out = document.createElement('script');
@@ -197,7 +241,17 @@ function runViewportProbe(chromeBin, tmpHtmlPath, width, height) {
   }
 }
 
-function verifyViewportStates(label, width, height, states) {
+function verifyViewportStates(label, width, height, { ghost, ...states }) {
+  const { before, after, hover, collapsedKey, leave, click, lateHover, qinFall } = ghost;
+  assert.deepStrictEqual(before, after, `${label}: preview must not move the phase dots`);
+  assert(!leave.key && !leave.gain && !leave.loss, `${label}: preview must clear on pointer leave`);
+  assert(hover.year === 741 && click.year === 790, `${label}: only clicking should change the year`);
+  assert(hover.gain?.width && hover.loss?.width && /741.*790/.test(hover.text), `${label}: expected 741 to 790 change on hover`);
+  assert(hover.key?.width && hover.key.left >= 0 && hover.key.right <= width, `${label}: change key outside viewport`);
+  assert(collapsedKey?.width > 0, `${label}: change key must remain visible when legend is collapsed`);
+  assert(!click.key && !click.gain && !click.loss, `${label}: click jump must keep lightweight dashed borders only`);
+  assert(lateHover?.loss?.width && /726.*885/.test(lateHover.text), `${label}: expected Tang 726 to 885 loss continuity`);
+  assert(qinFall?.loss?.width && !qinFall?.gain?.width && qinFall?.key?.width > 0, `${label}: expected Qin fall to highlight full realm as loss`);
   for (const [scenario, year] of Object.entries({ zoomedRightEdge: 1756, zoomedLeftEdge: 80, longEra692: 692 })) {
     assert.strictEqual(states[scenario]?.year, year, `${label}: missing timeline scenario ${scenario} for year ${year}`);
   }

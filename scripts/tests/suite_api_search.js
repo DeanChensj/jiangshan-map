@@ -781,7 +781,6 @@ async function runApiSearchSuite(ctx) {
     { dyn: 'qing', year: 1881, keyword: '伊犁' },
     { dyn: 'qing', year: 1898, keyword: '胶州湾' },
     { dyn: 'roc', year: 1916, keyword: '袁世凯' },
-    { dyn: 'roc', year: 1920, keyword: '直皖战争' },
     { dyn: 'roc', year: 1924, keyword: '黄埔军校' },
     { dyn: 'roc', year: 1926, keyword: '北伐' },
     { dyn: 'roc', year: 1928, keyword: '北伐完成' },

@@ -66,6 +66,8 @@ jobs:
             --exclude='/.gitattributes' \
             --exclude='.DS_Store' \
             ./ _site/
+          node scripts/sync_version.js --out _site/index.html
+          node scripts/sync_version.js --check-built _site/index.html
           test -f _site/topics/index.html
           test -f _site/topics/ming.html
           test -f _site/8f4c2a91e6b34d70a5c81f29d3e76b04.txt

@@ -90,6 +90,7 @@
   "s_tang_726": { "overlap": 90, "outside": 99 },
   "s_tang_a5": { "overlap": 90, "outside": 99 },
   "s_tang_b1": { "overlap": 90, "outside": 99 },
+  "s_tang_b2": { "overlap": 90, "outside": 101 },
   "s_tang_c": { "overlap": 90, "outside": 101 },
   "s_wudai_a": { "overlap": 134, "outside": 393 },
   "s_wudai_b1": { "overlap": 134, "outside": 391 },
