@@ -5330,6 +5330,7 @@ window.EN_LOCALE = {
     "平西藩": "Pingxi Feudatory",
     "平南藩": "Pingnan Feudatory",
     "靖南藩": "Jingnan Feudatory",
+    "岐": "Qi",
     "前 206 · 戏下分封：项羽分封十八诸侯，徙刘邦为汉王，王巴蜀汉中": "206 BCE · Division at Xi: Xiang Yu Enfeoffs Eighteen Kings and Makes Liu Bang King of Han over Ba, Shu & Hanzhong",
     "前 205 — 前 202 · 楚汉相争：刘邦定三秦与项羽争霸，南越、闽越自立": "205–202 BCE · Chu–Han Contention: Liu Bang vs. Xiang Yu; Nanyue & Minyue Independent in the South",
     "8 — 17 · 王莽代汉建新：托古改制与西域断绝，北疆匈奴复叛，黄河改道灾荒四起": "8–17 CE · Wang Mang's Xin Dynasty: Archaisms, Loss of Western Regions, Xiongnu Revolt & Yellow River Floods",
