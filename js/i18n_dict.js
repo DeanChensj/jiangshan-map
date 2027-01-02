@@ -325,7 +325,7 @@ window.EN_LOCALE = {
       "Ye (Anyang)"
     ],
     "donghan:208": [
-      "Battle of Red Cliffs: Sun-Liu alliance defeats Cao Cao; Liu Bei holds Jingzhou",
+      "Battle of Red Cliffs: Sun–Liu alliance burns Cao Cao's fleet at Wulin; Liu Bei turns south",
       "Red Cliffs · Jiangling"
     ],
     "sanguo:220": [
@@ -5146,12 +5146,12 @@ window.EN_LOCALE = {
     "198—199 年 · 下邳之战：曹操擒吕布尽取徐州，袁术困守淮南，袁绍灭公孙瓒并河北": "198–199 CE · Battle of Xiapi: Cao Cao Takes Xu Province from Lü Bu; Yuan Shao Destroys Gongsun Zan",
     "200—203 年 · 官渡之战：曹袁黄河对峙与孙权嗣位江东": "200–203 CE · Battle of Guandu: Cao Cao vs. Yuan Shao Across the Yellow River & Sun Quan Succeeds in Jiangdong",
     "200 年曹操于官渡奇袭乌巢大破袁绍主力，袁术既亡、淮南归曹；同年孙策遇刺，孙权嗣位统事江东。袁绍及其子仍据冀、青、幽、并四州，与曹操隔黄河对峙至 204 年邺城之破。": "In 200 Cao Cao defeated Yuan Shao's main army at Guandu after absorbing Huainan following Yuan Shu's death, while Sun Quan succeeded Sun Ce in Jiangdong. Yuan Shao and his sons retained Ji, Qing, You, and Bing provinces north of the Yellow River until Ye fell in 204.",
-    "204—207 年 · 曹操破邺城与统一北方": "204–207 CE · Capture of Ye & Cao Cao Unifies the North",
-    "204 年曹操引漳水围破邺城、领冀州牧，继而平定青、幽、并三州及乌桓，基本统一北方；南方刘表据荆州、刘璋据益州、孙权统事江东。": "In 204 Cao Cao besieged and captured Ye to become Governor of Jizhou, then pacified Qingzhou, Youzhou, Bingzhou, and the Wuhuan to unify northern China, while Liu Biao held Jingzhou, Liu Zhang held Yizhou, and Sun Quan ruled Jiangdong.",
-    "208—210 年 · 赤壁之战：孙刘破曹与刘备据荆州": "208–210 CE · Battle of Red Cliffs: Sun–Liu Alliance & Liu Bei in Jingzhou",
+    "204—208 年 · 曹操统一北方与赤壁前夕": "204–208 CE · Cao Cao Unifies the North & Eve of Red Cliffs",
+    "204 年曹操引漳水围破邺城、领冀州牧，继而平定青、幽、并三州及乌桓，基本统一北方；南方刘表据荆州、刘璋据益州、孙权统事江东，直至 208 年冬赤壁之战爆发。": "In 204 Cao Cao besieged and captured Ye to become Governor of Jizhou, then pacified Qingzhou, Youzhou, Bingzhou, and the Wuhuan to unify northern China, while Liu Biao held Jingzhou, Liu Zhang held Yizhou, and Sun Quan ruled Jiangdong until the Battle of Red Cliffs in winter 208.",
+    "209—210 年 · 赤壁战后：三分荆州与刘备据荆南": "209–210 CE · After Red Cliffs: Three-Way Jingzhou & Liu Bei in the South",
     "211—213 年 · 潼关之战曹操平定关中": "211–213 CE · Battle of Tong Pass: Cao Cao Secures Guanzhong",
     "211 年曹操于潼关大破马超、韩遂联军，收服关中（陇右至 214 年底定）；孙权遣步骘南下交州，士燮归附，刘备入蜀与刘璋决裂。": "In 211 Cao Cao routed the coalition of Ma Chao and Han Sui at Tong Pass to secure Guanzhong (Longyou followed in 214); Sun Quan sent Bu Zhi south to Jiaozhou where Shi Xie submitted, while Liu Bei broke with Liu Zhang in Sichuan.",
-    "208 年曹操南下荆州，孙权、刘备联军于赤壁大破曹军；战后刘备收江南荆州四郡并向孙权“借荆州”（南郡），据有荆州，此时巴蜀益州仍由刘璋割据，直至 214 年刘备入成都。": "In 208 the allied forces of Sun Quan and Liu Bei defeated Cao Cao at the Battle of Red Cliffs; Liu Bei secured southern Jingzhou and Nanjun to hold Jingzhou, while Yizhou (Sichuan) remained under Liu Zhang until 214.",
+    "208 年冬赤壁之战后，曹操稳守襄阳与南阳；孙权控江东与江夏东南（夏口、陆口、蕲春）并于 209 年冬克江陵，210 年借南郡予刘备；刘备 209 年南收荆南四郡，巴蜀益州仍由刘璋割据至 214 年。": "After the Battle of Red Cliffs in winter 208, Cao Cao held Xiangyang and Nanyang; Sun Quan controlled Jiangdong and southeastern Jiangxia (Xiakou, Lukou, Qichun) and captured Jiangling in late 209 before lending Nanjun to Liu Bei in 210, while Liu Bei took the four southern commanderies of Jingzhou in 209 and Liu Zhang held Yizhou until 214.",
     "214 年 · 刘备入成都，跨有荆、益二州": "214 CE · Liu Bei Takes Chengdu, Spanning Jingzhou and Yizhou",
     "215—218 年 · 曹操平汉中与孙刘湘水划界": "215–218 CE · Cao Cao Takes Hanzhong & Sun–Liu Xiang River Partition",
     "215 年曹操西征阳平关迫降张鲁，取得汉中，并废省云中、五原、朔方、定襄四郡内迁置新兴郡；同年孙权与刘备以湘水为界平分荆州；216 年曹操扣留呼厨泉单于，分南匈奴为五部安置并州，河套边郡由此退出实控。": "In 215 Cao Cao took Hanzhong from Zhang Lu and abolished four Hetao commanderies to resettle their people in Xinxing, while Sun Quan and Liu Bei split Jingzhou along the Xiang River; in 216 Cao Cao detained Chanyu Huchuquan and divided the Southern Xiongnu into Five Divisions in Bingzhou.",

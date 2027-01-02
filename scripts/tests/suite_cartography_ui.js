@@ -1480,7 +1480,10 @@ async function runCartographyUiSuite(ctx) {
       [{ lng: 118.801, lat: 32.061, year: 221 }, '孙权'], // Jianye 221-228 CE before Sun Quan's 229 imperial proclamation
       [{ lng: 118.801, lat: 32.061, year: 229 }, '吴'], // Jianye
       [{ lng: 119.451, lat: 32.201, year: 229 }, '吴'], // Jingkou
-      [{ lng: 112.121, lat: 32.011, year: 208 }, '曹操'], // Xiangyang post-208
+      [{ lng: 112.121, lat: 32.011, year: 208 }, '刘表'], // Xiangyang on eve of Red Cliffs (208)
+      [{ lng: 112.121, lat: 32.011, year: 209 }, '曹操'], // Xiangyang post-208
+      [{ lng: 114.30, lat: 30.54, year: 209 }, '孙权'], // Xiakou (southeastern Jiangxia) post-208
+      [{ lng: 112.20, lat: 30.35, year: 209 }, '刘备'], // Jiangling / southern Jingzhou (209-210)
       [{ lng: 112.121, lat: 32.011, year: 229 }, '魏'], // Xiangyang in Three Kingdoms
       [{ lng: 123.171, lat: 41.271, year: 196 }, '公孙氏（辽东）'], // Xiangping (Liaodong)
       [{ lng: 123.171, lat: 41.271, year: 220 }, '公孙氏（辽东）'], // Xiangping 220-228
