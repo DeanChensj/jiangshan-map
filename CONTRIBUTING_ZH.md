@@ -128,6 +128,15 @@ npm test --prefix scripts/search-pinyin
 "person:gaohuan": [{ "w": "beiqishu", "loc": "卷1–2 帝纪第一、二 神武上 神武下", "url": "https://zh.wikisource.org/wiki/北齊書/卷1" }]
 ```
 
+**地标地名索引（`PLACE_GAZETTEER`）**：如果新事件还需新增可搜索的地名，在 `js/lore_detail.js` 的 `PLACE_GAZETTEER` 添加 `name`（古地名）、`modern`（今地名）、`coord` 等字段；在 `js/i18n_dict.js` 的 `EN_LOCALE.dict` 确保古地名和完整今地名均能正确译成英文。例如已有桂陵条目对应两项词典映射：
+
+```js
+"桂陵": "Guiling",
+"河南新乡长垣": "Changyuan, Xinxiang, Henan"
+```
+
+`siteEn` 只负责事件本身的地点译名，不会为地名索引补全 `modern` 的英文。如果校验提示 `English searchIndex must have 0 CJK leaks`，且 `kind` 为 `gazetteer`、`subEn` 含中文，检查 `modern` 对应的完整词典键；若 `titleEn` 含中文，检查 `name` 对应的键。不要通过删除中文地名或放宽校验绕过问题。仅修改地名词典时可先运行 `node scripts/validate_atlas.js --fast --suite=ui`，提交前再做完整校验。
+
 **改完校验**（若命中已有核心人物，按 `validate_atlas.js` 报错更新其 `evCount` 即可）：
 ```bash
 node scripts/audit_sources.js --fix && npm run build --prefix scripts/search-pinyin && node scripts/audit_sources.js --check && node scripts/validate_atlas.js
