@@ -984,9 +984,9 @@ window.EN_LOCALE = {
       "Peng Dehuai commands the Eighth Route Army in the Hundred Regiments Offensive in North China",
       "Yangquan · Taiyuan"
     ],
-    "roc:1942": [
-      "Third Battle of Changsha won; Expeditionary Force loses in Burma and retreats to the Salween",
-      "Changsha · Baoshan"
+    "roc:1943": [
+      "Cairo Declaration affirms Manchuria, Taiwan & Penghu return; US & UK end extraterritoriality",
+      "Chongqing"
     ],
     "roc:1944": [
       "Japan launches Operation Ichi-Go across central China; Expeditionary Force retakes Tengchong",
@@ -1376,9 +1376,13 @@ window.EN_LOCALE = {
       "Battle of Lake Poyang: Zhu Yuanzhang defeats Chen Youliang; Ming Yuzhen founds Xia",
       "Lake Poyang"
     ],
-    "ming:1442": [
-      "Ming begins constructing the Liaodong Wall to defend the northeast",
-      "Liaoyang · Guangning"
+    "ming:1372": [
+      "Ming northern campaign stalls at Lingbei; Feng Sheng secures Hexi and builds Jiayuguan",
+      "Lingbei · Jiayuguan"
+    ],
+    "ming:1374": [
+      "Hongwu Emperor abolishes the three maritime trade bureaus, enforcing the Ming sea ban",
+      "Yingtian (Nanjing)"
     ],
     "ming:1567": [
       "Longqing Emperor lifts the maritime trade ban at Yuegang in Fujian (the Longqing Opening)",
@@ -1396,25 +1400,21 @@ window.EN_LOCALE = {
       "Koxinga (Zheng Chenggong) expels the Dutch and establishes Tungning on Taiwan",
       "Chengtianfu (Tainan)"
     ],
-    "qing:1685": [
-      "First Siege of Albazin (Yakesa): Russians withdraw before returning in 1686",
-      "Yakesa (Albazin)"
-    ],
     "qing:1720": [
       "Kangxi Emperor sends Qing forces to expel Dzungars from Lhasa and install the 7th Dalai Lama",
       "Lhasa"
     ],
     "qing:1722": [
-      "Kangxi dies; Yongzheng ascends, later enacting tax and southwest governance reforms",
+      "Kangxi Emperor dies; Yongzheng ascends and launches sweeping fiscal and court reforms",
       "Beijing"
     ],
-    "qing:1735": [
-      "Qianlong Emperor ascends; northwest campaigns prepared",
+    "qing:1723": [
+      "Yongzheng merges the poll tax into the land tax nationwide, ending two millennia of head tax",
       "Beijing"
     ],
-    "qing:1750": [
-      "Qing quells Gyurme Namgyal; in 1751 the Kashag forms under joint Amban–Dalai Lama rule",
-      "Lhasa"
+    "qing:1726": [
+      "Yongzheng directs Ortai to abolish hereditary chieftains across Southwest China",
+      "Kunming · Guiyang"
     ],
     "qing:1771": [
       "Torghut Mongols under Ubashi Khan return from the Volga to Ili",
@@ -1436,13 +1436,21 @@ window.EN_LOCALE = {
       "Taiping forces capture Jiangning, rename it Tianjing, and establish their capital",
       "Tianjing (Nanjing)"
     ],
+    "qing:1854": [
+      "Zeng Guofan raises the Xiang Army in Hengzhou, marking the rise of provincial Han governors",
+      "Hengzhou (Hengyang)"
+    ],
     "qing:1858": [
-      "Treaty of Aigun cedes territory north of the Amur River to Russia",
-      "Aigun (Heihe)"
+      "Russia forces Treaty of Aigun north of the Amur; Britain & France impose Treaty of Tientsin",
+      "Aigun (Heihe) · Tianjin"
     ],
     "qing:1876": [
-      "Zuo Zongtang retakes northern Xinjiang (1876) and the south (1877–1878); province 1884",
-      "Dihua (Ürümqi)"
+      "Zuo Zongtang retakes northern Xinjiang and recovers the south from Yaqub Beg (1877-1878)",
+      "Dihua (Urumqi)"
+    ],
+    "qing:1884": [
+      "Qing formally establishes Xinjiang Province with Dihua as capital, ending military-post rule",
+      "Dihua (Urumqi)"
     ],
     "qing:1895": [
       "Defeated by Japan, Qing sends Li Hongzhang to sign the Treaty of Shimonoseki, ceding Taiwan",
@@ -1456,9 +1464,9 @@ window.EN_LOCALE = {
       "Yuan Shikai dies; the Beiyang bloc fractures into Anhui, Zhili, and Fengtian warlord cliques",
       "Beijing / Guangzhou"
     ],
-    "roc:1920": [
-      "Zhili–Anhui War: Cao Kun and Wu Peifu defeat Duan Qirui's Anhui Clique to seize Beijing",
-      "Zhuozhou / Beijing"
+    "roc:1917": [
+      "New Culture Movement rises at Peking University, championing democracy, science & vernacular",
+      "Beijing"
     ],
     "roc:1921": [
       "First National Congress of the Chinese Communist Party",
@@ -1765,8 +1773,12 @@ window.EN_LOCALE = {
       "Beijing"
     ],
     "qing:1902": [
-      "In Late Qing reforms, Yuan Shikai takes charge of Beiyang and builds the Six Divisions",
-      "Tianjin · Baoding"
+      "Late Qing New Policies launch legal and school reforms; Yuan Shikai builds the Beiyang Army",
+      "Beijing · Tianjin"
+    ],
+    "qing:1907": [
+      "Qing replaces military governors with three Manchurian provinces, opening land to migrants",
+      "Fengtian (Shenyang)"
     ],
     "qing:1904": [
       "Russo-Japanese War; 1905 Portsmouth Treaty gives Japan Lushun, Dalian & railway",
@@ -1841,11 +1853,11 @@ window.EN_LOCALE = {
       "Xinjing (Changchun)"
     ],
     "roc:1946": [
-      "Nationalist Government recognizes the Outer Mongolian referendum, detaching Outer Mongolia",
-      "Kulun (Ulaanbaatar)"
+      "ROC recognizes Outer Mongolia's independence; political talks collapse into full civil war",
+      "Urga (Ulaanbaatar) · Nanjing"
     ],
     "roc:1947": [
-      "After civil war opens June 1946, Liu–Deng Army enters the Dabie Mountains",
+      "Liu-Deng Army crosses the Yellow River into the Dabie Mountains, opening a strategic offensive",
       "Dabie Mountains"
     ],
     "xihan:-91": [
@@ -1909,7 +1921,7 @@ window.EN_LOCALE = {
       "Beijing"
     ],
     "qing:1861": [
-      "Xinyou Coup: after Xianfeng dies in Rehe, Cixi, Ci’an & Prince Gong oust Sushun’s Eight Regents",
+      "After Xianfeng dies, Cixi and Prince Gong stage the Xinyou Coup; Qing sets up the Zongli Yamen",
       "Beijing · Chengde"
     ],
     "zhanguo:-381": [
@@ -1996,10 +2008,6 @@ window.EN_LOCALE = {
       "Wang Yangming attains enlightenment at Longchang in Guizhou, founding the School of Mind",
       "Longchang (Xiuwen)"
     ],
-    "ming:1600": [
-      "Ming forces crush the Bozhou Tusi rebellion, replacing hereditary rule with two prefectures",
-      "Bozhou (Zunyi)"
-    ],
     "ming:1607": [
       "Xu Guangqi and Matteo Ricci translate Euclid's Elements, opening Western science exchange",
       "Beijing"
@@ -2029,7 +2037,7 @@ window.EN_LOCALE = {
       "Canton (Guangzhou)"
     ],
     "qing:1791": [
-      "Cheng Weiyuan and Gao E print the 120-chapter Dream of the Red Chamber by movable type",
+      "Cao Xueqin's Dream of the Red Chamber is first printed in a 120-chapter edition in Beijing",
       "Beijing"
     ],
     "qing:1839": [
@@ -2073,8 +2081,8 @@ window.EN_LOCALE = {
       "Guiyang"
     ],
     "qing:1885": [
-      "Battle of Zhennan Pass: General Feng Zicai routs French forces and recaptures Lang Son",
-      "Zhennan Pass (Pingxiang, Guangxi)"
+      "Sino-French War: Feng Zicai wins Zhennanguan, yet Qing cedes Vietnam suzerainty by treaty",
+      "Zhennanguan (Pingxiang) · Tianjin"
     ],
     "qing:1887": [
       "Taiwan province takes effect (decreed 1885); Liu Mingchuan builds railways and telegraphs",
@@ -2136,9 +2144,9 @@ window.EN_LOCALE = {
       "Jingnan forces take Nanjing; the Yongle Emperor ascends the throne and establishes the Cabinet",
       "Yingtian (Nanjing)"
     ],
-    "ming:1626": [
-      "Victory at Ningyuan: Yuan Chonghuan repels Nurhaci's Later Jin siege with heavy cannon",
-      "Ningyuan"
+    "ming:1637": [
+      "Song Yingxing publishes Tiangong Kaiwu in Fenyi, encyclopedic record of Ming crafts",
+      "Fenyi (Yuanzhou)"
     ],
     "qing:1669": [
       "Young Kangxi arrests Oboi, ending the four-regent system set up after Shunzhi’s death in 1661",
@@ -2381,7 +2389,11 @@ window.EN_LOCALE = {
       "Yingtian"
     ],
     "ming:1624": [
-      "Yang Lian impeaches Wei Zhongxian for 24 crimes, sparking a purge of Donglin scholars",
+      "Expelled from Penghu by Ming forces, Dutch colonists settle Tayouan and build Fort Zeelandia",
+      "Tayouan (Tainan)"
+    ],
+    "ming:1625": [
+      "Wei Zhongxian's eunuch faction kills Yang Lian and the Donglin Six and razes academies",
       "Beijing"
     ],
     "ming:1642": [
@@ -2503,10 +2515,6 @@ window.EN_LOCALE = {
     "ming:1578": [
       "Li Shizhen completes Compendium of Materia Medica (Bencao Gangmu)",
       "Qizhou (Qichun)"
-    ],
-    "qing:1776": [
-      "Agui subdues Greater and Lesser Jinchuan and abolishes native chieftains",
-      "Greater & Lesser Jinchuan"
     ],
     "qing:1872": [
       "Li Hongzhang founds the China Merchants Steam Navigation Company in Shanghai",
@@ -7584,6 +7592,17 @@ window.EN_LOCALE = {
     "蒙古海迷失后": "Oghul Qaimish (regent)",
     "蒙古蒙哥汗": "Möngke Khan",
     "蒙古中统": "Zhongtong (Mongol)",
-    "蒙古至元": "Zhiyuan (Mongol)"
+    "蒙古至元": "Zhiyuan (Mongol)",
+    "岭北": "Lingbei",
+    "应天": "Yingtian",
+    "大员（台南）": "Tayouan (Tainan)",
+    "袁州分宜": "Fenyi (Yuanzhou)",
+    "衡州（衡阳）": "Hengzhou (Hengyang)",
+    "迪化（乌鲁木齐）": "Dihua (Urumqi)",
+    "镇南关（广西凭祥）": "Zhennanguan (Pingxiang)",
+    "盛京（沈阳）": "Shengjing (Shenyang)",
+    "奉天（沈阳）": "Fengtian (Shenyang)",
+    "库伦（乌兰巴托）": "Urga (Ulaanbaatar)",
+    "大别山": "Dabie Mountains"
   }
 };

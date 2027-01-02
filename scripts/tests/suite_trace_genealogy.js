@@ -2184,7 +2184,7 @@ async function runTraceGenealogySuite(ctx) {
       ['ming', 1368, '大都'],
       ['ming', 1393, '蓝玉案'],
       ['ming', 1402, '靖难'],
-      ['ming', 1626, '宁远大捷'],
+      ['ming', 1637, '天工开物'],
       ['qing', 1669, '鳌拜'],
       ['qing', 1793, '马戛尔尼'],
       ['qing', 1799, '和珅'],
