@@ -1161,6 +1161,7 @@ window.DYNASTY_DATA = [
       {"until":763,"snap":"s_tang_b0b"},
       {"until":764,"snap":"s_tang_b0"},
       {"until":790,"snap":"s_tang_b1"},
+      {"until":820,"snap":"s_tang_b2"},
       {"until":840,"snap":"s_tang_b"},
       {"until":848,"snap":"s_tang_840"},
       {"until":881,"snap":"s_tang_c"},

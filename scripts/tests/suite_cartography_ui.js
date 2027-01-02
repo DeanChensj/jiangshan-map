@@ -647,7 +647,7 @@ async function runCartographyUiSuite(ctx) {
         's_tang_a1b..a3 (635-662 CE) must contract 吐谷浑 north of Bayan Har, and s_tang_a3b (663-668 CE) must transfer Qinghai Lake to 吐蕃'
       );
       // 5) Post-763 Eastern Longyou (Qinzhou [105.72, 34.58], Weizhou [104.63, 35.00], Yuanzhou [106.28, 36.01]) in Tubo, Longzhou ([106.86, 34.89]) & Lingzhou in Tang
-      for (const sk of ['s_tang_b1', 's_tang_b']) {
+      for (const sk of ['s_tang_b1', 's_tang_b2', 's_tang_b']) {
         assert(
           hasPolAt(sk, '吐蕃', 105.72, 34.58) &&
             hasPolAt(sk, '吐蕃', 104.63, 35.0) &&
@@ -3821,13 +3821,78 @@ async function runCartographyUiSuite(ctx) {
       'Eastern Han Western Regions: 西域都护府 in 91–107, 西域诸国（役属北匈奴） in 107–123, 西域长史府 from 123'
     );
     // Uyghur Khaganate falls in 840: Ordu-Baliq [102.66, 47.43] passes to 黠戛斯; 回鹘 survives west of the Altai.
-    assert(hasPt('s_tang_b', '回鹘', 102.66, 47.43), 's_tang_b (790–840): Ordu-Baliq must still be 回鹘');
+    assert(hasPt('s_tang_b2', '回鹘', 102.66, 47.43), 's_tang_b2 (790–819): Ordu-Baliq must still be 回鹘');
+    assert(hasPt('s_tang_b', '回鹘', 102.66, 47.43), 's_tang_b (820–840): Ordu-Baliq must still be 回鹘');
     for (const sk of ['s_tang_840', 's_tang_c', 's_tang_d1', 's_tang_d2']) {
       assert(
         hasPt(sk, '黠戛斯', 102.66, 47.43) && !hasPt(sk, '回鹘', 102.66, 47.43) && hasPt(sk, '回鹘', 86.0, 48.0),
         `${sk}: after 840 Ordu-Baliq must belong to 黠戛斯 and 回鹘 must remain only west of the Altai`
       );
     }
+    // Mid-late Tang autonomous fanzhen (763–880 CE) with Yuanhe Restoration split at 820 CE
+    const tangDynFz = dynasties.find((d) => d.key === 'tang');
+    assert.strictEqual(ctrl._resolveSnapKey(tangDynFz, 817), 's_tang_b2', 'Tang 817 CE must resolve to s_tang_b2');
+    assert.strictEqual(ctrl._resolveSnapKey(tangDynFz, 822), 's_tang_b', 'Tang 822 CE must resolve to s_tang_b');
+    const roleAt = (sk, title) => {
+      const f = snapshots[sk].polities.find((p) => p.title === title);
+      return f ? f.role : null;
+    };
+    for (const sk of ['s_tang_b0', 's_tang_b1', 's_tang_b2', 's_tang_b', 's_tang_840', 's_tang_c']) {
+      assert(
+        roleAt(sk, '卢龙') === 'protectorate' &&
+          roleAt(sk, '成德') === 'protectorate' &&
+          roleAt(sk, '魏博') === 'protectorate',
+        `${sk}: Hebei Three Garrisons must use role protectorate`
+      );
+      assert(
+        hasPt(sk, '卢龙', 116.4, 39.9) &&
+          hasPt(sk, '成德', 114.57, 38.14) &&
+          hasPt(sk, '魏博', 115.15, 36.28) &&
+          hasPt(sk, '魏博', 115.98, 36.45) &&
+          hasPt(sk, '魏博', 114.06, 35.4),
+        `${sk}: 幽州/恒州/魏州/博州/卫州 must sit inside 卢龙/成德/魏博`
+      );
+      for (const [city, pt] of [
+        ['汴州', [114.31, 34.8]],
+        ['北都太原', [112.55, 37.87]],
+        ['徐州', [117.18, 34.26]],
+        ['扬州', [119.41, 32.39]],
+        ['定州', [114.99, 38.51]],
+        ['颍州', [115.81, 32.89]],
+        ['滑州', [114.52, 35.57]],
+        ['德州', [116.36, 37.45]],
+      ]) {
+        assert(hasPt(sk, '唐', pt[0], pt[1]), `${sk}: loyal Tang hub ${city} must remain inside 唐`);
+      }
+    }
+    for (const sk of ['s_tang_b1', 's_tang_b2']) {
+      assert(
+        roleAt(sk, '淄青') === 'protectorate' &&
+          hasPt(sk, '淄青', 118.47, 36.7) &&
+          hasPt(sk, '淄青', 120.76, 37.8) &&
+          hasPt(sk, '淄青', 117.0, 36.67) &&
+          hasPt(sk, '淄青', 116.08, 35.62),
+        `${sk}: 青州, 登州, 齐州 & 巨野泽 must sit inside 淄青 (protectorate)`
+      );
+    }
+    assert(
+      roleAt('s_tang_b2', '淮西') === 'protectorate' &&
+        hasPt('s_tang_b2', '淮西', 114.36, 33.0) &&
+        hasPt('s_tang_b2', '淮西', 114.07, 32.12) &&
+        hasPt('s_tang_b2', '淮西', 115.05, 32.13),
+      's_tang_b2: 蔡州, 申州 & 光州 must sit inside 淮西 (protectorate)'
+    );
+    assert(
+      !snapshots.s_tang_b.polities.some((p) => p.title === '淄青' || p.title === '淮西') &&
+        hasPt('s_tang_b', '唐', 118.47, 36.7) &&
+        hasPt('s_tang_b', '唐', 120.76, 37.8) &&
+        hasPt('s_tang_b', '唐', 117.0, 36.67) &&
+        hasPt('s_tang_b', '唐', 116.08, 35.62) &&
+        hasPt('s_tang_b', '唐', 114.36, 33.0) &&
+        hasPt('s_tang_b', '唐', 114.07, 32.12) &&
+        hasPt('s_tang_b', '唐', 115.05, 32.13),
+      's_tang_b (820–840): Yuanhe Restoration must return 青州, 登州, 齐州, 巨野泽, 蔡州, 申州, and 光州 to 唐'
+    );
     assert(
       !hasPt('s_xihan_b3', '汉', 125.751, 39.031) &&
         hasPt('s_xihan_b', '汉', 125.751, 39.031) &&
