@@ -25,6 +25,82 @@ async function runQuizSuite(ctx) {
   const origLocale = ctrl.locale;
   try {
   {
+    // Exercise the actual header listeners: the quiz menu owns its keyboard
+    // navigation rather than allowing Home/End/arrows to move the atlas timeline.
+    let focused = null;
+    const makeButton = (id) => {
+      const el = createMockElement('button', { id });
+      el.focus = () => { focused = el; };
+      return el;
+    };
+    const trigger = makeButton('act-challenge');
+    const era = makeButton('act-quiz-era');
+    const locate = makeButton('act-quiz-locate');
+    const pop = createMockElement('div', { id: 'quiz-popover' });
+    pop.classList.add('is-hidden');
+    pop.appendChild(era);
+    pop.appendChild(locate);
+    const els = new Map([[trigger.id, trigger], [era.id, era], [locate.id, locate], [pop.id, pop]]);
+    const modes = [];
+    const menuCtrl = Object.assign(Object.create(ControllerClass.prototype), {
+      _id: (id) => els.get(id) || null,
+      _closeQuickSearch: () => {},
+      _syncQuizPopoverDailySubtitles: () => {},
+      _openChallenge: (opts) => modes.push(opts.variant),
+      stopAutoplay: () => {},
+      clearCustomRoute: () => {},
+    });
+    const previousDoc = sandbox.document;
+    try {
+      sandbox.document = { addEventListener: () => {} };
+      menuCtrl._attachHeaderPopoverListeners();
+    } finally {
+      sandbox.document = previousDoc;
+    }
+    const key = (el, value, overrides = {}) => {
+      const target = el === pop ? focused : el;
+      const ev = createMockEvent({ type: 'keydown', key: value, target, ...overrides });
+      el.dispatchEvent(ev);
+      return ev;
+    };
+    trigger.focus();
+    trigger.click();
+    assert.strictEqual(trigger.getAttribute('aria-expanded'), 'true');
+    assert.strictEqual(focused, era, 'Opening the quiz menu focuses its first option');
+    assert(key(pop, 'ArrowDown').propagationStopped);
+    assert.strictEqual(focused, locate);
+    key(pop, 'ArrowDown');
+    assert.strictEqual(focused, era, 'Down wraps to first option');
+    key(pop, 'ArrowUp');
+    assert.strictEqual(focused, locate, 'Up wraps to last option');
+    const home = key(pop, 'Home');
+    assert(home.defaultPrevented && home.propagationStopped, 'Home must not move the atlas timeline');
+    assert.strictEqual(focused, era);
+    const end = key(pop, 'End');
+    assert(end.defaultPrevented && end.propagationStopped);
+    assert.strictEqual(focused, locate);
+    const right = key(pop, 'ArrowRight');
+    assert(right.defaultPrevented && right.propagationStopped, 'Menu arrows must not step timeline');
+    assert.strictEqual(focused, locate);
+    assert(key(pop, 'Escape').propagationStopped);
+    assert.strictEqual(trigger.getAttribute('aria-expanded'), 'false');
+    assert.strictEqual(focused, trigger, 'Escape returns focus to the menu button');
+    key(trigger, 'ArrowUp');
+    assert.strictEqual(focused, locate, 'ArrowUp opens the menu on its last option');
+    const tab = key(pop, 'Tab');
+    assert(!tab.defaultPrevented, 'Tab must retain native focus travel from the trigger');
+    assert.strictEqual(focused, trigger);
+    assert.strictEqual(trigger.getAttribute('aria-expanded'), 'false');
+    key(trigger, 'ArrowDown');
+    assert.strictEqual(focused, era);
+    era.click();
+    assert.strictEqual(trigger.getAttribute('aria-expanded'), 'false');
+    assert.deepStrictEqual(modes, ['era'], 'Existing menu activation is preserved');
+    trigger.click();
+    locate.click();
+    assert.deepStrictEqual(modes, ['era', 'locate']);
+  }
+  {
     const makeQuizEl = (tag = 'div') =>
       createMockElement(tag, {
         checked: true,

@@ -11703,6 +11703,11 @@
     _attachHeaderPopoverListeners() {
       const chalBtn = this._id('act-challenge');
       const quizPopover = this._id('quiz-popover');
+      const quizItems = ['act-quiz-era', 'act-quiz-locate'].map((id) => this._id(id)).filter(Boolean);
+      const focusQuizItem = (idx) => {
+        const item = quizItems[idx];
+        if (item) item.focus();
+      };
       if (chalBtn) {
         chalBtn.addEventListener('click', (e) => {
           e.stopPropagation();
@@ -11727,6 +11732,7 @@
               this._positionQuizPopover();
               chalBtn.classList.add('is-menu-open');
               chalBtn.setAttribute('aria-expanded', 'true');
+              focusQuizItem(0);
             } else {
               this._closeQuizPopover();
             }
@@ -11737,7 +11743,40 @@
           }
         });
       }
-      if (quizPopover && chalBtn) {
+      if (quizPopover && chalBtn && quizItems.length) {
+        chalBtn.addEventListener('keydown', (e) => {
+          if (this.challenge || e.isComposing || e.altKey || e.ctrlKey || e.metaKey) return;
+          if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+          e.preventDefault();
+          e.stopPropagation();
+          if (quizPopover.classList.contains('is-hidden')) chalBtn.click();
+          focusQuizItem(e.key === 'ArrowUp' ? quizItems.length - 1 : 0);
+        });
+        quizPopover.addEventListener('keydown', (e) => {
+          if (e.isComposing || quizPopover.classList.contains('is-hidden')) return;
+          if (e.key === 'Escape' || e.key === 'Tab') {
+            // Return to the trigger before leaving: native Tab/Shift+Tab
+            // then continues through the toolbar, not the detached popover.
+            e.stopPropagation();
+            if (e.key === 'Escape') e.preventDefault();
+            chalBtn.focus();
+            this._closeQuizPopover();
+            return;
+          }
+          if (e.altKey || e.ctrlKey || e.metaKey) return;
+          const idx = quizItems.indexOf(e.target);
+          let next;
+          if (e.key === 'ArrowDown') next = (idx + 1) % quizItems.length;
+          else if (e.key === 'ArrowUp') {
+            next = idx < 0 ? quizItems.length - 1 : (idx - 1 + quizItems.length) % quizItems.length;
+          } else if (e.key === 'Home') next = 0;
+          else if (e.key === 'End') next = quizItems.length - 1;
+          else if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+          // Keep menu navigation from triggering the map's global timeline shortcuts.
+          e.preventDefault();
+          e.stopPropagation();
+          if (next !== undefined) focusQuizItem(next);
+        });
         for (const [btnId, opts] of [
           ['act-quiz-locate', { variant: 'locate' }],
           ['act-quiz-era', { variant: 'era' }],
