@@ -97,5 +97,6 @@
   "zhoushu": { "zh": "令狐德棻等《周书》", "en": "Linghu Defen et al., Book of Zhou (Zhou Shu)", "kind": "primary", "url": "https://zh.wikisource.org/wiki/周書" },
   "zhuzinianpu": { "zh": "王懋竑《朱子年谱》", "en": "Wang Maohong, Chronological Biography of Zhu Xi", "kind": "primary" },
   "zuozhuanzhengyi": { "zh": "孔颖达等《春秋左传正义》", "en": "Kong Yingda et al., Chunqiu Zuozhuan Zhengyi", "kind": "primary", "url": "https://zh.wikisource.org/wiki/春秋左傳正義" },
-  "zztj": { "zh": "司马光《资治通鉴》", "en": "Sima Guang, Zizhi Tongjian", "kind": "primary", "url": "https://zh.wikisource.org/wiki/資治通鑑" }
+  "zztj": { "zh": "司马光《资治通鉴》", "en": "Sima Guang, Zizhi Tongjian", "kind": "primary", "url": "https://zh.wikisource.org/wiki/資治通鑑" },
+  "shenglibei": {"zh": "李怀让《大周李君修莫高窟佛龛碑》（《圣历碑》）", "en": "Li Huairang, Stele for the Restoration of a Buddha Niche at Mogao Caves (the Shengli Stele)", "kind": "primary", "url": "https://www.dha.ac.cn/info/1425/3659.htm"}
 }
