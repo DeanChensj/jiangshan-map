@@ -101,7 +101,7 @@ If you are not comfortable with Git or JSON, you can simply open an Issue with t
 |---|---|---|
 | File | Target dynasty's `milestones` array in `js/map_data.js` | `PLACE_LANDMARK_EVENTS` array in `js/lore_detail.js` |
 | Scope & scale | Dynasty-wide or empire-wide chronological spine (a few dozen per dynasty: regime changes, capital moves, decisive battles, major territorial or institutional shifts) | City-level or regional historical-geographic landmarks (local battles, hydraulics, fortifications, pass sieges, frontier openings) |
-| Where it appears | Right-hand **Major Events** chronicle, timeline stepping/playback, plus Place Genealogy, Polity Summary, Person Chronicles, and search | **Place Genealogy** (click a city/pass or double-click the map), **Polity Summary** (click a polity name), **Person Chronicles**, and search |
+| Where it appears | Right-hand **Key Events** chronicle, timeline stepping/playback, plus Place Genealogy, Polity Summary, Person Chronicles, and search | **Place Genealogy** (click a city/pass or double-click the map), **Polity Summary** (click a polity name), **Person Chronicles**, and search |
 | English text | `milestones["<dynasty>:<year>"]` in `js/i18n_dict.js` | `en` and `siteEn` fields on the same entry |
 | Reference key | `milestone:<dynasty>:<year>` in `data/sources/<dynasty>.json` | `event:<id>` in `data/sources/<dynasty>.json` |
 
@@ -134,6 +134,7 @@ Using the real `nanbei:534` entry (the Eastern/Western Wei split), edit 3 files:
    ```json
    {"year":534,"headline":"武川将宇文泰据长安，魏孝武帝西奔依之；高欢立孝静帝迁邺，东西魏分","site":"洛阳 · 邺 · 长安","coord":[114.351,36.301],"siteCoords":[[112.451,34.621],[114.351,36.301],[108.941,34.341]]}
    ```
+   - each dynasty allows only one `milestone` per `year` (both `js/i18n_dict.js` and `data/sources/` key milestones by `<dynasty>:<year>`; if that year already has a milestone, merge into it or add to `PLACE_LANDMARK_EVENTS` instead);
    - `siteCoords` is optional and only needed when `site` joins multiple cities with `·`;
    - `eraRegime` is optional and used when the event's protagonist regime differs from the ruler of the pinned location (see §2 below).
 2. Add the English headline and site in `js/i18n_dict.js` under `milestones`:

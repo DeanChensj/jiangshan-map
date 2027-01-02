@@ -134,6 +134,7 @@ npm test --prefix scripts/search-pinyin
    ```json
    {"year":534,"headline":"武川将宇文泰据长安，魏孝武帝西奔依之；高欢立孝静帝迁邺，东西魏分","site":"洛阳 · 邺 · 长安","coord":[114.351,36.301],"siteCoords":[[112.451,34.621],[114.351,36.301],[108.941,34.341]]}
    ```
+   - 同一朝代同一年份只能有一条 `milestone`（`js/i18n_dict.js` 与 `data/sources/` 均按 `<朝代>:<年份>` 索引；若该年已有重大事件，可合并进原条或改放进 `PLACE_LANDMARK_EVENTS`）；
    - `siteCoords` 为可选字段，仅当 `site` 用 `·` 串联多个地点时填写，与各城一一对应；
    - `eraRegime` 为可选字段，当事件主角政权不同于定位点所在政权时填写（详见下文第 2 条）。
 2. 在 `js/i18n_dict.js` 的 `milestones` 中补充英文标题与地点：
