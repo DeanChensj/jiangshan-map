@@ -24,7 +24,8 @@
 ├── data/sources/            # 大事、事件、行迹与人物的出处（网站不直接加载；大事出处会生成 js/milestone_sources.js）
 ├── js/
 │   ├── app.js               # 核心控制器：墨卡托投影、碰撞避让排布、时间轴、镜头控制与事件绑定
-│   ├── atlas_trace.js       # 点地溯源、点人溯事、双/三人同屏对比与青史行迹子模块
+│   ├── atlas_genealogy.js   # 点地溯源、古今政区沿革与政权小传子模块
+│   ├── atlas_person.js      # 点人溯事、双/三人同屏对比与青史行迹子模块
 │   ├── atlas_search.js      # 全局快搜、帝王年号解析、事件拼音匹配与排序子模块
 │   ├── atlas_api.js         # AI 原生接口（resolvePlace / inspect / locate）、自定义多站路线、URL 深链恢复与 WebMCP 子模块
 │   ├── atlas_track.js       # 匿名按钮与功能点击计数（延迟加载；批量上报到 workers/stats，不使用 cookie，不含个人信息）
@@ -89,6 +90,48 @@ npm test --prefix scripts/search-pinyin
 ```
 
 独立的构建工具固定 `pinyin-pro` 版本，浏览器在检索需要时按需加载生成的索引。索引行与源数据中的史事顺序一致，CI 会检查修改或重排后未更新的产物。历史专名读音修正在 `scripts/search-pinyin/build.cjs` 中维护。新增的史事拼音兜底匹配支持连写、空格、声调符号和 `ü`/`v`（至少四个字母），原有中英文、别名和年号匹配仍优先。标题的全拼也可跨标点匹配。全拼完整匹配优先于部分匹配。直接运行网站及原有地图校验均无需安装 npm 依赖。
+
+## 快速上手：添加事件与人物（样例）
+
+不熟 Git / JSON 可直接开 Issue 提供**年份、地点、史事与出处**，由维护者录入。想直接提 PR，按表选类型照样例改即可：
+
+| 类型 | 定位与入口 | 数据与英文 | 出处键（`data/sources/`） |
+|---|---|---|---|
+| **重大事件** (`milestones`) | 全朝主线（右侧大事记 + 时间轴，同朝同年仅 1 条） | `js/map_data.js` + `js/i18n_dict.js` | `milestone:<朝代>:<年份>` |
+| **地标事件** (`PLACE_LANDMARK_EVENTS`) | 城池/区域节点（点地溯源、政权小传、点人溯事、搜索） | `js/lore_detail.js`（同条含 `en`/`siteEn`） | `event:<id>` |
+
+**1. 地标事件**（改 2 处；`id` 重复依次加 `b`/`c`，公元前用负数，可选 `"persons": ["key"]`）：
+```js
+// js/lore_detail.js → PLACE_LANDMARK_EVENTS
+{"id":"nanbei:493","dynastyKey":"nanbei","year":493,"coord":[112.45,34.62],"site":"洛阳","siteEn":"Luoyang","zh":"北魏孝文帝借南征之名自平城迁都洛阳，全面推行汉化改制","en":"Emperor Xiaowen of Northern Wei moves the capital from Pingcheng to Luoyang for Sinicization"}
+// data/sources/nanbei.json（新书目先登记到 works.json）
+"event:nanbei:493": [{ "w": "zztj", "loc": "卷138 齐纪四 永明十一年", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷138" }]
+```
+
+**2. 重大事件**（改 3 处；按 `year` 插入，多地可选 `siteCoords`，异政权纪年见下文 `eraRegime`）：
+```js
+// js/map_data.js → 对应朝代 milestones
+{"year":534,"headline":"武川将宇文泰据长安，魏孝武帝西奔依之；高欢立孝静帝迁邺，东西魏分","site":"洛阳 · 邺 · 长安","coord":[114.351,36.301],"siteCoords":[[112.451,34.621],[114.351,36.301],[108.941,34.341]]}
+// js/i18n_dict.js → milestones
+"nanbei:534": ["Wuchuan general Yuwen Tai holds Chang'an; Xiaowu flees to him as Gao Huan splits Wei at Ye", "Luoyang · Ye · Chang'an"]
+// data/sources/nanbei.json
+"milestone:nanbei:534": [{ "w": "zztj", "loc": "卷156 梁纪十二 中大通六年二月、七月、十月", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷156" }]
+```
+
+**3. 历史人物**（先看下文第 6 条并开 Issue 确认；`>=5` 条事件放 `js/lore_core.js` `PERSON_PROFILES`，`<=4` 条放 `js/lore_detail.js` `PERSON_PROFILES_LAZY`）：
+```js
+// js/lore_core.js → PERSON_PROFILES（或 lore_detail.js → PERSON_PROFILES_LAZY）
+{"key":"gaohuan","zh":"高欢","en":"Gao Huan","courtesyZh":"字贺六浑 · 东魏权臣 · 北齐奠基者","courtesyEn":"Paramount General of Eastern Wei","dynastyKey":"nanbei","eraRegimes":["东魏","北魏"],"span":[496,547],"aliases":["高贺六浑","齐神武帝"],"evCount":6}
+// js/lore_detail.js → PERSON_DETAILS
+"gaohuan": {"tokens":["高欢"],"descZh":"字贺六浑，渤海蓨县人……","descEn":"Styled Heliuhun, ancestral native of Tiao in Bohai..."}
+// data/sources/persons.json
+"person:gaohuan": [{ "w": "beiqishu", "loc": "卷1–2 帝纪第一、二 神武上 神武下", "url": "https://zh.wikisource.org/wiki/北齊書/卷1" }]
+```
+
+**改完校验**（若命中已有核心人物，按 `validate_atlas.js` 报错更新其 `evCount` 即可）：
+```bash
+node scripts/audit_sources.js --fix && npm run build --prefix scripts/search-pinyin && node scripts/audit_sources.js --check && node scripts/validate_atlas.js
+```
 
 ## 史料与数据校勘规范
 
