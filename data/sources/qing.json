@@ -17,6 +17,8 @@
   "event:qing:1774": [{ "w": "qingshigao", "loc": "卷485 列传二百七十二 文苑二 姚鼐传" }],
   "event:qing:1787": [{ "w": "qingshigao", "loc": "卷15 高宗本纪六 乾隆五十二年十一月改诸罗县为嘉义县、五十三年正月擒林爽文；卷330 列传一百十七 福康安传", "url": "https://zh.wikisource.org/wiki/清史稿/卷15" }],
   "event:qing:1795": [{ "w": "qingshigao", "loc": "卷15 高宗本纪六 乾隆六十年正月苗民起事；卷330 福康安传" }],
+  "event:qing:1813": [{ "w": "qingshigao", "loc": "卷16 本纪十六 仁宗本纪 嘉庆十八年九月林清逆党突入禁城", "url": "https://zh.wikisource.org/wiki/清史稿/卷16" }],
+  "event:qing:1826": [{ "w": "qingshigao", "loc": "卷17 本纪十七 宣宗本纪一 道光六年张格尔陷喀什噶尔，命长龄督师西征，七年收复南疆四城", "url": "https://zh.wikisource.org/wiki/清史稿/卷17" }, { "w": "qingshigao", "loc": "卷367 列传一百五十四 长龄传", "url": "https://zh.wikisource.org/wiki/清史稿/卷367" }],
   "event:qing:1842d": [{ "w": "qingshigao", "loc": "卷369 列传一百五十六 林则徐传 道光二十一年遣戍伊犁、兴修水利", "url": "https://zh.wikisource.org/wiki/清史稿/卷369" }],
   "event:qing:1853b": [{ "w": "qingshigao", "loc": "卷123 食货志四 盐法 咸丰三年川盐济楚" }],
   "event:qing:1855": [{ "w": "qingshigao", "loc": "卷127 河渠志二 咸丰五年铜瓦厢决口，河夺大清河由利津入海" }],
