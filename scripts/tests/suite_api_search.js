@@ -2339,6 +2339,64 @@ async function runApiSearchSuite(ctx) {
   if (hadOwnIsMob) ctrl._isMobileViewport = prevIsMobViewport;
   else delete ctrl._isMobileViewport;
 
+  // Manual desktop toggles keep the map fixed, even across SVG fit modes.
+  {
+    const probe = Object.assign(Object.create(Object.getPrototypeOf(ctrl)), {
+      camera: { x: 325, y: 170, w: 400, h: 336, zoom: 2.5 },
+      paneCollapsed: false,
+      projector: { toScreen: (x, y) => [x, y] },
+      _id: (id) => id === 'act-toggle-pane' ? {
+        getBoundingClientRect: () => ({ left: 661, top: 344, bottom: 408 }),
+      } : null,
+      _isMobileViewport: () => false,
+      _syncTogglePaneButton() {},
+      _applyCamera() {},
+      _getUnscaledSvgRect() {
+        return { left: 0, top: 0, width: this.paneCollapsed ? 1024 : 683, height: 752 };
+      },
+    });
+    const screen = (x, y) => {
+      const { width, height } = probe._getUnscaledSvgRect();
+      const c = probe.camera;
+      const scale = Math.min(width / c.w, height / c.h);
+      return [width / 2 + (x - c.x - c.w / 2) * scale, height / 2 + (y - c.y - c.h / 2) * scale];
+    };
+    const points = [[400, 220], [640, 430]];
+    const initial = points.map(([x, y]) => screen(x, y));
+    for (let i = 0; i < 20; i++) {
+      probe.toggleChroniclePane();
+      assert.strictEqual(probe.camera.zoom, 2.5, 'Resizing must preserve the city and pass detail level');
+      points.forEach(([x, y], j) => {
+        const [px, py] = screen(x, y);
+        assert(Math.hypot(px - initial[j][0], py - initial[j][1]) < 0.01, 'Pane toggle moved the map');
+      });
+    }
+    const initialCamera = probe.camera;
+    // At x=928 the pin is 5.6 px past the edge, but its balloon is still visible.
+    for (const sx of [880, 928, 1200]) {
+      probe.camera = initialCamera;
+      probe.toggleChroniclePane();
+      probe.activeMilestone = { anchorCoord: [sx, 338] };
+      const [before] = screen(sx, 338);
+      probe.toggleChroniclePane();
+      const [x, y] = screen(sx, 338);
+      if (sx === 1200) {
+        assert(Math.abs(x - before) < 0.01, 'Do not chase an already offscreen pin');
+      } else {
+        assert(x > 640 && x < 661 && Math.abs(y - 376) < 0.01, 'Keep the pin clear of the toggle without recentering');
+      }
+    }
+
+    probe.activeMilestone = null;
+    for (const factor of [0.01, 100]) {
+      probe.zoomBy(factor, undefined, undefined, false);
+      probe.toggleChroniclePane();
+      const [before] = screen(400, 220);
+      probe.zoomBy(factor, undefined, undefined, false);
+      assert(Math.abs(screen(400, 220)[0] - before) < 0.01, 'Zooming further at a limit must not reverse direction');
+    }
+  }
+
   // CUJ 22a: Symmetric 3-Person Chronicle Matching (Li Bai × Du Fu × Gao Shi, Cao Cao × Liu Bei × Sun Quan), Monarch Remote-Dispatch Guard & Semicolon Multi-Route Inspect
   {
     const gaoshiProf = ctrl._resolvePersonProfile('gaoshi');

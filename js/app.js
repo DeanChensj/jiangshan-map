@@ -74,6 +74,23 @@
   };
   const COLLAPSE_FALL_DYNASTIES = new Set(['qin', 'donghan']);
 
+  function milestoneInView(x, y, rect) {
+    return x >= -16 && x <= rect.width + 16 && y >= -16 && y <= rect.height + 16;
+  }
+
+  // A manual pane resize can change the SVG viewBox without changing the user's
+  // zoom. Use its equivalent width for zoom limits and detail thresholds.
+  function zoomWidth(cam) {
+    return cam.zoom ? 1000 / cam.zoom : cam.w;
+  }
+
+  function zoomedSize(cam, factor) {
+    const width = zoomWidth(cam);
+    const next = Math.max(50, Math.min(1300, width / factor));
+    const k = next / width;
+    return { w: cam.w * k, h: cam.h * k, zoom: 1000 / next };
+  }
+
   function scrubberEdgeDirection(x, rect, margin = 48) {
     return x < rect.left + margin ? -1 : x > rect.left + rect.width - margin ? 1 : 0;
   }
@@ -4724,7 +4741,7 @@
 
     _findCoLocatedSettlement(dynasty, lng, lat, maxKm = 28) {
       if (!dynasty || !Array.isArray(dynasty.settlements)) return null;
-      const z = 1000 / this.camera.w;
+      const z = this.camera.zoom || 1000 / this.camera.w;
       const tier2MinZoom =
         typeof window !== 'undefined' && window.innerWidth <= 900 ? 3.2 : 2.22;
       const showTier2 = z >= tier2MinZoom;
@@ -5749,7 +5766,7 @@
       const padY = (rect.height - this.camera.h * scale) * 0.5;
       const px = padX + (sx - this.camera.x) * scale;
       const py = padY + (sy - this.camera.y) * scale;
-      if (px < -16 || px > rect.width + 16 || py < -16 || py > rect.height + 16) {
+      if (!milestoneInView(px, py, rect)) {
         this.milestoneBalloon.classList.add('is-offscreen');
         return;
       }
@@ -8403,6 +8420,7 @@
           y: Math.max(-150, Math.min(700 - cam.h + 120, sy - cam.h * 0.45)),
           w: cam.w,
           h: cam.h,
+          zoom: cam.zoom,
         });
         return true;
       }
@@ -9079,7 +9097,7 @@
     // without storing (predicting a flight's destination), 'free' ignores it (idle prefetch).
     _terrainTileLevel(cam, pxPerUnit, mode) {
       // Keep the default (reset) view on the base image; detail starts once the user zooms in.
-      if (cam.w > this._getDefaultCamera().w * 0.8) return null;
+      if (zoomWidth(cam) > this._getDefaultCamera().w * 0.8) return null;
       // Data Saver or a 2G/slow-3G link: the base relief is enough.
       const conn = typeof navigator !== 'undefined' ? navigator.connection : null;
       if (conn && (conn.saveData || /(^|-)2g$|^3g$/.test(conn.effectiveType || ''))) return null;
@@ -9177,7 +9195,7 @@
     // A camera flight is starting: fetch the destination's tiles while it is in the air.
     _prefetchTerrainForTarget(targetCam, zoomInput) {
       if (!this._terrainReady() || !this.terrainMode) return;
-      if (targetCam.w > this._getDefaultCamera().w * 0.8) return;
+      if (zoomWidth(targetCam) > this._getDefaultCamera().w * 0.8) return;
       if (!this._terrainIndex) {
         this._loadTerrainIndex().then((idx) => {
           if (idx) this._prefetchTerrainForTarget(targetCam, zoomInput);
@@ -9209,7 +9227,7 @@
       if (!this._terrainReady()) return;
       if (
         (!this._terrainTiles || !this._terrainTiles.size) &&
-        (!this.terrainMode || this.camera.w > this._getDefaultCamera().w * 0.8)
+        (!this.terrainMode || zoomWidth(this.camera) > this._getDefaultCamera().w * 0.8)
       ) {
         return;
       }
@@ -9357,11 +9375,57 @@
       }
     }
 
+    _preservePaneCamera(before, after) {
+      const cam = this.camera;
+      const scale = Math.min(before.width / cam.w, before.height / cam.h);
+      const nextScale = Math.min(after.width / cam.w, after.height / cam.h);
+      if (!scale || !nextScale) return;
+
+      // SVG centers the viewBox and fits its limiting dimension. Keep the same
+      // map units per pixel even when the narrower pane changes which one fits.
+      const k = nextScale / scale;
+      const w = cam.w * k;
+      const h = cam.h * k;
+      const cx = cam.x + cam.w / 2;
+      const cy = cam.y + cam.h / 2;
+      let dx = (after.width - before.width) / 2;
+      const am = this.activeMilestone;
+      const coord = am && (am.anchorCoord || am.milestone.coord);
+      if (dx < 0 && coord) {
+        // Only rescue a previously visible pin. The balloon can flip sides.
+        const [sx, sy] = this.projector.toScreen(coord[0], coord[1]);
+        const px = before.width / 2 + (sx - cx) * scale;
+        const py = before.height / 2 + (sy - cy) * scale;
+        if (milestoneInView(px, py, before)) {
+          const btn = this._id('act-toggle-pane').getBoundingClientRect();
+          const y = before.top + py;
+          const right = y >= btn.top - 12 && y <= btn.bottom + 12 ? btn.left - after.left : after.width;
+          dx += Math.max(0, px + 12 - right);
+        }
+      }
+      this._cancelCameraAnimation();
+      this.camera = {
+        x: cx + dx / scale - w / 2,
+        y: cy - h / 2,
+        w,
+        h,
+        zoom: cam.zoom || 1000 / cam.w,
+      };
+      this._applyCamera(true);
+    }
+
     toggleChroniclePane(force) {
+      // Full-map mode and automatic pane changes always pass an explicit state.
+      const manual = force === undefined && !this._isMobileViewport();
+      const before = manual && this._getUnscaledSvgRect();
       this.paneCollapsed = force !== undefined ? force : !this.paneCollapsed;
       const body = this._id('workspace-body');
       if (body) body.classList.toggle('is-pane-collapsed', this.paneCollapsed);
       this._syncTogglePaneButton();
+      if (manual) {
+        this._preservePaneCamera(before, this._getUnscaledSvgRect());
+        return;
+      }
       setTimeout(() => {
         this._cameraViewportRect = null;
         this._updateScaleBar();
@@ -9622,7 +9686,7 @@
       this._lastTypographyWidth = this.camera.w;
       this._lastViewportWidth = vw;
       this._typoDirty = false;
-      const z = 1000 / this.camera.w;
+      const z = this.camera.zoom || 1000 / this.camera.w;
       const isNarrowMobile = vw <= 640;
       const isMobile = vw <= 900;
       const mobileTypoBoost = isNarrowMobile ? 1.46 : isMobile ? 1.22 : 1.0;
@@ -10884,6 +10948,9 @@
         this._cameraViewportRect = this._getUnscaledSvgRect();
       }
       const from = { ...this.camera };
+      // Interpolate the zoom independently of the pane's viewBox adjustment.
+      const fromW = zoomWidth(from);
+      const toW = zoomWidth(targetCam);
       const t0 = performance.now();
       if (this.flyRaf) cancelAnimationFrame(this.flyRaf);
       this._prefetchTerrainForTarget(targetCam, zoomInput);
@@ -10897,7 +10964,7 @@
           y: from.y + (targetCam.y - from.y) * ease,
           w,
           h,
-          zoom: 1000 / w,
+          zoom: 1000 / (fromW + (toW - fromW) * ease),
         };
         if (k < 1) {
           this.flyRaf = requestAnimationFrame(step);
@@ -10930,14 +10997,12 @@
         clientX !== undefined && clientY !== undefined
           ? this._clientToSvgPoint(clientX, clientY, cam)
           : [cam.x + cam.w * 0.5, cam.y + cam.h * 0.5];
-      const nextW = Math.max(50, Math.min(1300, cam.w / factor));
-      const k = nextW / cam.w;
+      const size = zoomedSize(cam, factor);
+      const k = size.w / cam.w;
       const targetCam = {
         x: mx - (mx - cam.x) * k,
         y: my - (my - cam.y) * k,
-        w: nextW,
-        h: cam.h * k,
-        zoom: 1000 / nextW,
+        ...size,
       };
       if (animate && typeof this._animateCameraTo === 'function') {
         this._animateCameraTo(targetCam, { duration: 120, zoomInput: true });
@@ -12442,14 +12507,12 @@
           // its existing sensitivity and per-event limit.
           const delta = e.ctrlKey ? rawDelta : Math.max(-220, Math.min(220, rawDelta));
           const factor = Math.exp(-delta * (e.ctrlKey ? 0.01 : 0.002));
-          const nextW = Math.max(50, Math.min(1300, this.camera.w / factor));
-          const k = nextW / this.camera.w;
+          const size = zoomedSize(this.camera, factor);
+          const k = size.w / this.camera.w;
           this.camera = {
             x: mx - (mx - this.camera.x) * k,
             y: my - (my - this.camera.y) * k,
-            w: nextW,
-            h: this.camera.h * k,
-            zoom: 1000 / nextW,
+            ...size,
           };
           this._scheduleCameraUpdate();
         },
@@ -12531,10 +12594,7 @@
             startDist: Math.max(10, Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y)),
             svgMidX,
             svgMidY,
-            camX: this.camera.x,
-            camY: this.camera.y,
-            camW: this.camera.w,
-            camH: this.camera.h,
+            camera: this.camera,
             rect: this._cameraViewportRect || this._getUnscaledSvgRect(),
           };
         }
@@ -12554,21 +12614,18 @@
           const pts = Array.from(this.activePointers.values());
           const dist = Math.max(10, Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y));
           const factor = dist / this.pinchState.startDist;
-          const nextW = Math.max(50, Math.min(1300, this.pinchState.camW / factor));
-          const k = nextW / this.pinchState.camW;
+          const size = zoomedSize(this.pinchState.camera, factor);
           const midX = (pts[0].x + pts[1].x) * 0.5;
           const midY = (pts[0].y + pts[1].y) * 0.5;
           const rect = this.pinchState.rect || this.svg.getBoundingClientRect();
-          const scale = rect && rect.width && rect.height ? Math.min(rect.width / nextW, rect.height / (this.pinchState.camH * k)) : 0;
+          const scale = rect && rect.width && rect.height ? Math.min(rect.width / size.w, rect.height / size.h) : 0;
           if (!scale) return;
-          const padX = (rect.width - nextW * scale) * 0.5;
-          const padY = (rect.height - this.pinchState.camH * k * scale) * 0.5;
+          const padX = (rect.width - size.w * scale) * 0.5;
+          const padY = (rect.height - size.h * scale) * 0.5;
           this.camera = {
             x: this.pinchState.svgMidX - (midX - rect.left - padX) / scale,
             y: this.pinchState.svgMidY - (midY - rect.top - padY) / scale,
-            w: nextW,
-            h: this.pinchState.camH * k,
-            zoom: 1000 / nextW,
+            ...size,
           };
           this._scheduleCameraUpdate();
           return;
@@ -12618,10 +12675,7 @@
               startDist: Math.max(10, Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y)),
               svgMidX,
               svgMidY,
-              camX: this.camera.x,
-              camY: this.camera.y,
-              camW: this.camera.w,
-              camH: this.camera.h,
+              camera: this.camera,
               rect: this._cameraViewportRect || this._getUnscaledSvgRect(),
             };
           }
