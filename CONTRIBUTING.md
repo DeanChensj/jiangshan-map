@@ -93,95 +93,45 @@ The isolated build tool pins `pinyin-pro`; the browser loads the generated index
 
 ## Quick-Start Recipes: Adding Events & People
 
-If you are not comfortable with Git or JSON, you can simply open an Issue with the **year, place, brief summary, and a verified primary source**, and maintainers can enter it for you. If you would like to open a PR directly, follow the three real examples below.
+Not comfortable with Git/JSON? Open an Issue with **year, place, summary, and a verified source**, and maintainers will add it. To open a PR directly, pick the type below and follow the matching snippet:
 
-### Milestones vs. Landmark Events: Which One to Use?
+| Type | Scope & UI entry | Data & English text | Source key (`data/sources/`) |
+|---|---|---|---|
+| **Milestone** (`milestones`) | Dynasty-wide spine (right-hand **Key Events** + timeline; 1 per year per dynasty) | `js/map_data.js` + `js/i18n_dict.js` | `milestone:<dynasty>:<year>` |
+| **Landmark Event** (`PLACE_LANDMARK_EVENTS`) | City/regional node (Place Genealogy, Polity Summary, Person Chronicles, search) | `js/lore_detail.js` (`en` / `siteEn` inline) | `event:<id>` |
 
-| Aspect | Milestones (`milestones`) | Landmark Events (`PLACE_LANDMARK_EVENTS`) |
-|---|---|---|
-| File | Target dynasty's `milestones` array in `js/map_data.js` | `PLACE_LANDMARK_EVENTS` array in `js/lore_detail.js` |
-| Scope & scale | Dynasty-wide or empire-wide chronological spine (a few dozen per dynasty: regime changes, capital moves, decisive battles, major territorial or institutional shifts) | City-level or regional historical-geographic landmarks (local battles, hydraulics, fortifications, pass sieges, frontier openings) |
-| Where it appears | Right-hand **Key Events** chronicle, timeline stepping/playback, plus Place Genealogy, Polity Summary, Person Chronicles, and search | **Place Genealogy** (click a city/pass or double-click the map), **Polity Summary** (click a polity name), **Person Chronicles**, and search |
-| English text | `milestones["<dynasty>:<year>"]` in `js/i18n_dict.js` | `en` and `siteEn` fields on the same entry |
-| Reference key | `milestone:<dynasty>:<year>` in `data/sources/<dynasty>.json` | `event:<id>` in `data/sources/<dynasty>.json` |
-
-If you are unsure which category fits best, compare against the granularity of existing `milestones` for that dynasty or open a brief Issue first.
-
-### Recipe 1: Adding a Landmark Event (Most Common)
-
-Using the real `nanbei:493` entry (Northern Wei moving its capital to Luoyang), edit 2 files:
-
-1. Append one object to `PLACE_LANDMARK_EVENTS` in `js/lore_detail.js`:
-   ```json
-   {"id":"nanbei:493","dynastyKey":"nanbei","year":493,"coord":[112.45,34.62],"site":"洛阳","siteEn":"Luoyang","zh":"北魏孝文帝借南征之名自平城迁都洛阳，全面推行汉化改制","en":"Emperor Xiaowen of Northern Wei moves the capital from Pingcheng to Luoyang for Sinicization"}
-   ```
-   - `id` follows `<dynastyKey>:<year>`; append `b`, `c`, … if that dynasty+year already exists (use negative integers for BCE, e.g. `-350`);
-   - `coord` is `[longitude, latitude]`;
-   - optional `"persons": ["key"]` explicitly links the event to existing person keys.
-2. Add the verified source in `data/sources/nanbei.json` (register the work key in `data/sources/works.json` first if it is not listed there yet):
-   ```json
-   "event:nanbei:493": [
-     { "w": "weishu", "loc": "卷7下 高祖纪下 太和十七年九月仍定迁都之计，十月告行庙以迁都之意", "url": "https://zh.wikisource.org/wiki/魏書/卷7下" },
-     { "w": "zztj", "loc": "卷138 齐纪四 永明十一年 魏主以南伐为名定迁都洛阳", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷138" }
-   ]
-   ```
-
-### Recipe 2: Adding a Major Milestone
-
-Using the real `nanbei:534` entry (the Eastern/Western Wei split), edit 3 files:
-
-1. Insert chronologically by `year` into the dynasty's `milestones` array in `js/map_data.js`:
-   ```json
-   {"year":534,"headline":"武川将宇文泰据长安，魏孝武帝西奔依之；高欢立孝静帝迁邺，东西魏分","site":"洛阳 · 邺 · 长安","coord":[114.351,36.301],"siteCoords":[[112.451,34.621],[114.351,36.301],[108.941,34.341]]}
-   ```
-   - each dynasty allows only one `milestone` per `year` (both `js/i18n_dict.js` and `data/sources/` key milestones by `<dynasty>:<year>`; if that year already has a milestone, merge into it or add to `PLACE_LANDMARK_EVENTS` instead);
-   - `siteCoords` is optional and only needed when `site` joins multiple cities with `·`;
-   - `eraRegime` is optional and used when the event's protagonist regime differs from the ruler of the pinned location (see §2 below).
-2. Add the English headline and site in `js/i18n_dict.js` under `milestones`:
-   ```json
-   "nanbei:534": [
-     "Wuchuan general Yuwen Tai holds Chang'an; Xiaowu flees to him as Gao Huan splits Wei at Ye",
-     "Luoyang · Ye · Chang'an"
-   ]
-   ```
-3. Add the verified source in `data/sources/nanbei.json`:
-   ```json
-   "milestone:nanbei:534": [
-     { "w": "zztj", "loc": "卷156 梁纪十二 中大通六年二月、七月、十月", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷156" }
-   ]
-   ```
-
-### Recipe 3: Adding a Historical Figure
-
-Before adding a person profile, please review the scope guidelines in §6 below (open a short Issue to confirm first, and do not pad `PLACE_LANDMARK_EVENTS` with routine personal postings just to reach a stop count). Using the real `gaohuan` (Gao Huan) entry, edit 3 files:
-
-1. Register the search profile: place figures matching **5 or more** events (across `milestones` + `PLACE_LANDMARK_EVENTS`) in `PERSON_PROFILES` in `js/lore_core.js`; place figures matching **4 or fewer** events in `PERSON_PROFILES_LAZY` in `js/lore_detail.js`:
-   ```json
-   {"key":"gaohuan","zh":"高欢","en":"Gao Huan","courtesyZh":"字贺六浑 · 东魏权臣 · 北齐奠基者","courtesyEn":"Paramount General of Eastern Wei","dynastyKey":"nanbei","eraRegimes":["东魏","北魏"],"span":[496,547],"aliases":["高贺六浑","齐神武帝"],"evCount":6}
-   ```
-   - `eraRegimes` is optional and only used for figures under co-existing regimes in `REGIONAL_ERA_TRACKS`;
-   - `evCount` must match the exact number of collected events (you can start with an estimate and let `node scripts/validate_atlas.js --fast` print the expected count).
-2. Add matching tokens and bilingual biography in `js/lore_detail.js` under `PERSON_DETAILS`:
-   ```json
-   "gaohuan": {"tokens":["高欢"],"descZh":"字贺六浑，渤海蓨县人，世居怀朔镇，东魏权臣、北齐奠基者。起于北魏六镇军旅，信都起兵破尔朱氏后拥立孝静帝迁都邺城，与西魏宇文泰长期对峙东西；卒后子高洋建北齐，追尊神武皇帝。","descEn":"Styled Heliuhun, ancestral native of Tiao in Bohai raised at Huaishuo Garrison. Rising from the Six Garrisons revolts, he toppled the Erzhu clan, moved the Eastern Wei court to Ye, and battled Yuwen Tai, laying the foundation for Northern Qi."}
-   ```
-3. Add the verified source in `data/sources/persons.json`:
-   ```json
-   "person:gaohuan": [
-     { "w": "beiqishu", "loc": "卷1–2 帝纪第一、二 神武上 神武下", "url": "https://zh.wikisource.org/wiki/北齊書/卷1" }
-   ]
-   ```
-
-### 4-Step Check Before Opening a PR
-
-```bash
-node scripts/audit_sources.js --fix          # Canonicalize data/sources/ and rebuild js/milestone_sources.js
-npm run build --prefix scripts/search-pinyin # Refresh js/event_pinyin.js (run the npm ci command above once first)
-node scripts/audit_sources.js --check        # Confirm every new record has a reference
-node scripts/validate_atlas.js               # Run the full validation suite before opening a PR (or --fast while iterating)
+**1. Landmark Event** (2 files; append `b`/`c` on same-year `id` collisions, negative years for BCE, optional `"persons": ["key"]`):
+```js
+// js/lore_detail.js → PLACE_LANDMARK_EVENTS
+{"id":"nanbei:493","dynastyKey":"nanbei","year":493,"coord":[112.45,34.62],"site":"洛阳","siteEn":"Luoyang","zh":"北魏孝文帝借南征之名自平城迁都洛阳，全面推行汉化改制","en":"Emperor Xiaowen of Northern Wei moves the capital from Pingcheng to Luoyang for Sinicization"}
+// data/sources/nanbei.json (register new work keys in works.json first)
+"event:nanbei:493": [{ "w": "zztj", "loc": "卷138 齐纪四 永明十一年", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷138" }]
 ```
 
-> Tip: if a new event mentions an existing core figure (or adds a `persons` tag), `validate_atlas.js` will report the exact updated `evCount` to put in `js/lore_core.js` or `js/lore_detail.js`.
+**2. Major Milestone** (3 files; keep sorted by `year`, optional `siteCoords` for multi-site `·`, optional `eraRegime` per §2 below):
+```js
+// js/map_data.js → target dynasty's milestones
+{"year":534,"headline":"武川将宇文泰据长安，魏孝武帝西奔依之；高欢立孝静帝迁邺，东西魏分","site":"洛阳 · 邺 · 长安","coord":[114.351,36.301],"siteCoords":[[112.451,34.621],[114.351,36.301],[108.941,34.341]]}
+// js/i18n_dict.js → milestones
+"nanbei:534": ["Wuchuan general Yuwen Tai holds Chang'an; Xiaowu flees to him as Gao Huan splits Wei at Ye", "Luoyang · Ye · Chang'an"]
+// data/sources/nanbei.json
+"milestone:nanbei:534": [{ "w": "zztj", "loc": "卷156 梁纪十二 中大通六年二月、七月、十月", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷156" }]
+```
+
+**3. Historical Figure** (check §6 below and open a short Issue first; `>=5` events go in `js/lore_core.js` `PERSON_PROFILES`, `<=4` in `js/lore_detail.js` `PERSON_PROFILES_LAZY`):
+```js
+// js/lore_core.js → PERSON_PROFILES (or lore_detail.js → PERSON_PROFILES_LAZY)
+{"key":"gaohuan","zh":"高欢","en":"Gao Huan","courtesyZh":"字贺六浑 · 东魏权臣 · 北齐奠基者","courtesyEn":"Paramount General of Eastern Wei","dynastyKey":"nanbei","eraRegimes":["东魏","北魏"],"span":[496,547],"aliases":["高贺六浑","齐神武帝"],"evCount":6}
+// js/lore_detail.js → PERSON_DETAILS
+"gaohuan": {"tokens":["高欢"],"descZh":"字贺六浑，渤海蓨县人……","descEn":"Styled Heliuhun, ancestral native of Tiao in Bohai..."}
+// data/sources/persons.json
+"person:gaohuan": [{ "w": "beiqishu", "loc": "卷1–2 帝纪第一、二 神武上 神武下", "url": "https://zh.wikisource.org/wiki/北齊書/卷1" }]
+```
+
+**Verify before opening a PR** (if a new event matches an existing core figure, update its `evCount` as reported by `validate_atlas.js`):
+```bash
+node scripts/audit_sources.js --fix && npm run build --prefix scripts/search-pinyin && node scripts/audit_sources.js --check && node scripts/validate_atlas.js
+```
 
 ## Historical & Cartographic Conventions
 
