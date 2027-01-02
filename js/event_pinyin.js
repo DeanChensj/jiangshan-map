@@ -136,7 +136,7 @@ window.ATLAS_EVENT_PINYIN = {
       ["guanduzhizhan","caocaoqixiwuchaofenliang","dapoyuanshaozhuli","sunceyuci","sunquanjili","guanduzhizhancaocaoqixiwuchaofenliangdapoyuanshaozhulisunceyucisunquanjili","guandu","jingkou"],
       ["caocaoyinzhangshuiweipoyecheng","lingjizhoumu","qianbafuyuye","caocaoyinzhangshuiweipoyechenglingjizhoumuqianbafuyuye","ye","anyang"],
       ["liubeisangumaoluqingzhugeliangchushan","ding","longzhongdui","kuayoujingyizhice","liubeisangumaoluqingzhugeliangchushandinglongzhongduikuayoujingyizhice","longzhong","xiangyang"],
-      ["chibizhizhan","sunliulianjunpocao","liubeijuyoujingzhou","chibizhizhansunliulianjunpocaoliubeijuyoujingzhou","chibi","jiangling"],
+      ["chibizhizhan","caocaonanxiajingzhou","sunliulianjunhuoshaowulinpocao","liubeidianjijingnan","chibizhizhancaocaonanxiajingzhousunliulianjunhuoshaowulinpocaoliubeidianjijingnan","chibi","jiangling"],
       ["tongguanzhizhan","caocaopomachao","hansui","pingdingguanzhong","pinglongyou","tongguanzhizhancaocaopomachaohansuipingdingguanzhong","tongguan"],
       ["liubeiruchengdupoxiangliuzhang","kuayoujing","yierzhou","liubeiruchengdupoxiangliuzhangkuayoujingyierzhou","chengdu"],
       ["caocaoxizhengyangpingguanxianghanzhongzhanglu","sunliuxiangshuihuajiefenjingzhou","zhangliaoweizhenxiaoyaojin","caocaoxizhengyangpingguanxianghanzhongzhanglusunliuxiangshuihuajiefenjingzhouzhangliaoweizhenxiaoyaojin","nanzheng","linxiang","hefei"],
