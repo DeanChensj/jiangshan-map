@@ -988,6 +988,10 @@ window.EN_LOCALE = {
       "Third Battle of Changsha won; Expeditionary Force loses in Burma and retreats to the Salween",
       "Changsha · Baoshan"
     ],
+    "roc:1944": [
+      "Japan launches Operation Ichi-Go across central China; Expeditionary Force retakes Tengchong",
+      "Hengyang · Tengchong"
+    ],
     "roc:1945": [
       "Victory over Japan: China formally recovers Taiwan Island and the Penghu Archipelago",
       "Taipei · Nanjing"
@@ -5338,6 +5342,7 @@ window.EN_LOCALE = {
     "吉安": "Ji'an",
     "三门峡": "Sanmenxia",
     "衡阳": "Hengyang",
+    "腾冲": "Tengchong",
     "绵阳三台": "Santai, Mianyang",
     "青海湖西（吐谷浑）": "West of Qinghai Lake (Tuyuhun)",
     "中天竺（南亚次大陆）": "Central India (South Asian Subcontinent)",
