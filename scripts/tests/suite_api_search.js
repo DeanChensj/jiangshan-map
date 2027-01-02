@@ -2228,12 +2228,38 @@ async function runApiSearchSuite(ctx) {
     'In 1661 s_qing_a0b must show both mainland 南明 (Yongli/Li Dingguo in western Yunnan) and 明郑 in Taiwan'
   );
   assert.strictEqual(ctrl._resolveSnapKey(qingDyn, 1665), 's_qing_a1', 'Qing at 1665 CE must resolve to s_qing_a1');
-  assert(
-    snapshots.s_qing_a1.polities.some((p) => p.title === '清') &&
-      snapshots.s_qing_a1.polities.some((p) => p.title === '明郑') &&
-      !snapshots.s_qing_a1.polities.some((p) => p.title.includes('三藩')),
-    's_qing_a1 (1662-1673) must map unified mainland Qing and Southern Ming Tungning Taiwan prior to the Revolt of the Three Feudatories'
-  );
+  {
+    const q1665 = snapshots.s_qing_a1;
+    const findPol = (t) => q1665.polities.find((p) => p.title === t);
+    const qMain = findPol('清');
+    const px = findPol('平西藩');
+    const pn = findPol('平南藩');
+    const jn = findPol('靖南藩');
+    assert(
+      qMain &&
+        findPol('明郑') &&
+        px && px.role === 'protectorate' &&
+        pn && pn.role === 'protectorate' &&
+        jn && jn.role === 'protectorate' &&
+        !q1665.polities.some((p) => p.title.includes('三藩')),
+      's_qing_a1 (1662-1673) must map the three autonomous feudatories (平西藩/平南藩/靖南藩) as protectorate alongside 清 and 明郑'
+    );
+    if (!FAST_MODE) {
+      assert(
+        pointInShape(102.7, 25.0, px.shape) &&
+          pointInShape(106.71, 26.57, px.shape) &&
+          pointInShape(113.26, 23.13, pn.shape) &&
+          pointInShape(110.35, 20.02, pn.shape) &&
+          pointInShape(119.3, 26.08, jn.shape) &&
+          pointInShape(110.29, 25.27, qMain.shape) &&
+          pointInShape(112.97, 28.2, qMain.shape) &&
+          pointInShape(104.07, 30.67, qMain.shape) &&
+          pointInShape(115.89, 28.68, qMain.shape) &&
+          pointInShape(120.15, 30.28, qMain.shape),
+        's_qing_a1 (1662-1673): Kunming/Guiyang in 平西藩, Guangzhou/Qiongzhou in 平南藩, Fuzhou in 靖南藩, while Guilin/Changsha/Chengdu/Nanchang/Hangzhou stay in 清'
+      );
+    }
+  }
   assert.strictEqual(ctrl._resolveSnapKey(qingDyn, 1675), 's_qing_a', 'Qing at 1675 CE must resolve to s_qing_a');
   if (!FAST_MODE) {
     const sanfanPolity = snapshots.s_qing_a.polities.find((p) => p.title === '吴周 · 三藩');
