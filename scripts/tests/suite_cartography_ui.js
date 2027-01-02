@@ -675,10 +675,29 @@ async function runCartographyUiSuite(ctx) {
             hasPolAt(sk, '党项（定难军）', 108.78, 37.98) &&
             !hasPolAt(sk, '党项（定难军）', 106.28, 38.09) &&
             hasPolAt(sk, cpTitle, 106.28, 38.09) &&
-            hasPolAt(sk, cpTitle, 104.63, 35.0),
-          `${sk}: Five Dynasties NW must map Shazhou, Ganzhou Uyghurs, Liangzhou Liugu, Tibetan Lanzhou, Dingnan Xiazhou, and ${cpTitle} Lingzhou/Weizhou`
+            hasPolAt(sk, sk === 's_wudai_a' ? '岐' : cpTitle, 104.63, 35.0),
+          `${sk}: Five Dynasties NW must map Shazhou, Ganzhou Uyghurs, Liangzhou Liugu, Tibetan Lanzhou, Dingnan Xiazhou, and ${cpTitle} Lingzhou (${sk === 's_wudai_a' ? 'with Weizhou in 岐' : 'and Weizhou'})`
         );
       }
+      // 6b) 907-923 s_wudai_a: Li Maozhen's 岐 (Fengxiang/Longdong/Qinzhou) between 后梁, 前蜀, and 党项（定难军）
+      const qiPol = (snapshots.s_wudai_a.polities || []).find((p) => p.title === '岐');
+      assert(qiPol && qiPol.role === 'rival', 's_wudai_a (907-923): 岐 must be mapped as rival');
+      assert(
+        hasPolAt('s_wudai_a', '岐', 107.39, 34.52) &&
+          hasPolAt('s_wudai_a', '岐', 106.86, 34.89) &&
+          hasPolAt('s_wudai_a', '岐', 105.72, 34.58) &&
+          hasPolAt('s_wudai_a', '岐', 107.36, 35.33) &&
+          hasPolAt('s_wudai_a', '岐', 106.28, 36.01) &&
+          hasPolAt('s_wudai_a', '岐', 107.92, 35.5) &&
+          hasPolAt('s_wudai_a', '岐', 104.63, 35.0) &&
+          hasPolAt('s_wudai_a', '后梁', 108.94, 34.26) &&
+          hasPolAt('s_wudai_a', '后梁', 108.71, 34.33) &&
+          hasPolAt('s_wudai_a', '后梁', 109.49, 36.59) &&
+          hasPolAt('s_wudai_a', '后梁', 106.28, 38.09) &&
+          hasPolAt('s_wudai_a', '前蜀', 107.02, 33.07) &&
+          hasPolAt('s_wudai_a', '党项（定难军）', 108.78, 37.98),
+        's_wudai_a (907-923): Fengxiang/Longzhou/Qinzhou/Jingzhou/Yuanzhou/Ningzhou/Weizhou in 岐; Chang\'an/Xianyang/Yan\'an/Lingzhou in 后梁; Hanzhong in 前蜀; Xiazhou in 党项（定难军）'
+      );
     }
 
     // P1 Northwest Frontier (Eastern Han Juyan & Southern Xiongnu, Riyue Mountain Divide, Wang Mang Xihai, Ming NW) invariants
