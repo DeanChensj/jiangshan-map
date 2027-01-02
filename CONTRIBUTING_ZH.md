@@ -24,7 +24,8 @@
 ├── data/sources/            # 大事、事件、行迹与人物的出处（网站不直接加载；大事出处会生成 js/milestone_sources.js）
 ├── js/
 │   ├── app.js               # 核心控制器：墨卡托投影、碰撞避让排布、时间轴、镜头控制与事件绑定
-│   ├── atlas_trace.js       # 点地溯源、点人溯事、双/三人同屏对比与青史行迹子模块
+│   ├── atlas_genealogy.js   # 点地溯源、古今政区沿革与政权小传子模块
+│   ├── atlas_person.js      # 点人溯事、双/三人同屏对比与青史行迹子模块
 │   ├── atlas_search.js      # 全局快搜、帝王年号解析、事件拼音匹配与排序子模块
 │   ├── atlas_api.js         # AI 原生接口（resolvePlace / inspect / locate）、自定义多站路线、URL 深链恢复与 WebMCP 子模块
 │   ├── atlas_track.js       # 匿名按钮与功能点击计数（延迟加载；批量上报到 workers/stats，不使用 cookie，不含个人信息）
@@ -51,7 +52,7 @@
     ├── check_sources.js     # 零依赖本地自查：对照所引页面检查 data/sources/ 的出处（需联网，不进 CI）
     ├── perf_budget.js       # 零依赖首屏同步脚本 gzip 体积预算检查，与 data/atlas/perf_baseline.json 比对（CI 中运行 --check）
     ├── sync_readme_hant.js  # 零依赖简体→繁体（台湾）README 同步与漂移检查脚本（支持 --write / --check）
-    ├── sync_version.js      # 零依赖按文件 SHA-256 内容指纹同步脚本（自动更新 index.html 缓存参数）
+    ├── sync_version.js      # 零依赖部署期按文件 SHA-256 内容指纹注入脚本（支持 --out / --check / --check-built）
     └── validate_atlas.js    # 零依赖自动化数据完整性、多边形拓扑与端到端 CUJ 校验脚本（支持 --fast）
 ```
 
@@ -66,15 +67,9 @@
    cd jiangshan-map
    python3 -m http.server 8000
    ```
-   随后在浏览器访问 `http://localhost:8000`（英文界面可访问 `http://localhost:8000/?lang=en`）。`topics/` 下的静态专题页在部署时构建；如需本地预览，可先运行 `node scripts/build_seo_topics.js --html-only`。
+   随后在浏览器访问 `http://localhost:8000`（英文界面可访问 `http://localhost:8000/?lang=en`）。`topics/` 下的静态专题页以及 `index.html` 的 `?v=` / `data-v-*` 资源缓存指纹均在部署阶段（GitHub Pages 与 `Dockerfile`）动态生成，本地开发直接使用裸路径即可运行。如需本地预览静态专题页，可先运行 `node scripts/build_seo_topics.js --html-only`。
 
-2. **同步静态与懒加载资源指纹（修改 `css/` 或 `js/` 后）**：
-   `index.html` 按每个资源文件内容的 8 位 SHA-256 短哈希标记 `?v=` 与 `#atlas-app-script` 上的 `data-v-*` 属性，修改样式或脚本后运行：
-   ```bash
-   node scripts/sync_version.js
-   ```
-
-3. **运行自动化数据与拓扑校验**：
+2. **运行自动化数据与拓扑校验**：
    日常迭代界面、检索或史料词条时可使用 `--fast` 进行秒级校验；提交 Pull Request 前请运行完整校验，覆盖全部多边形拓扑、疆域互斥采样与 CLI/MCP 冒烟测试：
    ```bash
    node scripts/validate_atlas.js --fast   # 秒级校验：语法、资源哈希、数据结构、双语与交互状态机
@@ -96,6 +91,48 @@ npm test --prefix scripts/search-pinyin
 
 独立的构建工具固定 `pinyin-pro` 版本，浏览器在检索需要时按需加载生成的索引。索引行与源数据中的史事顺序一致，CI 会检查修改或重排后未更新的产物。历史专名读音修正在 `scripts/search-pinyin/build.cjs` 中维护。新增的史事拼音兜底匹配支持连写、空格、声调符号和 `ü`/`v`（至少四个字母），原有中英文、别名和年号匹配仍优先。标题的全拼也可跨标点匹配。全拼完整匹配优先于部分匹配。直接运行网站及原有地图校验均无需安装 npm 依赖。
 
+## 快速上手：添加事件与人物（样例）
+
+不熟 Git / JSON 可直接开 Issue 提供**年份、地点、史事与出处**，由维护者录入。想直接提 PR，按表选类型照样例改即可：
+
+| 类型 | 定位与入口 | 数据与英文 | 出处键（`data/sources/`） |
+|---|---|---|---|
+| **重大事件** (`milestones`) | 全朝主线（右侧大事记 + 时间轴，同朝同年仅 1 条） | `js/map_data.js` + `js/i18n_dict.js` | `milestone:<朝代>:<年份>` |
+| **地标事件** (`PLACE_LANDMARK_EVENTS`) | 城池/区域节点（点地溯源、政权小传、点人溯事、搜索） | `js/lore_detail.js`（同条含 `en`/`siteEn`） | `event:<id>` |
+
+**1. 地标事件**（改 2 处；`id` 重复依次加 `b`/`c`，公元前用负数，可选 `"persons": ["key"]`）：
+```js
+// js/lore_detail.js → PLACE_LANDMARK_EVENTS
+{"id":"nanbei:493","dynastyKey":"nanbei","year":493,"coord":[112.45,34.62],"site":"洛阳","siteEn":"Luoyang","zh":"北魏孝文帝借南征之名自平城迁都洛阳，全面推行汉化改制","en":"Emperor Xiaowen of Northern Wei moves the capital from Pingcheng to Luoyang for Sinicization"}
+// data/sources/nanbei.json（新书目先登记到 works.json）
+"event:nanbei:493": [{ "w": "zztj", "loc": "卷138 齐纪四 永明十一年", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷138" }]
+```
+
+**2. 重大事件**（改 3 处；按 `year` 插入，多地可选 `siteCoords`，异政权纪年见下文 `eraRegime`）：
+```js
+// js/map_data.js → 对应朝代 milestones
+{"year":534,"headline":"武川将宇文泰据长安，魏孝武帝西奔依之；高欢立孝静帝迁邺，东西魏分","site":"洛阳 · 邺 · 长安","coord":[114.351,36.301],"siteCoords":[[112.451,34.621],[114.351,36.301],[108.941,34.341]]}
+// js/i18n_dict.js → milestones
+"nanbei:534": ["Wuchuan general Yuwen Tai holds Chang'an; Xiaowu flees to him as Gao Huan splits Wei at Ye", "Luoyang · Ye · Chang'an"]
+// data/sources/nanbei.json
+"milestone:nanbei:534": [{ "w": "zztj", "loc": "卷156 梁纪十二 中大通六年二月、七月、十月", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷156" }]
+```
+
+**3. 历史人物**（先看下文第 6 条并开 Issue 确认；`>=5` 条事件放 `js/lore_core.js` `PERSON_PROFILES`，`<=4` 条放 `js/lore_detail.js` `PERSON_PROFILES_LAZY`）：
+```js
+// js/lore_core.js → PERSON_PROFILES（或 lore_detail.js → PERSON_PROFILES_LAZY）
+{"key":"gaohuan","zh":"高欢","en":"Gao Huan","courtesyZh":"字贺六浑 · 东魏权臣 · 北齐奠基者","courtesyEn":"Paramount General of Eastern Wei","dynastyKey":"nanbei","eraRegimes":["东魏","北魏"],"span":[496,547],"aliases":["高贺六浑","齐神武帝"],"evCount":6}
+// js/lore_detail.js → PERSON_DETAILS
+"gaohuan": {"tokens":["高欢"],"descZh":"字贺六浑，渤海蓨县人……","descEn":"Styled Heliuhun, ancestral native of Tiao in Bohai..."}
+// data/sources/persons.json
+"person:gaohuan": [{ "w": "beiqishu", "loc": "卷1–2 帝纪第一、二 神武上 神武下", "url": "https://zh.wikisource.org/wiki/北齊書/卷1" }]
+```
+
+**改完校验**（若命中已有核心人物，按 `validate_atlas.js` 报错更新其 `evCount` 即可）：
+```bash
+node scripts/audit_sources.js --fix && npm run build --prefix scripts/search-pinyin && node scripts/audit_sources.js --check && node scripts/validate_atlas.js
+```
+
 ## 史料与数据校勘规范
 
 1. **古地名点位（`js/map_data.js` 中的 `settlements`）**：
@@ -110,7 +147,7 @@ npm test --prefix scripts/search-pinyin
 3. **历史疆域与政区多边形（`data/atlas/`）**：
    - 修改 `data/atlas/` 下的 GeoJSON 源文件后重新构建。`js/atlas_snapshots.js` 与 `js/atlas_boot.js` 是生成文件，请勿手工编辑。
      ```bash
-     node scripts/build_atlas.js           # 规范化格式、重建两个产物并刷新 index.html 哈希
+     node scripts/build_atlas.js           # 规范化格式并重建两个产物
      node scripts/build_atlas.js --check   # CI：源文件格式规范且产物为最新
      ```
    - 每个快照对应 `data/atlas/<朝代>/<快照键>.geojson`（如 `zhanguo/s_zhanguo_b.geojson`）：这是一个 FeatureCollection，其 `snapshot` 字段保存标题、说明以及 `polities` / `prefectures` / `regions` 要素列表（按显示顺序）。裸 id（如 `"燕"`）指同一文件中的要素；`"s_zhanguo_a/齐"` 指定义在其他快照中的要素（因此 id 中不能含 `/`）。每个要素只存一份，放在最早使用它的快照里，修改它会同时影响所有引用它的快照；若只想改某一阶段的边界，请把该要素复制到对应快照文件中、换一个新 id，再让列表指向它。

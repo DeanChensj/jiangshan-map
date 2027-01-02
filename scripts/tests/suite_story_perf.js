@@ -4,6 +4,7 @@ const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
+const { applyHashesToIndexHtml, computeAssetHashes } = require('../sync_version');
 
 async function runStoryPerfSuite(ctx) {
   ctx.ensureHydrated();
@@ -535,7 +536,7 @@ async function runStoryPerfSuite(ctx) {
       '_updateTerrainTiles must fetch assets/terrain/index.json once zoomed past 0.8 * defaultW'
     );
     const ldJsonPos = indexHtml.indexOf('application/ld+json');
-    const trackPos = indexHtml.indexOf('js/atlas_track.js?v=');
+    const trackPos = indexHtml.indexOf('js/atlas_track.js');
     const bootScriptTags = [
       'js/china_geo_data.js',
       'js/atlas_boot.js',
@@ -546,19 +547,21 @@ async function runStoryPerfSuite(ctx) {
     ];
     for (const relPath of bootScriptTags) {
       const m = indexHtml.match(
-        new RegExp(`<script\\b([^>]*?)\\bsrc="${relPath.replace('.', '\\.')}\\?v=[0-9a-f]+"([^>]*)><\\/script>`)
+        new RegExp(`<script\\b([^>]*?)\\bsrc="${relPath.replace('.', '\\.')}"([^>]*)><\\/script>`)
       );
       assert(
         m && /\bdefer\b/i.test(`${m[1]} ${m[2]}`) && m.index > 0 && m.index < ldJsonPos && m.index < trackPos,
         `Boot script ${relPath} must be discovered in <head> via <script defer> before JSON-LD and atlas_track.js`
       );
     }
+    const stampedIndexHtml = applyHashesToIndexHtml(indexHtml, computeAssetHashes(ROOT));
     assert(
-      !/<script\b[^>]*\bsrc="js\/atlas_api\.js\?v=[^"]*"[^>]*><\/script>/.test(indexHtml) &&
-        indexHtml.includes('data-v-api="') &&
+      !/<script\b[^>]*\bsrc="js\/atlas_api\.js(?:\?v=[^"]*)?"[^>]*><\/script>/.test(indexHtml) &&
         /\[?&\]\(\?:place\|lng\|hover\|route\)=/.test(indexHtml) &&
-        indexHtml.includes("'js/atlas_api.js?v="),
-      'index.html must lazy-load js/atlas_api.js via data-v-api and preload it only for place/lng/hover/route deep links'
+        indexHtml.includes("'js/atlas_api.js'") &&
+        stampedIndexHtml.includes('data-v-api="') &&
+        stampedIndexHtml.includes("'js/atlas_api.js?v="),
+      'index.html must lazy-load js/atlas_api.js via deploy-stamped data-v-api and preload it only for place/lng/hover/route deep links'
     );
     // _ensureSearchIndex must reuse precomputed p.evCount instead of sweeping _collectPersonEvents x144
     const savedSearchIdx = ctrl.searchIndex;
@@ -2756,7 +2759,7 @@ async function runStoryPerfSuite(ctx) {
     // window listener (registered earlier, while parsing) creates the controller.
     const trackSrc = fs.readFileSync(path.join(JS_DIR, 'atlas_track.js'), 'utf8');
     assert(
-      /<script defer src="js\/atlas_track\.js\?v=/.test(indexHtml),
+      /<script defer src="js\/atlas_track\.js"><\/script>/.test(indexHtml),
       'atlas_track.js must load with defer so it stays out of the first-paint budget'
     );
 

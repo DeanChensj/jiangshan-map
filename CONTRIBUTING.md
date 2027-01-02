@@ -24,7 +24,8 @@ We welcome contributions of all kinds, including:
 ├── data/sources/            # References for milestones, events, journeys and people (not loaded by the site; milestone sources are derived into js/milestone_sources.js)
 ├── js/
 │   ├── app.js               # Core controller: Mercator projection, collision-free label layout, timeline, camera & DOM event wiring
-│   ├── atlas_trace.js       # Place Genealogy (点地溯源), Person Chronicles (点人溯事), multi-person comparison & Historical Journeys module
+│   ├── atlas_genealogy.js   # Place Genealogy (点地溯源), administrative evolution & polity summaries module
+│   ├── atlas_person.js      # Person Chronicles (点人溯事), multi-person comparison & Historical Journeys module
 │   ├── atlas_search.js      # Global Quick Search, Chinese Era & monarch parsing, event pinyin matching & ranking module
 │   ├── atlas_api.js         # AI-Native Public API (resolvePlace / inspect / locate), multi-stop custom route, deep-link restore & WebMCP module
 │   ├── atlas_track.js       # Anonymous button & feature click counter (deferred; batches counts to workers/stats, no cookies or personal data)
@@ -51,7 +52,7 @@ We welcome contributions of all kinds, including:
     ├── perf_budget.js       # Zero-dependency synchronous script gzip budget check against data/atlas/perf_baseline.json (--check in CI)
     ├── repair_topology.js   # Zero-dependency border repair: snaps core polity borders together and rewrites data/atlas/
     ├── sync_readme_hant.js  # Zero-dependency README_ZH.md → README_ZH_HANT.md generator & drift check (--write / --check)
-    ├── sync_version.js      # Zero-dependency per-asset SHA-256 cache-busting synchronizer for index.html
+    ├── sync_version.js      # Zero-dependency deploy-time SHA-256 cache-busting stamper for index.html (--out / --check / --check-built)
     └── validate_atlas.js    # Zero-dependency automated data integrity, topology & E2E validation suite (--fast / full)
 ```
 
@@ -66,15 +67,9 @@ We welcome contributions of all kinds, including:
    cd jiangshan-map
    python3 -m http.server 8000
    ```
-   Then open `http://localhost:8000` in your browser (or `http://localhost:8000/?lang=en` for English UI). Static SEO pages under `topics/` are generated at deploy time; to preview them locally, run `node scripts/build_seo_topics.js --html-only`.
+   Then open `http://localhost:8000` in your browser (or `http://localhost:8000/?lang=en` for English UI). Static SEO pages under `topics/` and per-asset `?v=` / `data-v-*` cache-busting hashes in `index.html` are injected at deploy time (GitHub Pages workflow and `Dockerfile`); locally, bare paths work out of the box. To preview static topic pages locally, run `node scripts/build_seo_topics.js --html-only`.
 
-2. **Sync Per-Asset Cache-Busting Hashes (After Editing `css/` or `js/`)**:
-   `index.html` stamps each CSS/JS bundle (and lazy-loaded bundle attributes on `#atlas-app-script`) with an 8-character SHA-256 content hash:
-   ```bash
-   node scripts/sync_version.js
-   ```
-
-3. **Run the Automated Validation Suite**:
+2. **Run the Automated Validation Suite**:
    During local iteration on UI, search, or data entries, use `--fast` for ~6-second feedback; before opening a Pull Request, run the full suite to also verify polygon topology, territorial exclusivity, and CLI/MCP smoke tests:
    ```bash
    node scripts/validate_atlas.js --fast   # Fast check: syntax, hashes, schemas, i18n & UI CUJs
@@ -96,6 +91,48 @@ npm test --prefix scripts/search-pinyin
 
 The isolated build tool pins `pinyin-pro`; the browser loads the generated index on demand when searching. Rows follow the source event order, and CI rejects stale output after edits or reordering. Historical pronunciation overrides live in `scripts/search-pinyin/build.cjs`. Full or spaced pinyin, tone marks and `ü`/`v` are normalized only for the added event fallback (minimum four letters); Chinese/English, curated aliases and reign matching retain priority. Headline pinyin keys also span punctuation within titles. Exact pinyin keys rank ahead of partial pinyin matches. The normal atlas validation still runs without npm dependencies.
 
+## Quick-Start Recipes: Adding Events & People
+
+Not comfortable with Git/JSON? Open an Issue with **year, place, summary, and a verified source**, and maintainers will add it. To open a PR directly, pick the type below and follow the matching snippet:
+
+| Type | Scope & UI entry | Data & English text | Source key (`data/sources/`) |
+|---|---|---|---|
+| **Milestone** (`milestones`) | Dynasty-wide spine (right-hand **Key Events** + timeline; 1 per year per dynasty) | `js/map_data.js` + `js/i18n_dict.js` | `milestone:<dynasty>:<year>` |
+| **Landmark Event** (`PLACE_LANDMARK_EVENTS`) | City/regional node (Place Genealogy, Polity Summary, Person Chronicles, search) | `js/lore_detail.js` (`en` / `siteEn` inline) | `event:<id>` |
+
+**1. Landmark Event** (2 files; append `b`/`c` on same-year `id` collisions, negative years for BCE, optional `"persons": ["key"]`):
+```js
+// js/lore_detail.js → PLACE_LANDMARK_EVENTS
+{"id":"nanbei:493","dynastyKey":"nanbei","year":493,"coord":[112.45,34.62],"site":"洛阳","siteEn":"Luoyang","zh":"北魏孝文帝借南征之名自平城迁都洛阳，全面推行汉化改制","en":"Emperor Xiaowen of Northern Wei moves the capital from Pingcheng to Luoyang for Sinicization"}
+// data/sources/nanbei.json (register new work keys in works.json first)
+"event:nanbei:493": [{ "w": "zztj", "loc": "卷138 齐纪四 永明十一年", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷138" }]
+```
+
+**2. Major Milestone** (3 files; keep sorted by `year`, optional `siteCoords` for multi-site `·`, optional `eraRegime` per §2 below):
+```js
+// js/map_data.js → target dynasty's milestones
+{"year":534,"headline":"武川将宇文泰据长安，魏孝武帝西奔依之；高欢立孝静帝迁邺，东西魏分","site":"洛阳 · 邺 · 长安","coord":[114.351,36.301],"siteCoords":[[112.451,34.621],[114.351,36.301],[108.941,34.341]]}
+// js/i18n_dict.js → milestones
+"nanbei:534": ["Wuchuan general Yuwen Tai holds Chang'an; Xiaowu flees to him as Gao Huan splits Wei at Ye", "Luoyang · Ye · Chang'an"]
+// data/sources/nanbei.json
+"milestone:nanbei:534": [{ "w": "zztj", "loc": "卷156 梁纪十二 中大通六年二月、七月、十月", "url": "https://zh.wikisource.org/wiki/資治通鑑/卷156" }]
+```
+
+**3. Historical Figure** (check §6 below and open a short Issue first; `>=5` events go in `js/lore_core.js` `PERSON_PROFILES`, `<=4` in `js/lore_detail.js` `PERSON_PROFILES_LAZY`):
+```js
+// js/lore_core.js → PERSON_PROFILES (or lore_detail.js → PERSON_PROFILES_LAZY)
+{"key":"gaohuan","zh":"高欢","en":"Gao Huan","courtesyZh":"字贺六浑 · 东魏权臣 · 北齐奠基者","courtesyEn":"Paramount General of Eastern Wei","dynastyKey":"nanbei","eraRegimes":["东魏","北魏"],"span":[496,547],"aliases":["高贺六浑","齐神武帝"],"evCount":6}
+// js/lore_detail.js → PERSON_DETAILS
+"gaohuan": {"tokens":["高欢"],"descZh":"字贺六浑，渤海蓨县人……","descEn":"Styled Heliuhun, ancestral native of Tiao in Bohai..."}
+// data/sources/persons.json
+"person:gaohuan": [{ "w": "beiqishu", "loc": "卷1–2 帝纪第一、二 神武上 神武下", "url": "https://zh.wikisource.org/wiki/北齊書/卷1" }]
+```
+
+**Verify before opening a PR** (if a new event matches an existing core figure, update its `evCount` as reported by `validate_atlas.js`):
+```bash
+node scripts/audit_sources.js --fix && npm run build --prefix scripts/search-pinyin && node scripts/audit_sources.js --check && node scripts/validate_atlas.js
+```
+
 ## Historical & Cartographic Conventions
 
 1. **Ancient Settlements (`settlements` in `js/map_data.js`)**:
@@ -110,7 +147,7 @@ The isolated build tool pins `pinyin-pro`; the browser loads the generated index
 3. **Historical Polities & Regional Boundaries (`data/atlas/`)**:
    - Edit the GeoJSON sources in `data/atlas/`, then rebuild. `js/atlas_snapshots.js` and `js/atlas_boot.js` are generated; do not edit them by hand.
      ```bash
-     node scripts/build_atlas.js           # Normalize formatting, rebuild both bundles, refresh index.html hashes
+     node scripts/build_atlas.js           # Normalize formatting and rebuild both bundles
      node scripts/build_atlas.js --check   # CI: sources formatted and bundles up to date
      ```
    - Each snapshot is `data/atlas/<dynasty>/<snapshotKey>.geojson` (e.g. `zhanguo/s_zhanguo_b.geojson`): a FeatureCollection whose `snapshot` member holds the caption, note and the `polities` / `prefectures` / `regions` feature lists, in display order. A bare id such as `"燕"` names a feature in the same file; `"s_zhanguo_a/齐"` names a feature defined in another snapshot (ids therefore never contain `/`). Each feature is stored once, in the earliest snapshot that uses it, so editing it changes every snapshot that references it; to change a border for one phase only, copy the feature into that snapshot's file under a new id and point the list at it.
