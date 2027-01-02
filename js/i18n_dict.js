@@ -1329,7 +1329,7 @@ window.EN_LOCALE = {
       "Suzhou · Fuli"
     ],
     "nansong:1211": [
-      "Battle of Yehuling: Genghis Khan smashes a 400,000-man Jin army north of Zhangjiakou Pass",
+      "Battle of Yehuling: Genghis Khan routs a Jin force reputed at 400,000, turning the war",
       "Yehuling Ridge (Zhangbei)"
     ],
     "nansong:1215": [
