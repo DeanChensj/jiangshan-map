@@ -128,6 +128,15 @@ Not comfortable with Git/JSON? Open an Issue with **year, place, summary, and a 
 "person:gaohuan": [{ "w": "beiqishu", "loc": "卷1–2 帝纪第一、二 神武上 神武下", "url": "https://zh.wikisource.org/wiki/北齊書/卷1" }]
 ```
 
+**Searchable gazetteer entries (`PLACE_GAZETTEER`)**: If a new event also needs a searchable place, add the historical `name`, modern location `modern`, `coord`, etc. to `PLACE_GAZETTEER` in `js/lore_detail.js`. Ensure that both the historical name and the complete modern location translate correctly in `EN_LOCALE.dict` in `js/i18n_dict.js`. For example, the existing Guiling entry has these two dictionary mappings:
+
+```js
+"桂陵": "Guiling",
+"河南新乡长垣": "Changyuan, Xinxiang, Henan"
+```
+
+An event's `siteEn` does not translate the separate gazetteer's `modern` field. If validation reports `English searchIndex must have 0 CJK leaks` for a `gazetteer` entry, inspect the complete dictionary key for `modern` when `subEn` contains Chinese, or for `name` when `titleEn` does. Do not remove Chinese names or weaken the guard. For a dictionary-only correction, run `node scripts/validate_atlas.js --fast --suite=ui` for quick feedback, then the full validation before submitting a PR.
+
 **Verify before opening a PR** (if a new event matches an existing core figure, update its `evCount` as reported by `validate_atlas.js`):
 ```bash
 node scripts/audit_sources.js --fix && npm run build --prefix scripts/search-pinyin && node scripts/audit_sources.js --check && node scripts/validate_atlas.js

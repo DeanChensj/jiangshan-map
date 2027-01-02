@@ -5,6 +5,28 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 
+function assertEnglishIndexHasNoCjk(index, gazetteer) {
+  const hasCjk = (value) => /[\u4e00-\u9fff]/.test(value || '');
+  const leaks = index.filter((entry) => hasCjk(entry.titleEn) || hasCjk(entry.subEn));
+  const first = leaks[0];
+  let hint = '';
+  if (first && first.kind === 'gazetteer') {
+    const place = gazetteer.find((g) =>
+      g.name === first.titleZh && g.coord[0] === first.coord[0] && g.coord[1] === first.coord[1]);
+    if (place) {
+      const keys = [];
+      if (hasCjk(first.titleEn)) keys.push(JSON.stringify(place.name));
+      if (hasCjk(first.subEn)) keys.push(JSON.stringify(place.modern));
+      hint = `\nPLACE_GAZETTEER: add or correct English translations in js/i18n_dict.js (EN_LOCALE.dict) for ${keys.join(' and ')}; keep the source name/modern fields in js/lore_detail.js.`;
+    }
+  }
+  assert.strictEqual(
+    leaks.length,
+    0,
+    `English searchIndex must have 0 CJK leaks in titleEn/subEn, found ${leaks.length}: ${JSON.stringify(first)}${hint}`
+  );
+}
+
 async function runSearchRuntimeSuite(ctx) {
   ctx.ensureHydrated();
   const {
@@ -1497,14 +1519,49 @@ async function runSearchRuntimeSuite(ctx) {
         ctrl.locale = 'en';
         ctrl.searchIndex = null;
         const enIdx = ctrl._ensureSearchIndex();
-        const cjkIdxLeaks = enIdx.filter(
-          (e) => /[\u4e00-\u9fff]/.test(e.titleEn || '') || /[\u4e00-\u9fff]/.test(e.subEn || '')
-        );
-        assert.strictEqual(
-          cjkIdxLeaks.length,
-          0,
-          `English searchIndex must have 0 CJK leaks in titleEn/subEn, found ${cjkIdxLeaks.length}: ${JSON.stringify(cjkIdxLeaks[0])}`
-        );
+        assertEnglishIndexHasNoCjk(enIdx, ControllerClass.PLACE_GAZETTEER);
+        {
+          // #969: exercise the contributor's actual indexing path without adding
+          // any historical records. A translated name cannot fix an untranslated
+          // modern location, and neither field may leak CJK into English results.
+          const fixture = { name: '校验测试古地名', modern: '校验测试今地名', coord: [0, 0] };
+          const savedGazetteer = sandbox.window.ATLAS_LORE_DATA.PLACE_GAZETTEER;
+          const savedLocale = ctrl.enLocale;
+          const savedIndex = ctrl.searchIndex;
+          const testEntry = (translations) => {
+            ctrl._setEnglishLocale({ ...savedLocale, dict: { ...savedLocale.dict, ...translations } });
+            ctrl.searchIndex = null;
+            const entry = ctrl._ensureSearchIndex().find((e) =>
+              e.kind === 'gazetteer' && e.titleZh === fixture.name);
+            assert(entry, 'Synthetic gazetteer entry must be indexed');
+            return entry;
+          };
+          try {
+            sandbox.window.ATLAS_LORE_DATA.PLACE_GAZETTEER = [...savedGazetteer, fixture];
+            const nameOnly = testEntry({ [fixture.name]: 'Test site' });
+            assert.strictEqual(nameOnly.titleEn, 'Test site');
+            assert.strictEqual(nameOnly.subEn, 'Now ' + fixture.modern);
+            assert.throws(
+              () => assertEnglishIndexHasNoCjk([nameOnly], [fixture]),
+              (error) => error.message.includes('EN_LOCALE.dict') &&
+                error.message.includes('for "' + fixture.modern + '"')
+            );
+            const modernOnly = testEntry({ [fixture.modern]: 'Test modern place' });
+            assert.throws(
+              () => assertEnglishIndexHasNoCjk([modernOnly], [fixture]),
+              (error) => error.message.includes('for "' + fixture.name + '"')
+            );
+            const translated = testEntry({
+              [fixture.name]: 'Test site', [fixture.modern]: 'Test modern place',
+            });
+            assert.strictEqual(translated.subEn, 'Now Test modern place');
+            assertEnglishIndexHasNoCjk([translated], [fixture]);
+          } finally {
+            sandbox.window.ATLAS_LORE_DATA.PLACE_GAZETTEER = savedGazetteer;
+            ctrl._setEnglishLocale(savedLocale);
+            ctrl.searchIndex = savedIndex;
+          }
+        }
         for (const qStr of ['741', '208 BCE', 'Taizong', 'Yongle', '贞观', '开元二十九年']) {
           const eraHits = ctrl._matchEraResults(qStr);
           assert(eraHits.length > 0, `_matchEraResults("${qStr}") must return hits`);
