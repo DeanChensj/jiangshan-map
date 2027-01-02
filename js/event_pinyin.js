@@ -597,6 +597,7 @@ window.ATLAS_EVENT_PINYIN = {
       ["taierzhuangdajieyuwuhanhuizhan","kangzhanjinruxiangchijieduan","taierzhuangdajieyuwuhanhuizhankangzhanjinruxiangchijieduan","taierzhuang","wuhan"],
       ["pengdehuaizhihuibalujunfadong","baituandazhan","poxizhengtaitieluyuhuabeijiaotongxian","pengdehuaizhihuibalujunfadongbaituandazhanpoxizhengtaitieluyuhuabeijiaotongxian","yangquan","taiyuan"],
       ["disancizhangshahuizhangaojie","zhongguoyuanzhengjunrumianzuozhanshili","tuishounujiang","disancizhangshahuizhangaojiezhongguoyuanzhengjunrumianzuozhanshilituishounujiang","changsha","baoshan"],
+      ["rijunfadongyuxiangguihuizhandatongdalujiaotongxian","zhongguoyuanzhengjunfangongdianxikesongshan","tengchong","rijunfadongyuxiangguihuizhandatongdalujiaotongxianzhongguoyuanzhengjunfangongdianxikesongshantengchong","hengyang"],
       ["kangrizhanzhengshengli","zhongguozhengshishouhuitaiwanquandaoyupenghuliedao","kangrizhanzhengshenglizhongguozhengshishouhuitaiwanquandaoyupenghuliedao","taibei","nanjing"],
       ["guominzhengfuchengrenwaimengguduligongtoujieguo","waimenggutuolizhongguobantu","guominzhengfuchengrenwaimengguduligongtoujieguowaimenggutuolizhongguobantu","kulun","wulanbatuo"],
       ["nian","yueneizhanbaofahou","liudengdajunqianliyuejindabieshan","yueneizhanbaofahouliudengdajunqianliyuejindabieshan","dabieshan"],
