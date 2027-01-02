@@ -2461,7 +2461,7 @@ html.deeplink-boot #inp-year {
   gap: 0;
 }
 
-#map-key.is-legend-collapsed > :not(.key-expand-pill) {
+#map-key.is-legend-collapsed > :not(.key-expand-pill):not(#ghost-key) {
   display: none !important;
 }
 
@@ -5810,6 +5810,76 @@ html[lang="en"] .genealogy-list li {
 /* #3 Stage Transition Ghost Diff Outline */
 #grp-ghost-diff {
   pointer-events: none;
+}
+
+/* Keep the preview out of the legend flow so hovering never moves the dots. */
+#ghost-key {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  max-width: calc(100vw - 28px);
+  padding: 5px 9px;
+  border: 1px solid var(--hairline);
+  border-radius: 7px;
+  background: rgba(250, 246, 236, .97);
+  box-shadow: var(--card-shadow);
+  font: 600 12px var(--serif-stack);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-main);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+#ghost-key strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#ghost-key span::before {
+  display: inline-block;
+  width: 13px;
+  height: 9px;
+  margin-right: 4px;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+}
+
+.ghost-gain {
+  fill: var(--ghost-gain-tint, #5d554c);
+  fill-opacity: .42;
+  stroke: var(--ghost-gain-tint, #5d554c);
+  stroke-width: 1.35;
+  stroke-opacity: .88;
+  vector-effect: non-scaling-stroke;
+  color: var(--text-main);
+}
+.ghost-loss {
+  fill: url(#ghost-hatch);
+  stroke: #5d554c;
+  stroke-width: .9;
+  stroke-opacity: .38;
+  vector-effect: non-scaling-stroke;
+  color: #5d554c;
+}
+#ghost-key .ghost-gain::before {
+  content: "";
+  background: var(--ghost-gain-tint, #5d554c);
+  opacity: .68;
+  border-color: var(--ghost-gain-tint, #5d554c);
+}
+#ghost-key .ghost-loss::before {
+  content: "";
+  background: repeating-linear-gradient(135deg, rgba(107, 94, 82, .12) 0 3.4px, rgba(93, 85, 76, .62) 3.4px 4.6px);
+}
+
+#map-key.is-mobile-expanded #ghost-key {
+  position: static;
+  max-width: 100%;
+  font-size: 11px;
 }
 
 .polity-ghost-path {

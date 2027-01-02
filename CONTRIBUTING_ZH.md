@@ -51,7 +51,7 @@
     ├── check_sources.js     # 零依赖本地自查：对照所引页面检查 data/sources/ 的出处（需联网，不进 CI）
     ├── perf_budget.js       # 零依赖首屏同步脚本 gzip 体积预算检查，与 data/atlas/perf_baseline.json 比对（CI 中运行 --check）
     ├── sync_readme_hant.js  # 零依赖简体→繁体（台湾）README 同步与漂移检查脚本（支持 --write / --check）
-    ├── sync_version.js      # 零依赖按文件 SHA-256 内容指纹同步脚本（自动更新 index.html 缓存参数）
+    ├── sync_version.js      # 零依赖部署期按文件 SHA-256 内容指纹注入脚本（支持 --out / --check / --check-built）
     └── validate_atlas.js    # 零依赖自动化数据完整性、多边形拓扑与端到端 CUJ 校验脚本（支持 --fast）
 ```
 
@@ -66,15 +66,9 @@
    cd jiangshan-map
    python3 -m http.server 8000
    ```
-   随后在浏览器访问 `http://localhost:8000`（英文界面可访问 `http://localhost:8000/?lang=en`）。`topics/` 下的静态专题页在部署时构建；如需本地预览，可先运行 `node scripts/build_seo_topics.js --html-only`。
+   随后在浏览器访问 `http://localhost:8000`（英文界面可访问 `http://localhost:8000/?lang=en`）。`topics/` 下的静态专题页以及 `index.html` 的 `?v=` / `data-v-*` 资源缓存指纹均在部署阶段（GitHub Pages 与 `Dockerfile`）动态生成，本地开发直接使用裸路径即可运行。如需本地预览静态专题页，可先运行 `node scripts/build_seo_topics.js --html-only`。
 
-2. **同步静态与懒加载资源指纹（修改 `css/` 或 `js/` 后）**：
-   `index.html` 按每个资源文件内容的 8 位 SHA-256 短哈希标记 `?v=` 与 `#atlas-app-script` 上的 `data-v-*` 属性，修改样式或脚本后运行：
-   ```bash
-   node scripts/sync_version.js
-   ```
-
-3. **运行自动化数据与拓扑校验**：
+2. **运行自动化数据与拓扑校验**：
    日常迭代界面、检索或史料词条时可使用 `--fast` 进行秒级校验；提交 Pull Request 前请运行完整校验，覆盖全部多边形拓扑、疆域互斥采样与 CLI/MCP 冒烟测试：
    ```bash
    node scripts/validate_atlas.js --fast   # 秒级校验：语法、资源哈希、数据结构、双语与交互状态机
@@ -110,7 +104,7 @@ npm test --prefix scripts/search-pinyin
 3. **历史疆域与政区多边形（`data/atlas/`）**：
    - 修改 `data/atlas/` 下的 GeoJSON 源文件后重新构建。`js/atlas_snapshots.js` 与 `js/atlas_boot.js` 是生成文件，请勿手工编辑。
      ```bash
-     node scripts/build_atlas.js           # 规范化格式、重建两个产物并刷新 index.html 哈希
+     node scripts/build_atlas.js           # 规范化格式并重建两个产物
      node scripts/build_atlas.js --check   # CI：源文件格式规范且产物为最新
      ```
    - 每个快照对应 `data/atlas/<朝代>/<快照键>.geojson`（如 `zhanguo/s_zhanguo_b.geojson`）：这是一个 FeatureCollection，其 `snapshot` 字段保存标题、说明以及 `polities` / `prefectures` / `regions` 要素列表（按显示顺序）。裸 id（如 `"燕"`）指同一文件中的要素；`"s_zhanguo_a/齐"` 指定义在其他快照中的要素（因此 id 中不能含 `/`）。每个要素只存一份，放在最早使用它的快照里，修改它会同时影响所有引用它的快照；若只想改某一阶段的边界，请把该要素复制到对应快照文件中、换一个新 id，再让列表指向它。

@@ -314,8 +314,7 @@ if (flag('--fix')) {
   for (const [f, { obj }] of Object.entries(files)) fs.writeFileSync(path.join(SRC, f), canonical(obj));
   console.log('✓ rewrote data/sources in canonical form');
   fs.writeFileSync(msJsPath, msJsText);
-  require('./sync_version').syncIndexHtmlAssetHashes(ROOT);
-  console.log(`✓ wrote ${MILESTONE_SOURCES_JS} and its index.html hash`);
+  console.log(`✓ wrote ${MILESTONE_SOURCES_JS}`);
 }
 if (flag('--update')) {
   if (errors.length) {

@@ -10,7 +10,7 @@ When reviewing pull requests for **Chronicles of the Realm (`jiangshan-map`)**, 
   - `js/atlas_snapshots.js` and `js/atlas_boot.js` are generated from `data/atlas/` via `node scripts/build_atlas.js` — never edit those bundles manually.
   - `js/milestone_sources.js` is generated from `data/sources/` via `node scripts/audit_sources.js --fix`.
   - `js/event_pinyin.js` is generated from `js/map_data.js` and `js/lore_detail.js` via `npm run build --prefix scripts/search-pinyin`.
-  - Changes to `css/` or `js/` require syncing SHA-256 asset hashes in `index.html` with `node scripts/sync_version.js`.
+  - `index.html` keeps bare CSS/JS paths in git; SHA-256 asset hashes (`?v=` / `data-v-*`) are injected at deploy time via `node scripts/sync_version.js --out <path>`. Do not commit hardcoded `?v=` or `data-v-*` attributes to `index.html`.
 
 ## Historical & Cartographic Standards
 - **Historical scope**: The atlas covers historical periods up to 1949; flag additions of post-1949 events or territorial snapshots.

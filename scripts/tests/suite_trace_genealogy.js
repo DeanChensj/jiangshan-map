@@ -49,7 +49,6 @@ async function runTraceGenealogySuite(ctx) {
     ['qing', 1645],
     ['qing', 1729],
     ['qing', 1757],
-    ['qing', 1826],
     ['qing', 1842],
     ['qing', 1865],
     ['qing', 1887],
@@ -102,6 +101,7 @@ async function runTraceGenealogySuite(ctx) {
     ['yuan', 1352],
     ['qing', 1776],
     ['qing', 1793],
+    ['qing', 1826],
     ['qing', 1842],
     ['qing', 1884],
     ['qing', 1895],
@@ -829,7 +829,7 @@ async function runTraceGenealogySuite(ctx) {
     );
   }
   const tangSnapKeys = Object.keys(snapshots).filter((k) => k.startsWith('s_tang'));
-  assert(tangSnapKeys.length === 31, `Expected 31 s_tang* snapshots, found ${tangSnapKeys.length}`);
+  assert(tangSnapKeys.length === 32, `Expected 32 s_tang* snapshots, found ${tangSnapKeys.length}`);
   // Issue #267. Tang northeast: 平壤 is 安东's seat until 676, never 新罗's before 702;
   // 震国 (698–713) is renamed 渤海 only from 713; 安西 / 北庭 hold oases, not the desert, in 764–790;
   // the Four Garrisons fall to 吐蕃 in 670–679 and 686–692, when 安西 falls back to 西州.
@@ -898,12 +898,12 @@ async function runTraceGenealogySuite(ctx) {
     assert.strictEqual(ownerAt('s_tang_a5', [100.23, 25.6]), '南诏', 's_tang_a5 (738–755): 大理 must belong to 南诏');
     // 唐 764–907: 南诏 stops at the 南盘江 (贵阳 / 安顺 are 唐); 雅州 stays 唐 / 西川; 嶲州 follows
     // 吐蕃 (764–790) → 唐 (790–880) → 南诏 (880–907).
-    for (const sk of ['s_tang_b1', 's_tang_b', 's_tang_c', 's_tang_d1']) {
+    for (const sk of ['s_tang_b1', 's_tang_b2', 's_tang_b', 's_tang_c', 's_tang_d1']) {
       for (const pt of [[106.71, 26.58], [105.95, 26.25]]) assert.strictEqual(ownerAt(sk, pt), '唐', `${sk}: ${pt} (黔中) must belong to 唐, not 南诏`);
       assert.strictEqual(ownerAt(sk, [103.0, 29.98]), '唐', `${sk}: 雅州 (雅安) must belong to 唐`);
     }
     assert.strictEqual(ownerAt('s_tang_d2', [103.0, 29.98]), '西川（王建）', 's_tang_d2: 雅州 must belong to 西川（王建）');
-    for (const [sk, who] of [['s_tang_b1', '吐蕃'], ['s_tang_b', '唐'], ['s_tang_c', '唐'], ['s_tang_d1', '南诏'], ['s_tang_d2', '南诏']]) {
+    for (const [sk, who] of [['s_tang_b1', '吐蕃'], ['s_tang_b2', '唐'], ['s_tang_b', '唐'], ['s_tang_c', '唐'], ['s_tang_d1', '南诏'], ['s_tang_d2', '南诏']]) {
       assert.strictEqual(ownerAt(sk, [102.26, 27.9]), who, `${sk}: 嶲州 (西昌) must belong to ${who}`);
     }
     // 1351–1388: northern 越南 is 大越 / 安南, not blank.
@@ -2184,7 +2184,7 @@ async function runTraceGenealogySuite(ctx) {
       ['ming', 1368, '大都'],
       ['ming', 1393, '蓝玉案'],
       ['ming', 1402, '靖难'],
-      ['ming', 1626, '宁远大捷'],
+      ['ming', 1637, '天工开物'],
       ['qing', 1669, '鳌拜'],
       ['qing', 1793, '马戛尔尼'],
       ['qing', 1799, '和珅'],
@@ -2744,7 +2744,13 @@ async function runTraceGenealogySuite(ctx) {
                 }
                 return null;
               },
-              querySelectorAll: () => [],
+              querySelectorAll(sel) {
+                const actor = sel === '.story-inline-person' && this.innerHTML.match(/data-actor-key="([^"]+)"/);
+                if (!actor) return [];
+                const link = mkDom(`story-actor-${this.dataset.evIdx}`);
+                link.dataset.actorKey = actor[1];
+                return [link];
+              },
               scrollIntoView() {},
             };
             createdRows.push(row);
@@ -2791,6 +2797,17 @@ async function runTraceGenealogySuite(ctx) {
         ctrl.grpJourney = { innerHTML: '' };
         ctrl.grpGenealogy = { innerHTML: '' };
         ctrl._renderPersonPinsOverlay = () => {};
+
+        // A story opened at a specific stop reuses its actor links after stepping.
+        const backToStory = mkDom('act-return-story');
+        assert(ctrl.openPersonChronicle('anshi', 1));
+        nextClickFn();
+        assert.strictEqual(ctrl.activePersonEventIdx, 2);
+        mockElems['story-actor-2'].click();
+        assert(!ctrl.activePerson.profile.isStory);
+        backToStory.click();
+        assert.strictEqual(ctrl.activePerson.profile.key, 'anshi');
+        assert.strictEqual(ctrl.activePersonEventIdx, 2, 'Returning from an actor must restore the selected stop');
 
         // Story -> actor -> closeGenealogyCard -> open unrelated person must NOT leak _returnStoryState
         ctrl._returnStoryState = { key: 'chibi', zh: '赤壁之战', en: 'Battle of Red Cliffs', stopIdx: 2 };
